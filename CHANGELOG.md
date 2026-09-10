@@ -2,6 +2,10 @@
 
 ## 2026-09-10
 
+- Origin handoff: recover `nook.forsvn.com` on the machine that has Vercel,
+  Convex, and Cloudflare. Source is on `forsvn-labs/nook`; do not treat the
+  Hello-world hostname as the product.
+
 - Source now treats Nook as a free spatial pasteboard: drop or paste URLs, images, video, audio,
   documents, data, and text onto the canvas to get typed cards. Guest blobs stay in the browser;
   signed-in media uses Convex storage. Limits stay 3 boards and 50 cards, with no paid upgrade

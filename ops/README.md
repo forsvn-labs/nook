@@ -13,8 +13,8 @@ Business ops here are paired with the product code/surfaces below. Machine-reada
 
 | Surface | Dir | Repo | URL |
 |---|---|---|---|
-| Web app (marketing surface) | `../app/` | `hungv47/ipse` | target: nook.forsvn.com; currently unavailable |
+| Web app (marketing surface) | `../app/` | `forsvn-labs/nook` | target: nook.forsvn.com; currently unavailable |
 
 Marketing artifacts (campaigns, content, ad/landing briefs, produced assets) for Nook live here as they're created.
 
-Shared, cross-product state lives in `~/ipse/forsvn/achievements/` (the `ipse/01-business` source of truth).
+Shared, cross-product state lives in OS `_hq/operations/` and `_hq/vault/projects/forsvn/`.

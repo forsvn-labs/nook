@@ -2,29 +2,33 @@
 
 Updated: 2026-09-10
 Owner: Hung
-State: drop-anything canvas in source; live hostname currently serves a placeholder
+State: drop-anything canvas is on origin; live hostname currently serves a placeholder
 
 ## Resume here
 
 Read `VISION.md`, this file, `ROADMAP.md`, `app/AGENTS.md`, and the brand files under `brand/`.
 Ingest lives in `app/src/lib/ingest/`; typed cards in `app/src/components/cards/`; canvas drop
 and paste in `app/src/hooks/use-canvas-ingest.ts`.
+Pull `forsvn-labs/nook` on the machine that has Vercel, Convex, and Cloudflare.
 
 ## Current state
 
-- Private source is `app/`; `forsvn-labs/nook` is a one-way private deploy mirror.
-- `https://nook.forsvn.com` returned plain `Hello world` on 2026-08-28. The Nook client, Convex,
-  and Better Auth were not reachable there, so do not call the current hostname live.
+- Private source is `app/`; origin is `forsvn-labs/nook` (drop-anything at `02f5701` plus this
+  handoff).
+- `https://nook.forsvn.com` still returns plain `Hello world` (Cloudflare). Apex `forsvn.com`
+  is the Vercel landing project. There is no Nook Vercel project yet. `nook.forsvn.com` is not
+  a Vercel domain.
 - Web remains free with three boards and fifty cards per board. There is no current paid product.
 - The canvas accepts paste, drop, and file chooser payloads and turns them into typed cards
   (note, link, image, video, audio, document, data). Guest media stays in IndexedDB; signed-in
   media uses Convex `_storage` with owner-only URLs. Guest YouTube/Vimeo cards wait for an
   explicit play. Notifications go through sonner.
-- The production bundle builds with an explicit non-routable Convex build-check URL. A real build
-  still requires the deployment's `BUN_PUBLIC_CONVEX_URL`.
+- Production build requires a real `BUN_PUBLIC_CONVEX_URL`. Auth also needs Convex dashboard
+  secrets: `BETTER_AUTH_SECRET`, `RESEND_API_KEY`, `ALLOWED_ORIGINS`, `FRONTEND_URL`. Do not
+  deploy a fake Convex URL.
 
 ## Next action
 
-Recover or reconnect the Vercel project, its real Convex environment, and the hostname. Then build
-with that deployment URL and verify authentication plus a card round-trip including a blob. Vercel
-has no local login on this machine, so host repair needs deployment credentials.
+On the machine with host logins: create the Vercel project from `app/`, point it at a real
+Convex production deployment, then CNAME `nook.forsvn.com` off the Cloudflare Hello-world
+record onto Vercel. Verify guest canvas, auth, and a signed-in card plus blob.
