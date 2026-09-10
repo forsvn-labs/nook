@@ -1,0 +1,15 @@
+{
+  "product": "nook",
+  "displayName": "Nook",
+  "what": "Free spatial sticky-note canvas",
+  "opsFolder": "./",
+  "primaryRepo": "hungv47/ipse",
+  "npm": null,
+  "liveUrl": null,
+  "targetUrl": "https://nook.forsvn.com",
+  "surfaces": [
+    { "type": "web-app", "dir": "../app/", "repo": "hungv47/ipse", "url": null, "targetUrl": "https://nook.forsvn.com", "marketing": true }
+  ],
+  "brand": { "path": "brand/", "status": "complete", "inherits": "forsvn-house" },
+  "parent": "forsvn-house"
+}

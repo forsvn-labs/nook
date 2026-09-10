@@ -1,0 +1,275 @@
+import React, { useRef, useEffect, useCallback, useMemo, useState, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
+import type { NoteData, NoteUpdates } from '@/lib/note-context';
+import { sanitizeHtml } from '@/lib/ingest';
+import { addToast } from '@/lib/toast-store';
+import { useUIStore } from '@/lib/store';
+import { IconTrash, IconCheck, IconPalette } from '@tabler/icons-react';
+import { DEFAULT_NOTE_TITLE, NOTE_COLORS, parseNoteColor } from '@/lib/constants';
+import type { NoteColor } from '@/lib/constants';
+import { stripHtml, noteFieldsEqual, relativeTime } from '@/lib/utils';
+import { NoteColorPicker } from './NoteColorPicker';
+import { noteJitterDegrees } from '@/lib/canvas-viewport';
+
+interface StickyNoteProps {
+  note: NoteData;
+  isHidden?: boolean;
+  isDragging?: boolean;
+  isTopNote?: boolean;
+  isSelected?: boolean;
+  onTrash: (noteId: string) => void;
+  onBringToFront: (noteId: string) => void;
+  onUpdateColor: (noteId: string, color: NoteColor) => void;
+  onPatch?: (noteId: string, updates: NoteUpdates) => void;
+  onOpenNote?: () => void;
+}
+
+// Notes created within this window get the pop-in animation; older notes render instantly
+const POP_IN_AGE_MS = 500;
+
+export const StickyNote = React.memo(function StickyNote({
+  note, isHidden, isDragging, isTopNote, isSelected = false,
+  onTrash, onBringToFront, onUpdateColor, onPatch, onOpenNote,
+}: StickyNoteProps) {
+  const toggleNoteSelection = useUIStore(state => state.toggleNoteSelection);
+  const [showColorPicker, setShowColorPicker] = useState(false);
+  const [localColor, setLocalColor] = useState<NoteColor>(parseNoteColor(note.color));
+  const colorBtnRef = useRef<HTMLButtonElement>(null);
+
+  const showPopIn = useRef(Date.now() - note._creationTime < POP_IN_AGE_MS).current;
+
+  const wasDraggingRef = useRef(false);
+  const clickGuardRef = useRef(false);
+
+  useEffect(() => {
+    if (isDragging) {
+      wasDraggingRef.current = true;
+      clickGuardRef.current = true;
+    } else if (wasDraggingRef.current) {
+      wasDraggingRef.current = false;
+      const timer = setTimeout(() => {
+        clickGuardRef.current = false;
+      }, 150);
+      return () => clearTimeout(timer);
+    }
+  }, [isDragging]);
+
+  const cardPreviewText = useMemo(() => note.description ? stripHtml(note.description) : '', [note.description]);
+  const timeAgo = relativeTime(note._creationTime);
+  const colorLabel = NOTE_COLORS.find((color) => color.name === localColor)?.label ?? 'Paper';
+
+  const openModal = useCallback(() => {
+    if (clickGuardRef.current) return;
+    if (onOpenNote) {
+      onOpenNote();
+      return;
+    }
+    useUIStore.getState().setEditingNoteId(note._id);
+  }, [note._id, onOpenNote]);
+
+  const handleCheckboxClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    toggleNoteSelection(note._id);
+  };
+
+  const stopPropagation = useCallback((e: React.PointerEvent) => e.stopPropagation(), []);
+
+  // Optimistic color: instant DOM feedback, Convex reconciles in background.
+  useEffect(() => {
+    setLocalColor(parseNoteColor(note.color));
+  }, [note.color]);
+
+  const handleNoteColorChange = useCallback((color: NoteColor) => {
+    setLocalColor(color);
+    const stickyEl = colorBtnRef.current?.closest('.sticky-note');
+    if (stickyEl instanceof HTMLElement) {
+      stickyEl.style.backgroundColor = color !== 'default' ? `var(--note-bg-${color})` : '';
+    }
+    onUpdateColor(note._id, color);
+    setShowColorPicker(false);
+  }, [onUpdateColor, note._id]);
+
+  const handleClick = useCallback(() => {
+    if (!isTopNote && !clickGuardRef.current) onBringToFront(note._id);
+  }, [isTopNote, onBringToFront, note._id]);
+
+  // Hot path — per-note per-frame during drag/pan. Template literals avoid cn() overhead.
+  const wrapperClassName = `${showPopIn ? 'note-pop-in ' : ''}group note-shell touch-none h-full outline-none${isHidden ? ' invisible pointer-events-none' : ''}`;
+  const cardClassName = `group sticky-note bg-[var(--surface-note)] border-[1.5px] border-[var(--note-border)] cursor-grab active:cursor-grabbing h-full overflow-hidden flex flex-col${isDragging ? ' sticky-note-dragging' : ''}${isSelected && !isDragging ? ' sticky-note-selected' : ''}`;
+
+  const cardStyle = useMemo((): CSSProperties => {
+    const style: CSSProperties = {};
+    if (localColor !== 'default') {
+      style.backgroundColor = `var(--note-bg-${localColor})`;
+    }
+    // SAFETY: --note-jitter is a custom property for note-shell CSS; React's CSSProperties omits dashed keys.
+    Object.assign(style, { '--note-jitter': `${noteJitterDegrees(note._id)}deg` });
+    return style;
+  }, [localColor, note._id]);
+
+  const handleKeyDown = useCallback((event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.target !== event.currentTarget) return;
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      event.stopPropagation();
+      openModal();
+    } else if (event.key === ' ' ) {
+      event.preventDefault();
+      event.stopPropagation();
+      toggleNoteSelection(note._id);
+    } else if (event.key === 'Delete' || event.key === 'Backspace') {
+      event.preventDefault();
+      event.stopPropagation();
+      onTrash(note._id);
+    } else if (event.key.toLowerCase() === 'p') {
+      event.preventDefault();
+      event.stopPropagation();
+      setShowColorPicker(true);
+    }
+  }, [note._id, onTrash, openModal, toggleNoteSelection]);
+
+  return (
+    <div
+      className={wrapperClassName}
+      aria-hidden={isHidden || undefined}
+      onClick={handleClick}
+      onKeyDown={handleKeyDown}
+      tabIndex={isHidden ? -1 : 0}
+      role="group"
+      aria-label={`Sticky note, ${colorLabel}. ${note.title || DEFAULT_NOTE_TITLE}. ${cardPreviewText ? `Content: ${cardPreviewText}. ` : ''}Press Enter to edit, Space to select, or Delete to remove.`}
+    >
+      <div
+        className="absolute right-2 top-2 z-20"
+        onPointerDown={stopPropagation}
+      >
+        <button
+          type="button"
+          className={`note-action flex items-center justify-center rounded-md border-[1.5px] transition-[background-color,border-color,opacity] ${isSelected ? 'border-border bg-primary text-primary-foreground' : 'border-border bg-card text-transparent sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100'}`}
+          onClick={handleCheckboxClick}
+          aria-label={isSelected ? 'Deselect note' : 'Select note'}
+          aria-pressed={isSelected}
+        >
+          {isSelected && (
+            <IconCheck className="w-3 h-3" strokeWidth={3} />
+          )}
+        </button>
+      </div>
+
+      <div
+        className={cardClassName}
+        style={cardStyle}
+        onClick={openModal}
+      >
+        <span
+          className="note-pushpin absolute left-3 top-3 h-4 w-4 rounded-full border-[1.5px] border-foreground shadow-xs"
+          style={{ backgroundColor: `var(--note-swatch-${localColor})` }}
+          aria-hidden
+        />
+        <div className="min-h-0 flex-1 p-4 pt-10">
+          <h3 className={`mb-2 truncate text-base font-medium leading-6 ${note.title === DEFAULT_NOTE_TITLE ? 'text-muted-foreground' : 'text-foreground'}`}>
+            {note.title}
+          </h3>
+          {cardPreviewText && (
+            <p className="pointer-events-none line-clamp-5 whitespace-pre-line text-sm leading-6 text-foreground/70">
+              {cardPreviewText}
+            </p>
+          )}
+          {!cardPreviewText && (
+            <p className="text-sm leading-6 text-muted-foreground">Click to write something down.</p>
+          )}
+          {(note.htmlAlt || note.textPreview) && (
+            <div
+              className="mt-2 flex flex-wrap gap-1"
+              onPointerDown={stopPropagation}
+              onClick={(event) => event.stopPropagation()}
+            >
+              {note.htmlAlt && onPatch && (
+                <button
+                  type="button"
+                  className="rounded-full border-[1.5px] border-border px-2 py-0.5 text-[10px] text-muted-foreground hover:text-foreground"
+                  onClick={() => onPatch(note._id, { description: sanitizeHtml(note.htmlAlt ?? "") })}
+                >
+                  rich HTML
+                </button>
+              )}
+              {note.textPreview && (
+                <button
+                  type="button"
+                  className="rounded-full border-[1.5px] border-border px-2 py-0.5 text-[10px] text-muted-foreground hover:text-foreground"
+                  onClick={() => {
+                    void navigator.clipboard.writeText(note.textPreview ?? "").then(
+                      () => addToast({ title: "CSV copied", variant: "success" }),
+                      () => addToast({ title: "couldn't copy just now", variant: "warning" }),
+                    );
+                  }}
+                >
+                  copy CSV
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div className="flex shrink-0 items-center gap-1 px-3 pb-2 pt-0">
+          <span className="mr-auto select-none text-xs text-muted-foreground">
+            {timeAgo}
+          </span>
+
+          <div className="relative">
+            <button
+              ref={colorBtnRef}
+              type="button"
+              className="note-action rounded-md text-muted-foreground transition-[background-color,color,opacity] hover:bg-muted hover:text-foreground sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
+              onPointerDown={stopPropagation}
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowColorPicker(!showColorPicker);
+              }}
+              aria-label="Change note color"
+            >
+              <IconPalette className="w-3.5 h-3.5" />
+            </button>
+            {showColorPicker && createPortal(
+              <>
+                <div className="fixed inset-0 z-[9998]" onClick={(e) => { e.stopPropagation(); setShowColorPicker(false); }} />
+                <div
+                  className="fixed z-[9999] rounded-[var(--radius)] border-2 border-border bg-popover p-2 shadow-lg animate-dropdown"
+                  style={(() => {
+                    const rect = colorBtnRef.current?.getBoundingClientRect();
+                    if (!rect) return {};
+                    return { left: rect.left + rect.width / 2, top: rect.top, transform: 'translate(-50%, calc(-100% - 6px))' };
+                  })()}
+                  onPointerDown={stopPropagation}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <NoteColorPicker currentColor={localColor} onChange={handleNoteColorChange} />
+                </div>
+              </>,
+              document.body
+            )}
+          </div>
+
+          <button
+            type="button"
+            className="note-action rounded-md text-muted-foreground transition-[background-color,color,opacity] hover:bg-[var(--rust-50)] hover:text-destructive sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 dark:hover:bg-muted"
+            onPointerDown={stopPropagation}
+            onClick={(e) => {
+              e.stopPropagation();
+              onTrash(note._id);
+            }}
+            aria-label="Move to trash"
+          >
+            <IconTrash className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}, (prev, next) => {
+  if (prev.isHidden !== next.isHidden) return false;
+  if (prev.isDragging !== next.isDragging) return false;
+  if (prev.isTopNote !== next.isTopNote) return false;
+  if (prev.isSelected !== next.isSelected) return false;
+  if (prev.onPatch !== next.onPatch) return false;
+  return noteFieldsEqual(prev.note, next.note);
+});

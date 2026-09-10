@@ -1,0 +1,187 @@
+import { type ClassValue, clsx } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
+
+export function safeLocalStorageGet<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export function safeLocalStorageSet(key: string, json: string): void {
+  try {
+    localStorage.setItem(key, json);
+  } catch {
+    // Storage full or unavailable
+  }
+}
+
+/** Shallow-compare two Note objects by their visual/data fields. */
+export function noteFieldsEqual(a: {
+  _id: string;
+  title: string;
+  description?: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  zIndex: number;
+  color: string;
+  trashed: boolean;
+  kind?: string;
+  mime?: string;
+  href?: string;
+  fileName?: string;
+  fileSize?: number;
+  storageId?: string;
+  unfurlTitle?: string;
+  unfurlImage?: string;
+  htmlAlt?: string;
+  textPreview?: string;
+}, b: typeof a): boolean {
+  if (a === b) return true;
+  return (
+    a._id === b._id &&
+    a.x === b.x && a.y === b.y &&
+    a.zIndex === b.zIndex &&
+    a.width === b.width && a.height === b.height &&
+    a.title === b.title &&
+    a.color === b.color &&
+    a.trashed === b.trashed &&
+    a.description === b.description &&
+    a.kind === b.kind &&
+    a.mime === b.mime &&
+    a.href === b.href &&
+    a.fileName === b.fileName &&
+    a.fileSize === b.fileSize &&
+    a.storageId === b.storageId &&
+    a.unfurlTitle === b.unfurlTitle &&
+    a.unfurlImage === b.unfurlImage &&
+    a.htmlAlt === b.htmlAlt &&
+    a.textPreview === b.textPreview
+  );
+}
+
+/** Calculate pan offset to keep a given anchor point stationary after a zoom change. */
+export interface ZoomPanOffset {
+  panX: number;
+  panY: number;
+}
+
+export function zoomAnchoredPan(
+  anchorX: number,
+  anchorY: number,
+  oldZoom: number,
+  newZoom: number,
+  panX: number,
+  panY: number,
+): ZoomPanOffset {
+  return {
+    panX: anchorX / newZoom - anchorX / oldZoom + panX,
+    panY: anchorY / newZoom - anchorY / oldZoom + panY,
+  };
+}
+
+let _domParser: DOMParser | undefined;
+function getDomParser(): DOMParser {
+  if (!_domParser) _domParser = new DOMParser();
+  return _domParser;
+}
+
+export function htmlToMarkdown(html: string): string {
+  const doc = getDomParser().parseFromString(html, 'text/html');
+
+  function convert(node: Node): string {
+    if (node.nodeType === Node.TEXT_NODE) return node.textContent || '';
+    if (!(node instanceof HTMLElement)) return '';
+    const el = node;
+    const tag = el.tagName.toLowerCase();
+    const children = Array.from(el.childNodes).map(convert).join('');
+
+    switch (tag) {
+      case 'strong': case 'b': return `**${children}**`;
+      case 'em': case 'i': return `*${children}*`;
+      case 'u': return `<u>${children}</u>`;
+      case 's': case 'strike': case 'del': return `~~${children}~~`;
+      case 'a': return `[${children}](${el.getAttribute('href') || ''})`;
+      case 'br': return '\n';
+      case 'p': return `${children}\n\n`;
+      case 'ul': return `${children}\n`;
+      case 'ol': return `${children}\n`;
+      case 'li': {
+        const parent = el.parentElement;
+        const prefix = parent?.tagName.toLowerCase() === 'ol'
+          ? `${Array.from(parent.children).indexOf(el) + 1}. `
+          : '- ';
+        return `${prefix}${children.trim()}\n`;
+      }
+      case 'h1': return `# ${children}\n\n`;
+      case 'h2': return `## ${children}\n\n`;
+      case 'h3': return `### ${children}\n\n`;
+      case 'h4': return `#### ${children}\n\n`;
+      case 'h5': return `##### ${children}\n\n`;
+      case 'h6': return `###### ${children}\n\n`;
+      case 'code': return `\`${children}\``;
+      case 'pre': {
+        const code = el.querySelector('code');
+        const text = code ? code.textContent || '' : children;
+        return `\`\`\`\n${text}\n\`\`\`\n\n`;
+      }
+      case 'blockquote': return children.split('\n').filter(Boolean).map(l => `> ${l}`).join('\n') + '\n\n';
+      case 'hr': return '\n---\n\n';
+      default: return children;
+    }
+  }
+
+  return convert(doc.body).replace(/\n{3,}/g, '\n\n').trim();
+}
+
+/** Compact relative time for note cards. */
+export function relativeTime(timestamp: number): string {
+  const seconds = Math.floor((Date.now() - timestamp) / 1000);
+  if (seconds < 60) return 'just now';
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `${days}d ago`;
+  const date = new Date(timestamp);
+  const month = date.toLocaleString('en', { month: 'short' });
+  return `${month} ${date.getDate()}`;
+}
+
+// Cache stripHtml results to avoid redundant DOMParser calls
+const stripHtmlCache = new Map<string, string>();
+const STRIP_HTML_CACHE_MAX = 500;
+
+export function stripHtml(html: string): string {
+  const cached = stripHtmlCache.get(html);
+  if (cached !== undefined) return cached;
+
+  const doc = getDomParser().parseFromString(html, 'text/html');
+  const blocks = doc.body.querySelectorAll('p, h1, h2, h3, h4, h5, h6, li, br, hr, blockquote, pre');
+  blocks.forEach(el => {
+    if (el.tagName === 'BR') {
+      el.replaceWith('\n');
+    } else {
+      el.append('\n');
+    }
+  });
+  const result = (doc.body.textContent || '').replace(/\n{3,}/g, '\n\n').trim();
+
+  if (stripHtmlCache.size >= STRIP_HTML_CACHE_MAX) {
+    const keys = stripHtmlCache.keys();
+    for (let i = 0; i < STRIP_HTML_CACHE_MAX / 4; i++) {
+      stripHtmlCache.delete(keys.next().value!);
+    }
+  }
+  stripHtmlCache.set(html, result);
+  return result;
+}

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; media-src 'self' blob: https://*.convex.cloud; frame-src 'self' blob: https://*.convex.cloud https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com; connect-src 'self' https: wss://*.convex.cloud https://*.convex.cloud https://*.convex.site;" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="theme-color" content="#F6EFE2" />
+    <!-- Inject runtime-static icon links. PNGs live in /public and aren't bundled.
+         No SVG favicon: brand spec uses the simplified nook-arch mark at 16-32px and the full tiger at 48px+.
+         Letting browsers pick by size from the PNG family enforces that. -->
+    <script>
+      (function(){
+        var head = document.head;
+        [
+          {rel:'apple-touch-icon',href:'/apple-touch-icon.png'},
+          {rel:'icon',type:'image/png',sizes:'16x16',href:'/favicon-16x16.png'},
+          {rel:'icon',type:'image/png',sizes:'32x32',href:'/favicon-32x32.png'},
+          {rel:'icon',type:'image/png',sizes:'48x48',href:'/favicon-48x48.png'},
+          {rel:'icon',type:'image/png',sizes:'192x192',href:'/icon-192.png'},
+          {rel:'icon',type:'image/png',sizes:'512x512',href:'/icon-512.png'},
+          {rel:'manifest',href:'/manifest.webmanifest'}
+        ].forEach(function(a){var l=document.createElement('link');Object.keys(a).forEach(function(k){l.setAttribute(k,a[k])});head.appendChild(l)});
+      })();
+    </script>
+    <meta name="color-scheme" content="light dark" />
+    <title>Nook — Room to think.</title>
+    <meta name="description" content="An infinite canvas for people who think in clusters. Drop or paste anything — pictures, links, files, thoughts — and keep working on the board." />
+    <!-- Open Graph / Twitter — cards live in /public (relative URLs resolve to the serving host). -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Nook" />
+    <meta property="og:title" content="Nook — Room to think." />
+    <meta property="og:description" content="An infinite canvas for people who think in clusters. Drop or paste anything and keep working on the board." />
+    <meta property="og:image" content="/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Nook — Room to think." />
+    <meta name="twitter:description" content="An infinite canvas for people who think in clusters. Drop or paste anything." />
+    <meta name="twitter:image" content="/twitter-card.png" />
+    <!-- Polyfill `process.env` so third-party libs reading non-inlined env vars in the
+         browser don't crash with `ReferenceError`. BUN_PUBLIC_* reads are replaced at
+         build time and don't touch this object. -->
+    <script>
+      window.process = window.process || { env: {} };
+    </script>
+    <!-- Blocking: apply saved theme class before first paint to prevent FOUC. -->
+    <script>
+      (function(){var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';try{localStorage.setItem('theme',t)}catch(_){}}document.documentElement.classList.add(t)})()
+    </script>
+    <script type="module" src="./frontend.tsx" async></script>
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

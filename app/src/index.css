@@ -1,0 +1,321 @@
+@import "./styles/globals.css";
+@import "./styles/animations.css";
+
+@layer base {
+  :root {
+    @apply font-sans;
+  }
+
+  body {
+    @apply min-w-[320px] min-h-screen relative m-0 bg-background text-foreground;
+  }
+}
+
+/* Dark mode specific enhancements */
+.dark {
+  color-scheme: dark;
+}
+
+/* Custom scrollbar for dark mode */
+.dark::-webkit-scrollbar {
+  width: 8px;
+}
+
+.dark::-webkit-scrollbar-track {
+  @apply bg-background;
+}
+
+.dark::-webkit-scrollbar-thumb {
+  @apply bg-border rounded-full;
+}
+
+.dark::-webkit-scrollbar-thumb:hover {
+  @apply bg-muted-foreground/50;
+}
+
+/* ── Tiptap / ProseMirror editor ── */
+
+/* Core typing surface — Bear/iA Writer-like */
+.prose-editor {
+  @apply outline-none text-foreground/85;
+  padding: 1.75rem 2rem;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.65;
+  letter-spacing: -0.008em;
+  word-spacing: 0.02em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  /* Smooth caret */
+  caret-color: var(--primary);
+}
+
+/* Custom text selection */
+.prose-editor ::selection {
+  background: color-mix(in oklch, var(--primary) 28%, transparent);
+}
+
+/* Placeholder */
+.prose-editor p.is-editor-empty:first-child::before {
+  @apply text-muted-foreground/40 float-left h-0 pointer-events-none;
+  content: attr(data-placeholder);
+  font-weight: 400;
+}
+
+/* ── Paragraphs ── */
+.prose-editor > p {
+  margin-bottom: 0.75em;
+}
+
+.prose-editor > p:last-child {
+  margin-bottom: 0;
+}
+
+/* ── Headings ── */
+.prose-editor h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.75em;
+  line-height: 1.08;
+  margin: 1.5em 0 0.5em;
+  letter-spacing: -0.025em;
+}
+
+.prose-editor h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.4em;
+  line-height: 1.12;
+  margin: 1.2em 0 0.4em;
+  letter-spacing: -0.02em;
+}
+
+.prose-editor h3 {
+  @apply font-semibold;
+  font-size: 1.2em;
+  line-height: 1.4;
+  margin: 1em 0 0.35em;
+  letter-spacing: -0.01em;
+}
+
+.prose-editor h1:first-child,
+.prose-editor h2:first-child,
+.prose-editor h3:first-child {
+  margin-top: 0;
+}
+
+/* ── Inline marks ── */
+.prose-editor strong {
+  font-weight: 700;
+}
+
+.prose-editor em {
+  font-style: italic;
+}
+
+.prose-editor u {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
+}
+
+.prose-editor s {
+  @apply text-muted-foreground;
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+
+/* ── Links ── */
+.prose-editor a,
+.editor-link {
+  @apply text-primary;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
+  text-decoration-color: color-mix(in oklch, var(--primary) 40%, transparent);
+  transition: text-decoration-color 0.15s ease;
+  cursor: pointer;
+}
+
+.prose-editor a:hover,
+.editor-link:hover {
+  text-decoration-color: var(--primary);
+}
+
+/* ── Lists ── */
+.prose-editor ul {
+  @apply list-disc;
+  padding-left: 1.5em;
+  margin: 0.3em 0;
+}
+
+.prose-editor ol {
+  @apply list-decimal;
+  padding-left: 1.5em;
+  margin: 0.3em 0;
+}
+
+.prose-editor li {
+  margin: 0.15em 0;
+  padding-left: 0.2em;
+}
+
+.prose-editor li p {
+  margin: 0;
+}
+
+.prose-editor li::marker {
+  @apply text-muted-foreground/50;
+}
+
+/* ── Task lists (checklists) ── */
+.prose-editor ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0;
+  margin: 0.3em 0;
+}
+
+.prose-editor ul[data-type="taskList"] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5em;
+  padding-left: 0;
+}
+
+.prose-editor ul[data-type="taskList"] li > label {
+  flex-shrink: 0;
+  margin-top: 0.3em;
+}
+
+.prose-editor ul[data-type="taskList"] li > label input[type="checkbox"] {
+  appearance: none;
+  width: 1.1em;
+  height: 1.1em;
+  border: 2px solid color-mix(in oklch, var(--primary) 50%, transparent);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+  position: relative;
+  display: block;
+}
+
+.prose-editor ul[data-type="taskList"] li > label input[type="checkbox"]:checked {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.prose-editor ul[data-type="taskList"] li > label input[type="checkbox"]:checked::after {
+  content: '✓';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7em;
+  color: var(--primary-foreground);
+  font-weight: 700;
+}
+
+.prose-editor ul[data-type="taskList"] li[data-checked="true"] > div > p {
+  text-decoration: line-through;
+  opacity: 0.5;
+}
+
+/* ── Inline code ── */
+.prose-editor code {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.9em;
+  @apply bg-muted/50 text-primary/90 rounded;
+  padding: 0.15em 0.4em;
+  font-weight: 500;
+}
+
+/* ── Code blocks ── */
+.prose-editor pre {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  @apply bg-muted/30 rounded-lg overflow-x-auto;
+  padding: 1em 1.25em;
+  margin: 0.5em 0;
+  border: 1px solid color-mix(in oklch, var(--border) 50%, transparent);
+}
+
+.prose-editor pre code {
+  @apply bg-transparent text-foreground/80;
+  padding: 0;
+  border-radius: 0;
+  font-size: 0.88em;
+  line-height: 1.6;
+}
+
+/* ── Blockquotes ── */
+.prose-editor blockquote {
+  @apply italic text-foreground/55;
+  border-left: 3px solid color-mix(in oklch, var(--primary) 35%, transparent);
+  padding-left: 1em;
+  margin: 0.5em 0;
+}
+
+.prose-editor blockquote p {
+  margin-bottom: 0.2em;
+}
+
+/* ── Horizontal rule ── */
+.prose-editor hr {
+  @apply border-border/40;
+  margin: 1.5em 0;
+}
+
+/* Toolbar is rendered with Tailwind classes inline — no custom CSS needed */
+
+/* Hide scrollbar for tab bar */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── Editor scrollbar ── */
+.editor-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.editor-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.editor-scroll::-webkit-scrollbar-thumb {
+  @apply bg-border/40 rounded-full;
+  transition: background 0.2s;
+}
+
+.editor-scroll::-webkit-scrollbar-thumb:hover {
+  @apply bg-muted-foreground/30;
+}
+
+/* Smooth scrolling for editor area */
+.editor-scroll {
+  scroll-behavior: smooth;
+  overscroll-behavior: contain;
+}
+
+@media (max-width: 640px) {
+  .prose-editor {
+    padding: 1.25rem 1rem;
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+}

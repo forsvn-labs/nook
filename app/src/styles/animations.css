@@ -1,0 +1,172 @@
+/* Purposeful motion for handled paper objects and small overlays. */
+
+@keyframes dropdown-slide {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.animate-dropdown {
+  animation: dropdown-slide var(--duration-fast) var(--ease-out);
+}
+
+@keyframes modal-enter {
+  from { opacity: 0; transform: scale(0.96) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.animate-modal-enter {
+  animation: modal-enter var(--duration-slow) var(--ease-out);
+}
+
+@keyframes backdrop-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-backdrop-enter {
+  animation: backdrop-fade-in var(--duration-normal) var(--ease-out);
+}
+
+.sticky-note {
+  position: relative;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sticky);
+  transform: rotate(var(--note-jitter, 0deg));
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    background-color var(--duration-normal) var(--ease-out);
+}
+
+.sticky-note:not(.sticky-note-dragging):hover {
+  box-shadow: var(--shadow-md);
+  transform: translate(-1px, -1px) rotate(0deg) scale(1.015);
+}
+
+.note-shell:focus-visible .sticky-note,
+.sticky-note-selected {
+  box-shadow:
+    0 0 0 2px var(--ring),
+    0 0 0 3px var(--foreground),
+    var(--shadow-sticky);
+}
+
+.note-action {
+  width: 32px;
+  height: 32px;
+}
+
+.note-pushpin::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  width: 5px;
+  height: 6px;
+  border-left: 1.5px solid var(--foreground);
+  transform: translateX(-50%) rotate(8deg);
+}
+
+.canvas-interacting .canvas-container {
+  pointer-events: none !important;
+}
+
+.canvas-interacting .sticky-note {
+  transition: none !important;
+}
+
+.dnd-dragging {
+  user-select: none;
+}
+
+.dnd-dragging .sticky-note:not(.sticky-note-dragging) {
+  pointer-events: none;
+  transition: none !important;
+}
+
+.sticky-note-dragging {
+  opacity: 0.28;
+  box-shadow: none !important;
+  pointer-events: none;
+  transition: none;
+}
+
+.canvas-container {
+  position: absolute;
+  inset: 0;
+  contain: layout style;
+  will-change: transform;
+}
+
+@keyframes note-pop-in {
+  0% { opacity: 0; transform: scale(0.72) rotate(-2deg); }
+  75% { opacity: 1; transform: scale(1.025) rotate(0.4deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+.note-pop-in {
+  animation: note-pop-in var(--duration-normal) var(--ease-out) both;
+}
+
+@keyframes drag-overlay-scale-up {
+  from { transform: scale(1) rotate(0deg); }
+  to { transform: scale(1.04) rotate(-1.5deg); }
+}
+
+.drag-overlay-lift {
+  animation: drag-overlay-scale-up 100ms var(--ease-out) forwards;
+  cursor: grabbing;
+}
+
+@keyframes bulk-toolbar-enter {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.bulk-toolbar-enter {
+  animation: bulk-toolbar-enter var(--duration-fast) var(--ease-out);
+}
+
+@keyframes note-delete {
+  from { opacity: 1; transform: scale(1) rotate(var(--note-jitter, 0deg)); }
+  to { opacity: 0; transform: translate(8px, 18px) scale(0.92) rotate(-6deg); }
+}
+
+.note-tearing {
+  animation: note-delete var(--duration-slow) var(--ease-in) forwards;
+  pointer-events: none;
+}
+
+@keyframes tiger-wave {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  35% { transform: rotate(-2deg) translateY(-2px); }
+  65% { transform: rotate(1deg) translateY(0); }
+}
+
+@media (pointer: coarse) {
+  .note-action,
+  .note-color-option,
+  .canvas-control-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drag-overlay-lift,
+  .note-pop-in,
+  .bulk-toolbar-enter {
+    animation: none !important;
+  }
+
+  .sticky-note,
+  .sticky-note-dragging {
+    transform: none !important;
+    transition: opacity var(--duration-instant) linear, box-shadow var(--duration-instant) linear !important;
+  }
+
+  .note-tearing {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+}
