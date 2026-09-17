@@ -23,7 +23,7 @@
         ].forEach(function(a){var l=document.createElement('link');Object.keys(a).forEach(function(k){l.setAttribute(k,a[k])});head.appendChild(l)});
       })();
     </script>
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
     <title>Nook — Room to think.</title>
     <meta name="description" content="An infinite canvas for people who think in clusters. Drop or paste anything — pictures, links, files, thoughts — and keep working on the board." />
     <!-- Open Graph / Twitter — cards live in /public (relative URLs resolve to the serving host). -->
@@ -46,7 +46,7 @@
     </script>
     <!-- Blocking: apply saved theme class before first paint to prevent FOUC. -->
     <script>
-      (function(){var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';try{localStorage.setItem('theme',t)}catch(_){}}document.documentElement.classList.add(t)})()
+      (function(){var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark')t='light';document.documentElement.classList.add(t);document.documentElement.style.colorScheme=t})()
     </script>
     <script type="module" src="./frontend.tsx" async></script>
   </head>

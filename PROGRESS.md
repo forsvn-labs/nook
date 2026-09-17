@@ -26,6 +26,8 @@ Pull `forsvn-labs/nook` on the machine that has Vercel, Convex, and Cloudflare.
   (note, link, image, video, audio, document, data). Guest media stays in IndexedDB; signed-in
   media uses Convex `_storage` with owner-only URLs. Guest YouTube/Vimeo cards wait for an
   explicit play. Notifications go through sonner.
+- First-run UI is cream paper in light (not OS dark): Fraunces empty state, index-card Nook
+  chip, and one Soft Yellow `+ note` / paste control. Dark remains a toggle.
 - Production build requires a real `BUN_PUBLIC_CONVEX_URL`. Auth also needs Convex dashboard
   secrets: `BETTER_AUTH_SECRET`, `RESEND_API_KEY`, `ALLOWED_ORIGINS`, `FRONTEND_URL`. Do not
   deploy a fake Convex URL.

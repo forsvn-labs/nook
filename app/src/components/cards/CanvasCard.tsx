@@ -107,7 +107,7 @@ function TypedCard({
     >
       <div
         className={cn(
-          "flex h-full flex-col overflow-hidden rounded-[var(--radius)] border-[1.5px] border-border bg-card shadow-[var(--shadow-sticky)]",
+          "flex h-full flex-col overflow-hidden rounded-[var(--radius)] border-2 border-border bg-card shadow-[var(--shadow-sticky)]",
           isDragging && "shadow-lg",
           isSelected && "ring-2 ring-ring ring-offset-1 ring-offset-background",
         )}
@@ -124,7 +124,7 @@ function TypedCard({
       </div>
       <button
         type="button"
-        className="note-action absolute right-2 top-2 z-20 flex items-center justify-center rounded-md border-[1.5px] border-border bg-card text-muted-foreground hover:text-destructive"
+        className="notebook-tool absolute right-2 top-2 z-20 text-foreground hover:text-destructive"
         onPointerDown={(event) => event.stopPropagation()}
         onClick={(event) => {
           event.stopPropagation();
@@ -141,7 +141,7 @@ function TypedCard({
 
 function KindStamp({ children }: { children: string }) {
   return (
-    <span className="inline-flex items-center rounded-full border-[1.5px] border-border bg-card/95 px-2 py-0.5 font-[var(--font-body)] text-[10px] font-medium uppercase tracking-wide text-foreground">
+    <span className="inline-flex items-center rounded-md border-2 border-border bg-card px-2 py-0.5 font-[var(--font-body)] text-[10px] font-medium uppercase tracking-wide text-foreground">
       {children}
     </span>
   );

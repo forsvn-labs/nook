@@ -28,8 +28,8 @@ export function ThemeToggle({ className, variant = 'outline', size = 'sm' }: The
       size={size}
       className={cn(
         className,
-        "relative overflow-hidden rounded-full border border-border bg-background text-foreground shadow-xs",
-        "hover:bg-muted hover:border-border transition-[background-color,border-color,box-shadow]"
+        "border-2 border-border bg-card text-foreground shadow-[var(--shadow-xs)]",
+        "hover:bg-muted hover:border-border",
       )}
       title={`Switch to ${nextLabel} theme`}
       aria-label={`Switch to ${nextLabel} theme`}

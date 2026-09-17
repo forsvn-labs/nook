@@ -13,13 +13,15 @@ import { cn } from "@/lib/utils";
 export function CardExportActions({
   note,
   className,
+  labeled = true,
 }: {
   note: NoteData;
   className?: string;
+  labeled?: boolean;
 }) {
   return (
     <CardMedia noteId={note._id} storageId={note.storageId}>
-      {(src) => <ExportButtons note={note} src={src} className={className} />}
+      {(src) => <ExportButtons note={note} src={src} className={className} labeled={labeled} />}
     </CardMedia>
   );
 }
@@ -28,10 +30,12 @@ function ExportButtons({
   note,
   src,
   className,
+  labeled,
 }: {
   note: NoteData;
   src: string | null;
   className?: string;
+  labeled: boolean;
 }) {
   const [copied, setCopied] = useState(false);
 
@@ -62,25 +66,27 @@ function ExportButtons({
 
   return (
     <div
-      className={cn("flex items-center gap-0.5", className)}
+      className={cn("flex items-center gap-1", className)}
       onPointerDown={(event) => event.stopPropagation()}
       onClick={(event) => event.stopPropagation()}
     >
       <button
         type="button"
-        className="note-action inline-flex items-center justify-center rounded-md border-[1.5px] border-border bg-card text-muted-foreground hover:text-foreground"
+        className="notebook-tool"
         onClick={() => void runCopy()}
         aria-label="Copy card"
       >
         {copied ? <IconCheck className="h-3.5 w-3.5" /> : <IconCopy className="h-3.5 w-3.5" />}
+        {labeled && <span>{copied ? "copied" : "copy"}</span>}
       </button>
       <button
         type="button"
-        className="note-action inline-flex items-center justify-center rounded-md border-[1.5px] border-border bg-card text-muted-foreground hover:text-foreground"
+        className="notebook-tool"
         onClick={() => void runSave()}
         aria-label="Save card as a file"
       >
         <IconDownload className="h-3.5 w-3.5" />
+        {labeled && <span>save</span>}
       </button>
     </div>
   );

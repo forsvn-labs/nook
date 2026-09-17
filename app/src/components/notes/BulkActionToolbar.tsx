@@ -85,7 +85,7 @@ function BulkActionToolbarContent({ notes, selectedCount }: BulkActionToolbarPro
   return (
     <div className="absolute bottom-20 inset-x-0 z-40 flex justify-center pointer-events-none px-3 sm:bottom-6 sm:px-0">
       <div className={cn(
-        "flex items-center gap-1.5 sm:gap-3 px-3 sm:px-6 py-2.5 sm:py-3 rounded-2xl sm:rounded-full shadow-lg border-2 border-border pointer-events-auto bulk-toolbar-enter",
+        "flex items-center gap-1.5 sm:gap-3 px-3 sm:px-6 py-2.5 sm:py-3 rounded-[var(--radius)] shadow-[var(--shadow-sticky)] border-2 border-border pointer-events-auto bulk-toolbar-enter",
         "bg-card"
       )}>
         <span className="text-xs sm:text-sm font-medium text-foreground pr-2 border-r border-border whitespace-nowrap">
@@ -118,7 +118,7 @@ function BulkActionToolbarContent({ notes, selectedCount }: BulkActionToolbarPro
         <div className="w-[1.5px] h-5 bg-border" />
 
         <Button
-          variant="ghost"
+          variant="outline"
           size="sm"
           onClick={handleCopy}
           className="gap-1 px-2 sm:px-3 text-xs sm:text-sm"
@@ -128,7 +128,7 @@ function BulkActionToolbarContent({ notes, selectedCount }: BulkActionToolbarPro
         </Button>
 
         <Button
-          variant="ghost"
+          variant="outline"
           size="sm"
           onClick={handleSave}
           className="gap-1 px-2 sm:px-3 text-xs sm:text-sm"

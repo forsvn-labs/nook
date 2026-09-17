@@ -21,9 +21,40 @@ test("App serves the board at / and about at /home", () => {
 });
 
 test("guest empty canvas is one pasteboard action", () => {
-  expect(src("../components/canvas/BoardWorkspace.tsx")).toContain(
-    "Drop, paste, or click for a note.",
-  );
+  const workspace = src("../components/canvas/BoardWorkspace.tsx");
+  expect(workspace).toContain("Drop, paste, or click for a note.");
+  expect(workspace).toContain("+ note");
+  expect(workspace).toContain("onPaste");
+});
+
+test("first visit is cream light, not OS dark", () => {
+  const theme = src("../lib/theme.tsx");
+  const html = src("../index.html");
+  expect(theme).not.toContain("prefers-color-scheme");
+  expect(html).not.toContain("prefers-color-scheme");
+  expect(theme).toContain("return 'light'");
+  expect(src("../styles/fonts.css")).toContain("fraunces-latin-soft-normal.woff2");
+});
+
+test("copy and save are notebook tools, not grey icon buttons", () => {
+  expect(src("../components/cards/CardExportActions.tsx")).toContain("notebook-tool");
+  expect(src("../components/cards/CardExportActions.tsx")).toContain("copy");
+  expect(src("../components/cards/CardExportActions.tsx")).toContain("save");
+});
+
+test("about page is a cream paper reprint", () => {
+  const landing = src("../components/pages/LandingPage.tsx");
+  expect(landing).toContain("canvas-grid");
+  expect(landing).toContain("room to think.");
+  expect(landing).toContain("open the board");
+  expect(landing).toContain("'SOFT' 100");
+});
+
+test("guest Nook mark is an index card", () => {
+  const guest = src("../components/board/GuestBoard.tsx");
+  expect(guest).toContain("shadow-[var(--shadow-sticky)]");
+  expect(guest).toContain("border-2 border-border bg-card");
+  expect(guest.includes("rounded-full")).toBe(false);
 });
 
 test("copy and save sit on notes, typed cards, and the selection toolbar", () => {

@@ -217,13 +217,13 @@ export const StickyNote = React.memo(function StickyNote({
             {timeAgo}
           </span>
 
-          <CardExportActions note={note} />
+          <CardExportActions note={note} labeled={false} />
 
           <div className="relative">
             <button
               ref={colorBtnRef}
               type="button"
-              className="note-action rounded-md text-muted-foreground transition-[background-color,color,opacity] hover:bg-muted hover:text-foreground sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
+              className="notebook-tool sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
               onPointerDown={stopPropagation}
               onClick={(e) => {
                 e.stopPropagation();
@@ -255,7 +255,7 @@ export const StickyNote = React.memo(function StickyNote({
 
           <button
             type="button"
-            className="note-action rounded-md text-muted-foreground transition-[background-color,color,opacity] hover:bg-[var(--rust-50)] hover:text-destructive sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 dark:hover:bg-muted"
+            className="notebook-tool hover:text-destructive sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
             onPointerDown={stopPropagation}
             onClick={(e) => {
               e.stopPropagation();

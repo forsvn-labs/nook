@@ -34,6 +34,7 @@ interface CanvasControlsProps {
   onPaste: () => void;
   isCreating?: boolean;
   pasteBusy?: boolean;
+  showCaptureActions?: boolean;
 }
 
 export function CanvasControls({
@@ -42,6 +43,7 @@ export function CanvasControls({
   onPaste,
   isCreating = false,
   pasteBusy = false,
+  showCaptureActions = true,
 }: CanvasControlsProps) {
   const setCanvas = useCanvasStore((state) => state.setCanvas);
   const { theme, toggleTheme } = useTheme();
@@ -73,7 +75,7 @@ export function CanvasControls({
   return (
     <>
       <div
-        className="absolute bottom-4 left-3 z-30 flex items-center rounded-[var(--radius-lg)] border-2 border-border bg-card p-1 shadow-lg sm:bottom-6 sm:left-6"
+        className="absolute bottom-4 left-3 z-30 flex items-center rounded-[var(--radius)] border-2 border-border bg-card p-1 shadow-[var(--shadow-sticky)] sm:bottom-6 sm:left-6"
         aria-label="Canvas view controls"
       >
         <Tooltip>
@@ -144,35 +146,32 @@ export function CanvasControls({
         </Tooltip>
       </div>
 
-      <div className="absolute bottom-20 right-3 z-30 flex items-center gap-2 sm:bottom-6 sm:right-6">
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              type="button"
-              variant="outline"
-              className="h-12 rounded-[var(--radius-lg)] px-4 shadow-lg"
-              onClick={onPaste}
-              disabled={pasteBusy}
-              aria-label="Paste"
-            >
-              <IconClipboard aria-hidden />
-              <span className="hidden sm:inline">paste</span>
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>Paste (⌘V)</TooltipContent>
-        </Tooltip>
+      {showCaptureActions && (
+      <div className="absolute bottom-20 right-3 z-30 inline-flex overflow-hidden rounded-[var(--radius)] border-2 border-border bg-card shadow-[var(--shadow-sticky)] sm:bottom-6 sm:right-6">
+        <Button
+          type="button"
+          variant="outline"
+          className="h-12 rounded-none border-0 border-r-2 border-border shadow-none"
+          onClick={onPaste}
+          disabled={pasteBusy}
+          aria-label="Paste"
+        >
+          <IconClipboard aria-hidden />
+          <span className="hidden sm:inline">paste</span>
+        </Button>
         <Button
           type="button"
           onClick={onAddNote}
           disabled={isCreating}
-          className="h-12 rounded-[var(--radius-lg)] px-4 shadow-lg"
+          className="h-12 rounded-none border-0 shadow-none"
           title="Add note (N)"
           aria-label={isCreating ? 'Adding note' : 'Add note'}
         >
           <IconPlus aria-hidden />
-          <span className="hidden sm:inline">note</span>
+          <span className="hidden sm:inline">+ note</span>
         </Button>
       </div>
+      )}
     </>
   );
 }

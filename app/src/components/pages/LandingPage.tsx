@@ -18,63 +18,62 @@ export function LandingPage() {
   const goAuth = () => navigate("/login");
 
   return (
-    <div className="min-h-dvh bg-background text-foreground">
-      <div className="w-full border-b-2 border-border">
-        <div className="mx-auto flex max-w-3xl items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-3">
-            <LogoMark className="h-9 w-9" />
-            <span className="font-[var(--font-display)] text-lg font-medium">Nook</span>
+    <div className="min-h-dvh canvas-grid text-foreground">
+      <div className="mx-auto flex min-h-dvh max-w-[40rem] items-center px-4 py-10 sm:px-6">
+        <article className="w-full rounded-[1.5rem] border-2 border-border bg-background p-8 shadow-[var(--shadow-xl)] sm:p-12">
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <LogoMark className="h-10 w-10" />
+              <span
+                className="font-[var(--font-display)] text-xl font-medium"
+                style={{ fontVariationSettings: "'SOFT' 80, 'opsz' 24" }}
+              >
+                Nook
+              </span>
+            </div>
+            <ThemeToggle variant="outline" size="icon" className="h-10 w-10" />
           </div>
-          <div className="flex items-center gap-3">
-            <ThemeToggle variant="ghost" size="icon" className="h-9 w-9" />
-            <Button size="sm" onClick={goBoard}>
-              open board
-            </Button>
-          </div>
-        </div>
-      </div>
 
-      <section className="mx-auto max-w-3xl px-6 pb-20 pt-16">
-        <h1
-          className="font-[var(--font-display)] font-medium leading-[1.05] tracking-tight text-foreground"
-          style={{
-            fontSize: "clamp(2.5rem, 5vw + 1rem, 4rem)",
-            fontVariationSettings: "'opsz' 144, 'SOFT' 80",
-          }}
-        >
-          room to think.
-        </h1>
-        <p className="mt-6 max-w-prose font-[var(--font-body)] text-lg text-muted-foreground">
-          A free pasteboard. Drop or paste a picture, a link, a file, or a sentence — it stays as a card you can copy or save.
-        </p>
-        <div className="mt-10 flex flex-wrap items-center gap-4">
-          <Button size="lg" onClick={goBoard}>
-            open the board
-          </Button>
-          {!isAuthenticated && isConvexConfigured && (
-            <Button size="lg" variant="outline" onClick={goAuth}>
-              sign in to sync
-            </Button>
-          )}
-        </div>
-        <p className="mt-8 text-sm text-muted-foreground">
-          Three boards, fifty cards each. No account required to try it.
-        </p>
-      </section>
-
-      <footer className="border-t-2 border-border">
-        <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-4 px-6 py-6 text-xs text-muted-foreground">
-          <p>&copy; {CURRENT_YEAR} Nook · by FORSVN</p>
-          <button
-            type="button"
-            onClick={() => navigate("/terms")}
-            className="underline-offset-2 transition-colors hover:text-foreground hover:underline"
+          <h1
+            className="mt-10 font-[var(--font-display)] font-medium tracking-tight text-foreground"
+            style={{
+              fontSize: "clamp(2.5rem, 5vw + 1rem, 4.25rem)",
+              lineHeight: 1.05,
+              letterSpacing: "-0.02em",
+              fontVariationSettings: "'opsz' 144, 'SOFT' 100",
+            }}
           >
-            terms
-          </button>
-        </div>
-      </footer>
+            room to think.
+          </h1>
+          <p className="mt-6 max-w-prose font-[var(--font-body)] text-lg leading-relaxed text-muted-foreground">
+            A free pasteboard. Drop or paste a picture, a link, a file, or a sentence — it stays as a card you can copy or save.
+          </p>
+          <div className="mt-10 flex flex-wrap items-center gap-3">
+            <Button size="lg" onClick={goBoard}>
+              open the board
+            </Button>
+            {!isAuthenticated && isConvexConfigured && (
+              <Button size="lg" variant="outline" onClick={goAuth}>
+                sign in to sync
+              </Button>
+            )}
+          </div>
+          <p className="mt-8 text-sm text-muted-foreground">
+            Three boards, fifty cards each. No account required to try it.
+          </p>
+
+          <footer className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t-2 border-border pt-6 text-xs text-muted-foreground">
+            <p>&copy; {CURRENT_YEAR} Nook · by FORSVN</p>
+            <button
+              type="button"
+              onClick={() => navigate("/terms")}
+              className="underline-offset-2 transition-colors hover:text-foreground hover:underline"
+            >
+              terms
+            </button>
+          </footer>
+        </article>
+      </div>
     </div>
   );
 }
-
