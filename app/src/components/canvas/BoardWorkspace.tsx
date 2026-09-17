@@ -33,9 +33,6 @@ import { isTypingTarget } from '@/lib/ingest';
 import type { DragCallbacks } from '@/hooks/use-drag-engine';
 import type { NoteColor } from '@/lib/constants';
 import { NoteLimitNudge } from '../marketing/NoteLimitNudge';
-import { ChibiTigerMark } from '../shared/ChibiTigerMark';
-import { Button } from '@/components/ui/button';
-import { Kbd } from '@/components/ui/kbd';
 import {
   ContextMenu,
   ContextMenuContent,
@@ -46,6 +43,7 @@ import {
 import { GUEST_BOARD_ID } from '@/lib/guest-store';
 import type { BoardChoice } from './CanvasCommandPalette';
 import { isConvexConfigured } from '@/lib/convex';
+import { copyCardsToClipboard, payloadsForCards } from '@/lib/card-export';
 
 const EMPTY_SET = new Set<string>();
 
@@ -324,6 +322,24 @@ export default function BoardWorkspace({ emptyState = 'board', boards, onSwitchB
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  useEffect(() => {
+    const onCopy = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'c') return;
+      if (event.shiftKey || event.altKey) return;
+      if (isTypingTarget(event.target)) return;
+      const selected = useUIStore.getState().selectedNoteIds;
+      if (selected.size === 0) return;
+      event.preventDefault();
+      const cards = notesRef.current.filter((note) => selected.has(note._id));
+      void payloadsForCards(cards).then((payloads) => copyCardsToClipboard(payloads)).then((ok) => {
+        if (ok) addToast({ title: cards.length > 1 ? 'copied cards' : 'copied', variant: 'success' });
+        else addToast({ title: "couldn't copy just now", variant: 'warning' });
+      });
+    };
+    window.addEventListener('keydown', onCopy);
+    return () => window.removeEventListener('keydown', onCopy);
   }, []);
 
   const {
@@ -670,10 +686,7 @@ export default function BoardWorkspace({ emptyState = 'board', boards, onSwitchB
               {!isLoading && notes.length === 0 && (
                 <CanvasEmptyState
                   guest={emptyState === 'guest'}
-                  isCreating={isCreating}
                   onAddNote={handleAddNoteButton}
-                  onPaste={() => void ingest.pasteFromClipboard()}
-                  onChooseFiles={ingest.chooseFiles}
                 />
               )}
               <DropOverlay active={ingest.dragging} hoverKind={ingest.hoverKind} />
@@ -685,6 +698,7 @@ export default function BoardWorkspace({ emptyState = 'board', boards, onSwitchB
               paste
             </ContextMenuItem>
             <ContextMenuItem onSelect={ingest.chooseFiles}>
+              <IconFile className="h-4 w-4" />
               choose files
             </ContextMenuItem>
             <ContextMenuSeparator />
@@ -763,57 +777,33 @@ export default function BoardWorkspace({ emptyState = 'board', boards, onSwitchB
 
 function CanvasEmptyState({
   guest,
-  isCreating,
   onAddNote,
-  onPaste,
-  onChooseFiles,
 }: {
   guest: boolean;
-  isCreating: boolean;
   onAddNote: () => void;
-  onPaste: () => void;
-  onChooseFiles: () => void;
 }) {
   return (
     <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
-      <div
-        className="pointer-events-auto w-full max-w-sm rounded-[var(--radius-xl)] border-2 border-border bg-card p-6 text-center shadow-md sm:p-8"
+      <button
+        type="button"
+        className="pointer-events-auto max-w-md rounded-md px-4 py-3 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        onClick={onAddNote}
         onDoubleClick={(event) => event.stopPropagation()}
       >
-        <div className="mx-auto">
-          <ChibiTigerMark size={80} variant="peeking" />
-        </div>
-        <h2
-          className="mt-4 font-[var(--font-display)] text-2xl font-medium"
+        <p
+          className="font-[var(--font-display)] text-2xl font-medium leading-snug sm:text-3xl"
           style={{ fontVariationSettings: "'SOFT' 80, 'opsz' 72" }}
         >
-          Drop anything. Or press ⌘V.
-        </h2>
-        <p className="mt-2 text-sm leading-6 text-muted-foreground">
-          {guest
-            ? isConvexConfigured
-              ? 'Pictures, links, files, and thoughts land as cards. This board stays in the browser until you sign in.'
-              : 'Pictures, links, files, and thoughts land as cards. This board stays in the browser.'
-            : 'Pictures, links, files, and thoughts land as cards on this board.'}
+          Drop, paste, or click for a note.
         </p>
-        <div className="mt-5 flex flex-wrap justify-center gap-2">
-          <Button onClick={onPaste} variant="default">
-            <IconClipboard className="h-4 w-4" aria-hidden />
-            paste
-          </Button>
-          <Button onClick={onChooseFiles} variant="outline">
-            <IconFile className="h-4 w-4" aria-hidden />
-            files
-          </Button>
-          <Button onClick={onAddNote} disabled={isCreating} variant="outline">
-            <IconPlus className="h-4 w-4" aria-hidden />
-            {isCreating ? 'adding…' : 'empty note'}
-          </Button>
-        </div>
-        <p className="mt-4 hidden text-xs text-muted-foreground sm:block">
-          <Kbd>⌘V</Kbd> paste · <Kbd>⌘K</Kbd> command palette · <Kbd>N</Kbd> note
-        </p>
-      </div>
+        {guest && (
+          <p className="mt-3 text-sm text-muted-foreground">
+            {isConvexConfigured
+              ? 'This board stays in the browser until you sign in.'
+              : 'This board stays in the browser.'}
+          </p>
+        )}
+      </button>
     </div>
   );
 }

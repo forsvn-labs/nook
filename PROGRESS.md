@@ -1,20 +1,22 @@
 # Nook progress
 
-Updated: 2026-09-10
+Updated: 2026-09-17
 Owner: Hung
-State: drop-anything canvas is on origin; live hostname currently serves a placeholder
+State: drop-anything pasteboard is on a branch; live hostname currently serves a placeholder
 
 ## Resume here
 
 Read `VISION.md`, this file, `ROADMAP.md`, `app/AGENTS.md`, and the brand files under `brand/`.
-Ingest lives in `app/src/lib/ingest/`; typed cards in `app/src/components/cards/`; canvas drop
-and paste in `app/src/hooks/use-canvas-ingest.ts`.
+Ingest lives in `app/src/lib/ingest/`; copy/save in `app/src/lib/card-export.ts`; typed cards in
+`app/src/components/cards/`; canvas drop and paste in `app/src/hooks/use-canvas-ingest.ts`.
 Pull `forsvn-labs/nook` on the machine that has Vercel, Convex, and Cloudflare.
 
 ## Current state
 
-- Private source is `app/`; origin is `forsvn-labs/nook` (drop-anything at `02f5701` plus this
-  handoff).
+- Private source is `app/`; origin is `forsvn-labs/nook`. Guests land on a board they can drop
+  into. `/home` is a quiet about page, not the first run.
+- Every card kind can copy (text, URL, markdown, image/file when the Clipboard API allows) and
+  save as a real file. The same actions sit on a small selection toolbar.
 - `https://nook.forsvn.com` still returns plain `Hello world` (Cloudflare). Apex `forsvn.com`
   is the Vercel landing project. There is no Nook Vercel project yet. `nook.forsvn.com` is not
   a Vercel domain.

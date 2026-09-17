@@ -4,12 +4,13 @@ import type { NoteData, NoteUpdates } from '@/lib/note-context';
 import { sanitizeHtml } from '@/lib/ingest';
 import { addToast } from '@/lib/toast-store';
 import { useUIStore } from '@/lib/store';
-import { IconTrash, IconCheck, IconPalette } from '@tabler/icons-react';
+import { IconTrash, IconCheck, IconPalette, IconCopy } from '@tabler/icons-react';
 import { DEFAULT_NOTE_TITLE, NOTE_COLORS, parseNoteColor } from '@/lib/constants';
 import type { NoteColor } from '@/lib/constants';
 import { stripHtml, noteFieldsEqual, relativeTime } from '@/lib/utils';
 import { NoteColorPicker } from './NoteColorPicker';
 import { noteJitterDegrees } from '@/lib/canvas-viewport';
+import { CardExportActions } from '@/components/cards/CardExportActions';
 
 interface StickyNoteProps {
   note: NoteData;
@@ -203,6 +204,7 @@ export const StickyNote = React.memo(function StickyNote({
                     );
                   }}
                 >
+                  <IconCopy className="mr-1 inline h-3 w-3" />
                   copy CSV
                 </button>
               )}
@@ -214,6 +216,8 @@ export const StickyNote = React.memo(function StickyNote({
           <span className="mr-auto select-none text-xs text-muted-foreground">
             {timeAgo}
           </span>
+
+          <CardExportActions note={note} />
 
           <div className="relative">
             <button

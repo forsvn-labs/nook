@@ -11,6 +11,8 @@ Nook web is the product — a spatial pasteboard where users drop or paste anyth
 
 **Product role:**
 - **Web is free.** No Plus / Pro / subscription tiers. All paid tiers retired in commit `56cc726 refactor: retire paid tiers`. If old code references them (`cleanupMigration.ts` field names), it's residue scheduled for deletion after the prod migration runs.
+- **First run is the board.** `/` is a drop-ready canvas for guests. `/home` is an about page, not the landing.
+- **Copy and save live on every card.** `src/lib/card-export.ts` plans clipboard and download payloads per kind.
 - **Usage limits are real** (3 boards, 50 cards/board) and should be framed plainly as current web limits. Never "upgrade to Pro" or route users to desktop.
 - **Payments are removed.** Web does not take payments; there is no webhook handler, billing folder, or checkout flow.
 
@@ -55,6 +57,7 @@ src/
     guest-migration.ts         → Guest import payload + IndexedDB blob upload on sign-in
     guest-blobs.ts             → IndexedDB blobs for guest media (never sent until sign-in)
     ingest/                    → Clipboard contract: MIME maps, guessText, drafts, size caps
+    card-export.ts             → Copy/download plans for every card kind
     card-fields.ts             → Shared card payload fields for Convex + guest store
     media-remote.tsx           → Signed-in Convex upload/unfurl/fetch (do not mount on guest)
     toast-store.ts             → Toast notification state

@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import {
-  IconCopy,
-  IconDownload,
   IconExternalLink,
   IconFile,
   IconTrash,
@@ -20,8 +18,8 @@ import { noteJitterDegrees } from "@/lib/canvas-viewport";
 import { cn } from "@/lib/utils";
 import type { NoteColor } from "@/lib/constants";
 import { CardMedia } from "./CardMedia";
+import { CardExportActions } from "./CardExportActions";
 import { ResizeHandle } from "./ResizeHandle";
-import { addToast } from "@/lib/toast-store";
 
 const SPRING = { type: "spring" as const, stiffness: 420, damping: 28, mass: 1 };
 
@@ -121,9 +119,12 @@ function TypedCard({
         {kind === "document" && <DocumentBody note={note} />}
         {kind === "data" && <DataBody note={note} />}
       </div>
+      <div className="absolute left-2 top-2 z-20">
+        <CardExportActions note={note} />
+      </div>
       <button
         type="button"
-        className="note-action absolute right-2 top-2 z-20 flex items-center justify-center rounded-md border-[1.5px] border-border bg-card text-muted-foreground opacity-0 hover:text-destructive group-hover:opacity-100 group-focus-within:opacity-100"
+        className="note-action absolute right-2 top-2 z-20 flex items-center justify-center rounded-md border-[1.5px] border-border bg-card text-muted-foreground hover:text-destructive"
         onPointerDown={(event) => event.stopPropagation()}
         onClick={(event) => {
           event.stopPropagation();
@@ -166,7 +167,7 @@ function ImageBody({ note }: { note: NoteData }) {
             ) : (
               <p className="text-sm text-muted-foreground">loading picture…</p>
             )}
-            <span className="pointer-events-none absolute left-2 top-2">
+            <span className="pointer-events-none absolute left-2 top-10">
               <KindStamp>picture</KindStamp>
             </span>
           </button>
@@ -199,7 +200,7 @@ function VideoBody({ note }: { note: NoteData }) {
             ) : (
               <p className="m-auto text-sm text-muted-foreground">loading video…</p>
             )}
-            <span className="pointer-events-none absolute left-2 top-2">
+            <span className="pointer-events-none absolute left-2 top-10">
               <KindStamp>video</KindStamp>
             </span>
           </div>
@@ -214,7 +215,7 @@ function AudioBody({ note }: { note: NoteData }) {
   return (
     <CardMedia noteId={note._id} storageId={note.storageId}>
       {(src) => (
-        <div className="flex h-full flex-col justify-center gap-3 p-4">
+        <div className="flex h-full flex-col justify-center gap-3 p-4 pt-12">
           <div className="flex items-center justify-between gap-2">
             <KindStamp>audio</KindStamp>
           </div>
@@ -311,7 +312,7 @@ function LinkBody({
       {!yt && !vm && note.unfurlImage && (
         <img src={note.unfurlImage} alt="" className="h-28 w-full object-cover" />
       )}
-      <div className="flex flex-1 flex-col gap-2 p-3">
+      <div className="flex flex-1 flex-col gap-2 p-3 pt-10">
         <KindStamp>link</KindStamp>
         <div className="flex items-start gap-2">
           {note.unfurlFavicon && (
@@ -355,7 +356,7 @@ function DocumentBody({ note }: { note: NoteData }) {
   return (
     <CardMedia noteId={note._id} storageId={note.storageId}>
       {(src) => (
-        <div className="flex h-full flex-col p-3">
+        <div className="flex h-full flex-col p-3 pt-12">
           <div className="mb-3 flex items-start justify-between gap-2">
             <div className="flex h-12 w-10 items-center justify-center rounded-md border-2 border-border bg-[var(--yellow-50)] dark:bg-[var(--ink-800)]">
               <IconFile className="h-5 w-5" />
@@ -368,14 +369,6 @@ function DocumentBody({ note }: { note: NoteData }) {
             {note.fileSize ? ` · ${formatBytes(note.fileSize)}` : ""}
           </p>
           <div className="mt-auto flex gap-1">
-            {src && (
-              <Button size="sm" variant="outline" className="h-8 px-2 text-xs" asChild>
-                <a href={src} download={note.fileName} onPointerDown={(e) => e.stopPropagation()}>
-                  <IconDownload className="h-3.5 w-3.5" />
-                  download
-                </a>
-              </Button>
-            )}
             {isPdf && src && (
               <Button
                 size="sm"
@@ -440,30 +433,10 @@ function DataBytes({
       cancelled = true;
     };
   }, [src, fallback]);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(raw);
-      addToast({ title: "copied", variant: "success" });
-    } catch {
-      addToast({ title: "couldn't copy just now", variant: "warning" });
-    }
-  };
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center justify-between gap-2 border-b-[1.5px] border-border px-3 py-2">
+      <div className="flex items-center justify-between gap-2 border-b-[1.5px] border-border px-3 py-2 pt-10">
         <Badge variant="outline">{labelForMime(note.mime ?? "text/plain")}</Badge>
-        <button
-          type="button"
-          className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-xs text-muted-foreground hover:text-foreground"
-          onPointerDown={(e) => e.stopPropagation()}
-          onClick={(e) => {
-            e.stopPropagation();
-            void copy();
-          }}
-        >
-          <IconCopy className="h-3.5 w-3.5" />
-          copy
-        </button>
       </div>
       <Tabs defaultValue="preview" className="flex min-h-0 flex-1 flex-col px-3 pb-3">
         <TabsList className="h-9 self-start">

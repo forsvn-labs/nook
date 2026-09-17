@@ -1,32 +1,14 @@
 import { useCallback, useEffect, useRef } from 'react';
 import {
   IconClipboard,
-  IconFile,
   IconFocusCentered,
-  IconHelp,
   IconMinus,
   IconMoon,
   IconPlus,
-  IconSearch,
   IconSun,
 } from '@tabler/icons-react';
 import { Button } from '@/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import {
-  Menubar,
-  MenubarContent,
-  MenubarItem,
-  MenubarMenu,
-  MenubarSeparator,
-  MenubarShortcut,
-  MenubarTrigger,
-} from '@/components/ui/menubar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { Kbd } from '@/components/ui/kbd';
 import { Separator } from '@/components/ui/separator';
 import { useCanvasStore } from '@/lib/canvas-store';
 import { clampZoom } from '@/lib/canvas-viewport';
@@ -60,8 +42,6 @@ export function CanvasControls({
   onAddNote,
   onFitToScreen,
   onPaste,
-  onChooseFiles,
-  onOpenCommand,
   isCreating = false,
   pasteBusy = false,
 }: CanvasControlsProps) {
@@ -94,39 +74,6 @@ export function CanvasControls({
 
   return (
     <>
-      <div className="absolute left-4 top-4 z-30 hidden md:block">
-        <Menubar>
-          <MenubarMenu>
-            <MenubarTrigger>add</MenubarTrigger>
-            <MenubarContent>
-              <MenubarItem onSelect={onPaste}>
-                paste
-                <MenubarShortcut>⌘V</MenubarShortcut>
-              </MenubarItem>
-              <MenubarItem onSelect={onChooseFiles}>choose files</MenubarItem>
-              <MenubarSeparator />
-              <MenubarItem onSelect={onAddNote}>
-                empty note
-                <MenubarShortcut>N</MenubarShortcut>
-              </MenubarItem>
-            </MenubarContent>
-          </MenubarMenu>
-          <MenubarMenu>
-            <MenubarTrigger>view</MenubarTrigger>
-            <MenubarContent>
-              <MenubarItem onSelect={onFitToScreen}>
-                fit cards
-                <MenubarShortcut>0</MenubarShortcut>
-              </MenubarItem>
-              <MenubarItem onSelect={onOpenCommand}>
-                command palette
-                <MenubarShortcut>⌘K</MenubarShortcut>
-              </MenubarItem>
-            </MenubarContent>
-          </MenubarMenu>
-        </Menubar>
-      </div>
-
       <div
         className="absolute bottom-4 left-3 z-30 flex items-center rounded-[var(--radius-lg)] border-2 border-border bg-card p-1 shadow-lg sm:bottom-6 sm:left-6"
         aria-label="Canvas view controls"
@@ -183,31 +130,6 @@ export function CanvasControls({
           </TooltipTrigger>
           <TooltipContent>Fit cards (0)</TooltipContent>
         </Tooltip>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              className={`${controlButton} hidden sm:inline-flex`}
-              title="Canvas shortcuts"
-              aria-label="Canvas shortcuts"
-            >
-              <IconHelp aria-hidden />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" side="top" className="w-72 p-3">
-            <p className="font-[var(--font-display)] text-base font-medium">move around your canvas</p>
-            <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-5 gap-y-2 text-sm text-muted-foreground">
-              <dt>Paste</dt><dd><Kbd>⌘V</Kbd></dd>
-              <dt>Command palette</dt><dd><Kbd>⌘K</Kbd></dd>
-              <dt>New note</dt><dd><Kbd>N</Kbd></dd>
-              <dt>Pan</dt><dd><Kbd>Space</Kbd> + drag</dd>
-              <dt>Move the view</dt><dd>arrows</dd>
-              <dt>Zoom</dt><dd><Kbd>+</Kbd> / <Kbd>−</Kbd></dd>
-              <dt>Fit cards</dt><dd><Kbd>0</Kbd></dd>
-            </dl>
-          </DropdownMenuContent>
-        </DropdownMenu>
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
@@ -230,21 +152,6 @@ export function CanvasControls({
             <Button
               type="button"
               variant="outline"
-              size="icon"
-              className="hidden h-12 w-12 rounded-[var(--radius-lg)] shadow-lg sm:inline-flex"
-              onClick={onOpenCommand}
-              aria-label="Open command palette"
-            >
-              <IconSearch aria-hidden />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>Command palette (⌘K)</TooltipContent>
-        </Tooltip>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              type="button"
-              variant="outline"
               className="h-12 rounded-[var(--radius-lg)] px-4 shadow-lg"
               onClick={onPaste}
               disabled={pasteBusy}
@@ -255,21 +162,6 @@ export function CanvasControls({
             </Button>
           </TooltipTrigger>
           <TooltipContent>Paste (⌘V)</TooltipContent>
-        </Tooltip>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              className="h-12 w-12 rounded-[var(--radius-lg)] shadow-lg"
-              onClick={onChooseFiles}
-              aria-label="Choose files"
-            >
-              <IconFile aria-hidden />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>Choose files</TooltipContent>
         </Tooltip>
         <Button
           type="button"

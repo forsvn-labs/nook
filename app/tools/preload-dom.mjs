@@ -6,4 +6,16 @@ if (typeof globalThis.DOMParser === "undefined") {
     value: window.DOMParser,
     configurable: true,
   });
+  if (typeof globalThis.HTMLElement === "undefined") {
+    Object.defineProperty(globalThis, "HTMLElement", {
+      value: window.HTMLElement,
+      configurable: true,
+    });
+  }
+  if (typeof globalThis.Node === "undefined") {
+    Object.defineProperty(globalThis, "Node", {
+      value: window.Node,
+      configurable: true,
+    });
+  }
 }

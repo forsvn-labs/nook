@@ -2,8 +2,8 @@
 
 ## Now
 
-1. Ship the drop-anything canvas in source: typed cards, Superpaste-faithful ingest, and a
-   rebuilt UI on the free 3-board / 50-card web product.
+1. Ship the drop-anything pasteboard in source: typed cards, Superpaste-faithful ingest, copy
+   and save on every card, and a canvas-first UI on the free 3-board / 50-card web product.
 2. Restore `nook.forsvn.com` from its current `Hello world` placeholder to the verified Nook app.
 3. Re-prove Convex sync, authentication, guest-card migration, and signed-in file storage on the
    live hostname.

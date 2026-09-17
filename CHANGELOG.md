@@ -1,5 +1,12 @@
 # Nook changelog
 
+## 2026-09-17
+
+- Pasteboard slice: guests land on a drop-ready board; `/home` is about, not first run.
+  Empty canvas is one next action (drop, paste, or click for a note). Every card kind
+  copies to the clipboard and saves as a real file, including from the selection toolbar.
+  Guest media still stays in IndexedDB until sign-in. Hostname was not restored.
+
 ## 2026-09-10
 
 - Origin handoff: recover `nook.forsvn.com` on the machine that has Vercel,
