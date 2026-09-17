@@ -97,8 +97,8 @@ export function DialogShell({
       className={cn(
         'fixed inset-0 z-[500] flex p-4',
         isBottomSheet
-          ? 'items-end justify-center bg-[oklch(0.14_0.008_60/0.6)]'
-          : 'items-center justify-center bg-[oklch(0.14_0.008_60/0.85)]',
+          ? 'items-end justify-center bg-[var(--scrim-soft)]'
+          : 'items-center justify-center bg-[var(--scrim)]',
         'motion-safe:animate-backdrop-enter',
       )}
       onClick={() => onCloseRef.current()}

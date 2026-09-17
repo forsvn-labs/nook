@@ -168,7 +168,7 @@ export function CanvasControls({
           aria-label={isCreating ? 'Adding note' : 'Add note'}
         >
           <IconPlus aria-hidden />
-          <span className="hidden sm:inline">+ note</span>
+          <span className="hidden sm:inline">note</span>
         </Button>
       </div>
       )}

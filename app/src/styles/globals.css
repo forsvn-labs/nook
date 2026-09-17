@@ -100,6 +100,8 @@
   /*Canvas Surface */
   --canvas-bg: oklch(0.93 0.014 82);           /* #EADFCB */
   --canvas-dot: oklch(0.55 0.012 60 / 0.24);   /* 1.5px dot grid, 32px spacing */
+  --scrim: oklch(0.32 0.01 60 / 0.38);
+  --scrim-soft: oklch(0.32 0.01 60 / 0.22);
 
   /*Sticky Note Surface */
   --surface-note: var(--card);
@@ -219,6 +221,8 @@
   /* Canvas in dark */
   --canvas-bg: oklch(0.17 0.009 60);           /* #1F1C1A */
   --canvas-dot: oklch(0.93 0.015 82 / 0.18);
+  --scrim: oklch(0.14 0.008 60 / 0.72);
+  --scrim-soft: oklch(0.14 0.008 60 / 0.5);
 
   /* Sticky surface follows card in dark */
   --surface-note: var(--card);

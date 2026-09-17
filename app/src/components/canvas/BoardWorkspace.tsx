@@ -811,7 +811,6 @@ function CanvasEmptyState({
             onDoubleClick={(event) => event.stopPropagation()}
             aria-label={isCreating ? 'Adding note' : 'Add note'}
           >
-            <IconPlus aria-hidden />
             + note
           </Button>
           <button

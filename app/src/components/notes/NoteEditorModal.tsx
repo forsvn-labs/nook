@@ -338,7 +338,7 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
 
   return createPortal(
     <div
-      className="scrim note-edit-popup fixed inset-0 z-50 flex items-center justify-center bg-[oklch(0.14_0.008_60/0.85)] sm:p-6"
+      className="scrim note-edit-popup fixed inset-0 z-50 flex items-center justify-center bg-[var(--scrim)] sm:p-6"
       onClick={() => void requestClose()}
     >
       <div

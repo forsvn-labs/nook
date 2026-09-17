@@ -12,7 +12,7 @@ export function DialogOverlay({ className, ...props }: React.ComponentProps<type
   return (
     <DialogPrimitive.Overlay
       className={cn(
-        "fixed inset-0 z-[400] bg-[oklch(0.14_0.008_60/0.85)] motion-safe:animate-backdrop-enter",
+        "fixed inset-0 z-[400] bg-[var(--scrim)] motion-safe:animate-backdrop-enter",
         className,
       )}
       {...props}
