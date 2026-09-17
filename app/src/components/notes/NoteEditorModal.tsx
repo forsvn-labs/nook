@@ -4,7 +4,7 @@ import type { NoteData, NoteUpdates } from '@/lib/note-context';
 import { useNoteContext } from '@/lib/note-context';
 import {
   IconCheck, IconX, IconCopy, IconArrowsMaximize, IconArrowsMinimize,
-  IconMarkdown, IconTrash,
+  IconMarkdown, IconTrash, IconDownload,
 } from '@tabler/icons-react';
 import { cn, stripHtml, htmlToMarkdown } from '@/lib/utils';
 import {
@@ -21,6 +21,8 @@ import { useDebounceTimer } from '@/hooks/use-debounce-timer';
 import { useCopyFeedback } from '@/hooks/use-copy-feedback';
 import { sanitizeHtml } from '@/lib/ingest/html';
 import { handleMutationError } from '@/lib/mutation-error';
+import { saveCardToFile } from '@/lib/card-export';
+import { addToast } from '@/lib/toast-store';
 import type { Editor } from '@tiptap/react';
 import type { NoteColor } from '@/lib/constants';
 import { parseNoteColor } from '@/lib/constants';
@@ -302,6 +304,18 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
     copyMarkdown(md);
   }, [copyMarkdown]);
 
+  const handleSaveFile = useCallback(() => {
+    const html = editorInstanceRef.current?.getHTML() ?? modalDescriptionRef.current;
+    const ok = saveCardToFile({
+      ...note,
+      title: modalTitle,
+      description: html,
+      kind: 'note',
+    }, null);
+    if (ok) addToast({ title: 'saved', variant: 'success' });
+    else addToast({ title: "couldn't save just now", variant: 'warning' });
+  }, [modalTitle, note]);
+
   const handleColorChange = useCallback((color: NoteColor) => {
     setLocalColor(color);
     void updateNote(note._id, { color }).catch((error) => handleMutationError(error instanceof Error ? error : { message: "Couldn't recolor that note." }));
@@ -324,7 +338,7 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
 
   return createPortal(
     <div
-      className="scrim note-edit-popup fixed inset-0 z-50 flex items-center justify-center bg-[oklch(0.14_0.008_60/0.85)] sm:p-6"
+      className="scrim note-edit-popup fixed inset-0 z-50 flex items-center justify-center bg-[var(--scrim)] sm:p-6"
       onClick={() => void requestClose()}
     >
       <div
@@ -449,6 +463,18 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
               label="Markdown"
               title="Copy as Markdown"
             />
+            <Button
+              type="button"
+              variant="ghost"
+              size="default"
+              className={cn('h-11 px-3 text-sm', FLAT_BUTTON_CHROME, MUTED_BUTTON_CHROME)}
+              onClick={handleSaveFile}
+              title="Save as a markdown file"
+              aria-label="Save as a markdown file"
+            >
+              <IconDownload className="h-4 w-4" aria-hidden />
+              <span className="hidden sm:inline">Save</span>
+            </Button>
             <span className="hidden items-center text-[11px] text-muted-foreground lg:inline">
               <kbd>{saveShortcut}</kbd>
             </span>

@@ -25,6 +25,7 @@ import {
 import { handleMutationError } from '@/lib/mutation-error';
 import { addToast } from '@/lib/toast-store';
 import { IconClipboard, IconFile, IconPlus } from '@tabler/icons-react';
+import { Button } from '@/components/ui/button';
 import { useCanvasInteraction, isCanvasBackground } from '@/hooks/use-canvas-interaction';
 import { useMarqueeSelection } from '@/hooks/use-marquee-selection';
 import { useDragEngine } from '@/hooks/use-drag-engine';
@@ -33,9 +34,6 @@ import { isTypingTarget } from '@/lib/ingest';
 import type { DragCallbacks } from '@/hooks/use-drag-engine';
 import type { NoteColor } from '@/lib/constants';
 import { NoteLimitNudge } from '../marketing/NoteLimitNudge';
-import { ChibiTigerMark } from '../shared/ChibiTigerMark';
-import { Button } from '@/components/ui/button';
-import { Kbd } from '@/components/ui/kbd';
 import {
   ContextMenu,
   ContextMenuContent,
@@ -45,7 +43,7 @@ import {
 } from '@/components/ui/context-menu';
 import { GUEST_BOARD_ID } from '@/lib/guest-store';
 import type { BoardChoice } from './CanvasCommandPalette';
-import { isConvexConfigured } from '@/lib/convex';
+import { copyCardsToClipboard, payloadsForCards } from '@/lib/card-export';
 
 const EMPTY_SET = new Set<string>();
 
@@ -324,6 +322,24 @@ export default function BoardWorkspace({ emptyState = 'board', boards, onSwitchB
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  useEffect(() => {
+    const onCopy = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'c') return;
+      if (event.shiftKey || event.altKey) return;
+      if (isTypingTarget(event.target)) return;
+      const selected = useUIStore.getState().selectedNoteIds;
+      if (selected.size === 0) return;
+      event.preventDefault();
+      const cards = notesRef.current.filter((note) => selected.has(note._id));
+      void payloadsForCards(cards).then((payloads) => copyCardsToClipboard(payloads)).then((ok) => {
+        if (ok) addToast({ title: cards.length > 1 ? 'copied cards' : 'copied', variant: 'success' });
+        else addToast({ title: "couldn't copy just now", variant: 'warning' });
+      });
+    };
+    window.addEventListener('keydown', onCopy);
+    return () => window.removeEventListener('keydown', onCopy);
   }, []);
 
   const {
@@ -669,11 +685,10 @@ export default function BoardWorkspace({ emptyState = 'board', boards, onSwitchB
 
               {!isLoading && notes.length === 0 && (
                 <CanvasEmptyState
-                  guest={emptyState === 'guest'}
-                  isCreating={isCreating}
                   onAddNote={handleAddNoteButton}
                   onPaste={() => void ingest.pasteFromClipboard()}
-                  onChooseFiles={ingest.chooseFiles}
+                  pasteBusy={ingest.busy}
+                  isCreating={isCreating}
                 />
               )}
               <DropOverlay active={ingest.dragging} hoverKind={ingest.hoverKind} />
@@ -685,6 +700,7 @@ export default function BoardWorkspace({ emptyState = 'board', boards, onSwitchB
               paste
             </ContextMenuItem>
             <ContextMenuItem onSelect={ingest.chooseFiles}>
+              <IconFile className="h-4 w-4" />
               choose files
             </ContextMenuItem>
             <ContextMenuSeparator />
@@ -747,10 +763,9 @@ export default function BoardWorkspace({ emptyState = 'board', boards, onSwitchB
         onAddNote={handleAddNoteButton}
         onFitToScreen={fitToScreen}
         onPaste={() => void ingest.pasteFromClipboard()}
-        onChooseFiles={ingest.chooseFiles}
-        onOpenCommand={() => setCommandOpen(true)}
         isCreating={isCreating}
         pasteBusy={ingest.busy}
+        showCaptureActions={notes.length > 0}
       />
       <BulkActionToolbar notes={notes} />
       <NoteLimitNudge
@@ -762,57 +777,54 @@ export default function BoardWorkspace({ emptyState = 'board', boards, onSwitchB
 }
 
 function CanvasEmptyState({
-  guest,
-  isCreating,
   onAddNote,
   onPaste,
-  onChooseFiles,
+  pasteBusy,
+  isCreating,
 }: {
-  guest: boolean;
-  isCreating: boolean;
   onAddNote: () => void;
   onPaste: () => void;
-  onChooseFiles: () => void;
+  pasteBusy: boolean;
+  isCreating: boolean;
 }) {
   return (
     <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
-      <div
-        className="pointer-events-auto w-full max-w-sm rounded-[var(--radius-xl)] border-2 border-border bg-card p-6 text-center shadow-md sm:p-8"
-        onDoubleClick={(event) => event.stopPropagation()}
-      >
-        <div className="mx-auto">
-          <ChibiTigerMark size={80} variant="peeking" />
-        </div>
-        <h2
-          className="mt-4 font-[var(--font-display)] text-2xl font-medium"
-          style={{ fontVariationSettings: "'SOFT' 80, 'opsz' 72" }}
+      <div className="flex max-w-lg flex-col items-center text-center">
+        <p
+          className="font-[var(--font-display)] font-medium text-foreground"
+          style={{
+            fontSize: 'clamp(2rem, 4vw + 0.75rem, 3.25rem)',
+            lineHeight: 1.1,
+            letterSpacing: '-0.015em',
+            fontVariationSettings: "'SOFT' 100, 'opsz' 96",
+          }}
         >
-          Drop anything. Or press ⌘V.
-        </h2>
-        <p className="mt-2 text-sm leading-6 text-muted-foreground">
-          {guest
-            ? isConvexConfigured
-              ? 'Pictures, links, files, and thoughts land as cards. This board stays in the browser until you sign in.'
-              : 'Pictures, links, files, and thoughts land as cards. This board stays in the browser.'
-            : 'Pictures, links, files, and thoughts land as cards on this board.'}
+          Drop, paste, or click for a note.
         </p>
-        <div className="mt-5 flex flex-wrap justify-center gap-2">
-          <Button onClick={onPaste} variant="default">
+        <div className="pointer-events-auto mt-8 inline-flex overflow-hidden rounded-[var(--radius)] border-2 border-border bg-card shadow-[var(--shadow-sm)]">
+          <Button
+            type="button"
+            size="lg"
+            className="h-12 rounded-none border-0 shadow-none"
+            onClick={onAddNote}
+            disabled={isCreating}
+            onDoubleClick={(event) => event.stopPropagation()}
+            aria-label={isCreating ? 'Adding note' : 'Add note'}
+          >
+            + note
+          </Button>
+          <button
+            type="button"
+            className="inline-flex h-12 items-center gap-2 border-l-2 border-border bg-card px-4 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+            onClick={onPaste}
+            disabled={pasteBusy}
+            onDoubleClick={(event) => event.stopPropagation()}
+            aria-label="Paste"
+          >
             <IconClipboard className="h-4 w-4" aria-hidden />
             paste
-          </Button>
-          <Button onClick={onChooseFiles} variant="outline">
-            <IconFile className="h-4 w-4" aria-hidden />
-            files
-          </Button>
-          <Button onClick={onAddNote} disabled={isCreating} variant="outline">
-            <IconPlus className="h-4 w-4" aria-hidden />
-            {isCreating ? 'adding…' : 'empty note'}
-          </Button>
+          </button>
         </div>
-        <p className="mt-4 hidden text-xs text-muted-foreground sm:block">
-          <Kbd>⌘V</Kbd> paste · <Kbd>⌘K</Kbd> command palette · <Kbd>N</Kbd> note
-        </p>
       </div>
     </div>
   );

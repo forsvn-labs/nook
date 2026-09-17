@@ -2,7 +2,8 @@
 
 Nook gives ideas room to exist spatially. It is a calm, free web canvas where anything you drop
 or paste — a URL, a picture, a file, a sentence — becomes a card that stays where you put it,
-syncs across devices, and avoids the structure tax of a database or task manager.
+that you can copy or save as a file, that syncs across devices, and that avoids the structure
+tax of a database or task manager.
 
 ## How we play
 

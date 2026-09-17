@@ -22,8 +22,8 @@ export function LegalPageLayout({
       header={
         <>
           <button
-            onClick={() => navigate("/home")}
-            aria-label="Go to home page"
+            onClick={() => navigate("/")}
+            aria-label="Go to board"
             className="flex items-center gap-3 text-foreground transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
           >
             <LogoMark className="h-9 w-9" />
@@ -31,8 +31,8 @@ export function LegalPageLayout({
           </button>
           <div className="flex items-center gap-3">
             <ThemeToggle variant="ghost" size="icon" className="h-9 w-9" />
-            <Button variant="ghost" size="sm" onClick={() => navigate("/home")}>
-              Back to Home
+            <Button variant="ghost" size="sm" onClick={() => navigate("/")}>
+              Back to board
             </Button>
           </div>
         </>

@@ -10,15 +10,14 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-function readInitialTheme(): Theme {
+export function readInitialTheme(): Theme {
   try {
     const saved = localStorage.getItem('theme');
     // 'nature' was retired in v2 — migrate to light.
     if (saved === 'light' || saved === 'dark') return saved;
   } catch { /* localStorage may throw in restricted contexts */ }
-  return typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches
-    ? 'dark'
-    : 'light';
+  // Brand default is cream paper. Dark is a toggle, not first impression.
+  return 'light';
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
@@ -28,6 +27,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const root = window.document.documentElement;
     root.classList.remove('light', 'dark', 'nature');
     root.classList.add(theme);
+    root.style.colorScheme = theme;
+    const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+    if (colorSchemeMeta) colorSchemeMeta.setAttribute('content', theme);
     try { localStorage.setItem('theme', theme); } catch { /* ignore */ }
   }, [theme]);
 

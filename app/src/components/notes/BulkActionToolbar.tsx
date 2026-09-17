@@ -3,12 +3,14 @@ import type { NoteData } from '@/lib/note-context';
 import { useNoteContext } from '@/lib/note-context';
 import { useUIStore } from '@/lib/store';
 import { Button } from '@/components/ui/button';
-import { IconTrash, IconX, IconSelectAll, IconPalette } from '@tabler/icons-react';
+import { IconTrash, IconX, IconSelectAll, IconPalette, IconCopy, IconDownload } from '@tabler/icons-react';
 import { cn } from '@/lib/utils';
 import { NoteColorPicker } from './NoteColorPicker';
 import { handleMutationError } from '@/lib/mutation-error';
 import { parseNoteColor } from '@/lib/constants';
 import type { NoteColor } from '@/lib/constants';
+import { copyCardsToClipboard, payloadsForCards, saveCardsToFiles } from '@/lib/card-export';
+import { addToast } from '@/lib/toast-store';
 
 interface BulkActionToolbarProps {
   notes: NoteData[];
@@ -45,6 +47,36 @@ function BulkActionToolbarContent({ notes, selectedCount }: BulkActionToolbarPro
     clearSelection();
   };
 
+  const selectedNotes = useMemo(
+    () => notes.filter((note) => selectedNoteIds.has(note._id)),
+    [notes, selectedNoteIds],
+  );
+
+  const handleCopy = () => {
+    void payloadsForCards(selectedNotes).then((payloads) => copyCardsToClipboard(payloads)).then((ok) => {
+      if (ok) addToast({ title: selectedNotes.length > 1 ? "copied cards" : "copied", variant: "success" });
+      else addToast({ title: "couldn't copy just now", variant: "warning" });
+    });
+  };
+
+  const handleSave = () => {
+    void payloadsForCards(selectedNotes).then((payloads) => {
+      const saved = saveCardsToFiles(payloads);
+      if (saved === 0) {
+        addToast({
+          title: "nothing to save yet",
+          description: "a file card still needs its original bytes.",
+          variant: "warning",
+        });
+        return;
+      }
+      addToast({
+        title: saved === 1 ? "saved" : `saved ${saved} files`,
+        variant: "success",
+      });
+    });
+  };
+
   const handleBulkNoteColor = (color: NoteColor) => {
     void bulkUpdateColor(Array.from(selectedNoteIds), color).catch((error) => handleMutationError(error instanceof Error ? error : { message: "Couldn't recolor those cards." }));
     setShowColorPicker(false);
@@ -53,7 +85,7 @@ function BulkActionToolbarContent({ notes, selectedCount }: BulkActionToolbarPro
   return (
     <div className="absolute bottom-20 inset-x-0 z-40 flex justify-center pointer-events-none px-3 sm:bottom-6 sm:px-0">
       <div className={cn(
-        "flex items-center gap-1.5 sm:gap-3 px-3 sm:px-6 py-2.5 sm:py-3 rounded-2xl sm:rounded-full shadow-lg border-2 border-border pointer-events-auto bulk-toolbar-enter",
+        "flex items-center gap-1.5 sm:gap-3 px-3 sm:px-6 py-2.5 sm:py-3 rounded-[var(--radius)] shadow-[var(--shadow-sticky)] border-2 border-border pointer-events-auto bulk-toolbar-enter",
         "bg-card"
       )}>
         <span className="text-xs sm:text-sm font-medium text-foreground pr-2 border-r border-border whitespace-nowrap">
@@ -81,6 +113,28 @@ function BulkActionToolbarContent({ notes, selectedCount }: BulkActionToolbarPro
         >
           <IconX className="w-4 h-4" />
           <span className="hidden sm:inline">deselect</span>
+        </Button>
+
+        <div className="w-[1.5px] h-5 bg-border" />
+
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleCopy}
+          className="gap-1 px-2 sm:px-3 text-xs sm:text-sm"
+        >
+          <IconCopy className="w-4 h-4" />
+          <span className="hidden sm:inline">copy</span>
+        </Button>
+
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleSave}
+          className="gap-1 px-2 sm:px-3 text-xs sm:text-sm"
+        >
+          <IconDownload className="w-4 h-4" />
+          <span className="hidden sm:inline">save</span>
         </Button>
 
         <div className="w-[1.5px] h-5 bg-border" />

@@ -8,11 +8,12 @@ export {
   isDataMime,
   isDocumentMime,
   isImageMime,
+  isTextLikeMime,
   isVideoMime,
   labelForMime,
   mimeForName,
 } from "./mime";
-export { formatBytes, nameForPastedFile, nameFromUrl, timestampName } from "./names";
+export { formatBytes, nameForPastedFile, nameFromUrl, sanitizeFileStem, timestampName } from "./names";
 export { CARD_KINDS, cardKindOrNote, isCardKind } from "./kinds";
 export type { CardKind } from "./kinds";
 export {

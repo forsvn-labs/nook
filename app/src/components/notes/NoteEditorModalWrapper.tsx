@@ -9,7 +9,7 @@ const NoteEditorModal = lazy(() =>
 
 function EditorSpinner() {
   return (
-    <div className="scrim fixed inset-0 z-50 flex items-center justify-center bg-[oklch(0.14_0.008_60/0.85)]" role="status" aria-label="Opening note editor">
+    <div className="scrim fixed inset-0 z-50 flex items-center justify-center bg-[var(--scrim)]" role="status" aria-label="Opening note editor">
       <div className="flex items-center gap-3 rounded-xl bg-card p-8 shadow-xl">
         <IconLoader2 className="h-5 w-5 animate-spin" />
         <span className="text-sm text-muted-foreground">Loading editor...</span>

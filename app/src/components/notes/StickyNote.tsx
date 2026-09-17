@@ -4,12 +4,13 @@ import type { NoteData, NoteUpdates } from '@/lib/note-context';
 import { sanitizeHtml } from '@/lib/ingest';
 import { addToast } from '@/lib/toast-store';
 import { useUIStore } from '@/lib/store';
-import { IconTrash, IconCheck, IconPalette } from '@tabler/icons-react';
+import { IconTrash, IconCheck, IconPalette, IconCopy } from '@tabler/icons-react';
 import { DEFAULT_NOTE_TITLE, NOTE_COLORS, parseNoteColor } from '@/lib/constants';
 import type { NoteColor } from '@/lib/constants';
 import { stripHtml, noteFieldsEqual, relativeTime } from '@/lib/utils';
 import { NoteColorPicker } from './NoteColorPicker';
 import { noteJitterDegrees } from '@/lib/canvas-viewport';
+import { CardExportActions } from '@/components/cards/CardExportActions';
 
 interface StickyNoteProps {
   note: NoteData;
@@ -203,6 +204,7 @@ export const StickyNote = React.memo(function StickyNote({
                     );
                   }}
                 >
+                  <IconCopy className="mr-1 inline h-3 w-3" />
                   copy CSV
                 </button>
               )}
@@ -215,11 +217,13 @@ export const StickyNote = React.memo(function StickyNote({
             {timeAgo}
           </span>
 
+          <CardExportActions note={note} labeled={false} />
+
           <div className="relative">
             <button
               ref={colorBtnRef}
               type="button"
-              className="note-action rounded-md text-muted-foreground transition-[background-color,color,opacity] hover:bg-muted hover:text-foreground sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
+              className="notebook-tool sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
               onPointerDown={stopPropagation}
               onClick={(e) => {
                 e.stopPropagation();
@@ -251,7 +255,7 @@ export const StickyNote = React.memo(function StickyNote({
 
           <button
             type="button"
-            className="note-action rounded-md text-muted-foreground transition-[background-color,color,opacity] hover:bg-[var(--rust-50)] hover:text-destructive sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 dark:hover:bg-muted"
+            className="notebook-tool hover:text-destructive sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
             onPointerDown={stopPropagation}
             onClick={(e) => {
               e.stopPropagation();
