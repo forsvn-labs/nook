@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { CARD_KINDS } from "../lib/ingest";
 import {
   clipboardPlanForCard,
   downloadBlobForCard,
@@ -266,6 +267,33 @@ describe("downloadBlobForCard", () => {
     const blob = downloadBlobForCard(plan, null);
     expect(await blob.text()).toContain("hello");
     expect(blob.type).toContain("markdown");
+  });
+});
+
+describe("every card kind", () => {
+  test("has a clipboard plan and a download plan", () => {
+    for (const kind of CARD_KINDS) {
+      const input = card({
+        _id: kind,
+        title: kind,
+        kind,
+        href: kind === "link" ? "https://example.com" : undefined,
+        fileName: kind === "note" || kind === "link" ? undefined : `${kind}.bin`,
+        mime: kind === "image" ? "image/png" : undefined,
+      });
+      const download = downloadPlanForCard(input);
+      expect(download.filename.length).toBeGreaterThan(0);
+      const clip = clipboardPlanForCard(input);
+      expect(
+        Boolean(clip.text || clip.markdown || clip.url || clip.prefersImage || clip.prefersFile),
+      ).toBe(true);
+      if (kind === "video" || kind === "audio" || kind === "document") {
+        expect(clip.prefersFile).toBe(true);
+        expect(download.needsBytes).toBe(true);
+      }
+      if (kind === "image") expect(clip.prefersImage).toBe(true);
+      if (kind === "link") expect(clip.url).toBe("https://example.com");
+    }
   });
 });
 

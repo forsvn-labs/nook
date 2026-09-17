@@ -6,6 +6,9 @@
   Empty canvas is one next action (drop, paste, or click for a note). Every card kind
   copies to the clipboard and saves as a real file, including from the selection toolbar.
   Guest media still stays in IndexedDB until sign-in. Hostname was not restored.
+- Verifier follow-up: HTML/markdown tests fail closed without the DOM preload, first-run
+  routing and copy/save wiring are locked in tests, and agent docs no longer call the
+  web app a SaaS or a paid-tier helper.
 
 ## 2026-09-10
 

@@ -16,7 +16,8 @@ Pull `forsvn-labs/nook` on the machine that has Vercel, Convex, and Cloudflare.
 - Private source is `app/`; origin is `forsvn-labs/nook`. Guests land on a board they can drop
   into. `/home` is a quiet about page, not the first run.
 - Every card kind can copy (text, URL, markdown, image/file when the Clipboard API allows) and
-  save as a real file. The same actions sit on a small selection toolbar.
+  save as a real file. The same actions sit on a small selection toolbar. Tests now fail if the
+  DOM preload is missing or if `/` is pointed back at the about page.
 - `https://nook.forsvn.com` still returns plain `Hello world` (Cloudflare). Apex `forsvn.com`
   is the Vercel landing project. There is no Nook Vercel project yet. `nook.forsvn.com` is not
   a Vercel domain.

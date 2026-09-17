@@ -32,8 +32,6 @@ interface CanvasControlsProps {
   onAddNote: () => void;
   onFitToScreen: () => void;
   onPaste: () => void;
-  onChooseFiles: () => void;
-  onOpenCommand: () => void;
   isCreating?: boolean;
   pasteBusy?: boolean;
 }

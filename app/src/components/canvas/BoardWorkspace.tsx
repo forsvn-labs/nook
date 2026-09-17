@@ -761,8 +761,6 @@ export default function BoardWorkspace({ emptyState = 'board', boards, onSwitchB
         onAddNote={handleAddNoteButton}
         onFitToScreen={fitToScreen}
         onPaste={() => void ingest.pasteFromClipboard()}
-        onChooseFiles={ingest.chooseFiles}
-        onOpenCommand={() => setCommandOpen(true)}
         isCreating={isCreating}
         pasteBusy={ingest.busy}
       />

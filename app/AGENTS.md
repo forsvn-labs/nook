@@ -1,6 +1,6 @@
 # Nook Web
 
-Real-time collaborative canvas note-taking SaaS. Bun + React 19 + Convex backend.
+Spatial pasteboard. Bun + React 19 + Convex backend.
 
 **Product:** Nook by FORSVN
 **Version:** 0.1.0
@@ -83,7 +83,7 @@ convex/
   http.ts                      → HTTP router: /api/auth/* only (LS webhook removed with paid tiers)
   config.ts                    → Allowed origins, CORS config
   convex.config.ts             → Convex app config (better-auth integration)
-  membershipHelpers.ts         → Shared: resolveTier(), checkBoardLimit(), checkNoteLimit()
+  membershipHelpers.ts         → Shared clamps, email normalize, PLAN_LIMITS re-export
   migration.ts                 → Data migration scripts
   cleanupMigration.ts          → One-shot cleanup of deprecated LS fields (delete after prod run)
   mail/
@@ -178,7 +178,7 @@ bun run start                  # Production server (NODE_ENV=production bun src/
 bun run deploy:convex          # Deploy Convex to production
 ```
 
-There is no separate linter. `bun run check` is the local correctness gate; `bun run build` verifies the production bundle. Vercel deploys `dist/` per `vercel.json`.
+`bun run check` is typecheck + oxlint + tests (DOM preload). `bun run build` verifies the production bundle and requires a real `BUN_PUBLIC_CONVEX_URL`. Vercel deploys `dist/` per `vercel.json`.
 
 ## Environment Variables
 
