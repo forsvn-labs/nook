@@ -56,8 +56,11 @@ if (existsSync(outdir)) {
   await rm(outdir, { recursive: true, force: true });
 }
 
-if (!process.env.BUN_PUBLIC_CONVEX_URL) {
-  throw new Error("BUN_PUBLIC_CONVEX_URL is not set. The app will not work without it.");
+const convexUrl = process.env.BUN_PUBLIC_CONVEX_URL ?? "";
+if (convexUrl) {
+  console.log(`Convex: ${convexUrl}`);
+} else {
+  console.log("Convex: unset — guest pasteboard only");
 }
 
 const start = performance.now();
@@ -81,7 +84,7 @@ const result = await build({
   publicPath: "/",
   define: {
     "process.env.NODE_ENV": JSON.stringify("production"),
-    "process.env.BUN_PUBLIC_CONVEX_URL": JSON.stringify(process.env.BUN_PUBLIC_CONVEX_URL),
+    "process.env.BUN_PUBLIC_CONVEX_URL": JSON.stringify(convexUrl),
     "process.env.BUN_PUBLIC_CONVEX_SITE_URL": JSON.stringify(process.env.BUN_PUBLIC_CONVEX_SITE_URL ?? ""),
     "process.env.BUN_ENV": JSON.stringify(""),
     "process.env.BUN_TEST": JSON.stringify(""),

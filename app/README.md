@@ -2,9 +2,9 @@
 
 The free web version of **Nook** — a spatial pasteboard where anything you drop or paste becomes a card that stays where you put it.
 
-**Built by [FORSVN](https://forsvn.com)**. The intended hostname is
-[nook.forsvn.com](https://nook.forsvn.com), which currently serves a placeholder. See the project
-`PROGRESS.md` before treating it as deployed.
+**Built by [FORSVN](https://forsvn.com)**. Live at
+[nook.forsvn.com](https://nook.forsvn.com) as a guest pasteboard (no Convex on production). See
+the project `PROGRESS.md` for current host truth.
 
 ## What you get on web
 

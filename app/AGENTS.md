@@ -178,7 +178,7 @@ bun run start                  # Production server (NODE_ENV=production bun src/
 bun run deploy:convex          # Deploy Convex to production
 ```
 
-`bun run check` is typecheck + oxlint + tests (DOM preload). `bun run build` verifies the production bundle and requires a real `BUN_PUBLIC_CONVEX_URL`. Vercel deploys `dist/` per `vercel.json`.
+`bun run check` is typecheck + oxlint + tests (DOM preload). `bun run build` writes `dist/` and ships a guest pasteboard when `BUN_PUBLIC_CONVEX_URL` is unset. Vercel deploys `dist/` per `vercel.json`.
 
 ## Environment Variables
 

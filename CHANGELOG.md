@@ -1,5 +1,12 @@
 # Nook changelog
 
+## 2026-09-18
+
+- Restored `https://nook.forsvn.com` onto Vercel project `nook` (production
+  `dpl_ExAWwvoLz6g2C7rNkBvxMmA6rUGP`). Cloudflare no longer serves the Hello-world Worker;
+  `nook` is a DNS-only CNAME to `cffb2de73969812d.vercel-dns-017.com`. Live is a guest
+  pasteboard with no Convex database.
+
 ## 2026-09-17
 
 - Pasteboard slice: guests land on a drop-ready board; `/home` is about, not first run.
@@ -29,9 +36,9 @@
 
 ## Current shipped baseline
 
-- Intended live hostname is `nook.forsvn.com`; it has served a placeholder and should not be
-  treated as the current product until host recovery lands.
-- Shipped multiple boards, a draggable canvas, pan and zoom, search, light and dark themes,
-  Convex real-time sync, Better Auth, magic-link email, Google OAuth, and guest migration.
+- Live hostname is `https://nook.forsvn.com` (guest pasteboard; no Convex on production).
+- Shipped multiple boards, a draggable canvas, pan and zoom, search, and light and dark themes.
+  Convex sync, Better Auth, magic-link email, Google OAuth, and guest migration exist in source
+  and are off the live host until there is a database.
 - Retired Plus and Pro plans, upgrade paths, goals, connections, and paid desktop claims from the
   web product.
