@@ -1,6 +1,6 @@
 # nook-ops
 
-Per-product business operations and marketing home for **Nook**. The target hostname is
+Per-product business operations and marketing home for **Nook**. Live hostname is
 `nook.forsvn.com`; current deployment truth lives in `../PROGRESS.md`.
 
 | Path | What |
@@ -13,7 +13,7 @@ Business ops here are paired with the product code/surfaces below. Machine-reada
 
 | Surface | Dir | Repo | URL |
 |---|---|---|---|
-| Web app (marketing surface) | `../app/` | `forsvn-labs/nook` | target: nook.forsvn.com; currently unavailable |
+| Web app (marketing surface) | `../app/` | `forsvn-labs/nook` | https://nook.forsvn.com |
 
 Marketing artifacts (campaigns, content, ad/landing briefs, produced assets) for Nook live here as they're created.
 

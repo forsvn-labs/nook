@@ -5,10 +5,10 @@
   "opsFolder": "./",
   "primaryRepo": "forsvn-labs/nook",
   "npm": null,
-  "liveUrl": null,
+  "liveUrl": "https://nook.forsvn.com",
   "targetUrl": "https://nook.forsvn.com",
   "surfaces": [
-    { "type": "web-app", "dir": "../app/", "repo": "forsvn-labs/nook", "url": null, "targetUrl": "https://nook.forsvn.com", "marketing": true }
+    { "type": "web-app", "dir": "../app/", "repo": "forsvn-labs/nook", "url": "https://nook.forsvn.com", "targetUrl": "https://nook.forsvn.com", "marketing": true }
   ],
   "brand": { "path": "brand/", "status": "complete", "inherits": "forsvn-house" },
   "parent": "forsvn-house"

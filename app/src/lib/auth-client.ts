@@ -44,4 +44,9 @@ export const authClient = createAuthClient({
   plugins: [convexClient(), crossDomainClient(), magicLinkClient()],
 });
 
-export const { useSession, signIn, signOut } = authClient;
+function useGuestSession() {
+  return { data: null, isPending: false, error: null };
+}
+
+export const useSession = convexUrl ? authClient.useSession : useGuestSession;
+export const { signIn, signOut } = authClient;

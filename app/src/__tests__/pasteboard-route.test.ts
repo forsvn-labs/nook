@@ -73,3 +73,9 @@ test("guest board and about page modules load", async () => {
   await expect(import("../components/board/GuestBoard")).resolves.toBeDefined();
   await expect(import("../components/pages/LandingPage")).resolves.toBeDefined();
 });
+
+test("production build can ship the guest pasteboard without Convex", () => {
+  const build = src("../../build.ts");
+  expect(build).toContain("guest pasteboard only");
+  expect(build.includes("BUN_PUBLIC_CONVEX_URL is not set")).toBe(false);
+});
