@@ -1,5 +1,12 @@
 # Nook changelog
 
+## 2026-09-19
+
+- Instant canvas on `https://nook.forsvn.com`: live pan/zoom, in-place card and space drag,
+  drop spaces (⌘G / chrome **space**), and download/open a `.nook.json` pack. Source is
+  `27046d4` (PR #3). Vercel production is `dpl_2TSPXh1KurqUfBV3hLksPWQbx2hA`. Guest pasteboard
+  still has no Convex database. Live share links are not on this host.
+
 ## 2026-09-18
 
 - Restored `https://nook.forsvn.com` onto Vercel project `nook` (production
@@ -37,6 +44,7 @@
 ## Current shipped baseline
 
 - Live hostname is `https://nook.forsvn.com` (guest pasteboard; no Convex on production).
+  Instant canvas, drop spaces, and `.nook.json` packs are on this host.
 - Shipped multiple boards, a draggable canvas, pan and zoom, search, and light and dark themes.
   Convex sync, Better Auth, magic-link email, Google OAuth, and guest migration exist in source
   and are off the live host until there is a database.

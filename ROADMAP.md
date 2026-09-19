@@ -2,9 +2,7 @@
 
 ## Now
 
-1. Deploy the instant canvas (live pan/zoom, drop spaces, `.nook.json` pack) when Hung
-   authorizes a production push.
-2. Re-prove Convex sync, authentication, guest-card migration, and signed-in file storage when
+1. Re-prove Convex sync, authentication, guest-card migration, and signed-in file storage when
    there is a database.
 
 ## Next
