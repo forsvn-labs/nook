@@ -25,6 +25,14 @@ test("guest empty canvas is one pasteboard action", () => {
   expect(workspace).toContain("Drop, paste, or click for a note.");
   expect(workspace).toContain("+ note");
   expect(workspace).toContain("onPaste");
+  expect(workspace).toContain("New drop space");
+});
+
+test("canvas chrome keeps paste, space, and note after the first card", () => {
+  const chrome = src("../components/canvas/CanvasControls.tsx");
+  expect(chrome).toContain("onCreateSpace");
+  expect(chrome).toContain("New drop space");
+  expect(src("../components/canvas/BoardWorkspace.tsx")).toContain("onCreateSpace={() => createSpace(false)}");
 });
 
 test("first visit is cream light, not OS dark", () => {

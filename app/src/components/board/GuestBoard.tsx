@@ -8,6 +8,7 @@ import { useRoute } from '@/lib/router';
 import { LogoMark } from '../shared/LogoMark';
 import BoardWorkspace from '../canvas/BoardWorkspace';
 import { cn } from '@/lib/utils';
+import { useBoardPack } from '@/hooks/use-board-pack';
 
 const GRADUATE_AT_NOTES = 2;
 
@@ -87,18 +88,63 @@ export function GuestBoard() {
             </IndexCard>
           )
         ) : (
-          <IndexCard>
-            <span className="text-xs text-muted-foreground">stays in this browser</span>
-          </IndexCard>
+          <GuestPackChip />
         )}
       </div>
 
       <GuestNoteProvider>
         <div className="h-full">
-          <BoardWorkspace emptyState="guest" />
+          <BoardWorkspace emptyState="guest" boardName="Nook" />
           <NoteEditorModalWrapper />
         </div>
       </GuestNoteProvider>
     </div>
+  );
+}
+
+function GuestPackChip() {
+  const notes = useGuestStore((state) => state.notes);
+  const actions = useGuestStore((state) => state.actions);
+  const pack = useBoardPack({
+    boardId: GUEST_BOARD_ID,
+    boardName: "Nook",
+    notes: notes.filter((note) => !note.trashed),
+    isGuest: true,
+    createNote: actions.createNote,
+    importNotes: actions.importNotes,
+  });
+
+  return (
+    <IndexCard className="gap-3">
+      <button
+        type="button"
+        className="text-sm text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        onClick={() => void pack.exportPack(false)}
+      >
+        download
+      </button>
+      <button
+        type="button"
+        className="text-sm text-muted-foreground hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        onClick={() => void pack.exportPack(true)}
+      >
+        share
+      </button>
+      <button
+        type="button"
+        className="text-sm text-muted-foreground hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        onClick={pack.openFilePicker}
+      >
+        open
+      </button>
+      <input
+        ref={pack.fileRef}
+        type="file"
+        accept=".nook.json,.nook,application/json"
+        className="sr-only"
+        aria-label="Open a Nook file"
+        onChange={(event) => void pack.onPackFile(event.target.files)}
+      />
+    </IndexCard>
   );
 }

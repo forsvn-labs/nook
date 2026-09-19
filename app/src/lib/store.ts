@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { useCanvasStore } from './canvas-store';
+import { useGroupStore } from './group-store';
 
 export const LAST_BOARD_KEY = 'nook_lastBoardId';
 
@@ -33,6 +34,7 @@ export const useUIStore = create<UIState>((set, get) => ({
   setEditingNoteId: (noteId: string | null) => set({ editingNoteId: noteId }),
   setCurrentBoard: (boardId: string | null) => {
     useCanvasStore.getState().loadForBoard(boardId);
+    useGroupStore.getState().loadForBoard(boardId);
     set({
       currentBoardId: boardId,
       selectedNoteIds: new Set<string>(),

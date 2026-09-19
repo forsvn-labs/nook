@@ -1,10 +1,14 @@
 import {
   IconClipboard,
+  IconDownload,
   IconFile,
+  IconFolderPlus,
   IconMoon,
   IconPlus,
   IconSearch,
+  IconShare,
   IconSun,
+  IconUpload,
 } from "@tabler/icons-react";
 import {
   CommandDialog,
@@ -18,7 +22,7 @@ import {
 } from "@/components/ui/command";
 import { Kbd } from "@/components/ui/kbd";
 import { useTheme } from "@/lib/theme";
-import { useCanvasStore } from "@/lib/canvas-store";
+import { getLiveViewport, useCanvasStore } from "@/lib/canvas-store";
 import { useUIStore } from "@/lib/store";
 import type { NoteData } from "@/lib/note-context";
 import { noteKind } from "@/lib/note-context";
@@ -38,10 +42,15 @@ interface CanvasCommandPaletteProps {
   onChooseFiles: () => void;
   onFitToScreen: () => void;
   onSwitchBoard?: (id: string) => void;
+  onCreateSpace?: () => void;
+  onGroupSelection?: () => void;
+  onDownload?: () => void;
+  onShare?: () => void;
+  onImport?: () => void;
 }
 
 export function jumpToCard(note: NoteData) {
-  const zoom = useCanvasStore.getState().zoom;
+  const zoom = getLiveViewport().zoom;
   const panX = -note.x + (window.innerWidth / zoom - note.width) / 2;
   const panY = -note.y + (window.innerHeight / zoom - note.height) / 2;
   useCanvasStore.getState().setCanvas({ panX, panY });
@@ -58,6 +67,11 @@ export function CanvasCommandPalette({
   onChooseFiles,
   onFitToScreen,
   onSwitchBoard,
+  onCreateSpace,
+  onGroupSelection,
+  onDownload,
+  onShare,
+  onImport,
 }: CanvasCommandPaletteProps) {
   const { theme, setTheme } = useTheme();
   const close = () => onOpenChange(false);
@@ -101,6 +115,67 @@ export function CanvasCommandPalette({
             <IconFile className="h-4 w-4" />
             choose files
           </CommandItem>
+          {onCreateSpace && (
+            <CommandItem
+              onSelect={() => {
+                close();
+                onCreateSpace();
+              }}
+            >
+              <IconFolderPlus className="h-4 w-4" />
+              new drop space
+            </CommandItem>
+          )}
+          {onGroupSelection && (
+            <CommandItem
+              onSelect={() => {
+                close();
+                onGroupSelection();
+              }}
+            >
+              <IconFolderPlus className="h-4 w-4" />
+              group selected cards
+              <CommandShortcut>
+                <Kbd>⌘G</Kbd>
+              </CommandShortcut>
+            </CommandItem>
+          )}
+        </CommandGroup>
+        <CommandSeparator />
+        <CommandGroup heading="this nook">
+          {onDownload && (
+            <CommandItem
+              onSelect={() => {
+                close();
+                onDownload();
+              }}
+            >
+              <IconDownload className="h-4 w-4" />
+              download this nook
+            </CommandItem>
+          )}
+          {onShare && (
+            <CommandItem
+              onSelect={() => {
+                close();
+                onShare();
+              }}
+            >
+              <IconShare className="h-4 w-4" />
+              share this nook
+            </CommandItem>
+          )}
+          {onImport && (
+            <CommandItem
+              onSelect={() => {
+                close();
+                onImport();
+              }}
+            >
+              <IconUpload className="h-4 w-4" />
+              open a nook file
+            </CommandItem>
+          )}
         </CommandGroup>
         <CommandSeparator />
         <CommandGroup heading="view">

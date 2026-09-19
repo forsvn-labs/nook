@@ -1,5 +1,5 @@
 import { useCallback, useRef, type PointerEvent as ReactPointerEvent } from "react";
-import { useCanvasStore } from "@/lib/canvas-store";
+import { getLiveViewport } from "@/lib/canvas-store";
 import type { NoteData } from "@/lib/note-context";
 
 const MIN = 160;
@@ -23,18 +23,32 @@ export function ResizeHandle({
     const startW = note.width;
     const startH = note.height;
     const target = event.currentTarget;
-    target.setPointerCapture(event.pointerId);
+    const shell = target.closest("[data-note-id]");
+    try {
+      target.setPointerCapture(event.pointerId);
+    } catch {
+      /* capture is best-effort */
+    }
 
     const move = (ev: PointerEvent) => {
-      const zoom = useCanvasStore.getState().zoom;
+      if (ev.pointerId !== event.pointerId) return;
+      const zoom = getLiveViewport().zoom;
       const width = Math.min(MAX, Math.max(MIN, startW + (ev.clientX - startX) / zoom));
       const height = Math.min(MAX, Math.max(MIN, startH + (ev.clientY - startY) / zoom));
-      onResize(note._id, Math.round(width), Math.round(height));
+      if (shell instanceof HTMLElement) {
+        shell.style.width = `${width}px`;
+        shell.style.height = `${height}px`;
+      }
     };
-    const up = () => {
+    const up = (ev: PointerEvent) => {
+      if (ev.pointerId !== event.pointerId) return;
       dragging.current = false;
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
+      const zoom = getLiveViewport().zoom;
+      const width = Math.round(Math.min(MAX, Math.max(MIN, startW + (ev.clientX - startX) / zoom)));
+      const height = Math.round(Math.min(MAX, Math.max(MIN, startH + (ev.clientY - startY) / zoom)));
+      onResize(note._id, width, height);
     };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);

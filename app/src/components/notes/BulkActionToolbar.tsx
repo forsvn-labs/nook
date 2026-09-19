@@ -3,7 +3,7 @@ import type { NoteData } from '@/lib/note-context';
 import { useNoteContext } from '@/lib/note-context';
 import { useUIStore } from '@/lib/store';
 import { Button } from '@/components/ui/button';
-import { IconTrash, IconX, IconSelectAll, IconPalette, IconCopy, IconDownload } from '@tabler/icons-react';
+import { IconTrash, IconX, IconSelectAll, IconPalette, IconCopy, IconDownload, IconFolderPlus } from '@tabler/icons-react';
 import { cn } from '@/lib/utils';
 import { NoteColorPicker } from './NoteColorPicker';
 import { handleMutationError } from '@/lib/mutation-error';
@@ -14,16 +14,18 @@ import { addToast } from '@/lib/toast-store';
 
 interface BulkActionToolbarProps {
   notes: NoteData[];
+  onGroup?: () => void;
+  onUngroup?: () => void;
 }
 
 // Phase 1.6: Split into outer gate + inner content to avoid hooks when hidden
-export function BulkActionToolbar({ notes }: BulkActionToolbarProps) {
+export function BulkActionToolbar({ notes, onGroup, onUngroup }: BulkActionToolbarProps) {
   const count = useUIStore(state => state.selectedNoteIds.size);
   if (count === 0) return null;
-  return <BulkActionToolbarContent notes={notes} selectedCount={count} />;
+  return <BulkActionToolbarContent notes={notes} selectedCount={count} onGroup={onGroup} onUngroup={onUngroup} />;
 }
 
-function BulkActionToolbarContent({ notes, selectedCount }: BulkActionToolbarProps & { selectedCount: number }) {
+function BulkActionToolbarContent({ notes, selectedCount, onGroup, onUngroup }: BulkActionToolbarProps & { selectedCount: number }) {
   const selectedNoteIds = useUIStore(state => state.selectedNoteIds);
   const clearSelection = useUIStore(state => state.clearSelection);
   const selectAllNotes = useUIStore(state => state.selectAllNotes);
@@ -139,7 +141,30 @@ function BulkActionToolbarContent({ notes, selectedCount }: BulkActionToolbarPro
 
         <div className="w-[1.5px] h-5 bg-border" />
 
-        {/* Note Color Picker */}
+        {onGroup && (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={onGroup}
+            className="gap-1 px-2 sm:px-3 text-xs sm:text-sm"
+          >
+            <IconFolderPlus className="w-4 h-4" />
+            <span className="hidden sm:inline">group</span>
+          </Button>
+        )}
+
+        {onUngroup && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onUngroup}
+            className="gap-1 px-2 sm:px-3 text-xs sm:text-sm"
+          >
+            ungroup
+          </Button>
+        )}
+
+        <div className="w-[1.5px] h-5 bg-border" />
         <div className="relative">
           <button
             type="button"

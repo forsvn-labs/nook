@@ -4,6 +4,7 @@ import {
   fitNotesToViewport,
   noteJitterDegrees,
   viewportCenterNotePosition,
+  zoomByWheelDelta,
 } from '../lib/canvas-viewport';
 import { DEFAULT_CANVAS, MAX_ZOOM, MIN_ZOOM } from '../lib/constants';
 
@@ -37,6 +38,15 @@ describe('canvas viewport geometry', () => {
   test('zoom is clamped to the supported range', () => {
     expect(clampZoom(0)).toBe(MIN_ZOOM);
     expect(clampZoom(99)).toBe(MAX_ZOOM);
+  });
+
+  test('wheel zoom is continuous and stays in range', () => {
+    const tighter = zoomByWheelDelta(1, 80);
+    const looser = zoomByWheelDelta(1, -80);
+    expect(tighter).toBeLessThan(1);
+    expect(looser).toBeGreaterThan(1);
+    expect(zoomByWheelDelta(MIN_ZOOM, 800)).toBe(MIN_ZOOM);
+    expect(zoomByWheelDelta(MAX_ZOOM, -800)).toBe(MAX_ZOOM);
   });
 
   test('note jitter is stable and stays within one degree', () => {

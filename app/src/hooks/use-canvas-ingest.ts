@@ -36,6 +36,7 @@ interface UseCanvasIngestArgs {
   createNote: NoteActions["createNote"];
   updateNote: NoteActions["updateNote"];
   onLimit: () => void;
+  interceptFiles?: (files: File[]) => Promise<boolean>;
 }
 
 export function useCanvasIngest({
@@ -48,6 +49,7 @@ export function useCanvasIngest({
   createNote,
   updateNote,
   onLimit,
+  interceptFiles,
 }: UseCanvasIngestArgs) {
   const remote = useMediaRemote();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -61,6 +63,8 @@ export function useCanvasIngest({
   createRef.current = createNote;
   const updateRef = useRef(updateNote);
   updateRef.current = updateNote;
+  const interceptRef = useRef(interceptFiles);
+  interceptRef.current = interceptFiles;
 
   const persistDrafts = useCallback(async (drafts: CardDraft[], origin: { x: number; y: number }) => {
     if (!boardId) return;
@@ -212,8 +216,13 @@ export function useCanvasIngest({
       depth = 0;
       setDragging(false);
       setHoverKind(null);
+      const files = Array.from(event.dataTransfer.files ?? []);
       const origin = dropAt(event.clientX, event.clientY);
-      void itemsFromDataTransfer(event.dataTransfer, "drop").then((items) => ingestItems(items, origin));
+      void (async () => {
+        if (files.length > 0 && interceptRef.current && await interceptRef.current(files)) return;
+        const items = await itemsFromDataTransfer(event.dataTransfer!, "drop");
+        await ingestItems(items, origin);
+      })();
     };
     window.addEventListener("dragover", onDragOver);
     window.addEventListener("dragenter", onDragEnter);
@@ -259,7 +268,12 @@ export function useCanvasIngest({
 
   const onFilesPicked = useCallback(async (list: FileList | null) => {
     if (!list || list.length === 0) return;
-    const items = await itemsFromFileList(Array.from(list));
+    const files = Array.from(list);
+    if (interceptRef.current && await interceptRef.current(files)) {
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+    const items = await itemsFromFileList(files);
     await pasteAtCenter(items);
     if (fileInputRef.current) fileInputRef.current.value = "";
   }, [pasteAtCenter]);

@@ -18,10 +18,10 @@ export function ShareUnavailable() {
         <h1 className="font-[var(--font-display)] text-[clamp(1.75rem,4vw+1rem,2.5rem)] leading-tight text-foreground">
           this board's not here anymore.
         </h1>
-        <p className="mx-auto mt-5 max-w-sm text-base text-muted-foreground">
-          it may have been deleted or the link expired.
+        <p className="mx-auto mt-5 max-w-sm text-sm text-muted-foreground">
+          Live share links aren’t on this host. Download a Nook file from your board, then open it here in a new browser.
         </p>
-        <div className="mt-10 flex justify-center">
+        <div className="mt-10 flex justify-center gap-3">
           <Button size="default" onClick={() => navigate('/')}>
             try in browser
           </Button>

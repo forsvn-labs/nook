@@ -12,7 +12,7 @@ export const DRAG_ACTIVATION_DIST_SQ = 4;   // 2px
 export const MARQUEE_ACTIVATION_DIST_SQ = 9; // 3px
 
 // ── Animation durations (must match corresponding CSS values in animations.css) ──
-export const TEAR_DURATION_MS = 400;        // CSS: note-delete uses --duration-slow (400ms)
+export const TEAR_DURATION_MS = 220;
 export const DRAG_LIFT_DURATION_MS = 100;   // CSS: drag-overlay-scale-up 0.1s
 
 // ── Note background colors ──

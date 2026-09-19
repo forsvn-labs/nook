@@ -24,6 +24,13 @@ export function clampZoom(zoom: number): number {
   return Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoom));
 }
 
+/** Continuous, cursor-anchored zoom from a wheel/trackpad delta. */
+export function zoomByWheelDelta(zoom: number, deltaY: number, deltaMode = 0): number {
+  const pixels = deltaMode === 1 ? deltaY * 16 : deltaMode === 2 ? deltaY * 800 : deltaY;
+  const clamped = Math.max(-240, Math.min(240, pixels));
+  return clampZoom(zoom * Math.exp(-clamped * 0.0016));
+}
+
 export function fitNotesToViewport(
   notes: ViewportNote[],
   viewportWidth: number,

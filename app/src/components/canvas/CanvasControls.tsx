@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import {
   IconClipboard,
   IconFocusCentered,
+  IconFolderPlus,
   IconMinus,
   IconMoon,
   IconPlus,
@@ -10,7 +11,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Separator } from '@/components/ui/separator';
-import { useCanvasStore } from '@/lib/canvas-store';
+import { getLiveViewport, subscribeLiveViewport, useCanvasStore } from '@/lib/canvas-store';
 import { clampZoom } from '@/lib/canvas-viewport';
 import { DEFAULT_CANVAS, ZOOM_STEP } from '@/lib/constants';
 import { zoomAnchoredPan } from '@/lib/utils';
@@ -32,6 +33,7 @@ interface CanvasControlsProps {
   onAddNote: () => void;
   onFitToScreen: () => void;
   onPaste: () => void;
+  onCreateSpace?: () => void;
   isCreating?: boolean;
   pasteBusy?: boolean;
   showCaptureActions?: boolean;
@@ -41,6 +43,7 @@ export function CanvasControls({
   onAddNote,
   onFitToScreen,
   onPaste,
+  onCreateSpace,
   isCreating = false,
   pasteBusy = false,
   showCaptureActions = true,
@@ -54,13 +57,11 @@ export function CanvasControls({
       if (zoomSpanRef.current) zoomSpanRef.current.textContent = `${Math.round(zoom * 100)}%`;
     };
     update(useCanvasStore.getState().zoom);
-    return useCanvasStore.subscribe((state, previous) => {
-      if (state.zoom !== previous.zoom) update(state.zoom);
-    });
+    return subscribeLiveViewport((viewport) => update(viewport.zoom));
   }, []);
 
   const zoomToCenter = useCallback((nextZoom: number) => {
-    const { zoom, panX, panY } = useCanvasStore.getState();
+    const { zoom, panX, panY } = getLiveViewport();
     const clampedZoom = clampZoom(nextZoom);
     const anchorX = window.innerWidth / 2;
     const anchorY = window.innerHeight / 2;
@@ -84,7 +85,7 @@ export function CanvasControls({
               variant="ghost"
               size="icon"
               className={controlButton}
-              onClick={() => zoomToCenter(useCanvasStore.getState().zoom - ZOOM_STEP)}
+              onClick={() => zoomToCenter(getLiveViewport().zoom - ZOOM_STEP)}
               aria-label="Zoom out"
             >
               <IconMinus aria-hidden />
@@ -107,7 +108,7 @@ export function CanvasControls({
               variant="ghost"
               size="icon"
               className={controlButton}
-              onClick={() => zoomToCenter(useCanvasStore.getState().zoom + ZOOM_STEP)}
+              onClick={() => zoomToCenter(getLiveViewport().zoom + ZOOM_STEP)}
               aria-label="Zoom in"
             >
               <IconPlus aria-hidden />
@@ -159,6 +160,19 @@ export function CanvasControls({
           <IconClipboard aria-hidden />
           <span className="hidden sm:inline">paste</span>
         </Button>
+        {onCreateSpace && (
+          <Button
+            type="button"
+            variant="outline"
+            className="h-12 rounded-none border-0 border-r-2 border-border shadow-none"
+            onClick={onCreateSpace}
+            aria-label="New drop space"
+            title="New drop space"
+          >
+            <IconFolderPlus aria-hidden />
+            <span className="hidden sm:inline">space</span>
+          </Button>
+        )}
         <Button
           type="button"
           onClick={onAddNote}

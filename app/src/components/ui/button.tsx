@@ -12,35 +12,35 @@ const buttonVariants = cva(
     "disabled:pointer-events-none disabled:opacity-50",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-    "motion-safe:active:translate-x-[1px] motion-safe:active:translate-y-[1px] active:shadow-[inset_0_2px_0_0_oklch(0.32_0.01_60/0.15)]",
+    "motion-safe:active:scale-[0.97]",
   ].join(" "),
   {
     variants: {
       variant: {
         default: [
           "bg-primary text-primary-foreground border-2 border-border shadow-sm",
-          "motion-safe:hover:-translate-x-px motion-safe:hover:-translate-y-px hover:shadow-md hover:bg-[var(--yellow-500)]",
+          "[@media(hover:hover)_and_(pointer:fine)]:hover:-translate-x-px [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-px hover:shadow-md hover:bg-[var(--yellow-500)]",
         ].join(" "),
         secondary: [
           "bg-secondary text-secondary-foreground border-2 border-border shadow-sm",
-          "motion-safe:hover:-translate-x-px motion-safe:hover:-translate-y-px hover:shadow-md hover:bg-[var(--pink-400)]",
+          "[@media(hover:hover)_and_(pointer:fine)]:hover:-translate-x-px [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-px hover:shadow-md hover:bg-[var(--pink-400)]",
         ].join(" "),
         destructive: [
           "bg-destructive text-destructive-foreground border-2 border-border shadow-sm",
-          "motion-safe:hover:-translate-x-px motion-safe:hover:-translate-y-px hover:shadow-md hover:bg-[var(--rust-600)]",
+          "[@media(hover:hover)_and_(pointer:fine)]:hover:-translate-x-px [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-px hover:shadow-md hover:bg-[var(--rust-600)]",
         ].join(" "),
         outline: [
           "bg-background text-foreground border-2 border-border shadow-xs",
-          "motion-safe:hover:-translate-x-px motion-safe:hover:-translate-y-px hover:shadow-sm hover:bg-muted",
+          "[@media(hover:hover)_and_(pointer:fine)]:hover:-translate-x-px [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-px hover:shadow-sm hover:bg-muted",
         ].join(" "),
         ghost: [
           "bg-transparent text-foreground border-2 border-transparent",
-          "hover:bg-muted",
+          "[@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted",
         ].join(" "),
         link: [
           "bg-transparent text-foreground p-0",
           "underline decoration-[1.5px] underline-offset-4",
-          "hover:decoration-2 hover:text-[var(--ink-700)]",
+          "[@media(hover:hover)_and_(pointer:fine)]:hover:decoration-2 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[var(--ink-700)]",
         ].join(" "),
       },
       size: {
