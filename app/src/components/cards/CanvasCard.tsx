@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   IconExternalLink,
   IconFile,
@@ -21,11 +20,8 @@ import { CardMedia } from "./CardMedia";
 import { CardExportActions } from "./CardExportActions";
 import { ResizeHandle } from "./ResizeHandle";
 
-const SPRING = { type: "spring" as const, stiffness: 420, damping: 28, mass: 1 };
-
 interface CanvasCardProps {
   note: NoteData;
-  isHidden?: boolean;
   isDragging?: boolean;
   isTopNote?: boolean;
   isSelected?: boolean;
@@ -46,7 +42,6 @@ export function CanvasCard(props: CanvasCardProps) {
       <div className="relative h-full">
         <StickyNote
           note={props.note}
-          isHidden={props.isHidden}
           isDragging={props.isDragging}
           isTopNote={props.isTopNote}
           isSelected={props.isSelected}
@@ -65,7 +60,6 @@ export function CanvasCard(props: CanvasCardProps) {
 
 function TypedCard({
   note,
-  isHidden,
   isDragging,
   isSelected,
   onTrash,
@@ -75,25 +69,28 @@ function TypedCard({
   kind,
   isGuest,
 }: CanvasCardProps & { kind: Exclude<ReturnType<typeof noteKind>, "note"> }) {
-  const reduce = useReducedMotion();
   const jitter = noteJitterDegrees(note._id);
   const showPop = Date.now() - note._creationTime < 500;
+  const clickGuard = useRef(false);
+  useEffect(() => {
+    if (isDragging) clickGuard.current = true;
+    else if (clickGuard.current) {
+      const timer = setTimeout(() => {
+        clickGuard.current = false;
+      }, 150);
+      return () => clearTimeout(timer);
+    }
+  }, [isDragging]);
 
   const handleClick = useCallback(() => {
+    if (clickGuard.current) return;
     onBringToFront(note._id);
   }, [note._id, onBringToFront]);
 
   return (
-    <motion.div
-      className={cn("group relative h-full outline-none", isHidden && "invisible pointer-events-none")}
-      initial={showPop && !reduce ? { scale: 0.6, opacity: 0, rotate: jitter } : false}
-      animate={{
-        scale: isDragging ? 1.04 : 1,
-        opacity: 1,
-        rotate: isDragging ? jitter * 0.4 : jitter,
-      }}
-      transition={reduce ? { duration: 0 } : SPRING}
-      tabIndex={isHidden ? -1 : 0}
+    <div
+      className={cn("group relative h-full outline-none", showPop && "note-pop-in")}
+      tabIndex={0}
       onClick={handleClick}
       onKeyDown={(event) => {
         if (event.target !== event.currentTarget) return;
@@ -107,10 +104,14 @@ function TypedCard({
     >
       <div
         className={cn(
-          "flex h-full flex-col overflow-hidden rounded-[var(--radius)] border-2 border-border bg-card shadow-[var(--shadow-sticky)]",
-          isDragging && "shadow-lg",
-          isSelected && "ring-2 ring-ring ring-offset-1 ring-offset-background",
+          "canvas-card-face flex h-full flex-col overflow-hidden rounded-[var(--radius)] border-2 border-border bg-card shadow-[var(--shadow-sticky)]",
+          isSelected && "sticky-note-selected",
         )}
+        style={(() => {
+          const style: CSSProperties = {};
+          Object.assign(style, { "--note-jitter": `${jitter}deg` });
+          return style;
+        })()}
       >
         {kind === "image" && <ImageBody note={note} />}
         {kind === "video" && <VideoBody note={note} />}
@@ -135,7 +136,7 @@ function TypedCard({
         <IconTrash className="h-3.5 w-3.5" />
       </button>
       <ResizeHandle note={note} onResize={onResize} />
-    </motion.div>
+    </div>
   );
 }
 

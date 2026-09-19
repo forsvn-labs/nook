@@ -1,18 +1,16 @@
 /**
- * Imperative drag engine — replaces @dnd-kit/core for canvas note dragging.
+ * Imperative drag engine for canvas cards and drop spaces.
  *
- * Zero React re-renders during pointer-move. React state only changes at
- * drag boundaries (activation / drop / cancel). Trash-zone hover and
- * overlay positioning are fully DOM-imperative via classList and overlayRef.
+ * Zero React re-renders during pointer-move. The original cards move via
+ * translate3d on the note shells. React state only changes at drag boundaries.
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useCanvasStore } from '@/lib/canvas-store';
+import { getLiveViewport } from '@/lib/canvas-store';
 import { useUIStore } from '@/lib/store';
 import type { NoteData } from '@/lib/note-context';
 import { DEFAULT_NOTE_WIDTH, DEFAULT_NOTE_HEIGHT, DRAG_ACTIVATION_DIST_SQ } from '@/lib/constants';
-
-// ── Public types ──────────────────────────────────────────────────────────────
+import { groupAtPoint, type CanvasGroup } from '@/lib/group-store';
 
 export interface DragDelta {
   noteId: string | null;
@@ -23,9 +21,10 @@ export interface DragDelta {
 
 export interface DragState {
   activeId: string | null;
-  activeType: 'note' | 'trashed-note' | null;
+  activeType: 'note' | 'group' | 'trashed-note' | null;
   activeTrashedNote: NoteData | null;
   dragSelectedIds: string[];
+  hoverGroupId: string | null;
 }
 
 export interface DragCallbacks {
@@ -34,6 +33,11 @@ export interface DragCallbacks {
     delta: { x: number; y: number };
     selectedIds: string[];
     droppedOnTrash: boolean;
+    hoverGroupId: string | null;
+  }) => void;
+  onGroupDrop: (p: {
+    groupId: string;
+    delta: { x: number; y: number };
   }) => void;
   onTrashedNoteDrop: (p: {
     note: NoteData;
@@ -42,26 +46,38 @@ export interface DragCallbacks {
   }) => void;
 }
 
-// ── Constants ─────────────────────────────────────────────────────────────────
-
 const IDLE: DragState = {
   activeId: null,
   activeType: null,
   activeTrashedNote: null,
   dragSelectedIds: [],
+  hoverGroupId: null,
 };
 
-// ── Hook ──────────────────────────────────────────────────────────────────────
+function noteShell(id: string): HTMLElement | null {
+  const found = document.querySelector(`[data-note-id="${id}"]`);
+  return found instanceof HTMLElement ? found : null;
+}
+
+function groupShell(id: string): HTMLElement | null {
+  const found = document.querySelector(`[data-group-id="${id}"]`);
+  return found instanceof HTMLElement ? found : null;
+}
+
+function applyTranslate(el: HTMLElement, x: number, y: number) {
+  el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+}
 
 export function useDragEngine(
   canvasRef: React.RefObject<HTMLDivElement | null>,
   trashedNotes: NoteData[],
   callbacks: DragCallbacks,
   isSpacePanningRef: React.RefObject<boolean>,
+  notesRef: React.RefObject<NoteData[]>,
+  groupsRef: React.RefObject<CanvasGroup[]>,
 ) {
   const [state, setState] = useState<DragState>(IDLE);
 
-  // Latest-value refs (stable containers — safe in one-shot useState init)
   const ctx = useRef({
     state: IDLE,
     trashedNotes,
@@ -72,148 +88,170 @@ export function useDragEngine(
   ctx.current.callbacks = callbacks;
 
   const overlayRef = useRef<HTMLDivElement>(null);
-
-  // Live drag delta in canvas space — readable by ConnectionsLayer for real-time arrow updates
   const dragDeltaRef = useRef<DragDelta>({
     noteId: null, dx: 0, dy: 0, selectedIds: [],
   });
-  // Notify subscribers when drag activates (avoids polling in ConnectionsLayer)
   const dragStartListeners = useRef<Set<() => void>>(new Set());
 
-  // Tracking refs — mutated imperatively, never trigger renders
   const tracking = useRef<{
-    noteId: string | null;
-    type: 'note' | 'trashed-note' | null;
+    id: string | null;
+    type: 'note' | 'group' | 'trashed-note' | null;
+    pointerId: number | null;
     startX: number;
     startY: number;
-    rect: DOMRect | null;
+    origins: Map<string, { x: number; y: number }>;
+    groupOrigin: { x: number; y: number } | null;
     activated: boolean;
     isOverTrash: boolean;
     trashEl: HTMLElement | null;
     trashRect: DOMRect | null;
+    hoverGroupId: string | null;
   }>({
-    noteId: null,
+    id: null,
     type: null,
+    pointerId: null,
     startX: 0,
     startY: 0,
-    rect: null,
+    origins: new Map(),
+    groupOrigin: null,
     activated: false,
     isOverTrash: false,
     trashEl: null,
     trashRect: null,
+    hoverGroupId: null,
   });
 
-  // ── Stable event handlers (created once, captured via useState init) ──────
-
   const [handlers] = useState(() => {
-    // Remove window listeners
     const off = () => {
       window.removeEventListener('pointermove', handlers.move);
       window.removeEventListener('pointerup', handlers.up);
+      window.removeEventListener('pointercancel', handlers.up);
       window.removeEventListener('keydown', handlers.key);
+    };
+
+    const clearHover = () => {
+      document.querySelectorAll('.canvas-space-hot').forEach((el) => el.classList.remove('canvas-space-hot'));
     };
 
     const endDrag = () => {
       off();
       canvasRef.current?.classList.remove('dnd-dragging');
-      if (overlayRef.current) overlayRef.current.style.display = 'none';
-      // Clean up imperative trash-over class
+      tracking.current.origins.forEach((_, id) => {
+        noteShell(id)?.classList.remove('is-live-dragging');
+      });
+      if (tracking.current.type === 'group' && tracking.current.id) {
+        groupShell(tracking.current.id)?.classList.remove('is-live-dragging');
+      }
       tracking.current.trashEl?.classList.remove('trash-over');
+      clearHover();
       tracking.current = {
-        noteId: null, type: null, startX: 0, startY: 0,
-        rect: null, activated: false, isOverTrash: false, trashEl: null, trashRect: null,
+        id: null, type: null, pointerId: null, startX: 0, startY: 0,
+        origins: new Map(), groupOrigin: null, activated: false,
+        isOverTrash: false, trashEl: null, trashRect: null, hoverGroupId: null,
       };
       dragDeltaRef.current = { noteId: null, dx: 0, dy: 0, selectedIds: [] };
       setState(IDLE);
+    };
+
+    const moveShells = (canvasDx: number, canvasDy: number) => {
+      tracking.current.origins.forEach((origin, id) => {
+        const el = noteShell(id);
+        if (el) applyTranslate(el, origin.x + canvasDx, origin.y + canvasDy);
+      });
+      if (tracking.current.type === 'group' && tracking.current.id && tracking.current.groupOrigin) {
+        const el = groupShell(tracking.current.id);
+        if (el) applyTranslate(el, tracking.current.groupOrigin.x + canvasDx, tracking.current.groupOrigin.y + canvasDy);
+      }
     };
 
     return {
       off,
       move(e: PointerEvent) {
         const t = tracking.current;
-        if (!t.noteId) return;
+        if (!t.id) return;
+        if (t.pointerId !== null && e.pointerId !== t.pointerId) return;
 
         const dx = e.clientX - t.startX;
         const dy = e.clientY - t.startY;
 
-        // ── Activation check (once) ──
         if (!t.activated) {
           if (dx * dx + dy * dy < DRAG_ACTIVATION_DIST_SQ) return;
           t.activated = true;
-
           canvasRef.current?.classList.add('dnd-dragging');
+          t.origins.forEach((_, id) => noteShell(id)?.classList.add('is-live-dragging'));
+          if (t.type === 'group' && t.id) groupShell(t.id)?.classList.add('is-live-dragging');
 
-          // Show overlay immediately — before React render for zero-delay visual feedback
-          if (overlayRef.current) {
-            overlayRef.current.style.display = '';
-            overlayRef.current.style.transform =
-              `translate3d(${t.rect!.left + dx}px, ${t.rect!.top + dy}px, 0)`;
-          }
-
-          if (t.type === 'note') {
-            const snap = Array.from(useUIStore.getState().selectedNoteIds);
-            dragDeltaRef.current = { noteId: t.noteId, dx: 0, dy: 0, selectedIds: snap };
-            dragStartListeners.current.forEach(fn => fn());
-            const s: DragState = {
-              activeId: t.noteId,
-              activeType: 'note',
-              activeTrashedNote: null,
-              dragSelectedIds: snap,
-            };
-            ctx.current.state = s;   // immediate (avoids race with pointerup)
-            setState(s);
-          } else {
-            const note = ctx.current.trashedNotes.find(n => n._id === t.noteId);
-            if (!note) { endDrag(); return; }
-            const s: DragState = {
-              activeId: t.noteId,
-              activeType: 'trashed-note',
-              activeTrashedNote: note,
-              dragSelectedIds: [],
-            };
-            ctx.current.state = s;
-            setState(s);
-          }
+          const snap = t.type === 'note'
+            ? Array.from(t.origins.keys())
+            : [];
+          dragDeltaRef.current = { noteId: t.type === 'note' ? t.id : null, dx: 0, dy: 0, selectedIds: snap };
+          dragStartListeners.current.forEach(fn => fn());
+          const s: DragState = {
+            activeId: t.id,
+            activeType: t.type,
+            activeTrashedNote: t.type === 'trashed-note'
+              ? ctx.current.trashedNotes.find(n => n._id === t.id) ?? null
+              : null,
+            dragSelectedIds: snap,
+            hoverGroupId: null,
+          };
+          ctx.current.state = s;
+          setState(s);
         }
 
-        // ── Move overlay (pure DOM — zero React renders) ──
-        if (overlayRef.current && t.rect) {
-          overlayRef.current.style.transform =
-            `translate3d(${t.rect.left + dx}px, ${t.rect.top + dy}px, 0)`;
-        }
+        const zoom = getLiveViewport().zoom;
+        const canvasDx = dx / zoom;
+        const canvasDy = dy / zoom;
+        moveShells(canvasDx, canvasDy);
+        dragDeltaRef.current.dx = canvasDx;
+        dragDeltaRef.current.dy = canvasDy;
 
-        // ── Expose live delta in canvas space for ConnectionsLayer ──
-        const cv = useCanvasStore.getState();
-        dragDeltaRef.current.dx = dx / cv.zoom;
-        dragDeltaRef.current.dy = dy / cv.zoom;
-
-        // ── Trash collision (fully imperative — zero React renders) ──
         if (!t.trashEl) {
           t.trashEl = document.querySelector<HTMLElement>('[data-trash-drop-zone]');
-          if (t.trashEl) t.trashRect = t.trashEl.getBoundingClientRect(); // cache once
+          if (t.trashEl) t.trashRect = t.trashEl.getBoundingClientRect();
         }
         if (t.trashEl && t.trashRect) {
           const r = t.trashRect;
           const over =
             e.clientX >= r.left && e.clientX <= r.right &&
-            e.clientY >= r.top  && e.clientY <= r.bottom;
+            e.clientY >= r.top && e.clientY <= r.bottom;
           if (over !== t.isOverTrash) {
             t.isOverTrash = over;
-            // Toggle CSS class directly — no React re-render needed
             t.trashEl.classList.toggle('trash-over', over);
+          }
+        }
+
+        if (t.type === 'note') {
+          const point = (() => {
+            const rect = canvasRef.current?.getBoundingClientRect();
+            if (!rect) return null;
+            const v = getLiveViewport();
+            return {
+              x: (e.clientX - rect.left) / v.zoom - v.panX,
+              y: (e.clientY - rect.top) / v.zoom - v.panY,
+            };
+          })();
+          let hoverId: string | null = null;
+          if (point) {
+            hoverId = groupAtPoint(groupsRef.current ?? [], point.x, point.y)?.id ?? null;
+          }
+          if (hoverId !== t.hoverGroupId) {
+            clearHover();
+            t.hoverGroupId = hoverId;
+            if (hoverId) groupShell(hoverId)?.classList.add('canvas-space-hot');
           }
         }
       },
 
       up(e: PointerEvent) {
         const t = tracking.current;
-
+        if (t.pointerId !== null && e.pointerId !== t.pointerId) return;
         if (!t.activated) { endDrag(); return; }
 
         const s = ctx.current.state;
-        const cv = useCanvasStore.getState();
-        const dx = (e.clientX - t.startX) / cv.zoom;
-        const dy = (e.clientY - t.startY) / cv.zoom;
+        const v = getLiveViewport();
+        const dx = (e.clientX - t.startX) / v.zoom;
+        const dy = (e.clientY - t.startY) / v.zoom;
         const droppedOnTrash = t.isOverTrash;
 
         if (s.activeType === 'note' && s.activeId) {
@@ -222,14 +260,20 @@ export function useDragEngine(
             delta: { x: dx, y: dy },
             selectedIds: s.dragSelectedIds,
             droppedOnTrash,
+            hoverGroupId: t.hoverGroupId,
+          });
+        } else if (s.activeType === 'group' && s.activeId) {
+          ctx.current.callbacks.onGroupDrop({
+            groupId: s.activeId,
+            delta: { x: dx, y: dy },
           });
         } else if (s.activeType === 'trashed-note' && s.activeTrashedNote) {
           let canvasDropPoint: { x: number; y: number } | null = null;
           if (!droppedOnTrash && canvasRef.current) {
             const rect = canvasRef.current.getBoundingClientRect();
             canvasDropPoint = {
-              x: (e.clientX - rect.left) / cv.zoom - cv.panX - DEFAULT_NOTE_WIDTH / 2,
-              y: (e.clientY - rect.top)  / cv.zoom - cv.panY - DEFAULT_NOTE_HEIGHT / 2,
+              x: (e.clientX - rect.left) / v.zoom - v.panX - DEFAULT_NOTE_WIDTH / 2,
+              y: (e.clientY - rect.top) / v.zoom - v.panY - DEFAULT_NOTE_HEIGHT / 2,
             };
           }
           ctx.current.callbacks.onTrashedNoteDrop({
@@ -243,42 +287,85 @@ export function useDragEngine(
       },
 
       key(e: KeyboardEvent) {
-        if (e.key === 'Escape') endDrag();
+        if (e.key === 'Escape') {
+          tracking.current.origins.forEach((origin, id) => {
+            const el = noteShell(id);
+            if (el) applyTranslate(el, origin.x, origin.y);
+          });
+          if (tracking.current.type === 'group' && tracking.current.id && tracking.current.groupOrigin) {
+            const el = groupShell(tracking.current.id);
+            if (el) applyTranslate(el, tracking.current.groupOrigin.x, tracking.current.groupOrigin.y);
+          }
+          endDrag();
+        }
       },
     };
   });
 
-  // ── startTracking (called from pointerdown on notes / trashed cards) ──────
-
   const startTracking = useCallback((
-    noteId: string,
-    type: 'note' | 'trashed-note',
+    id: string,
+    type: 'note' | 'group' | 'trashed-note',
     clientX: number,
     clientY: number,
     element: HTMLElement,
+    pointerId?: number,
   ) => {
     if (isSpacePanningRef.current) return;
-    if (tracking.current.noteId) return; // already tracking
+    if (tracking.current.id) return;
+
+    const origins = new Map<string, { x: number; y: number }>();
+    let groupOrigin: { x: number; y: number } | null = null;
+    const notes = notesRef.current ?? [];
+
+    if (type === 'note') {
+      const selected = useUIStore.getState().selectedNoteIds;
+      const ids = selected.has(id) && selected.size > 1 ? Array.from(selected) : [id];
+      for (const noteId of ids) {
+        const note = notes.find((n) => n._id === noteId);
+        if (note) origins.set(noteId, { x: note.x, y: note.y });
+      }
+      if (!origins.has(id)) {
+        const note = notes.find((n) => n._id === id);
+        if (note) origins.set(id, { x: note.x, y: note.y });
+      }
+    } else if (type === 'group') {
+      const group = (groupsRef.current ?? []).find((g) => g.id === id);
+      if (!group) return;
+      groupOrigin = { x: group.x, y: group.y };
+      for (const noteId of group.noteIds) {
+        const note = notes.find((n) => n._id === noteId);
+        if (note) origins.set(noteId, { x: note.x, y: note.y });
+      }
+    }
 
     tracking.current = {
-      noteId,
+      id,
       type,
+      pointerId: pointerId ?? null,
       startX: clientX,
       startY: clientY,
-      rect: element.getBoundingClientRect(),
+      origins,
+      groupOrigin,
       activated: false,
       isOverTrash: false,
       trashEl: null,
       trashRect: null,
+      hoverGroupId: null,
     };
 
+    try {
+      if (pointerId !== undefined) element.setPointerCapture(pointerId);
+    } catch {
+      /* capture is best-effort */
+    }
+
     window.addEventListener('pointermove', handlers.move);
-    window.addEventListener('pointerup',   handlers.up);
-    window.addEventListener('keydown',     handlers.key);
+    window.addEventListener('pointerup', handlers.up);
+    window.addEventListener('pointercancel', handlers.up);
+    window.addEventListener('keydown', handlers.key);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Cleanup on unmount
   useEffect(() => {
     return () => handlers.off();
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -287,7 +374,6 @@ export function useDragEngine(
   const onDragStart = useCallback((fn: () => void) => {
     dragStartListeners.current.add(fn);
     return () => { dragStartListeners.current.delete(fn); };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return { ...state, overlayRef, startTracking, dragDeltaRef, onDragStart };

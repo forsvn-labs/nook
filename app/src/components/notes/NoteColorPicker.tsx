@@ -23,7 +23,7 @@ interface NoteColorPickerProps {
 }
 
 export const NoteColorPicker = React.memo(function NoteColorPicker({ currentColor, onChange, size = 'sm' }: NoteColorPickerProps) {
-  const dotSize = size === 'sm' ? 'h-5 w-5 transition-transform hover:scale-110' : 'h-6 w-6 transition-transform hover:scale-110';
+  const dotSize = size === 'sm' ? 'note-swatch-dot h-5 w-5' : 'note-swatch-dot h-6 w-6';
 
   return (
     <div className="grid grid-cols-4 gap-2" role="group" aria-label="Note color">

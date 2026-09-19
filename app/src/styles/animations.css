@@ -1,7 +1,7 @@
 /* Purposeful motion for handled paper objects and small overlays. */
 
 @keyframes dropdown-slide {
-  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  from { opacity: 0; transform: translateY(-4px) scale(0.96); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
@@ -9,22 +9,34 @@
   animation: dropdown-slide var(--duration-fast) var(--ease-out);
 }
 
-@keyframes modal-enter {
-  from { opacity: 0; transform: scale(0.96) translateY(8px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
+.dialog-panel {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
 }
 
-.animate-modal-enter {
-  animation: modal-enter var(--duration-slow) var(--ease-out);
+@starting-style {
+  .dialog-panel {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
 }
 
-@keyframes backdrop-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+.dialog-panel-instant {
+  transition: none;
 }
 
-.animate-backdrop-enter {
-  animation: backdrop-fade-in var(--duration-normal) var(--ease-out);
+.dialog-overlay {
+  opacity: 1;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+@starting-style {
+  .dialog-overlay {
+    opacity: 0;
+  }
 }
 
 .sticky-note {
@@ -38,13 +50,36 @@
     background-color var(--duration-normal) var(--ease-out);
 }
 
-.sticky-note:not(.sticky-note-dragging):hover {
-  box-shadow: var(--shadow-md);
-  transform: translate(-1px, -1px) rotate(0deg) scale(1.015);
+.canvas-card-face {
+  transform: rotate(var(--note-jitter, 0deg));
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sticky-note:not(.sticky-note-dragging):hover {
+    box-shadow: var(--shadow-md);
+    transform: translate(-1px, -1px) rotate(0deg) scale(1.015);
+  }
+
+  .canvas-card-shell:not(.is-live-dragging):hover .canvas-card-face {
+    box-shadow: var(--shadow-md);
+    transform: translate(-1px, -1px) rotate(0deg) scale(1.015);
+  }
+
+  .notebook-tool:hover {
+    background: var(--muted);
+  }
+
+  .note-swatch-dot:hover {
+    transform: scale(1.06);
+  }
 }
 
 .note-shell:focus-visible .sticky-note,
-.sticky-note-selected {
+.sticky-note-selected,
+.canvas-card-face.sticky-note-selected {
   box-shadow:
     0 0 0 2px var(--ring),
     0 0 0 3px var(--foreground),
@@ -54,6 +89,10 @@
 .note-action {
   width: 36px;
   height: 36px;
+}
+
+.note-swatch-dot {
+  transition: transform 140ms var(--ease-out);
 }
 
 .notebook-tool {
@@ -73,10 +112,14 @@
   font-size: 0.75rem;
   font-weight: 500;
   line-height: 1;
+  transition:
+    background-color var(--duration-instant) var(--ease-out),
+    color var(--duration-instant) var(--ease-out),
+    transform 140ms var(--ease-out);
 }
 
-.notebook-tool:hover {
-  background: var(--muted);
+.notebook-tool:active {
+  transform: scale(0.97);
 }
 
 .note-pushpin::after {
@@ -94,7 +137,8 @@
   pointer-events: none !important;
 }
 
-.canvas-interacting .sticky-note {
+.canvas-interacting .sticky-note,
+.canvas-interacting .canvas-card-face {
   transition: none !important;
 }
 
@@ -102,52 +146,82 @@
   user-select: none;
 }
 
-.dnd-dragging .sticky-note:not(.sticky-note-dragging) {
+.dnd-dragging .sticky-note:not(.is-live-dragging .sticky-note) {
   pointer-events: none;
   transition: none !important;
 }
 
-.sticky-note-dragging {
-  opacity: 0.28;
-  box-shadow: none !important;
-  pointer-events: none;
-  transition: none;
+.is-live-dragging .sticky-note,
+.is-live-dragging .canvas-card-face {
+  box-shadow: var(--shadow-lg);
+  transform: scale(1.04) rotate(-1.5deg);
+  transition:
+    transform 140ms var(--ease-out),
+    box-shadow 140ms var(--ease-out);
 }
 
 .canvas-container {
   position: absolute;
   inset: 0;
   contain: layout style;
+}
+
+.canvas-interacting .canvas-container,
+.canvas-interacting .canvas-card-shell,
+.is-live-dragging {
   will-change: transform;
 }
 
-@keyframes note-pop-in {
-  0% { opacity: 0; transform: scale(0.72) rotate(-2deg); }
-  75% { opacity: 1; transform: scale(1.025) rotate(0.4deg); }
-  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+.canvas-space {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  background: var(--muted);
+  box-shadow: var(--shadow-xs);
+  contain: layout style paint;
+  touch-action: none;
 }
 
-.note-pop-in {
-  animation: note-pop-in var(--duration-normal) var(--ease-out) both;
+.canvas-space-chrome {
+  cursor: grab;
 }
 
-@keyframes drag-overlay-scale-up {
-  from { transform: scale(1) rotate(0deg); }
-  to { transform: scale(1.04) rotate(-1.5deg); }
-}
-
-.drag-overlay-lift {
-  animation: drag-overlay-scale-up 100ms var(--ease-out) forwards;
+.canvas-space-chrome:active {
   cursor: grabbing;
 }
 
-@keyframes bulk-toolbar-enter {
-  from { opacity: 0; transform: translateY(8px) scale(0.97); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+.canvas-space-hot {
+  border-style: solid;
+  border-color: var(--border);
+  background: var(--yellow-100);
+  box-shadow: var(--shadow-md);
+}
+
+.is-live-dragging.canvas-space {
+  transform-origin: top left;
+}
+
+@keyframes note-pop-in {
+  from { opacity: 0; transform: scale(0.95) rotate(-1deg); }
+  to { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+.note-pop-in {
+  animation: note-pop-in 180ms var(--ease-out) both;
 }
 
 .bulk-toolbar-enter {
-  animation: bulk-toolbar-enter var(--duration-fast) var(--ease-out);
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+@starting-style {
+  .bulk-toolbar-enter {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
 }
 
 @keyframes note-delete {
@@ -156,8 +230,34 @@
 }
 
 .note-tearing {
-  animation: note-delete var(--duration-slow) var(--ease-in) forwards;
+  animation: note-delete 220ms var(--ease-out) forwards;
   pointer-events: none;
+}
+
+.canvas-drop-overlay {
+  opacity: 1;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+@starting-style {
+  .canvas-drop-overlay {
+    opacity: 0;
+  }
+}
+
+.canvas-drop-panel {
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+@starting-style {
+  .canvas-drop-panel {
+    opacity: 0;
+    transform: scale(0.96);
+  }
 }
 
 @keyframes tiger-wave {
@@ -176,14 +276,20 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .drag-overlay-lift,
   .note-pop-in,
-  .bulk-toolbar-enter {
+  .bulk-toolbar-enter,
+  .canvas-drop-overlay,
+  .canvas-drop-panel,
+  .dialog-panel {
     animation: none !important;
+    transition: none !important;
+    transform: none;
   }
 
   .sticky-note,
-  .sticky-note-dragging {
+  .canvas-card-face,
+  .is-live-dragging .sticky-note,
+  .is-live-dragging .canvas-card-face {
     transform: none !important;
     transition: opacity var(--duration-instant) linear, box-shadow var(--duration-instant) linear !important;
   }

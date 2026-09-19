@@ -138,3 +138,26 @@ test("restoring a trashed note rechecks the ceiling", async () => {
     useGuestStore.getState().actions.restoreNote(trashedId),
   ).rejects.toThrow("NoteLimitReached");
 });
+
+test("importNotes keeps the packed card ids", async () => {
+  const id = "keep-me";
+  await useGuestStore.getState().actions.importNotes?.([{
+    _id: id,
+    _creationTime: 1,
+    userId: "guest",
+    boardId: GUEST_BOARD_ID,
+    title: "imported",
+    color: "yellow",
+    x: 8,
+    y: 9,
+    width: 240,
+    height: 240,
+    zIndex: 1,
+    trashed: false,
+    kind: "note",
+  }]);
+  const notes = useGuestStore.getState().notes;
+  expect(notes).toHaveLength(1);
+  expect(notes[0]._id).toBe(id);
+  expect(notes[0].title).toBe("imported");
+});

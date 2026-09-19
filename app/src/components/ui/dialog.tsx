@@ -12,7 +12,7 @@ export function DialogOverlay({ className, ...props }: React.ComponentProps<type
   return (
     <DialogPrimitive.Overlay
       className={cn(
-        "fixed inset-0 z-[400] bg-[var(--scrim)] motion-safe:animate-backdrop-enter",
+        "dialog-overlay fixed inset-0 z-[400] bg-[var(--scrim)]",
         className,
       )}
       {...props}
@@ -23,14 +23,16 @@ export function DialogOverlay({ className, ...props }: React.ComponentProps<type
 export function DialogContent({
   className,
   children,
+  instant = false,
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.Content>) {
+}: React.ComponentProps<typeof DialogPrimitive.Content> & { instant?: boolean }) {
   return (
     <DialogPortal>
-      <DialogOverlay />
+      <DialogOverlay className={instant ? "dialog-panel-instant" : undefined} />
       <DialogPrimitive.Content
         className={cn(
-          "fixed left-1/2 top-1/2 z-[500] w-full max-w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-[var(--radius-xl)] border-2 border-border bg-card p-6 shadow-xl outline-none motion-safe:animate-modal-enter",
+          "dialog-panel fixed left-1/2 top-1/2 z-[500] w-full max-w-[420px] rounded-[var(--radius-xl)] border-2 border-border bg-card p-6 shadow-xl outline-none",
+          instant && "dialog-panel-instant",
           className,
         )}
         {...props}

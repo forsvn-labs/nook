@@ -79,7 +79,7 @@ export function App() {
   return (
     <ConvexClientProvider>
       <ThemeProvider>
-        <TooltipProvider delayDuration={200}>
+        <TooltipProvider delayDuration={200} skipDelayDuration={300}>
           <Toaster />
           <ErrorBoundary>
             <RouterProvider>

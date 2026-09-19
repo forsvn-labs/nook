@@ -29,7 +29,7 @@ src/
   components/
     auth/                      → Login and guest-note migration
     board/                     → Board list and canvas shell
-    canvas/                    → Infinite canvas engine, drop overlay, command palette, zoom controls
+    canvas/                    → Infinite canvas engine, drop spaces, command palette, zoom controls
     cards/                     → Typed canvas cards (note/link/image/video/audio/document/data)
     ingest/                    → Drop overlay and paste-capture dialog
     notes/                     → Sticky note chrome, note editor modal, bulk toolbar
@@ -39,15 +39,19 @@ src/
     ui/                        → shadcn/ui primitives (command, context-menu, dialog, sonner, …)
   hooks/
     use-canvas-ingest.ts       → Superpaste-faithful paste/drop/file ingest onto the canvas
-    use-canvas-interaction.ts  → Pan, zoom, double-click-to-create
-    use-drag-engine.ts         → Note dragging with position updates
+    use-canvas-interaction.ts  → Live pan/zoom (DOM transform, no React during gesture)
+    use-drag-engine.ts         → In-place card and space dragging, pointer capture
+    use-board-pack.ts          → Download/share/open a `.nook.json` board pack
     use-marquee-selection.ts   → Rectangular selection of multiple notes
+    use-click-outside.ts       → Click-outside detection
     use-click-outside.ts       → Click-outside detection
     use-debounce-timer.ts      → Debounced auto-save
     use-copy-feedback.ts       → Copy-to-clipboard with toast
   lib/
     store.ts                   → Zustand: board and note selection
-    canvas-store.ts            → Canvas-specific state
+    canvas-store.ts            → Live viewport (DOM) + committed React canvas state
+    group-store.ts             → Local drop spaces / card groups per board
+    board-pack.ts              → Portable `.nook.json` export/import
     theme.tsx                  → ThemeProvider (light | dark — nature retired in v2)
     auth-client.ts             → Better Auth client instance
     convex.tsx                 → ConvexClientProvider

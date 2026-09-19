@@ -141,6 +141,13 @@ export const useGuestStore = create<GuestStoreState>((set, get) => {
         notes.map(n => idSet.has(n._id) ? { ...n, color } : n)
       );
     },
+
+    importNotes: async (incoming) => {
+      const activeCount = get().notes.filter(n => !n.trashed).length;
+      const room = Math.max(0, GUEST_NOTE_LIMIT - activeCount);
+      if (room === 0) throw new Error("NoteLimitReached");
+      mutateNotes(notes => [...notes, ...incoming.slice(0, room)]);
+    },
   };
 
   return {

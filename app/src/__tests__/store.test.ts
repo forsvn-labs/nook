@@ -21,16 +21,15 @@ if (typeof globalThis.localStorage === "undefined") {
 }
 
 import { useUIStore } from "../lib/store";
-import { useCanvasStore } from "../lib/canvas-store";
+import { getLiveViewport, useCanvasStore } from "../lib/canvas-store";
 import { DEFAULT_CANVAS } from "../lib/constants";
 
 beforeEach(() => {
-  // Reset stores to defaults
   useUIStore.setState({
     currentBoardId: null,
     selectedNoteIds: new Set(),
   });
-  useCanvasStore.setState({ ...DEFAULT_CANVAS });
+  useCanvasStore.getState().setCanvas({ ...DEFAULT_CANVAS });
 });
 
 // setCurrentBoard
@@ -95,4 +94,14 @@ test("setCanvas rejects non-finite coordinates and clamps zoom", () => {
   const { panX, zoom } = useCanvasStore.getState();
   expect(panX).toBe(DEFAULT_CANVAS.panX);
   expect(zoom).toBe(2);
+});
+
+test("setCanvasLive writes the viewport immediately without waiting for React state", () => {
+  useCanvasStore.getState().setCanvas({ ...DEFAULT_CANVAS });
+  useCanvasStore.getState().setCanvasLive({ panX: 40, zoom: 1.25 });
+  expect(getLiveViewport()).toEqual({ panX: 40, panY: 0, zoom: 1.25 });
+  expect(useCanvasStore.getState().panX).toBe(DEFAULT_CANVAS.panX);
+  useCanvasStore.getState().commitCanvas();
+  expect(useCanvasStore.getState().panX).toBe(40);
+  expect(useCanvasStore.getState().zoom).toBe(1.25);
 });

@@ -8,8 +8,8 @@ tax of a database or task manager.
 ## How we play
 
 - Preserve the spatial canvas as the product, not a decorative view over lists.
-- Keep the web product simple: boards, typed cards, paste and drop, rich text, search, and
-  reliable sync.
+- Keep the web product simple: boards, typed cards, paste and drop, grouping on the canvas,
+  a portable board file, rich text, search, and reliable sync.
 - Make limits clear and honest; do not manufacture an upgrade path.
 - Keep the warm, quiet brand and avoid dashboard, glass, or productivity-guilt patterns.
 - Protect user cards and authentication before adding surface area.

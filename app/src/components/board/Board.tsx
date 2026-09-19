@@ -259,6 +259,7 @@ export function Board() {
           <BoardWorkspace
             boards={boardList.map((board) => ({ _id: board._id, name: board.name }))}
             onSwitchBoard={setCurrentBoard}
+            boardName={currentBoard.name}
           />
           <NoteEditorModalWrapper />
         </AuthNoteProvider>
