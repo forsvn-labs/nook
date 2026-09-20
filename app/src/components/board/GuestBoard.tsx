@@ -3,7 +3,7 @@ import { useUIStore } from '@/lib/store';
 import { GuestNoteProvider } from '@/lib/note-context';
 import { NoteEditorModalWrapper } from '../notes/NoteEditorModalWrapper';
 import { GUEST_BOARD_ID, useGuestStore } from '@/lib/guest-store';
-import { isConvexConfigured } from '@/lib/convex';
+import { isConvexConfigured } from '@/lib/convex-config';
 import { useRoute } from '@/lib/router';
 import { LogoMark } from '../shared/LogoMark';
 import BoardWorkspace from '../canvas/BoardWorkspace';
@@ -35,14 +35,9 @@ export function GuestBoard() {
   const setCurrentBoard = useUIStore((state) => state.setCurrentBoard);
   const { navigate } = useRoute();
 
-  const notes = useGuestStore((s) => s.notes);
-  const activeNoteCount = notes.filter((n) => !n.trashed).length;
-
   useEffect(() => {
     setCurrentBoard(GUEST_BOARD_ID);
   }, [setCurrentBoard]);
-
-  const shouldGraduate = activeNoteCount >= GRADUATE_AT_NOTES;
 
   return (
     <div className="h-dvh bg-[var(--canvas-bg)] text-foreground relative overflow-hidden">
@@ -67,29 +62,7 @@ export function GuestBoard() {
         </IndexCard>
       </div>
       <div className="absolute right-3 top-3 z-40 origin-top-right motion-safe:rotate-1 sm:right-6 sm:top-4">
-        {isConvexConfigured ? (
-          shouldGraduate ? (
-            <button
-              type="button"
-              onClick={() => navigate('/login')}
-              className="rounded-[var(--radius)] border-2 border-border bg-primary px-3 py-2 font-[var(--font-body)] text-sm font-medium text-primary-foreground shadow-[var(--shadow-sticky)] hover:bg-[var(--yellow-500)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              sign in to save
-            </button>
-          ) : (
-            <IndexCard>
-              <button
-                type="button"
-                onClick={() => navigate('/login')}
-                className="text-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                sign in
-              </button>
-            </IndexCard>
-          )
-        ) : (
-          <GuestPackChip />
-        )}
+        {isConvexConfigured ? <GuestSignInChip /> : <GuestPackChip />}
       </div>
 
       <GuestNoteProvider>
@@ -99,6 +72,37 @@ export function GuestBoard() {
         </div>
       </GuestNoteProvider>
     </div>
+  );
+}
+
+function GuestSignInChip() {
+  const { navigate } = useRoute();
+  const notes = useGuestStore((s) => s.notes);
+  const activeNoteCount = notes.filter((n) => !n.trashed).length;
+  const shouldGraduate = activeNoteCount >= GRADUATE_AT_NOTES;
+
+  if (shouldGraduate) {
+    return (
+      <button
+        type="button"
+        onClick={() => navigate('/login')}
+        className="rounded-[var(--radius)] border-2 border-border bg-primary px-3 py-2 font-[var(--font-body)] text-sm font-medium text-primary-foreground shadow-[var(--shadow-sticky)] hover:bg-[var(--yellow-500)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        sign in to save
+      </button>
+    );
+  }
+
+  return (
+    <IndexCard>
+      <button
+        type="button"
+        onClick={() => navigate('/login')}
+        className="text-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        sign in
+      </button>
+    </IndexCard>
   );
 }
 

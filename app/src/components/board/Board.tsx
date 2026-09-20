@@ -28,7 +28,7 @@ import { cn, relativeTime } from '@/lib/utils';
 import { useSyncState } from '@/lib/sync-store';
 import type { BoardId } from '@/lib/types';
 import type { Id } from '../../../convex/_generated/dataModel';
-import { AuthNoteProvider } from '@/lib/note-context';
+import { AuthNoteProvider } from '@/lib/auth-note-provider';
 import { GUEST_BOARD_ID } from '@/lib/guest-store';
 import { NoteEditorModalWrapper } from '../notes/NoteEditorModalWrapper';
 import BoardWorkspace from '../canvas/BoardWorkspace';

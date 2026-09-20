@@ -1,6 +1,6 @@
 # Nook progress
 
-Updated: 2026-09-19
+Updated: 2026-09-20
 Owner: Hung
 State: live hostname is a guest pasteboard; Convex/auth are not on production
 
@@ -28,6 +28,9 @@ Live URL is `https://nook.forsvn.com`. Production build ships a guest pasteboard
 - Instant canvas is live: pan/zoom write a DOM transform, cards and spaces drag in place,
   drop spaces group cards, and guests can download or open a `.nook.json` pack. Live share
   links still are not on this host.
+- First-paint work is in source, not on the live host yet: fonts as files, bun splitting so
+  the editor is a real lazy chunk, Convex/Better Auth/cmdk off the guest `/` entry, and
+  immutable cache headers for hashed chunks and fonts. Do not deploy from this progress note.
 - Web remains free with three boards and fifty cards per board. There is no current paid product.
 - The canvas accepts paste, drop, and file chooser payloads and turns them into typed cards
   (note, link, image, video, audio, document, data). Guest media stays in IndexedDB. Guest
@@ -40,4 +43,5 @@ Live URL is `https://nook.forsvn.com`. Production build ships a guest pasteboard
 
 ## Next action
 
-Convex, sign-in, and cross-device sync wait until there is a database.
+Review and ship the Unreleased first-paint payload work. Convex, sign-in, and cross-device
+sync wait until there is a database.

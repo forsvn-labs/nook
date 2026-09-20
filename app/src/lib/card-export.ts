@@ -11,8 +11,6 @@ import {
 import type { CardKind } from "./ingest";
 import { DEFAULT_NOTE_TITLE } from "./constants";
 import { htmlToMarkdown, stripHtml } from "./utils";
-import { convex } from "./convex";
-import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 
 export interface CardExportInput {
@@ -215,8 +213,13 @@ export async function resolveCardBlob(card: CardExportInput, mediaSrc: string | 
       /* fall through */
     }
   }
-  if (card.storageId && convex) {
+  if (card.storageId) {
     try {
+      const [{ convex }, { api }] = await Promise.all([
+        import("./convex"),
+        import("../../convex/_generated/api"),
+      ]);
+      if (!convex) return null;
       // SAFETY: signed-in media ids are Convex _storage ids minted after upload.
       const storageId = card.storageId as Id<"_storage">;
       const url = await convex.query(api.files.getUrl, { storageId });

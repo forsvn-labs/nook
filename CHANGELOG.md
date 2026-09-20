@@ -1,5 +1,11 @@
 # Nook changelog
 
+## Unreleased
+
+- First paint on the guest pasteboard: self-hosted fonts load as `/fonts/*.woff2` files instead of
+  inlined data URIs; bun splitting defers Tiptap until a note opens; Convex, Better Auth, and cmdk
+  stay off the `/` module graph; hashed `/chunk-*` and `/fonts/*` are immutable-cacheable.
+
 ## 2026-09-19
 
 - Instant canvas on `https://nook.forsvn.com`: live pan/zoom, in-place card and space drag,
