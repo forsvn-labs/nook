@@ -1,8 +1,8 @@
 #!/usr/bin/env bun
 import { build, type BuildConfig } from "bun";
 import plugin from "bun-plugin-tailwind";
-import { existsSync } from "fs";
-import { cp, rm } from "fs/promises";
+import { existsSync, readdirSync } from "fs";
+import { cp, mkdir, rm } from "fs/promises";
 import path from "path";
 
 // Print help text if requested
@@ -79,7 +79,7 @@ const result = await build({
   minify: true,
   target: "browser",
   format: "esm",
-  splitting: false,
+  splitting: true,
   sourcemap: "none",
   publicPath: "/",
   define: {
@@ -96,11 +96,75 @@ const result = await build({
   ...cliConfig, // Merge in any CLI-provided options
 });
 
+if (!result.success) {
+  console.error("Build failed");
+  process.exit(1);
+}
+
+// bun's HTML+splitting rewrite can point index.html at a lazy route chunk.
+// Pin the module script to the actual JS entry (frontend.tsx) and fail closed
+// if that pin cannot be verified — a Terms/login chunk as the module script
+// would ship a broken `/`.
+const htmlOut = result.outputs.find((output) => output.path.endsWith(`${path.sep}index.html`) || output.path.endsWith("/index.html"));
+const jsEntries = result.outputs.filter((output) => output.kind === "entry-point" && output.path.endsWith(".js"));
+if (!htmlOut) {
+  console.error("Build did not emit index.html");
+  process.exit(1);
+}
+if (jsEntries.length !== 1) {
+  console.error(`Expected exactly one JS entry-point, found ${jsEntries.length}`);
+  process.exit(1);
+}
+{
+  const htmlPath = htmlOut.path;
+  const entrySrc = `/${path.basename(jsEntries[0].path)}`;
+  const html = await Bun.file(htmlPath).text();
+  const scriptRe = /(<script type="module"[^>]*src=")(\/chunk-[^"]+\.js)("><\/script>)/;
+  const match = html.match(scriptRe);
+  if (!match) {
+    console.error("index.html has no module script pointing at /chunk-*.js");
+    process.exit(1);
+  }
+  const currentSrc = match[2];
+  const pinned = currentSrc === entrySrc ? html : html.replace(scriptRe, `$1${entrySrc}$3`);
+  if (pinned !== html) {
+    await Bun.write(htmlPath, pinned);
+    console.log(`🔗 index.html module entry ${currentSrc} → ${entrySrc}`);
+  } else {
+    console.log(`🔗 index.html module entry already ${entrySrc}`);
+  }
+  const entryJs = await Bun.file(jsEntries[0].path).text();
+  if (!entryJs.includes("making room for your cards")) {
+    console.error(`JS entry ${entrySrc} does not look like the app bootstrap`);
+    process.exit(1);
+  }
+}
+
 // Copy public/ assets (videos, images, etc.) that aren't ESM-imported
 const publicDir = path.join(process.cwd(), "public");
 if (existsSync(publicDir)) {
   await cp(publicDir, outdir, { recursive: true });
   console.log("📦 Copied public/ assets to output directory");
+}
+
+// Absolute /fonts/*.woff2 URLs in CSS are not bundled; copy faces next to dist.
+const fontsSrc = path.join(process.cwd(), "src", "fonts");
+const fontsDest = path.join(outdir, "fonts");
+if (existsSync(fontsSrc)) {
+  const faces = readdirSync(fontsSrc).filter((name) => name.endsWith(".woff2"));
+  if (faces.length > 0) {
+    await mkdir(fontsDest, { recursive: true });
+    await Promise.all(
+      faces.map((name) => cp(path.join(fontsSrc, name), path.join(fontsDest, name))),
+    );
+    console.log(`📦 Copied ${faces.length} woff2 faces to dist/fonts/`);
+  }
+}
+
+const fontsCssSrc = path.join(process.cwd(), "src", "styles", "fonts.css");
+if (existsSync(fontsCssSrc)) {
+  await cp(fontsCssSrc, path.join(outdir, "fonts.css"));
+  console.log("📦 Copied fonts.css to output directory");
 }
 
 // Print the results

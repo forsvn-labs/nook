@@ -3,7 +3,7 @@ import { useSession } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import { LogoMark } from "@/components/shared/LogoMark";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
-import { isConvexConfigured } from "@/lib/convex";
+import { isConvexConfigured } from "@/lib/convex-config";
 
 const CURRENT_YEAR = new Date().getFullYear();
 

@@ -1,11 +1,11 @@
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useUIStore } from '@/lib/store';
 import { getLiveViewport, subscribeLiveViewport, useCanvasStore, worldTransform } from '@/lib/canvas-store';
 import { useNoteContext, type NoteData, type NoteUpdates } from '@/lib/note-context';
 import { CanvasCard } from '../cards/CanvasCard';
 import { BulkActionToolbar } from '../notes/BulkActionToolbar';
 import { CanvasControls } from './CanvasControls';
-import { CanvasCommandPalette } from './CanvasCommandPalette';
+import type { BoardChoice } from './CanvasCommandPalette';
 import { GroupFrame } from './GroupFrame';
 import { DropOverlay } from '../ingest/DropOverlay';
 import { PasteCaptureDialog } from '../ingest/PasteCaptureDialog';
@@ -51,7 +51,6 @@ import {
   ContextMenuTrigger,
 } from '@/components/ui/context-menu';
 import { GUEST_BOARD_ID } from '@/lib/guest-store';
-import type { BoardChoice } from './CanvasCommandPalette';
 import { copyCardsToClipboard, payloadsForCards } from '@/lib/card-export';
 import {
   boundsForNotes,
@@ -61,6 +60,10 @@ import {
   useGroupStore,
   type CanvasGroup,
 } from '@/lib/group-store';
+
+const CanvasCommandPalette = lazy(() =>
+  import('./CanvasCommandPalette').then((m) => ({ default: m.CanvasCommandPalette })),
+);
 
 function cardWidth(note: NoteData): number {
   return note.width > 0 ? note.width : DEFAULT_NOTE_WIDTH;
@@ -781,22 +784,26 @@ export default function BoardWorkspace({
         onOpenChange={ingest.setPasteCapture}
         onSubmit={(text) => void ingest.submitPasteCapture(text)}
       />
-      <CanvasCommandPalette
-        open={commandOpen}
-        onOpenChange={setCommandOpen}
-        notes={notes}
-        boards={boards}
-        onAddNote={handleAddNoteButton}
-        onPaste={() => void ingest.pasteFromClipboard()}
-        onChooseFiles={ingest.chooseFiles}
-        onFitToScreen={fitToScreen}
-        onSwitchBoard={onSwitchBoard}
-        onCreateSpace={() => createSpace(false)}
-        onGroupSelection={() => createSpace(true)}
-        onDownload={() => void pack.exportPack(false)}
-        onShare={() => void pack.exportPack(true)}
-        onImport={pack.openFilePicker}
-      />
+      {commandOpen ? (
+        <Suspense fallback={null}>
+          <CanvasCommandPalette
+            open={commandOpen}
+            onOpenChange={setCommandOpen}
+            notes={notes}
+            boards={boards}
+            onAddNote={handleAddNoteButton}
+            onPaste={() => void ingest.pasteFromClipboard()}
+            onChooseFiles={ingest.chooseFiles}
+            onFitToScreen={fitToScreen}
+            onSwitchBoard={onSwitchBoard}
+            onCreateSpace={() => createSpace(false)}
+            onGroupSelection={() => createSpace(true)}
+            onDownload={() => void pack.exportPack(false)}
+            onShare={() => void pack.exportPack(true)}
+            onImport={pack.openFilePicker}
+          />
+        </Suspense>
+      ) : null}
       <CanvasControls
         onAddNote={handleAddNoteButton}
         onFitToScreen={fitToScreen}

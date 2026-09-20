@@ -1,17 +1,9 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { useQuery } from "convex/react";
-import { api } from "../../../convex/_generated/api";
-import type { Id } from "../../../convex/_generated/dataModel";
-import { isConvexConfigured } from "@/lib/convex";
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
+import { isConvexConfigured } from "@/lib/convex-config";
 import { getGuestBlob } from "@/lib/guest-blobs";
 import { peekPreviewUrl, rememberPreviewUrl, subscribePreview } from "@/lib/ingest/preview";
 
-function StorageUrl({ storageId, children }: { storageId: string; children: (url: string | null) => ReactNode }) {
-  // SAFETY: signed-in media ids are Convex _storage ids.
-  const id = storageId as Id<"_storage">;
-  const url = useQuery(api.files.getUrl, { storageId: id });
-  return <>{children(url ?? null)}</>;
-}
+const StorageUrl = lazy(() => import("./CardMediaStorage"));
 
 export function CardMedia({
   noteId,
@@ -44,7 +36,11 @@ export function CardMedia({
   }, [noteId]);
 
   if (storageId && isConvexConfigured) {
-    return <StorageUrl storageId={storageId}>{children}</StorageUrl>;
+    return (
+      <Suspense fallback={<>{children(guestUrl)}</>}>
+        <StorageUrl storageId={storageId}>{children}</StorageUrl>
+      </Suspense>
+    );
   }
   return <>{children(guestUrl)}</>;
 }

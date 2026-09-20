@@ -10,18 +10,12 @@ import { magicLinkClient } from "better-auth/client/plugins";
 // removed or blocked by CSP.
 const hasProcess = typeof process !== "undefined" && !!process.env;
 
-const isTest =
-  hasProcess &&
-  (process.env.NODE_ENV === "test" ||
-    process.env.BUN_ENV === "test" ||
-    process.env.BUN_TEST === "1");
-
 function deriveConvexSiteUrl(convexUrl: string) {
   // Better Auth routes are served from the `.convex.site` domain (Convex HTTP router).
   if (convexUrl.includes(".convex.site")) return convexUrl;
   if (convexUrl.includes(".convex.cloud")) return convexUrl.replace(".cloud", ".site");
 
-  const explicit = process.env.BUN_PUBLIC_CONVEX_SITE_URL;
+  const explicit = hasProcess ? process.env.BUN_PUBLIC_CONVEX_SITE_URL : undefined;
   if (explicit) return explicit;
 
   throw new Error(
@@ -31,22 +25,36 @@ function deriveConvexSiteUrl(convexUrl: string) {
 }
 
 const convexUrl = process.env.BUN_PUBLIC_CONVEX_URL;
-const siteUrl = (() => {
-  if (!convexUrl) {
-    if (isTest) return "http://localhost:3002";
-    return typeof window === "undefined" ? "http://localhost:3002" : window.location.origin;
-  }
-  return deriveConvexSiteUrl(convexUrl);
-})();
-
-export const authClient = createAuthClient({
-  baseURL: siteUrl,
-  plugins: [convexClient(), crossDomainClient(), magicLinkClient()],
-});
 
 function useGuestSession() {
   return { data: null, isPending: false, error: null };
 }
 
-export const useSession = convexUrl ? authClient.useSession : useGuestSession;
-export const { signIn, signOut } = authClient;
+const configuredClient = convexUrl
+  ? createAuthClient({
+      baseURL: deriveConvexSiteUrl(convexUrl),
+      plugins: [convexClient(), crossDomainClient(), magicLinkClient()],
+    })
+  : null;
+
+export const authClient = configuredClient;
+
+type ConfiguredClient = NonNullable<typeof configuredClient>;
+
+export const useSession = configuredClient ? configuredClient.useSession : useGuestSession;
+
+function guestAuthThrow(): never {
+  throw new Error("Auth is not configured");
+}
+
+// SAFETY: guest builds never call these; LoginPage and UserMenu mount only when Convex is set.
+const guestSignIn = new Proxy({} as ConfiguredClient["signIn"], {
+  get: () => guestAuthThrow,
+});
+// SAFETY: same guest invariant as guestSignIn; signOut is only used from UserMenu.
+const guestSignOut = new Proxy(guestAuthThrow as ConfiguredClient["signOut"], {
+  apply: () => guestAuthThrow(),
+});
+
+export const signIn = configuredClient?.signIn ?? guestSignIn;
+export const signOut = configuredClient?.signOut ?? guestSignOut;

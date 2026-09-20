@@ -1,8 +1,4 @@
-import { createContext, useContext, useMemo, type ReactNode } from "react";
-import { useAction, useMutation, useQuery } from "convex/react";
-import { api } from "../../convex/_generated/api";
-import type { Id } from "../../convex/_generated/dataModel";
-import { isConvexConfigured } from "./convex";
+import { createContext, useContext, type ReactNode } from "react";
 
 export interface MediaRemote {
   generateUploadUrl: () => Promise<string>;
@@ -25,35 +21,20 @@ export interface MediaRemote {
 
 const MediaRemoteContext = createContext<MediaRemote | null>(null);
 
-export function MediaRemoteProvider({ children }: { children: ReactNode }) {
-  const generateUploadUrl = useMutation(api.files.generateUploadUrl);
-  const claimFile = useMutation(api.files.claim);
-  const unfurlAction = useAction(api.ingest.unfurl);
-  const fetchAction = useAction(api.ingest.fetchRemoteFile);
+export function useMediaRemote(): MediaRemote | null {
+  return useContext(MediaRemoteContext);
+}
 
-  const value = useMemo<MediaRemote>(() => ({
-    generateUploadUrl: () => generateUploadUrl({}),
-    claim: (storageId) =>
-      // SAFETY: signed-in uploads return Convex _storage ids from the upload POST.
-      claimFile({ storageId: storageId as Id<"_storage"> }),
-    unfurl: (url) => unfurlAction({ url }),
-    fetchRemoteFile: (url) => fetchAction({ url }),
-  }), [generateUploadUrl, claimFile, unfurlAction, fetchAction]);
-
+export function MediaRemoteContextProvider({
+  value,
+  children,
+}: {
+  value: MediaRemote;
+  children: ReactNode;
+}) {
   return (
     <MediaRemoteContext.Provider value={value}>
       {children}
     </MediaRemoteContext.Provider>
   );
-}
-
-export function useMediaRemote(): MediaRemote | null {
-  return useContext(MediaRemoteContext);
-}
-
-export function useStorageUrl(storageId: string | undefined): string | null | undefined {
-  // SAFETY: storage ids on signed-in cards are Convex _storage ids.
-  const id = storageId as Id<"_storage"> | undefined;
-  const url = useQuery(api.files.getUrl, id && isConvexConfigured ? { storageId: id } : "skip");
-  return url;
 }

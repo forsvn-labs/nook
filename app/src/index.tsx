@@ -23,6 +23,26 @@ if (existsSync(publicDir)) {
   }
 }
 
+const fontsDir = join(import.meta.dir, "fonts");
+if (existsSync(fontsDir)) {
+  for (const name of readdirSync(fontsDir)) {
+    if (!name.endsWith(".woff2")) continue;
+    const filePath = join(fontsDir, name);
+    publicRoutes[`/fonts/${name}`] = () =>
+      new Response(Bun.file(filePath), {
+        headers: { "Content-Type": "font/woff2" },
+      });
+  }
+}
+
+const fontsCssPath = join(import.meta.dir, "styles", "fonts.css");
+if (existsSync(fontsCssPath)) {
+  publicRoutes["/fonts.css"] = () =>
+    new Response(Bun.file(fontsCssPath), {
+      headers: { "Content-Type": "text/css; charset=utf-8" },
+    });
+}
+
 // ── Server ──────────────────────────────────────────────────────────────────
 
 const server = serve({

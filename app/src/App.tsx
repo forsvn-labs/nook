@@ -1,23 +1,34 @@
-import { useEffect, useLayoutEffect } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, type ReactNode } from "react";
 import { ThemeProvider } from "./lib/theme";
-import { ConvexClientProvider, isConvexConfigured } from "./lib/convex";
+import { isConvexConfigured } from "./lib/convex-config";
 import { matchPath, RouterProvider, useRoute } from "./lib/router";
 import { Toaster } from "./components/ui/sonner";
 import { TooltipProvider } from "./components/ui/tooltip";
-import { MediaRemoteProvider } from "./lib/media-remote";
 import { ErrorBoundary } from "./components/shared/ErrorBoundary";
-import { useSession } from "./lib/auth-client";
 import { initSyncStore } from "./lib/sync-store";
-import { Board } from "./components/board/Board";
 import { GuestBoard } from "./components/board/GuestBoard";
-import { LandingPage } from "./components/pages/LandingPage";
-import { LoginPage } from "./components/auth/LoginPage";
-import { GuestMigrationPrompt } from "./components/auth/GuestMigrationPrompt";
-import { TermsOfService } from "./components/pages/TermsOfService";
-import { RefundPolicy } from "./components/pages/RefundPolicy";
 import { ShareUnavailable } from "./components/canvas/ShareUnavailable";
 import { LogoMark } from "./components/shared/LogoMark";
 import "./index.css";
+
+const ConvexClientProvider = lazy(() =>
+  import("./lib/convex").then((m) => ({ default: m.ConvexClientProvider })),
+);
+const SessionRoot = lazy(() =>
+  import("./components/board/SessionRoot").then((m) => ({ default: m.SessionRoot })),
+);
+const LandingPage = lazy(() =>
+  import("./components/pages/LandingPage").then((m) => ({ default: m.LandingPage })),
+);
+const LoginPage = lazy(() =>
+  import("./components/auth/LoginPage").then((m) => ({ default: m.LoginPage })),
+);
+const TermsOfService = lazy(() =>
+  import("./components/pages/TermsOfService").then((m) => ({ default: m.TermsOfService })),
+);
+const RefundPolicy = lazy(() =>
+  import("./components/pages/RefundPolicy").then((m) => ({ default: m.RefundPolicy })),
+);
 
 function LoadingScreen() {
   return (
@@ -25,20 +36,6 @@ function LoadingScreen() {
       <LogoMark className="h-12 w-12 text-foreground motion-safe:animate-pulse" title="" />
       <p className="font-[var(--font-display)] text-lg">making room for your cards…</p>
     </div>
-  );
-}
-
-function SessionRoot() {
-  const { data: session, isPending } = useSession();
-
-  if (isPending) return <LoadingScreen />;
-  if (!session) return <GuestBoard />;
-
-  return (
-    <MediaRemoteProvider>
-      <GuestMigrationPrompt />
-      <Board />
-    </MediaRemoteProvider>
   );
 }
 
@@ -71,23 +68,39 @@ function AppRoutes() {
   return <Redirect />;
 }
 
+function AppShell({ children }: { children: ReactNode }) {
+  return (
+    <ThemeProvider>
+      <TooltipProvider delayDuration={200} skipDelayDuration={300}>
+        <Toaster />
+        <ErrorBoundary>
+          <RouterProvider>
+            <Suspense fallback={<LoadingScreen />}>
+              {children}
+            </Suspense>
+          </RouterProvider>
+        </ErrorBoundary>
+      </TooltipProvider>
+    </ThemeProvider>
+  );
+}
+
 export function App() {
   useEffect(() => {
     initSyncStore();
   }, []);
 
+  const routes = <AppRoutes />;
+
+  if (!isConvexConfigured) {
+    return <AppShell>{routes}</AppShell>;
+  }
+
   return (
-    <ConvexClientProvider>
-      <ThemeProvider>
-        <TooltipProvider delayDuration={200} skipDelayDuration={300}>
-          <Toaster />
-          <ErrorBoundary>
-            <RouterProvider>
-              <AppRoutes />
-            </RouterProvider>
-          </ErrorBoundary>
-        </TooltipProvider>
-      </ThemeProvider>
-    </ConvexClientProvider>
+    <Suspense fallback={<LoadingScreen />}>
+      <ConvexClientProvider>
+        <AppShell>{routes}</AppShell>
+      </ConvexClientProvider>
+    </Suspense>
   );
 }
