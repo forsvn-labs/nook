@@ -43,5 +43,9 @@ Live URL is `https://nook.forsvn.com`. Production build ships a guest pasteboard
 
 ## Next action
 
+Test suite is pruned to signal: 149 tests across 18 files after removing 22 low-signal
+unit cases (no E2E exists, so behavior-level unit coverage is retained). `bun run check`
+and `bun run build` are green on branch `codex/prune-low-signal-tests-20260925`.
+
 Review and ship the Unreleased first-paint payload work. Convex, sign-in, and cross-device
 sync wait until there is a database.

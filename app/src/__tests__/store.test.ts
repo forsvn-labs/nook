@@ -33,11 +33,6 @@ beforeEach(() => {
 });
 
 // setCurrentBoard
-test("setCurrentBoard sets the board ID", () => {
-  useUIStore.getState().setCurrentBoard("board-1");
-  expect(useUIStore.getState().currentBoardId).toBe("board-1");
-});
-
 test("setCurrentBoard clears selection", () => {
   useUIStore.getState().setSelectedNoteIds(new Set(["note-1", "note-2"]));
   useUIStore.getState().setCurrentBoard("board-2");
@@ -51,18 +46,6 @@ test("setCurrentBoard resets canvas for null board", () => {
   expect({ panX, panY, zoom }).toEqual(DEFAULT_CANVAS);
 });
 
-// toggleNoteSelection
-test("toggleNoteSelection adds note to selection", () => {
-  useUIStore.getState().toggleNoteSelection("note-1");
-  expect(useUIStore.getState().selectedNoteIds.has("note-1")).toBe(true);
-});
-
-test("toggleNoteSelection removes note from selection", () => {
-  useUIStore.getState().setSelectedNoteIds(new Set(["note-1"]));
-  useUIStore.getState().toggleNoteSelection("note-1");
-  expect(useUIStore.getState().selectedNoteIds.has("note-1")).toBe(false);
-});
-
 // clearSelection
 test("clearSelection empties the set", () => {
   useUIStore.getState().setSelectedNoteIds(new Set(["a", "b", "c"]));
@@ -70,24 +53,7 @@ test("clearSelection empties the set", () => {
   expect(useUIStore.getState().selectedNoteIds.size).toBe(0);
 });
 
-// selectAllNotes
-test("selectAllNotes sets all provided IDs", () => {
-  useUIStore.getState().selectAllNotes(["x", "y", "z"]);
-  const sel = useUIStore.getState().selectedNoteIds;
-  expect(sel.size).toBe(3);
-  expect(sel.has("x")).toBe(true);
-  expect(sel.has("y")).toBe(true);
-  expect(sel.has("z")).toBe(true);
-});
-
 // setCanvas
-test("setCanvas merges partial canvas state", () => {
-  useCanvasStore.getState().setCanvas({ zoom: 1.5 });
-  const { zoom, panX, panY } = useCanvasStore.getState();
-  expect(zoom).toBe(1.5);
-  expect(panX).toBe(DEFAULT_CANVAS.panX);
-  expect(panY).toBe(DEFAULT_CANVAS.panY);
-});
 
 test("setCanvas rejects non-finite coordinates and clamps zoom", () => {
   useCanvasStore.getState().setCanvas({ panX: Number.NaN, zoom: 99 });

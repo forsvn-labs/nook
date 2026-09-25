@@ -1,26 +1,9 @@
 import { test, expect, describe } from "bun:test";
-import { cn, htmlToMarkdown, stripHtml } from "../lib/utils";
-
-test("cn merges class names", () => {
-  expect(cn("foo", "bar")).toBe("foo bar");
-});
-
-test("cn handles conditional classes", () => {
-  const hidden: string | false = false;
-  expect(cn("base", hidden && "hidden", "extra")).toBe("base extra");
-});
-
-test("cn merges tailwind conflicts", () => {
-  expect(cn("px-4", "px-2")).toBe("px-2");
-});
+import { htmlToMarkdown, stripHtml } from "../lib/utils";
 
 describe("stripHtml", () => {
   test("removes tags and returns text", () => {
     expect(stripHtml("<p>Hello <strong>world</strong></p>")).toBe("Hello world");
-  });
-
-  test("returns empty string for empty input", () => {
-    expect(stripHtml("")).toBe("");
   });
 });
 

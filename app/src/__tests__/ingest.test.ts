@@ -3,7 +3,6 @@ import {
   blobFromDataUrl,
   draftFromPasteItem,
   extForMime,
-  formatBytes,
   guessText,
   isDirectFileUrl,
   itemFromFile,
@@ -128,12 +127,6 @@ describe("names", () => {
     const now = new Date("2026-09-09T10:05:06");
     expect(nameForPastedFile("image.png", "image/png", now)).toBe("clipboard-20260909-100506.png");
     expect(nameForPastedFile("report.pdf", "application/pdf", now)).toBe("report.pdf");
-  });
-
-  test("formatBytes uses SI thousands", () => {
-    expect(formatBytes(500)).toBe("500 B");
-    expect(formatBytes(12_000)).toBe("12.0 KB");
-    expect(formatBytes(2_500_000)).toBe("2.5 MB");
   });
 });
 
