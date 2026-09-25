@@ -1,9 +1,18 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  EDITOR_FOCUSABLE_SELECTOR,
   planNoteSave,
   resolveDismissal,
   validateLinkUrl,
 } from '../lib/note-editor-policy';
+
+describe('editor focus trap', () => {
+  test('focusable selector includes the ProseMirror contenteditable', () => {
+    const selectors = EDITOR_FOCUSABLE_SELECTOR.split(',');
+    expect(selectors).toContain('[contenteditable="true"]');
+    expect(selectors).toContain('button:not([disabled])');
+  });
+});
 
 describe('planNoteSave', () => {
   const base = {
