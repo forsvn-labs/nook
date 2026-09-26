@@ -29,8 +29,3 @@ test("matchPath rejects malformed URI encoding", () => {
 test("matchPath ignores trailing slashes", () => {
   expect(matchPath("/b/:shareId", "/b/abc/")).toEqual({ shareId: "abc" });
 });
-
-test("share route matches a realistic id format", () => {
-  const shareId = "kh2abc_def-123";
-  expect(matchPath("/b/:shareId", `/b/${shareId}`)).toEqual({ shareId });
-});

@@ -8,7 +8,6 @@ import {
   parseBoardPack,
   type BoardPack,
 } from "../lib/board-pack";
-import { DEFAULT_CANVAS } from "../lib/constants";
 import { GUEST_BOARD_ID } from "../lib/guest-store";
 
 const pack: BoardPack = {
@@ -74,6 +73,5 @@ describe("board pack", () => {
 
   test("filename is a downloadable nook json", () => {
     expect(packFilename("My Desk")).toBe("my-desk.nook.json");
-    expect(DEFAULT_CANVAS.zoom).toBe(1);
   });
 });

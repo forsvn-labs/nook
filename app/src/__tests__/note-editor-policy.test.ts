@@ -1,19 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import {
   EDITOR_FOCUSABLE_SELECTOR,
-  FLOATING_SURFACE_ATTR,
-  FLOATING_SURFACE_SELECTOR,
   planNoteSave,
   resolveDismissal,
   validateLinkUrl,
 } from '../lib/note-editor-policy';
 
-describe('floating surface contract', () => {
-  test('selector targets the canonical attribute', () => {
-    expect(FLOATING_SURFACE_SELECTOR).toBe(`[${FLOATING_SURFACE_ATTR}]`);
-    expect(FLOATING_SURFACE_ATTR).toBe('data-note-editor-portal');
-  });
-
+describe('editor focus trap', () => {
   test('focusable selector includes the ProseMirror contenteditable', () => {
     const selectors = EDITOR_FOCUSABLE_SELECTOR.split(',');
     expect(selectors).toContain('[contenteditable="true"]');

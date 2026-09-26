@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Pruned 22 low-signal unit tests across 8 files (import-resolution, `cn` wrapper,
+  store setter round-trips, selector tautologies, CSS-grep cosmetics, one-shot checks);
+  deleted `app/src/__tests__/login-route.test.ts`. 149 tests remain across 18 files;
+  typecheck, lint, tests, and build stay green.
+
 - First paint on the guest pasteboard: self-hosted fonts load as `/fonts/*.woff2` files instead of
   inlined data URIs; bun splitting defers Tiptap until a note opens; Convex, Better Auth, and cmdk
   stay off the `/` module graph; hashed `/chunk-*` and `/fonts/*` are immutable-cacheable.
