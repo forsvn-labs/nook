@@ -18,3 +18,10 @@ tax of a database or task manager.
 
 Nook web has no paid tier, desktop upsell, OKRs, connections graph, offline file mode, or generic
 workspace suite. The promise is "Room to think."
+
+## Source map
+
+- [app/src/index.tsx](app/src/index.tsx) is the Bun HTTP entrypoint.
+- [app/src/frontend.tsx](app/src/frontend.tsx) mounts the React client.
+- [app/convex/schema.ts](app/convex/schema.ts) contains the backend data schema.
+- [app/shared/plans.ts](app/shared/plans.ts) contains the shared limits.
