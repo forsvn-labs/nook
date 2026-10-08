@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Cloudflare Workers Static Assets ready: assets-only `app/wrangler.jsonc`
+  (`./dist`, single-page-application fallback) plus `app/public/_headers`
+  mirroring the `vercel.json` immutable-cache rules. `bunx wrangler deploy
+  --dry-run` passes (48 files, no bindings); `src/index.tsx` stays local-dev
+  only. Live host is unchanged (Vercel guest pasteboard).
+
 - Pruned 22 low-signal unit tests across 8 files (import-resolution, `cn` wrapper,
   store setter round-trips, selector tautologies, CSS-grep cosmetics, one-shot checks);
   deleted `app/src/__tests__/login-route.test.ts`. 149 tests remain across 18 files;

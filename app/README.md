@@ -34,7 +34,7 @@ What you **don't** get on web (intentional):
 | State | [Zustand](https://zustand-demo.pmnd.rs/) 5 |
 | UI | shadcn/ui (Radix primitives) + [Tabler Icons](https://tabler.io/icons) |
 | Fonts | **Fraunces** (display, Medium 500), **General Sans** (body), **JetBrains Mono** (code) — self-hosted in `src/fonts/` |
-| Hosting | [Vercel](https://vercel.com/) frontend + Convex backend |
+| Hosting | [Vercel](https://vercel.com/) frontend (live) + Convex backend; Cloudflare Workers Static Assets ready (`wrangler.jsonc`, `bun run build && bunx wrangler deploy`) |
 
 ## Layout
 
@@ -118,6 +118,18 @@ bun run deploy:convex          # Deploy Convex to production
 ```
 
 Vercel auto-deploys `dist/` on push to `main` per `vercel.json`.
+
+Cloudflare Workers Static Assets is configured per `wrangler.jsonc` (assets-only,
+`./dist`, SPA fallback). `src/index.tsx` (Bun.serve) is local dev only and never
+runs on Cloudflare. Deploy:
+
+```bash
+bun run build                  # BUN_PUBLIC_CONVEX_URL unset → guest pasteboard
+bunx wrangler deploy           # serve dist/ on Workers; --dry-run validates
+```
+
+`public/_headers` mirrors the `vercel.json` immutable-cache rules for
+`/chunk-*` and `/fonts/*`; `build.ts` copies it into `dist/`.
 
 ## Environment
 

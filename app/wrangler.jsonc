@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "nook",
+  // Workers Static Assets serves the Bun build output in ./dist directly.
+  // src/index.tsx (Bun.serve) is local dev only and never runs on Cloudflare.
+  "compatibility_date": "2026-10-08",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}
