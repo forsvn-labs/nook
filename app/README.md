@@ -121,12 +121,17 @@ Vercel auto-deploys `dist/` on push to `main` per `vercel.json`.
 
 Cloudflare Workers Static Assets is configured per `wrangler.jsonc` (assets-only,
 `./dist`, SPA fallback). `src/index.tsx` (Bun.serve) is local dev only and never
-runs on Cloudflare. Deploy:
+runs on Cloudflare. Deployed to `https://nook.levinhhungg.workers.dev` via:
 
 ```bash
 bun run build                  # BUN_PUBLIC_CONVEX_URL unset → guest pasteboard
 bunx wrangler deploy           # serve dist/ on Workers; --dry-run validates
 ```
+
+Cutover to `https://nook.forsvn.com` is pending: attach the custom domain to the
+`nook` Worker (dashboard: Workers & Pages → nook → Settings → Domains & Routes),
+which takes over the `nook` DNS record from the Vercel CNAME. The vault
+Cloudflare credential cannot manage routes/domains (deploy + DNS read only).
 
 `public/_headers` mirrors the `vercel.json` immutable-cache rules for
 `/chunk-*` and `/fonts/*`; `build.ts` copies it into `dist/`.

@@ -11,6 +11,10 @@
   (`LogoMark`): `favicon-16/32/48`, `apple-touch-icon`, `icon-192/512` plus
   maskable variants, `og-image`, and `twitter-card`. Every URL in
   `index.html` and the web manifest now resolves; `favicon.ico` (tiger) kept.
+- Deployed the static build to Workers (`nook.levinhhungg.workers.dev`, version
+  `bb921062`): all SPA routes return `index.html` with 200, immutable-cache
+  headers apply to `/chunk-*` and `/fonts/*`. Custom-domain cutover of
+  `nook.forsvn.com` is pending (vault credential lacks routes/domains scope).
 
 - Pruned 22 low-signal unit tests across 8 files (import-resolution, `cn` wrapper,
   store setter round-trips, selector tautologies, CSS-grep cosmetics, one-shot checks);
