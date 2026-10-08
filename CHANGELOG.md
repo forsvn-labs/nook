@@ -7,6 +7,10 @@
   mirroring the `vercel.json` immutable-cache rules. `bunx wrangler deploy
   --dry-run` passes (48 files, no bindings); `src/index.tsx` stays local-dev
   only. Live host is unchanged (Vercel guest pasteboard).
+- Generated the missing PWA/social assets from the brand arch mark
+  (`LogoMark`): `favicon-16/32/48`, `apple-touch-icon`, `icon-192/512` plus
+  maskable variants, `og-image`, and `twitter-card`. Every URL in
+  `index.html` and the web manifest now resolves; `favicon.ico` (tiger) kept.
 
 - Pruned 22 low-signal unit tests across 8 files (import-resolution, `cn` wrapper,
   store setter round-trips, selector tautologies, CSS-grep cosmetics, one-shot checks);
