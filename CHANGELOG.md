@@ -13,8 +13,9 @@
   `index.html` and the web manifest now resolves; `favicon.ico` (tiger) kept.
 - Deployed the static build to Workers (`nook.levinhhungg.workers.dev`, version
   `bb921062`): all SPA routes return `index.html` with 200, immutable-cache
-  headers apply to `/chunk-*` and `/fonts/*`. Custom-domain cutover of
-  `nook.forsvn.com` is pending (vault credential lacks routes/domains scope).
+  headers apply to `/chunk-*` and `/fonts/*`. Custom-domain cutover done
+  2026-10-08: `nook.forsvn.com` serves the Worker (verified byte-identical to
+  the workers.dev build); Vercel kept as rollback.
 
 - Pruned 22 low-signal unit tests across 8 files (import-resolution, `cn` wrapper,
   store setter round-trips, selector tautologies, CSS-grep cosmetics, one-shot checks);

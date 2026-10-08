@@ -1,8 +1,8 @@
 # Nook progress
 
-Updated: 2026-09-20
+Updated: 2026-10-08
 Owner: Hung
-State: live hostname is a guest pasteboard; Convex/auth are not on production
+State: live hostname is a guest pasteboard on a Cloudflare Worker; Convex/auth are not on production
 
 ## Resume here
 
@@ -21,10 +21,11 @@ Live URL is `https://nook.forsvn.com`. Production build ships a guest pasteboard
 - Every card kind can copy (text, URL, markdown, image/file when the Clipboard API allows) and
   save as a real file. The same actions sit on a small selection toolbar. Tests now fail if the
   DOM preload is missing or if `/` is pointed back at the about page.
-- `https://nook.forsvn.com` is the Vercel project `nook` (production deployment
-  `dpl_2TSPXh1KurqUfBV3hLksPWQbx2hA`, source `27046d4`). Cloudflare CNAME `nook` →
-  `cffb2de73969812d.vercel-dns-017.com` (DNS-only). The Hello-world Worker custom domain is
-  detached. There is no Convex backend on this host; cards stay in the browser.
+- `https://nook.forsvn.com` is the Cloudflare Worker `nook` (Workers Static Assets,
+  `app/wrangler.jsonc`, version `bb921062`), verified byte-identical to
+  `https://nook.levinhhungg.workers.dev`. The Vercel project `nook` is bypassed
+  (kept as rollback). There is no Convex backend on this host; cards stay in
+  the browser.
 - Instant canvas is live: pan/zoom write a DOM transform, cards and spaces drag in place,
   drop spaces group cards, and guests can download or open a `.nook.json` pack. Live share
   links still are not on this host.

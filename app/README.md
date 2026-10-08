@@ -34,7 +34,7 @@ What you **don't** get on web (intentional):
 | State | [Zustand](https://zustand-demo.pmnd.rs/) 5 |
 | UI | shadcn/ui (Radix primitives) + [Tabler Icons](https://tabler.io/icons) |
 | Fonts | **Fraunces** (display, Medium 500), **General Sans** (body), **JetBrains Mono** (code) — self-hosted in `src/fonts/` |
-| Hosting | [Vercel](https://vercel.com/) frontend (live) + Convex backend; Cloudflare Workers Static Assets ready (`wrangler.jsonc`, `bun run build && bunx wrangler deploy`) |
+| Hosting | [Cloudflare Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/) (live) + Convex backend; Vercel project kept as rollback (`vercel.json` intact) |
 
 ## Layout
 
@@ -128,10 +128,10 @@ bun run build                  # BUN_PUBLIC_CONVEX_URL unset → guest pasteboar
 bunx wrangler deploy           # serve dist/ on Workers; --dry-run validates
 ```
 
-Cutover to `https://nook.forsvn.com` is pending: attach the custom domain to the
-`nook` Worker (dashboard: Workers & Pages → nook → Settings → Domains & Routes),
-which takes over the `nook` DNS record from the Vercel CNAME. The vault
-Cloudflare credential cannot manage routes/domains (deploy + DNS read only).
+Cutover to `https://nook.forsvn.com` is done (custom domain on the `nook`
+Worker; content verified byte-identical to the workers.dev build). Vercel is
+kept as rollback. The vault Cloudflare credential cannot manage
+routes/domains (deploy + DNS read only), so domain changes need the dashboard.
 
 `public/_headers` mirrors the `vercel.json` immutable-cache rules for
 `/chunk-*` and `/fonts/*`; `build.ts` copies it into `dist/`.
