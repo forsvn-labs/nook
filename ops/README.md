@@ -1,11 +1,11 @@
 # nook-ops
 
 Per-product business operations and marketing home for **Nook**. Live hostname is
-`nook.forsvn.com`; current deployment truth lives in `../PROGRESS.md`.
+`nook.forsvn.com`; current deployment truth lives in `../ROADMAP.md`.
 
 | Path | What |
 |---|---|
-| [`brand/`](brand/) | Brand vault — `BRAND.md`, `DESIGN.md`, logos, fonts. Single source of truth for Nook identity. |
+| [`brand/`](../brand/) | Brand vault — `BRAND.md`, `DESIGN.md`, logos, fonts. Single source of truth for Nook identity. |
 
 ## Wiring
 
@@ -17,4 +17,4 @@ Business ops here are paired with the product code/surfaces below. Machine-reada
 
 Marketing artifacts (campaigns, content, ad/landing briefs, produced assets) for Nook live here as they're created.
 
-Shared, cross-product state lives in OS `_hq/operations/` and `_hq/vault/projects/forsvn/`.
+Shared knowledge stays in the private FORSVN library. Current work and delivery stay in each owning project repository.
