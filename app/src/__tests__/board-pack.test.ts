@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import {
   BOARD_PACK_FORMAT,
+  buildBoardPack,
   fileLooksLikeBoardPack,
   isBoardPack,
   materializeBoardPack,
@@ -74,4 +75,62 @@ describe("board pack", () => {
   test("filename is a downloadable nook json", () => {
     expect(packFilename("My Desk")).toBe("my-desk.nook.json");
   });
+});
+
+describe("board files are an untrusted input boundary", () => {
+  const parse = <T>(value: T) => parseBoardPack(JSON.stringify(value));
+  test.each([
+    { _id: "attacker-id" }, { userId: "another-user" }, { boardId: "another-board" },
+    { trashed: true }, { x: "broken" }, { title: { unexpected: "object" } },
+    { kind: "unknown" }, { mime: 42 }, { fileSize: -1 }, { aspectRatio: 0 },
+    { href: "javascript:alert(1)" }, { unfurlImage: "file:///etc/passwd" },
+  ])("rejects invalid or reserved card metadata: %j", (fields) => {
+    expect(() => parse({ ...pack, notes: [{ ...pack.notes[0], fields }] })).toThrow("Nook board");
+  });
+  test.each([null, { zoom: 1 }, { panX: "0", panY: 0, zoom: 1 }, { panX: 0, panY: 0, zoom: 0 }])(
+    "rejects malformed viewport %j", (viewport) => {
+      expect(() => parse({ ...pack, viewport })).toThrow("Nook board");
+    },
+  );
+  test("rejects duplicate source IDs rather than assigning a group to the wrong card", () => {
+    expect(() => parse({ ...pack, notes: [pack.notes[0], pack.notes[0]] })).toThrow("Nook board");
+  });
+  test("rejects nonpositive card and group dimensions", () => {
+    expect(() => parse({ ...pack, notes: [{ ...pack.notes[0], width: -10 }] })).toThrow("Nook board");
+    expect(() => parse({ ...pack, groups: [{ ...pack.groups[0], height: 0 }] })).toThrow("Nook board");
+  });
+  test("rejects wrong description and blob shapes before adding cards", () => {
+    for (const patch of [{ description: {} }, { fields: [] }, { blob: { dataUrl: 1 } }]) {
+      expect(() => parse({ ...pack, notes: [{ ...pack.notes[0], ...patch }] })).toThrow("Nook board");
+    }
+  });
+  test("rejects undecodable media instead of silently importing a card without its file", () => {
+    const imported = parse({ ...pack, notes: [{ ...pack.notes[0], blob: { mime: "image/png", dataUrl: "data:image/png;base64,%%%" } }] });
+    expect(() => materializeBoardPack(imported, GUEST_BOARD_ID)).toThrow();
+  });
+  test("valid media survives a portable board round trip with newly generated IDs", async () => {
+    const imported = materializeBoardPack(parse({ ...pack, notes: [{ ...pack.notes[0],
+      fields: { kind: "image", mime: "image/png", fileName: "fixture.png" },
+      blob: { mime: "image/png", dataUrl: "data:image/png;base64,AQIDBA==" },
+    }] }), GUEST_BOARD_ID);
+    expect(imported.blobs[0].id).toBe(imported.notes[0]._id);
+    expect([...new Uint8Array(await imported.blobs[0].blob.arrayBuffer())]).toEqual([1, 2, 3, 4]);
+  });
+});
+
+test("exporting text cards does not touch IndexedDB", async () => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, "indexedDB");
+  let opens = 0;
+  Object.defineProperty(globalThis, "indexedDB", { configurable: true, value: {
+    open: () => { opens++; throw new Error("Text export should not require a database"); },
+  } });
+  try {
+    const imported = materializeBoardPack(pack, GUEST_BOARD_ID);
+    const exported = await buildBoardPack({ name: "Text", notes: imported.notes, groups: [], viewport: pack.viewport });
+    expect(exported.notes).toHaveLength(1);
+    expect(opens).toBe(0);
+  } finally {
+    if (original) Object.defineProperty(globalThis, "indexedDB", original);
+    else delete globalThis.indexedDB;
+  }
 });

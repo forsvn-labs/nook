@@ -2,9 +2,12 @@ import { getGuestBlob, putGuestBlob } from "./guest-blobs";
 import type { CanvasGroup } from "./group-store";
 import type { CanvasViewport } from "./canvas-store";
 import type { NoteData } from "./note-context";
-import type { CardFields } from "./card-fields";
+import { CARD_FIELD_KEYS, type CardFields } from "./card-fields";
+import { isCardKind } from "./ingest/kinds";
+import { blobCapForMime } from "./ingest/sizes";
+import { clampZoom } from "./canvas-viewport";
 import { DEFAULT_CANVAS, DEFAULT_NOTE_HEIGHT, DEFAULT_NOTE_WIDTH } from "./constants";
-import { triggerDownload } from "./card-export";
+import { cardNeedsBytes, triggerDownload } from "./card-export";
 import { GUEST_NOTE_LIMIT } from "./guest-store";
 
 export const BOARD_PACK_FORMAT = "nook.board";
@@ -40,69 +43,81 @@ export interface BoardPack {
   notes: BoardPackNote[];
 }
 
-export function isBoardPack(value: unknown): value is BoardPack {
-  if (value === null || Object.prototype.toString.call(value) !== "[object Object]") return false;
-  // SAFETY: JSON.parse of a Nook file yields a plain object; remaining checks decode its fields.
-  const raw = value as {
-    format: unknown;
-    version: unknown;
-    notes: unknown;
-    groups: unknown;
-    board: unknown;
-  };
-  if (raw.format !== BOARD_PACK_FORMAT) return false;
-  if (raw.version !== BOARD_PACK_VERSION) return false;
-  if (!Array.isArray(raw.notes) || !Array.isArray(raw.groups)) return false;
-  if (raw.board === null || Object.prototype.toString.call(raw.board) !== "[object Object]") return false;
-  // SAFETY: board passed the object tag check.
-  const board = raw.board as { name: unknown };
-  if (Object.prototype.toString.call(board.name) !== "[object String]") return false;
-  for (const note of raw.notes) {
-    if (note === null || Object.prototype.toString.call(note) !== "[object Object]") return false;
-    // SAFETY: each note passed the object tag check.
-    const packed = note as {
-      id: unknown;
-      title: unknown;
-      color: unknown;
-      x: unknown;
-      y: unknown;
-      width: unknown;
-      height: unknown;
-      zIndex: unknown;
-      createdAt: unknown;
-    };
-    if (Object.prototype.toString.call(packed.id) !== "[object String]") return false;
-    if (Object.prototype.toString.call(packed.title) !== "[object String]") return false;
-    if (Object.prototype.toString.call(packed.color) !== "[object String]") return false;
-    if (Object.prototype.toString.call(packed.x) !== "[object Number]" || !Number.isFinite(Number(packed.x))) return false;
-    if (Object.prototype.toString.call(packed.y) !== "[object Number]" || !Number.isFinite(Number(packed.y))) return false;
-    if (Object.prototype.toString.call(packed.width) !== "[object Number]" || !Number.isFinite(Number(packed.width))) return false;
-    if (Object.prototype.toString.call(packed.height) !== "[object Number]" || !Number.isFinite(Number(packed.height))) return false;
-    if (Object.prototype.toString.call(packed.zIndex) !== "[object Number]" || !Number.isFinite(Number(packed.zIndex))) return false;
-    if (Object.prototype.toString.call(packed.createdAt) !== "[object Number]" || !Number.isFinite(Number(packed.createdAt))) return false;
+export const MAX_BOARD_PACK_BYTES = 128 * 1024 * 1024;
+
+function isHttpUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
   }
-  for (const group of raw.groups) {
-    if (group === null || Object.prototype.toString.call(group) !== "[object Object]") return false;
-    // SAFETY: each group passed the object tag check.
-    const packed = group as {
-      id: unknown;
-      title: unknown;
-      x: unknown;
-      y: unknown;
-      width: unknown;
-      height: unknown;
-      noteIds: unknown;
-    };
-    if (Object.prototype.toString.call(packed.id) !== "[object String]") return false;
-    if (Object.prototype.toString.call(packed.title) !== "[object String]") return false;
-    if (Object.prototype.toString.call(packed.x) !== "[object Number]" || !Number.isFinite(Number(packed.x))) return false;
-    if (Object.prototype.toString.call(packed.y) !== "[object Number]" || !Number.isFinite(Number(packed.y))) return false;
-    if (Object.prototype.toString.call(packed.width) !== "[object Number]" || !Number.isFinite(Number(packed.width))) return false;
-    if (Object.prototype.toString.call(packed.height) !== "[object Number]" || !Number.isFinite(Number(packed.height))) return false;
-    if (!Array.isArray(packed.noteIds)) return false;
-    for (const noteId of packed.noteIds) {
-      if (Object.prototype.toString.call(noteId) !== "[object String]") return false;
+}
+
+function isJsonObject(value: unknown): value is object {
+  return value !== null && Object.prototype.toString.call(value) === "[object Object]";
+}
+
+function isString(value: unknown): value is string {
+  return Object.prototype.toString.call(value) === "[object String]";
+}
+
+function isCardFields(value: unknown): value is CardFields {
+  if (!isJsonObject(value)) return false;
+  for (const key of Object.keys(value)) {
+    if (!CARD_FIELD_KEYS.some(allowed => allowed === key)) return false;
+  }
+  // SAFETY: only known card fields remain; validate every value before use.
+  const fields = value as CardFields;
+  for (const key of CARD_FIELD_KEYS) {
+    const field = fields[key];
+    if (field === undefined) continue;
+    if (key === "fileSize") {
+      if (!Number.isFinite(field) || Number(field) < 0) return false;
+    } else if (key === "aspectRatio") {
+      if (!Number.isFinite(field) || Number(field) <= 0) return false;
+    } else if (!isString(field)) return false;
+  }
+  if (fields.kind !== undefined && !isCardKind(fields.kind)) return false;
+  for (const url of [fields.href, fields.unfurlImage, fields.unfurlFavicon]) {
+    if (url && !isHttpUrl(url)) return false;
+  }
+  return true;
+}
+
+export function isBoardPack(value: unknown): value is BoardPack {
+  if (!isJsonObject(value)) return false;
+  // SAFETY: this is the JSON boundary; all required fields are checked below.
+  const raw = value as BoardPack;
+  if (raw.format !== BOARD_PACK_FORMAT || raw.version !== BOARD_PACK_VERSION) return false;
+  if (!isString(raw.exportedAt)) return false;
+  if (!raw.board || !isString(raw.board.name)) return false;
+  if (!Array.isArray(raw.notes) || !Array.isArray(raw.groups)) return false;
+  const viewport = raw.viewport;
+  if (!viewport || !Number.isFinite(viewport.panX) || !Number.isFinite(viewport.panY)
+    || !Number.isFinite(viewport.zoom) || viewport.zoom <= 0) return false;
+  const ids = new Set<string>();
+  for (const note of raw.notes) {
+    if (!note || !isString(note.id) || !note.id || ids.has(note.id)) return false;
+    ids.add(note.id);
+    if (!isString(note.title) || !isString(note.color)) return false;
+    if (note.description !== undefined && !isString(note.description)) return false;
+    if (![note.x, note.y, note.width, note.height, note.zIndex, note.createdAt].every(Number.isFinite)) return false;
+    if (note.width <= 0 || note.height <= 0 || !isCardFields(note.fields)) return false;
+    if (note.fields.kind === "link" && !isHttpUrl(note.fields.href || note.title)) return false;
+    if (note.blob !== undefined) {
+      if (!note.blob || !isString(note.blob.mime) || !isString(note.blob.dataUrl)) return false;
+      if (note.blob.fileName !== undefined && !isString(note.blob.fileName)) return false;
+      if (!note.blob.dataUrl.startsWith("data:")) return false;
     }
+  }
+  const groupIds = new Set<string>();
+  for (const group of raw.groups) {
+    if (!group || !isString(group.id) || groupIds.has(group.id) || !isString(group.title)) return false;
+    groupIds.add(group.id);
+    if (![group.x, group.y, group.width, group.height].every(Number.isFinite)) return false;
+    if (group.width <= 0 || group.height <= 0 || !Array.isArray(group.noteIds)) return false;
+    if (!group.noteIds.every(id => isString(id))) return false;
   }
   return true;
 }
@@ -181,7 +196,10 @@ export async function buildBoardPack(input: {
       createdAt: note._creationTime,
       fields: fieldsFromNote(note),
     };
-    const blob = await getGuestBlob(note._id);
+    // Plain notes and links carry their content in JSON, so avoid opening a
+    // media database for each of up to 50 text cards.
+    const kind = note.kind ?? "note";
+    const blob = cardNeedsBytes(kind) || kind === "data" ? await getGuestBlob(note._id) : null;
     if (blob && blob.size > 0) {
       packed.blob = {
         mime: blob.type || note.mime || "application/octet-stream",
@@ -203,6 +221,9 @@ export async function buildBoardPack(input: {
 }
 
 export function parseBoardPack(raw: string): BoardPack {
+  if (new TextEncoder().encode(raw).byteLength > MAX_BOARD_PACK_BYTES) {
+    throw new Error("That Nook board is too large (128 MB maximum).");
+  }
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
@@ -288,10 +309,13 @@ export function materializeBoardPack(
       zIndex: packed.zIndex || notes.length + 1,
       trashed: false,
       ...packed.fields,
+      storageId: undefined,
     });
-    if (packed.blob?.dataUrl) {
+    if (packed.blob) {
       const blob = dataUrlToBlob(packed.blob.dataUrl, packed.blob.mime);
-      if (blob) blobs.push({ id, blob });
+      if (!blob) throw new Error("That Nook board contains an unreadable file.");
+      if (blob.size > blobCapForMime(blob.type)) throw new Error("A file in that Nook board exceeds its size limit.");
+      blobs.push({ id, blob });
     }
   }
 
@@ -307,7 +331,7 @@ export function materializeBoardPack(
     notes,
     groups,
     viewport: pack.viewport && Number.isFinite(pack.viewport.zoom)
-      ? pack.viewport
+      ? { ...pack.viewport, zoom: clampZoom(pack.viewport.zoom) }
       : { ...DEFAULT_CANVAS },
     skipped,
     blobs,
