@@ -1,5 +1,6 @@
 import { create } from "zustand";
-import { safeLocalStorageGet, safeLocalStorageSet } from "./utils";
+import { flushStorageWrites, scheduleStorageWrite } from "./pending-storage";
+import { safeLocalStorageGet } from "./utils";
 
 export interface CanvasGroup {
   id: string;
@@ -52,13 +53,8 @@ export function readGroups(boardId: string): CanvasGroup[] {
   return raw.filter(isCanvasGroup);
 }
 
-let saveTimer: ReturnType<typeof setTimeout> | null = null;
-
 function persist(boardId: string, groups: CanvasGroup[]) {
-  if (saveTimer) clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    safeLocalStorageSet(storageKey(boardId), JSON.stringify(groups));
-  }, 160);
+  scheduleStorageWrite(storageKey(boardId), () => JSON.stringify(groups), 160);
 }
 
 interface GroupStoreState {
@@ -87,7 +83,7 @@ export const useGroupStore = create<GroupStoreState>((set, get) => ({
   groups: [],
 
   loadForBoard: (boardId) => {
-    if (saveTimer) clearTimeout(saveTimer);
+    flushStorageWrites();
     if (!boardId) {
       set({ boardId: null, groups: [] });
       return;
