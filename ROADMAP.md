@@ -2,13 +2,22 @@
 
 ## Current handoff
 
-Record consolidation: 13 October 2026. Delivery dates below retain the source record's dates. This migration does not verify a new release.
+Review update: 22 October 2026. The isolated branch
+`codex/nook-review-20261022` contains tested fixes for portable-board validation,
+guest persistence and editor drafts, mapped-IP fetch guards, cancellation,
+image-preview activation, stale card metadata, and text-export database work.
+The work is for review; no deployment or merge was performed.
 
-State: Ready to review; backend work blocked.
+Local gates: 208 unit/integration tests, typecheck, lint, production guest build,
+and 24 desktop/mobile browser cases pass. The [review record](docs/reviews/2026-10-22.md)
+owns the exact coverage and performance comparison. CI status is recorded there
+when confirmed.
 
-The 8 October handoff records first-paint work in source but not on the live guest pasteboard. Production has no Convex backend.
-
-Next action: Review the first-paint change for a future ship. Sign-in and cross-device sync require a real database and verified secrets; do not supply a fake Convex URL.
+State: Guest fixes ready for review; backend verification remains blocked.
+The existing production record has no Convex backend. Authentication, cross-device
+sync, ownership enforcement through real sessions, and signed-in media transfer
+must be tested against an authorized fixture deployment before enabling them.
+Do not supply a fake Convex URL or use production data to fill that gap.
 
 ## Now
 

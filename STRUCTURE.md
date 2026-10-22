@@ -22,7 +22,8 @@ app/src/ owns the React canvas and Bun entry. ingest/, card-export.ts, canvas-st
 
 ## Working commands
 
-- From `app`, run `bun install` before package work. Available commands: `bun run dev`, `bun run build`, `bun run typecheck`, `bun run lint`, `bun run check`.
+- From `app`, run `bun install` before package work. Available commands: `bun run dev`, `bun run build`, `bun run typecheck`, `bun run lint`, `bun run check`, `bun run test:e2e`.
+- `app/e2e/` holds guest browser regression flows; `app/tools/measure-export.ts` measures export against local production builds. `.github/workflows/review-checks.yml` runs fixture checks with no deployment steps.
 
 Use [app/README.md](app/README.md) for setup details and project-specific validation. This record migration does not re-run application release or deployment gates.
 

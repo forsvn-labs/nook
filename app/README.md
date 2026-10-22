@@ -12,14 +12,14 @@ the project `ROADMAP.md` for current host truth.
 - **Typed cards** — notes, links, images, video, audio, documents, and data previews.
 - **Rich text** — Tiptap editor on note cards (bold, italic, lists, code, links).
 - **Multiple boards** — up to 3 boards, 50 cards per board.
-- **Real-time sync** — Convex reactive queries; multi-device updates without a refresh button.
-- **Auth** — magic-link email + Google OAuth via Better Auth.
+- **Optional real-time sync** — Convex reactive queries when a backend is configured. Production currently runs as a browser-local guest canvas.
+- **Optional auth** — magic-link email + Google OAuth via Better Auth when a backend is configured.
 - **Light + Dark themes**.
 
 What you **don't** get on web (intentional):
 - Paid tiers. The v1 Plus / Pro plans were retired. There is no upgrade path on web.
 - Goals / OKRs / note-to-note connections. Those left the codebase with the paid-tier retirement.
-- Offline / file-save. Web is cloud-sync-only.
+- A desktop offline workspace. The guest canvas keeps cards in browser storage and can download/open portable `.nook.json` boards.
 
 ## Tech stack
 
@@ -98,8 +98,10 @@ shared/
 ## Setup
 
 ```bash
-bun install
-cp .env.example .env.local     # Fill in Convex URLs
+bun install --frozen-lockfile
+bun run dev:app                # Guest canvas; no backend or credentials needed
+# For an authorized test backend only:
+# cp .env.example .env.local   # Fill in its actual Convex URLs
 ```
 
 Two terminals during development:
@@ -176,8 +178,35 @@ Brand v3 (current): warm-cream + warm-ink palette, Soft Yellow primary, Dusty Pi
 | `bun run deploy:convex` | Deploy Convex to production |
 | `bun test` | Run tests (`src/__tests__/`) |
 | `bun run typecheck` | Type-check without emitting files |
-| `bun run check` | Type-check, then run all tests |
+| `bun run check` | Type-check, lint, then run unit/integration tests |
+| `bun run test:e2e` | Run desktop/mobile fixture browser tests against a built `dist/` |
+| `node tools/measure-export.ts` | Measure 50-text-card export latency and IndexedDB opens |
 
 ## License
 
 Proprietary. Built by FORSVN.
+
+
+## Regression checks
+
+From `app`, run `bun install --frozen-lockfile`, `bun run check`, `bun run build`,
+then `bun run test:e2e`. Local browser tests use installed Google Chrome. On CI,
+run `bunx playwright install --with-deps chromium` first. Tests launch a loopback
+static server and block external browser requests. They never log in or write to
+a production backend.
+
+Browser traces, screenshots, and JSON results default to
+`/tmp/nook-review-20261022/`; set `NOOK_TEST_OUTPUT` and `NOOK_TEST_REPORT` to choose
+another output directory. The GitHub regression workflow uploads these artifacts.
+Use `NOOK_PREVIEW_DIR=/absolute/path/to/dist` to test a preserved baseline build.
+The browser test matrix uses desktop Chrome and Pixel 7 emulation; it does not
+substitute for physical iOS/Safari or screen-reader testing.
+
+The portable-file import limit is 128 MB for the complete board file, with the
+existing per-media size caps applied to decoded attachments. Malformed imports
+are rejected before card creation. The guest canvas flushes pending changes on
+page exit and visibility changes; a sudden browser/OS crash can still prevent a
+lifecycle event. Download important boards as a portable copy.
+
+See [the review record](../docs/reviews/2026-10-22.md) for exact coverage, measured
+performance, known backend gaps, and the review branch's delivery state.

@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- 22 October review branch: reject malformed portable-board metadata and media
+  before import; keep generated IDs and ownership isolated from file contents.
+  Flush pending guest cards, spaces, viewport, and editor drafts on navigation;
+  surface browser-storage failures with a retry action. Preserve drag cancellation
+  and native-share cancellation; enable image previews with keyboard/touch buttons;
+  refresh link metadata correctly. Correct private IPv4-mapped IPv6 fetch checks
+  and public `fc`/`fd` hostname false positives. Text-card board export avoids
+  unnecessary media-database reads. Add fixture browser regressions and CI.
+  See [review evidence](docs/reviews/2026-10-22.md). These changes are not deployed.
+
 - Cloudflare Workers Static Assets ready: assets-only `app/wrangler.jsonc`
   (`./dist`, single-page-application fallback) plus `app/public/_headers`
   mirroring the `vercel.json` immutable-cache rules. `bunx wrangler deploy
