@@ -45,7 +45,7 @@ export function useBoardPack({
         const result = await shareBoardPack(pack);
         if (result === "shared") addToast({ title: "shared this nook", variant: "success" });
         else if (result === "downloaded") addToast({ title: "downloaded this nook", variant: "success" });
-        else addToast({ title: "couldn't share just now", variant: "warning" });
+        else if (result === "failed") addToast({ title: "couldn't share just now", variant: "warning" });
         return;
       }
       if (downloadBoardPack(pack)) addToast({ title: "downloaded this nook", variant: "success" });

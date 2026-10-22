@@ -125,7 +125,7 @@ export function useDragEngine(
     const off = () => {
       window.removeEventListener('pointermove', handlers.move);
       window.removeEventListener('pointerup', handlers.up);
-      window.removeEventListener('pointercancel', handlers.up);
+      window.removeEventListener('pointercancel', handlers.cancel);
       window.removeEventListener('keydown', handlers.key);
     };
 
@@ -286,18 +286,22 @@ export function useDragEngine(
         endDrag();
       },
 
-      key(e: KeyboardEvent) {
-        if (e.key === 'Escape') {
-          tracking.current.origins.forEach((origin, id) => {
-            const el = noteShell(id);
-            if (el) applyTranslate(el, origin.x, origin.y);
-          });
-          if (tracking.current.type === 'group' && tracking.current.id && tracking.current.groupOrigin) {
-            const el = groupShell(tracking.current.id);
-            if (el) applyTranslate(el, tracking.current.groupOrigin.x, tracking.current.groupOrigin.y);
-          }
-          endDrag();
+      cancel(e?: PointerEvent) {
+        const t = tracking.current;
+        if (e && t.pointerId !== null && e.pointerId !== t.pointerId) return;
+        t.origins.forEach((origin, id) => {
+          const el = noteShell(id);
+          if (el) applyTranslate(el, origin.x, origin.y);
+        });
+        if (t.type === 'group' && t.id && t.groupOrigin) {
+          const el = groupShell(t.id);
+          if (el) applyTranslate(el, t.groupOrigin.x, t.groupOrigin.y);
         }
+        endDrag();
+      },
+
+      key(e: KeyboardEvent) {
+        if (e.key === 'Escape') handlers.cancel();
       },
     };
   });
@@ -361,7 +365,7 @@ export function useDragEngine(
 
     window.addEventListener('pointermove', handlers.move);
     window.addEventListener('pointerup', handlers.up);
-    window.addEventListener('pointercancel', handlers.up);
+    window.addEventListener('pointercancel', handlers.cancel);
     window.addEventListener('keydown', handlers.key);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

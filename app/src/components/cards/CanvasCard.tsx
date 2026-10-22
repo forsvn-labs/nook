@@ -9,7 +9,7 @@ import { noteKind } from "@/lib/note-context";
 import { StickyNote } from "@/components/notes/StickyNote";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { formatBytes, isDirectFileUrl, youtubeId, vimeoId, labelForMime } from "@/lib/ingest";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -157,7 +157,7 @@ function ImageBody({ note }: { note: NoteData }) {
           <button
             type="button"
             className="relative flex min-h-0 flex-1 items-center justify-center bg-[var(--canvas-bg)]"
-            onDoubleClick={(event) => {
+            onClick={(event) => {
               event.stopPropagation();
               setOpen(true);
             }}
@@ -175,6 +175,8 @@ function ImageBody({ note }: { note: NoteData }) {
           <FileCaption note={note} />
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogContent className="max-w-3xl p-2">
+              <DialogTitle className="sr-only">{note.fileName ?? note.title}</DialogTitle>
+              <DialogDescription className="sr-only">Full-size image preview</DialogDescription>
               {src && <img src={src} alt={note.fileName ?? note.title} className="max-h-[80vh] w-full object-contain" />}
             </DialogContent>
           </Dialog>
@@ -387,6 +389,8 @@ function DocumentBody({ note }: { note: NoteData }) {
           </div>
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogContent className="max-w-3xl p-2">
+              <DialogTitle className="sr-only">{note.fileName ?? note.title}</DialogTitle>
+              <DialogDescription className="sr-only">PDF document preview</DialogDescription>
               {src && <iframe title={note.fileName ?? "PDF"} src={src} className="h-[70vh] w-full rounded-md border-0" />}
             </DialogContent>
           </Dialog>

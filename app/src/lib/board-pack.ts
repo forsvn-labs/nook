@@ -246,7 +246,7 @@ export function downloadBoardPack(pack: BoardPack): boolean {
   return triggerDownload(packFilename(pack.board.name), new Blob([body], { type: "application/json" }));
 }
 
-export async function shareBoardPack(pack: BoardPack): Promise<"shared" | "downloaded" | "failed"> {
+export async function shareBoardPack(pack: BoardPack): Promise<"shared" | "downloaded" | "cancelled" | "failed"> {
   const body = JSON.stringify(pack);
   const file = new File([body], packFilename(pack.board.name), { type: "application/json" });
   if ("share" in navigator && "canShare" in navigator) {
@@ -260,7 +260,7 @@ export async function shareBoardPack(pack: BoardPack): Promise<"shared" | "downl
         return "shared";
       }
     } catch (error) {
-      if (error instanceof DOMException && error.name === "AbortError") return "failed";
+      if (error instanceof DOMException && error.name === "AbortError") return "cancelled";
     }
   }
   return downloadBoardPack(pack) ? "downloaded" : "failed";

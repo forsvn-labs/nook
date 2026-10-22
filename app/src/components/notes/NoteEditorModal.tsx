@@ -22,6 +22,8 @@ import { useCopyFeedback } from '@/hooks/use-copy-feedback';
 import { sanitizeHtml } from '@/lib/ingest/html';
 import { handleMutationError } from '@/lib/mutation-error';
 import { saveCardToFile } from '@/lib/card-export';
+import { flushStorageWrites } from "@/lib/pending-storage";
+import { GUEST_BOARD_ID } from "@/lib/guest-store";
 import { addToast } from '@/lib/toast-store';
 import type { Editor } from '@tiptap/react';
 import type { NoteColor } from '@/lib/constants';
@@ -192,6 +194,35 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
   }, [modalTitle, persistUpdates, onClose, autoSaveTimer, titleAutoSaveTimer]);
 
   requestCloseRef.current = requestClose;
+
+  // Guest mutations update the local store synchronously. Capture the editor's
+  // latest DOM contents before a tab exit, rather than waiting for autosave.
+  const flushGuestDraftRef = useRef(() => {});
+  flushGuestDraftRef.current = () => {
+    if (note.boardId !== GUEST_BOARD_ID) return;
+    const plan = planNoteSave({
+      savedTitle: lastSavedRef.current.title,
+      savedDescription: lastSavedRef.current.description,
+      draftTitle: modalTitle,
+      draftDescription: sanitizeHtml(editorInstanceRef.current?.getHTML() ?? modalDescriptionRef.current),
+    });
+    if (plan.hasChanges) void updateNote(note._id, plan.updates).catch(error => {
+      handleMutationError(error instanceof Error ? error : { message: "This note didn't save." });
+    });
+    flushStorageWrites();
+  };
+  useEffect(() => {
+    if (note.boardId !== GUEST_BOARD_ID) return;
+    const save = () => flushGuestDraftRef.current();
+    const onVisibility = () => { if (document.visibilityState === 'hidden') save(); };
+    window.addEventListener('pagehide', save);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      save();
+      window.removeEventListener('pagehide', save);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [note._id, note.boardId]);
 
   useEffect(() => {
     if (!isOpen) return;
