@@ -1,0 +1,227 @@
+import { expect, test, type Page } from "@playwright/test";
+import type { BoardPackNote } from "../src/lib/board-pack";
+import type { CardFields } from "../src/lib/card-fields";
+import AxeBuilder from "@axe-core/playwright";
+
+declare global {
+  interface Window { restoreNookStorage?: () => void; }
+}
+
+const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jHVkAAAAASUVORK5CYII=";
+const card = (id: string, fields: CardFields = {}) => ({ id, title: `Fixture ${id}`, color: "yellow", x: 70, y: 140, width: 240, height: 240, zIndex: 1, createdAt: 1, fields });
+const pack = (notes: BoardPackNote[] = [card("one")]) => ({ format: "nook.board", version: 1, exportedAt: "2026-10-22T00:00:00Z", board: { name: "Fixture board" }, viewport: { panX: 0, panY: 0, zoom: 1 }, groups: [], notes });
+async function openPack<T>(page: Page, value: T) {
+  await page.getByLabel("Open a Nook file", { exact: true }).first().setInputFiles({ name: "fixture.nook.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(value)) });
+}
+async function downloadPack(page: Page) {
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "download", exact: true }).click();
+  const file = await download;
+  const stream = await file.createReadStream();
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream) chunks.push(Buffer.from(chunk));
+  return JSON.parse(Buffer.concat(chunks).toString());
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.route("**/*", route => {
+    const url = new URL(route.request().url());
+    return ["127.0.0.1", "localhost"].includes(url.hostname) || ["blob:", "data:"].includes(url.protocol)
+      ? route.continue() : route.abort("blockedbyclient");
+  });
+});
+
+test("create, edit, close, reload, and export a guest note", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto("/");
+  await page.getByRole("button", { name: "Add note", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Edit note" })).toBeVisible();
+  await page.getByRole("textbox", { name: "Note title" }).fill("Ý tưởng — room to think 🐯");
+  await page.locator(".tiptap").fill("A local fixture with rich text.");
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("group", { name: /Sticky note.*Ý tưởng/ })).toBeVisible();
+  const saved = await downloadPack(page);
+  expect(saved.notes).toHaveLength(1);
+  expect(saved.notes[0].description).toContain("A local fixture");
+  expect(errors).toEqual([]);
+});
+
+test("clipboard refusal falls back to a cancellable manual paste dialog", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { configurable: true, value: {
+    read: () => Promise.reject(new DOMException("Denied", "NotAllowedError")),
+    readText: () => Promise.reject(new DOMException("Denied", "NotAllowedError")),
+  } }));
+  await page.goto("/");
+  await page.getByRole("button", { name: "Paste", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "paste it here" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("[data-note-id]")).toHaveCount(0);
+  await page.getByRole("button", { name: "Paste", exact: true }).click();
+  await page.getByLabel("Paste your text here").fill("Recovered clipboard words");
+  await page.getByRole("button", { name: "Turn this into a card" }).click();
+  await expect(page.locator("[data-note-id]")).toHaveCount(1);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("bad board files cannot replace identity or poison the existing canvas, and retry works", async ({ page }, testInfo) => {
+  await page.goto("/");
+  await openPack(page, pack());
+  await expect(page.locator("[data-note-id]")).toHaveCount(1);
+  await openPack(page, { ...pack(), notes: [{ ...card("attack"), fields: { _id: "stolen", boardId: "other", title: { crash: true } } }] });
+  await expect(page.getByText("That file isn’t a Nook board.", { exact: true })).toBeVisible();
+  await expect(page.locator("[data-note-id]")).toHaveCount(1);
+  await page.screenshot({ path: testInfo.outputPath("invalid-file-recovered.png") });
+  await openPack(page, pack([card("retry")]));
+  await expect(page.locator("[data-note-id]")).toHaveCount(2);
+});
+
+test("media and spaces survive import, reload, and export without losing bytes", async ({ page }) => {
+  await page.goto("/");
+  const value = pack([{ ...card("picture", { kind: "image", mime: "image/png", fileName: "fixture.png" }), blob: { mime: "image/png", dataUrl: `data:image/png;base64,${png}` } }]);
+  const grouped = { ...value, groups: [{ id: "space", title: "Photos", x: 25, y: 100, width: 350, height: 330, noteIds: ["picture"] }] };
+  await openPack(page, grouped);
+  await expect(page.locator('[data-note-id] img').first()).toBeVisible();
+  await page.reload();
+  await expect(page.locator('[data-note-id] img').first()).toBeVisible();
+  const exported = await downloadPack(page);
+  expect(exported.notes[0].blob.dataUrl.split(",")[1]).toBe(png);
+  expect(exported.groups[0].noteIds).toEqual([exported.notes[0].id]);
+});
+
+test("image preview opens from its named button with keyboard and pointer activation", async ({ page }) => {
+  await page.goto("/");
+  await openPack(page, pack([{ ...card("picture", { kind: "image", mime: "image/png", fileName: "fixture.png" }), blob: { mime: "image/png", dataUrl: `data:image/png;base64,${png}` } }]));
+  const button = page.getByRole("button", { name: "Open image", exact: true });
+  await button.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await button.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+});
+
+test("50-card ceiling, delete, and undo preserve the active-card limit", async ({ page }) => {
+  await page.goto("/");
+  const notes = Array.from({ length: 50 }, (_, i) => ({ ...card(String(i)), x: (i % 5) * 260 + 10, y: Math.floor(i / 5) * 260 + 120, zIndex: i + 1 }));
+  await openPack(page, pack(notes));
+  await expect(page.locator("[data-note-id]")).toHaveCount(50);
+  await page.getByRole("button", { name: "Add note", exact: true }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.locator("[data-note-id]")).toHaveCount(50);
+  await page.keyboard.press("Escape");
+  const canvas = page.getByRole("region", { name: "Cards canvas" });
+  await canvas.focus();
+  await page.keyboard.press("0");
+  const first = page.getByRole("group", { name: /Sticky note.*Fixture 0\./ });
+  await first.focus();
+  await page.keyboard.press("Delete");
+  await expect(page.locator("[data-note-id]")).toHaveCount(49);
+  await page.getByRole("button", { name: "undo", exact: true }).click();
+  await expect(page.locator("[data-note-id]")).toHaveCount(50);
+});
+
+test("320px viewport retains usable controls, focus, and editor layout", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/");
+  const controls = page.getByRole("button", { name: /^(Add note|Paste|New drop space|download|share|open|Zoom in|Zoom out)$/ });
+  for (const element of await controls.all()) {
+    const rect = await element.boundingBox();
+    expect(rect).not.toBeNull();
+    expect(rect!.x).toBeGreaterThanOrEqual(0);
+    expect(rect!.x + rect!.width).toBeLessThanOrEqual(320);
+  }
+  await page.screenshot({ path: testInfo.outputPath("canvas-320.png") });
+  await page.getByRole("button", { name: "Add note", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Edit note" })).toBeVisible();
+  await page.getByRole("textbox", { name: "Note title" }).fill("Mobile fixture");
+  await page.locator(".tiptap").fill("A mobile draft");
+  await page.screenshot({ path: testInfo.outputPath("editor-320.png") });
+  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  expect(results.violations.filter(v => ["critical", "serious"].includes(v.impact ?? ""))).toEqual([]);
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("guest routes are honest about unavailable login and live sharing", async ({ page }) => {
+  await page.goto("/login");
+  await expect(page.getByRole("region", { name: "Cards canvas" })).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+  await page.goto("/b/fixture");
+  await expect(page.getByText(/share/i).first()).toBeVisible();
+  await expect(page.locator("[data-note-id]")).toHaveCount(0);
+});
+
+test("storage quota failure is visible and retry saves the pending draft", async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === "nook_guest_notes") throw new DOMException("Full", "QuotaExceededError");
+      return original.call(this, key, value);
+    };
+    Object.assign(window, { restoreNookStorage: () => { Storage.prototype.setItem = original; } });
+  });
+  await page.goto("/");
+  await openPack(page, pack());
+  await expect(page.getByText("Changes couldn't be saved on this device", { exact: true })).toBeVisible();
+  await page.evaluate(() => {
+    if (!window.restoreNookStorage) throw new Error("Missing storage recovery fixture");
+    window.restoreNookStorage();
+  });
+  await page.getByRole("button", { name: "Try again", exact: true }).click();
+  await expect(page.getByText("Changes couldn't be saved on this device", { exact: true })).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator("[data-note-id]")).toHaveCount(1);
+});
+
+test("canceling native share does not report a failure or download a file", async ({ page }) => {
+  let downloads = 0;
+  page.on("download", () => { downloads++; });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "canShare", { configurable: true, value: () => true });
+    Object.defineProperty(navigator, "share", { configurable: true, value: () => {
+      Object.assign(window, { nookShareAttempted: true });
+      return Promise.reject(new DOMException("Canceled", "AbortError"));
+    } });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "share", exact: true }).click();
+  await page.waitForFunction(() => "nookShareAttempted" in window);
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  expect(await page.getByText("couldn't share just now", { exact: true }).count()).toBe(0);
+  expect(downloads).toBe(0);
+});
+
+test("pointer cancellation restores a dragged card instead of committing its position", async ({ page }) => {
+  await page.goto("/");
+  await openPack(page, pack());
+  const shell = page.locator("[data-note-id]");
+  const before = await shell.evaluate(element => element.style.transform);
+  const face = page.locator(".sticky-note");
+  const rect = await face.boundingBox();
+  expect(rect).not.toBeNull();
+  const x = rect!.x + rect!.width / 2;
+  const y = rect!.y + rect!.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 65, y + 50, { steps: 4 });
+  await expect(shell).not.toHaveCSS("transform", "matrix(1, 0, 0, 1, 70, 140)");
+  await page.evaluate(({ x, y }) => window.dispatchEvent(new PointerEvent("pointercancel", { pointerId: 1, clientX: x, clientY: y })), { x: x + 65, y: y + 50 });
+  await page.mouse.up();
+  await expect.poll(() => shell.evaluate(element => element.style.transform)).toBe(before);
+  const exported = await downloadPack(page);
+  expect(exported.notes[0].x).toBe(70);
+  expect(exported.notes[0].y).toBe(140);
+});
+
+test("reloading an open editor preserves a draft before the three-second autosave", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Add note", exact: true }).click();
+  await page.getByRole("textbox", { name: "Note title" }).fill("Draft before tab exit");
+  await page.locator(".tiptap").fill("Do not lose these last words");
+  await page.reload();
+  await expect(page.getByRole("group", { name: /Sticky note.*Draft before tab exit/ })).toBeVisible();
+  await expect(page.getByText("Do not lose these last words", { exact: true })).toBeVisible();
+});
