@@ -162,5 +162,7 @@
         230.60033299999486
       ]
     }
-  }
+  },
+  "measuredReviewSourceCommit": "5a61234",
+  "scopeNote": "Samples precede the final document-preview hardening, which leaves the 50-text-card export path unchanged."
 }

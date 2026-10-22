@@ -9,7 +9,9 @@
   and native-share cancellation; enable image previews with keyboard/touch buttons;
   refresh link metadata correctly. Correct private IPv4-mapped IPv6 fetch checks
   and public `fc`/`fd` hostname false positives. Text-card board export avoids
-  unnecessary media-database reads. Add fixture browser regressions and CI.
+  unnecessary media-database reads. Block HTML files from entering same-origin PDF
+  preview through misleading filenames or MIME metadata, including legacy guest
+  blobs. Add fixture browser regressions and CI.
   See [review evidence](docs/reviews/2026-10-22.md). These changes are not deployed.
 
 - Cloudflare Workers Static Assets ready: assets-only `app/wrangler.jsonc`

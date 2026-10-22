@@ -225,3 +225,58 @@ test("reloading an open editor preserves a draft before the three-second autosav
   await expect(page.getByRole("group", { name: /Sticky note.*Draft before tab exit/ })).toBeVisible();
   await expect(page.getByText("Do not lose these last words", { exact: true })).toBeVisible();
 });
+
+test("HTML files cannot gain an active preview by using a PDF filename or MIME label", async ({ page }) => {
+  await page.goto("/");
+  const html = '<!doctype html><p>Fixture document</p><script>parent.document.documentElement.dataset.nookPreviewProbe="executed"</script>';
+  const dataUrl = `data:text/html;base64,${Buffer.from(html).toString("base64")}`;
+  await openPack(page, pack(["text/html", "application/pdf"].map((mime, index) => ({
+    ...card(`document-${index}`, { kind: "document", mime, fileName: "fixture.pdf" }),
+    blob: { mime, dataUrl },
+  }))));
+  await expect(page.locator("[data-note-id]")).toHaveCount(2);
+  await expect(page.getByRole("button", { name: "preview", exact: true })).toHaveCount(0);
+  expect(await page.locator("html").getAttribute("data-nook-preview-probe")).toBeNull();
+  const exported = await downloadPack(page);
+  expect(exported.notes.every((note: BoardPackNote) => note.fields.mime === "text/html")).toBe(true);
+});
+
+test("PDF media keeps its preview and portable bytes after MIME validation", async ({ page }) => {
+  await page.goto("/");
+  const pdf = "%PDF-1.1\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF";
+  const encoded = Buffer.from(pdf).toString("base64");
+  await openPack(page, pack([{ ...card("pdf", { kind: "document", mime: "application/pdf", fileName: "fixture.pdf" }),
+    blob: { mime: "application/pdf", dataUrl: `data:application/pdf;base64,${encoded}` },
+  }]));
+  const exported = await downloadPack(page);
+  expect(exported.notes[0].blob.dataUrl.split(",")[1]).toBe(encoded);
+  await page.getByRole("button", { name: "preview", exact: true }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.getByRole("dialog").locator("iframe")).toBeVisible();
+});
+
+test("legacy guest blobs cannot use stale PDF metadata to enable active HTML previews", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(async () => {
+    const id = "legacy-fixture";
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open("nook-guest-blobs", 1);
+      request.onupgradeneeded = () => request.result.createObjectStore("blobs");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction("blobs", "readwrite");
+      tx.objectStore("blobs").put(new Blob(['<p>Legacy fixture</p><script>parent.document.documentElement.dataset.nookPreviewProbe="executed"</script>'], { type: "text/html" }), id);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+    localStorage.setItem("nook_guest_notes", JSON.stringify([{ _id: id, _creationTime: 1, userId: "guest", boardId: "guest-board", title: "Legacy fixture", color: "yellow", x: 70, y: 140, width: 240, height: 240, zIndex: 1, trashed: false, kind: "document", mime: "application/pdf", fileName: "fixture.pdf" }]));
+  });
+  await page.reload();
+  await expect(page.locator("[data-note-id]")).toHaveCount(1);
+  const exported = await downloadPack(page);
+  expect(exported.notes[0].blob.mime).toBe("text/html");
+  expect(await page.getByRole("button", { name: "preview", exact: true }).count()).toBe(0);
+});

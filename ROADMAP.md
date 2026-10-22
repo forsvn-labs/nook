@@ -5,11 +5,12 @@
 Review update: 22 October 2026. The isolated branch
 `codex/nook-review-20261022` contains tested fixes for portable-board validation,
 guest persistence and editor drafts, mapped-IP fetch guards, cancellation,
-image-preview activation, stale card metadata, and text-export database work.
+image-preview activation, stale card metadata, safe PDF previews for new and
+existing guest files, and text-export database work.
 The work is for review; no deployment or merge was performed.
 
-Local gates: 208 unit/integration tests, typecheck, lint, production guest build,
-and 24 desktop/mobile browser cases pass. The [review record](docs/reviews/2026-10-22.md)
+Local gates: 209 unit/integration tests, typecheck, lint, production guest build,
+and 30 desktop/mobile browser cases pass. The [review record](docs/reviews/2026-10-22.md)
 owns the exact coverage and performance comparison. CI status is recorded there
 when confirmed.
 

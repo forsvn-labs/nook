@@ -315,6 +315,9 @@ export function materializeBoardPack(
       const blob = dataUrlToBlob(packed.blob.dataUrl, packed.blob.mime);
       if (!blob) throw new Error("That Nook board contains an unreadable file.");
       if (blob.size > blobCapForMime(blob.type)) throw new Error("A file in that Nook board exceeds its size limit.");
+      // The data URL determines the real browser Blob type. An imported label
+      // must not turn HTML bytes into a same-origin PDF preview.
+      notes[notes.length - 1].mime = blob.type;
       blobs.push({ id, blob });
     }
   }

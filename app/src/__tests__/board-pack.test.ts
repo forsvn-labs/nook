@@ -134,3 +134,12 @@ test("exporting text cards does not touch IndexedDB", async () => {
     else delete globalThis.indexedDB;
   }
 });
+
+test("imported media uses the decoded blob MIME rather than an untrusted PDF label", () => {
+  const imported = materializeBoardPack({ ...pack, notes: [{ ...pack.notes[0],
+    fields: { kind: "document", mime: "application/pdf", fileName: "fixture.pdf" },
+    blob: { mime: "application/pdf", dataUrl: "data:text/html,%3Cp%3EFixture%3C%2Fp%3E" },
+  }] }, GUEST_BOARD_ID);
+  expect(imported.blobs[0].blob.type.split(";")[0]).toBe("text/html");
+  expect(imported.notes[0].mime).toBe(imported.blobs[0].blob.type);
+});
