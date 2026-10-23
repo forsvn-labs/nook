@@ -2,19 +2,19 @@
 
 ## Current handoff
 
-Review update: 22 October 2026. The isolated branch
+Review update: 23 October 2026. The isolated branch
 `codex/nook-review-20261022` contains tested fixes for portable-board validation,
 guest persistence and editor drafts, mapped-IP fetch guards, cancellation,
 image-preview activation, stale card metadata, safe PDF previews for new and
 existing guest files, and text-export database work.
-The work is for review; no deployment or merge was performed.
+Release delivery and verification are tracked in [PR #6](https://github.com/forsvn-labs/nook/pull/6).
 
 Local gates: 209 unit/integration tests, typecheck, lint, production guest build,
 and 30 desktop/mobile browser cases pass. The [review record](docs/reviews/2026-10-22.md)
 owns the exact coverage and performance comparison. CI status is recorded there
 when confirmed.
 
-State: Guest fixes ready for review; backend verification remains blocked.
+State: Guest release candidate verified; backend verification remains blocked.
 The existing production record has no Convex backend. Authentication, cross-device
 sync, ownership enforcement through real sessions, and signed-in media transfer
 must be tested against an authorized fixture deployment before enabling them.

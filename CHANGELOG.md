@@ -12,7 +12,8 @@
   unnecessary media-database reads. Block HTML files from entering same-origin PDF
   preview through misleading filenames or MIME metadata, including legacy guest
   blobs. Add fixture browser regressions and CI.
-  See [review evidence](docs/reviews/2026-10-22.md). These changes are not deployed.
+  See [review evidence](docs/reviews/2026-10-22.md) and
+  [release delivery](https://github.com/forsvn-labs/nook/pull/6).
 
 - Cloudflare Workers Static Assets ready: assets-only `app/wrangler.jsonc`
   (`./dist`, single-page-application fallback) plus `app/public/_headers`
