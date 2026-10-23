@@ -42,6 +42,9 @@ export function noteFieldsEqual(a: {
   storageId?: string;
   unfurlTitle?: string;
   unfurlImage?: string;
+  unfurlDescription?: string;
+  unfurlFavicon?: string;
+  aspectRatio?: number;
   htmlAlt?: string;
   textPreview?: string;
 }, b: typeof a): boolean {
@@ -63,6 +66,9 @@ export function noteFieldsEqual(a: {
     a.storageId === b.storageId &&
     a.unfurlTitle === b.unfurlTitle &&
     a.unfurlImage === b.unfurlImage &&
+    a.unfurlDescription === b.unfurlDescription &&
+    a.unfurlFavicon === b.unfurlFavicon &&
+    a.aspectRatio === b.aspectRatio &&
     a.htmlAlt === b.htmlAlt &&
     a.textPreview === b.textPreview
   );

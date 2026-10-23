@@ -9,10 +9,11 @@ import { noteKind } from "@/lib/note-context";
 import { StickyNote } from "@/components/notes/StickyNote";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { formatBytes, isDirectFileUrl, youtubeId, vimeoId, labelForMime } from "@/lib/ingest";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { getGuestBlob } from "@/lib/guest-blobs";
 import { noteJitterDegrees } from "@/lib/canvas-viewport";
 import { cn } from "@/lib/utils";
 import type { NoteColor } from "@/lib/constants";
@@ -157,7 +158,7 @@ function ImageBody({ note }: { note: NoteData }) {
           <button
             type="button"
             className="relative flex min-h-0 flex-1 items-center justify-center bg-[var(--canvas-bg)]"
-            onDoubleClick={(event) => {
+            onClick={(event) => {
               event.stopPropagation();
               setOpen(true);
             }}
@@ -175,6 +176,8 @@ function ImageBody({ note }: { note: NoteData }) {
           <FileCaption note={note} />
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogContent className="max-w-3xl p-2">
+              <DialogTitle className="sr-only">{note.fileName ?? note.title}</DialogTitle>
+              <DialogDescription className="sr-only">Full-size image preview</DialogDescription>
               {src && <img src={src} alt={note.fileName ?? note.title} className="max-h-[80vh] w-full object-contain" />}
             </DialogContent>
           </Dialog>
@@ -352,8 +355,6 @@ function LinkBody({
 }
 
 function DocumentBody({ note }: { note: NoteData }) {
-  const [open, setOpen] = useState(false);
-  const isPdf = (note.mime ?? "").includes("pdf") || (note.fileName ?? "").toLowerCase().endsWith(".pdf");
   return (
     <CardMedia noteId={note._id} storageId={note.storageId}>
       {(src) => (
@@ -369,30 +370,54 @@ function DocumentBody({ note }: { note: NoteData }) {
             {labelForMime(note.mime ?? "")}
             {note.fileSize ? ` · ${formatBytes(note.fileSize)}` : ""}
           </p>
-          <div className="mt-auto flex gap-1">
-            {isPdf && src && (
-              <Button
-                size="sm"
-                variant="ghost"
-                className="h-8 px-2 text-xs"
-                onPointerDown={(e) => e.stopPropagation()}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setOpen(true);
-                }}
-              >
-                preview
-              </Button>
-            )}
-          </div>
-          <Dialog open={open} onOpenChange={setOpen}>
-            <DialogContent className="max-w-3xl p-2">
-              {src && <iframe title={note.fileName ?? "PDF"} src={src} className="h-[70vh] w-full rounded-md border-0" />}
-            </DialogContent>
-          </Dialog>
+          <DocumentPdfPreview note={note} src={src} />
         </div>
       )}
     </CardMedia>
+  );
+}
+
+function DocumentPdfPreview({ note, src }: { note: NoteData; src: string | null }) {
+  const [open, setOpen] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    setPreviewUrl(null);
+    if (!src || note.mime?.split(";")[0]?.trim().toLowerCase() !== "application/pdf") return;
+    // Local object URLs share Nook's origin. Check their actual type even for
+    // cards saved before import validation. Convex URLs retain their own origin.
+    if (!src.startsWith("blob:")) {
+      setPreviewUrl(src);
+      return;
+    }
+    void getGuestBlob(note._id).then((blob) => {
+      const isPdf = blob?.type.split(";")[0]?.trim().toLowerCase() === "application/pdf";
+      if (!cancelled && isPdf) setPreviewUrl(src);
+    }).catch(() => {});
+    return () => { cancelled = true; };
+  }, [note._id, note.mime, src]);
+
+  return (
+    <div className="mt-auto flex gap-1">
+      {previewUrl && (
+        <Button
+          size="sm"
+          variant="ghost"
+          className="h-8 px-2 text-xs"
+          onPointerDown={(event) => event.stopPropagation()}
+          onClick={(event) => { event.stopPropagation(); setOpen(true); }}
+        >
+          preview
+        </Button>
+      )}
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-w-3xl p-2">
+          <DialogTitle className="sr-only">{note.fileName ?? note.title}</DialogTitle>
+          <DialogDescription className="sr-only">PDF document preview</DialogDescription>
+          {previewUrl && <iframe title={note.fileName ?? "PDF"} src={previewUrl} className="h-[70vh] w-full rounded-md border-0" />}
+        </DialogContent>
+      </Dialog>
+    </div>
   );
 }
 

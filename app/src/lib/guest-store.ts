@@ -1,7 +1,8 @@
 import { create } from "zustand";
 import type { NoteData, NoteActions, CreateNoteArgs } from "./note-context";
 import { PLAN_LIMITS } from "../../shared/plans";
-import { safeLocalStorageGet, safeLocalStorageSet } from "./utils";
+import { safeLocalStorageGet } from "./utils";
+import { cancelStorageWrite, scheduleStorageWrite } from "./pending-storage";
 import { clearGuestBlobs } from "./guest-blobs";
 
 export const GUEST_NOTE_LIMIT = PLAN_LIMITS.free.maxNotesPerBoard;
@@ -14,17 +15,12 @@ export function readGuestNotes(): NoteData[] {
   return Array.isArray(notes) ? (notes as NoteData[]) : [];
 }
 
-let saveTimer: ReturnType<typeof setTimeout> | null = null;
 function saveNotes(notes: NoteData[]) {
-  if (saveTimer) clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    safeLocalStorageSet(GUEST_STORAGE_KEY, JSON.stringify(notes));
-  }, 200);
+  scheduleStorageWrite(GUEST_STORAGE_KEY, () => JSON.stringify(notes), 200);
 }
 
 export function clearGuestNotes() {
-  if (saveTimer) clearTimeout(saveTimer);
-  saveTimer = null;
+  cancelStorageWrite(GUEST_STORAGE_KEY);
   useGuestStore.setState({ notes: [] });
   try {
     localStorage.removeItem(GUEST_STORAGE_KEY);

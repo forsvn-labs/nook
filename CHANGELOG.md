@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- 22 October review branch: reject malformed portable-board metadata and media
+  before import; keep generated IDs and ownership isolated from file contents.
+  Flush pending guest cards, spaces, viewport, and editor drafts on navigation;
+  surface browser-storage failures with a retry action. Preserve drag cancellation
+  and native-share cancellation; enable image previews with keyboard/touch buttons;
+  refresh link metadata correctly. Correct private IPv4-mapped IPv6 fetch checks
+  and public `fc`/`fd` hostname false positives. Text-card board export avoids
+  unnecessary media-database reads. Block HTML files from entering same-origin PDF
+  preview through misleading filenames or MIME metadata, including legacy guest
+  blobs. Add fixture browser regressions and CI.
+  See [review evidence](docs/reviews/2026-10-22.md) and
+  [release delivery](https://github.com/forsvn-labs/nook/pull/6).
+
 - Cloudflare Workers Static Assets ready: assets-only `app/wrangler.jsonc`
   (`./dist`, single-page-application fallback) plus `app/public/_headers`
   mirroring the `vercel.json` immutable-cache rules. `bunx wrangler deploy

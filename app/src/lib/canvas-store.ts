@@ -1,6 +1,7 @@
 import { create } from 'zustand';
+import { flushStorageWrites, scheduleStorageWrite } from './pending-storage';
 import { DEFAULT_CANVAS } from './constants';
-import { safeLocalStorageGet, safeLocalStorageSet } from './utils';
+import { safeLocalStorageGet } from './utils';
 import { clampZoom } from './canvas-viewport';
 
 export interface CanvasViewport {
@@ -18,7 +19,6 @@ interface CanvasState extends CanvasViewport {
 
 let live: CanvasViewport = { ...DEFAULT_CANVAS };
 const liveListeners = new Set<(viewport: CanvasViewport) => void>();
-let saveCanvasTimer: ReturnType<typeof setTimeout> | null = null;
 let commitReactTimer: ReturnType<typeof setTimeout> | null = null;
 let currentBoardIdForSave: string | null = null;
 
@@ -58,13 +58,7 @@ function writeLive(partial: Partial<CanvasViewport>): CanvasViewport {
 }
 
 function scheduleSave(boardId: string, canvas: CanvasViewport) {
-  if (saveCanvasTimer) clearTimeout(saveCanvasTimer);
-  currentBoardIdForSave = boardId;
-  saveCanvasTimer = setTimeout(() => {
-    if (currentBoardIdForSave === boardId) {
-      safeLocalStorageSet(`nook_canvas_${boardId}`, JSON.stringify(canvas));
-    }
-  }, 300);
+  scheduleStorageWrite(`nook_canvas_${boardId}`, () => JSON.stringify(canvas), 300);
 }
 
 function loadCanvasState(boardId: string): CanvasViewport {
@@ -108,7 +102,7 @@ export const useCanvasStore = create<CanvasState>((set) => ({
   },
 
   loadForBoard: (boardId) => {
-    if (saveCanvasTimer) clearTimeout(saveCanvasTimer);
+    flushStorageWrites();
     if (commitReactTimer) clearTimeout(commitReactTimer);
     commitReactTimer = null;
     if (boardId) {

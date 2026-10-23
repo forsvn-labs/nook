@@ -30,3 +30,15 @@ describe("htmlToMarkdown", () => {
     expect(result).toContain("- two");
   });
 });
+
+test("note memoization notices link descriptions, favicons, and media aspect changes", async () => {
+  const { noteFieldsEqual } = await import("../lib/utils");
+  const base = { _id: "link", title: "A link", x: 0, y: 0, width: 240, height: 240, zIndex: 1, color: "yellow", trashed: false,
+    unfurlDescription: "Old description", unfurlFavicon: "https://example.test/old.ico", aspectRatio: 1 };
+  const changed = [
+    { ...base, unfurlDescription: "New description" },
+    { ...base, unfurlFavicon: "https://example.test/new.ico" },
+    { ...base, aspectRatio: 2 },
+  ];
+  for (const card of changed) expect(noteFieldsEqual(base, card)).toBe(false);
+});

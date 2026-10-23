@@ -14,7 +14,7 @@ function normalizeHost(host: string): string {
 function isPrivateOrLocalHost(host: string): boolean {
   const h = normalizeHost(host);
   if (h === "localhost" || h.endsWith(".localhost") || h.endsWith(".local")) return true;
-  if (h === "0.0.0.0" || h === "255.255.255.255") return true;
+  if (h.startsWith("0.") || h === "255.255.255.255") return true;
   if (h === "::" || h === "::1" || h === "0:0:0:0:0:0:0:1") return true;
   if (h.startsWith("127.")) return true;
   if (h.startsWith("10.")) return true;
@@ -26,9 +26,17 @@ function isPrivateOrLocalHost(host: string): boolean {
     const second = Number(cgnat[1]);
     if (second >= 64 && second <= 127) return true;
   }
-  if (h.startsWith("fc") || h.startsWith("fd") || h.startsWith("fe80:")) return true;
-  const mapped = h.match(/^(?:0:0:0:0:0:ffff:|::ffff:)(.+)$/i);
-  if (mapped?.[1]) return isPrivateOrLocalHost(mapped[1]);
+  // URL canonicalizes mapped IPv4 literals into two hexadecimal IPv6 words.
+  // Decode them before applying IPv4 rules, including after each redirect.
+  const mapped = h.match(/^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/i);
+  if (mapped) {
+    const high = parseInt(mapped[1], 16);
+    const low = parseInt(mapped[2], 16);
+    return isPrivateOrLocalHost(`${high >> 8}.${high & 255}.${low >> 8}.${low & 255}`);
+  }
+  if (h.includes(":")) {
+    return h.startsWith("fc") || h.startsWith("fd") || /^fe[89ab][0-9a-f]:/.test(h);
+  }
   return false;
 }
 

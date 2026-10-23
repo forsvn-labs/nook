@@ -7,6 +7,7 @@ import {
   downloadBoardPack,
   fileLooksLikeBoardPack,
   materializeBoardPack,
+  MAX_BOARD_PACK_BYTES,
   parseBoardPack,
   persistImportedBlobs,
   shareBoardPack,
@@ -44,7 +45,7 @@ export function useBoardPack({
         const result = await shareBoardPack(pack);
         if (result === "shared") addToast({ title: "shared this nook", variant: "success" });
         else if (result === "downloaded") addToast({ title: "downloaded this nook", variant: "success" });
-        else addToast({ title: "couldn't share just now", variant: "warning" });
+        else if (result === "failed") addToast({ title: "couldn't share just now", variant: "warning" });
         return;
       }
       if (downloadBoardPack(pack)) addToast({ title: "downloaded this nook", variant: "success" });
@@ -57,6 +58,7 @@ export function useBoardPack({
   const importPack = useCallback(async (file: File) => {
     if (!boardId) return;
     try {
+      if (file.size > MAX_BOARD_PACK_BYTES) throw new Error("That Nook board is too large (128 MB maximum).");
       const pack = parseBoardPack(await file.text());
       const existing = notes.filter((note) => !note.trashed);
       const imported = materializeBoardPack(pack, boardId, {
