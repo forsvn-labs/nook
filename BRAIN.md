@@ -1,13 +1,28 @@
-# External materials
+# External knowledge
 
+Provider: Google Drive, personal scope.
 Project key: `forsvn/nook`.
 
-Resolve this key in the authorized personal Drive registry owned by the private tools repository. The local command is `python3 drive_projects.py forsvn/nook` from that repository. The registry stores account scope, folder path, related folders, and available folder IDs.
+Canonical folder: [HQ/FORSVN/nook](https://drive.google.com/drive/folders/1KEGgHtHbaWc852PsJwTwkUkuRhUfSgf4).
+This key is preserved in the private tools repository's
+`drive-projects.json`. Run `python3 drive_projects.py forsvn/nook`
+there to resolve its mounted location.
 
-The locally verified project folder is `00 IPSE HQ/projects/forsvn/nook` under personal My Drive.
+## Navigation and ownership
 
-Store source media, office files, private planning that cannot enter this repository, and review captures in the project folder. Use `sources/`, `references/`, `exports/`, or dated `verification/` folders when needed. Keep one original; link related material instead of making a second copy.
+Open the folder's `OPEN THIS.md` map for the existing sources,
+resources, evidence, and archive routes. Keep one editable
+original for each item. Archive material retains its original
+truth date and is not current status.
 
-Git owns authoring text that fits this repository's audience, code, asset recipes, and required build assets. Generated runtime images and licensed fonts stay in Git when the build requires them. Do not commit guest data, local databases, screenshots, master artwork, or raw video just to make navigation easier.
+Drive owns rich knowledge, private discussion, research, original
+media, exports, and verification captures. Git owns code, required
+build assets, and code-dependent source records. Application data
+keeps its existing store. [STRUCTURE.md](STRUCTURE.md) maps those
+boundaries; [STATUS.md](STATUS.md) owns current work.
 
-For remote access, use the personal Executor v2 profile identified by the private registry and verify its current account. The registry records the dated folder and sharing checks. Put access blockers in the owning work record. Do not change folder sharing to resolve access.
+Routing was checked on 2026-10-23 against the existing registry,
+mounted folder IDs, and owner-side Drive reconciliation.
+Use the existing authorized personal account. A URL or mounted
+read does not grant access or prove cloud sync; verify the account
+before remote use.

@@ -1,27 +1,24 @@
 # Nook vision
 
-Nook gives ideas room to exist spatially. It is a calm, free web canvas where anything you drop
-or paste — a URL, a picture, a file, a sentence — becomes a card that stays where you put it,
-that you can copy or save as a file, that syncs across devices, and that avoids the structure
-tax of a database or task manager.
+Nook gives people a calm spatial place to collect and arrange ideas.
+A pasted URL, image, file, or sentence becomes a card that stays where
+it is placed. Users can copy content, save files, and carry a board
+between devices without imposing a database or task-manager structure.
 
-## How we play
+## Intended outcomes
 
-- Preserve the spatial canvas as the product, not a decorative view over lists.
-- Keep the web product simple: boards, typed cards, paste and drop, grouping on the canvas,
-  a portable board file, rich text, search, and reliable sync.
-- Make limits clear and honest; do not manufacture an upgrade path.
-- Keep the warm, quiet brand and avoid dashboard, glass, or productivity-guilt patterns.
-- Protect user cards and authentication before adding surface area.
+A person can start on an empty board, paste or drop content, edit a note,
+group cards spatially, and recover their work. Portable `.nook.json`
+boards preserve useful content. Authentication and reliable cross-device
+sync are intended capabilities when a verified backend is available.
 
-## Boundaries
+## Scope and boundaries
 
-Nook web has no paid tier, desktop upsell, OKRs, connections graph, offline file mode, or generic
-workspace suite. The promise is "Room to think."
+The web product is free. Boards, typed cards, rich text, search, grouping,
+portable files, and reliable storage are in scope. Protect card data
+before adding new behavior. Preserve the warm, quiet visual design.
 
-## Source map
-
-- [app/src/index.tsx](app/src/index.tsx) is the Bun HTTP entrypoint.
-- [app/src/frontend.tsx](app/src/frontend.tsx) mounts the React client.
-- [app/convex/schema.ts](app/convex/schema.ts) contains the backend data schema.
-- [app/shared/plans.ts](app/shared/plans.ts) contains the shared limits.
+Paid tiers, desktop upsells, OKRs, a connections graph, and a generic
+workspace suite are outside the product. Guest browser storage and a
+portable file do not establish a complete offline workspace.
+[STATUS.md](STATUS.md) distinguishes source capabilities from the live host.
