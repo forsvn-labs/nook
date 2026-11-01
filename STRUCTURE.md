@@ -1,42 +1,92 @@
-# Nook structure
+# Structure
 
-[forsvn-labs/nook](https://github.com/forsvn-labs/nook) is the private
-code owner. The live product is a guest canvas with browser-local storage.
+One Bun and React web app, an optional Convex backend, and brand sources.
+Repository: [forsvn-labs/nook](https://github.com/forsvn-labs/nook).
 
-## Selected tracked tree
+## At a glance
 
 ```text
 app/src/index.tsx           Bun development HTTP entry
 app/src/frontend.tsx        React client entry
 app/src/components/         Canvas, typed cards, note editor, and pages
 app/src/lib/                Canvas state, ingest, exports, and guest storage
-app/convex/                Optional database, ownership, auth, and file storage
-app/shared/                Shared product limits and contracts
-app/e2e/                   Guest browser fixtures
-app/tools/                 Export measurements and application tooling
-app/wrangler.jsonc         Static Worker configuration
-brand/                     Brand sources
-docs/reviews/              Dated review evidence
-.github/workflows/         Fixture verification
-ops/                       Operations helpers
-scripts/                   Repository tooling
+app/convex/                 Optional database, ownership, auth, and file storage
+app/shared/                 Shared product limits and contracts
+app/e2e/                    Guest browser fixtures
+app/tools/                  Export measurements and application tooling
+app/wrangler.jsonc          Static Worker configuration
+brand/                      Brand sources
+ops/                        Business operations and marketing
+scripts/                    Repository tooling
+.github/workflows/          Fixture verification
 ```
 
 List tracked paths with `git ls-tree -r --name-only HEAD`.
-React routes input through ingest and canvas stores. Guest JSON lives
-in localStorage and media blobs in IndexedDB. Portable board import/export
-moves those records as files. The optional Convex path supplies ownership,
-authentication, synchronization, and signed-in media. Its presence in
-source does not mean the production build uses it.
 
-[app/README.md](app/README.md) owns setup and working commands.
-[app/convex/schema.ts](app/convex/schema.ts) owns the backend schema.
-[app/shared/plans.ts](app/shared/plans.ts) owns shared limits.
+## Read before changing
 
-## External knowledge
+- Read `app/README.md` before application, fixture, or deployment work.
+- Read `app/convex/README.md` and `app/convex/schema.ts` before backend changes.
+- Read `app/shared/plans.ts` before changing shared product limits.
+- Read `brand/BRAND.md` and `brand/DESIGN.md` before visual decisions, as
+  required by `app/README.md`.
 
-[BRAIN.md](BRAIN.md) locates the dedicated Google Drive project folder.
-Drive owns research, design originals, exports, and review captures.
-Git owns code, required build assets, fixture source, and code-dependent
-documentation. [docs/context/](docs/context/) contains dated imported
-sources, not another current plan. [STATUS.md](STATUS.md) owns current state.
+## Code
+
+| Path | Responsibility |
+| --- | --- |
+| `app/src/components/` | Canvas, cards, note editor, auth, and pages |
+| `app/src/hooks/` | Paste/drop, canvas interaction, dragging, and selection |
+| `app/src/lib/ingest/` | Clipboard and file ingest |
+| `app/src/lib/canvas-store.ts` | Canvas state |
+| `app/src/lib/guest-store.ts` | Guest JSON in localStorage |
+| `app/src/lib/guest-blobs.ts` | Guest media blobs in IndexedDB |
+| `app/src/lib/board-pack.ts` | Portable board import and export |
+| `app/convex/` | Optional ownership, authentication, sync, and signed-in media |
+| `app/src/__tests__/`, `app/e2e/` | Unit/integration and guest browser fixtures |
+| `app/tools/measure-export.ts` | Export measurements |
+| `app/wrangler.jsonc` | Assets-only Worker configuration |
+
+Entry points: `app/src/index.tsx` for Bun development,
+`app/src/frontend.tsx` for React. The Bun HTTP server does not run on Cloudflare.
+React routes input through ingest and canvas stores. Portable board files
+carry guest JSON and media. Backend source does not establish production use.
+
+Commands from `app/` (details in [app/README.md](app/README.md)):
+
+```sh
+bun install --frozen-lockfile
+bun run dev
+bun run check
+bun run build
+bun run test:e2e
+```
+
+Where new work goes:
+
+| To add | Put it in |
+| --- | --- |
+| Canvas or card UI | `app/src/components/canvas/`, `app/src/components/cards/` |
+| Ingest or portable-file behavior | `app/src/lib/ingest/`, `app/src/lib/board-pack.ts` |
+| Backend behavior | `app/convex/` |
+| Browser regression fixture | `app/e2e/` |
+| Marketing artifact | `ops/`, as described in `ops/README.md` |
+
+## Knowledge
+
+| Location | Contents |
+| --- | --- |
+| drive:HQ/FORSVN/nook, linked in [BRAIN.md](BRAIN.md) | Research, design originals, exports, and review captures; start at `OPEN THIS.md` |
+| `brand/` | Brand sources and required assets |
+| `docs/context/` | Dated imported sources, not another current plan |
+| `docs/reviews/` | Dated code-dependent review evidence and measurements |
+
+New knowledge follows the save rules in [BRAIN.md](BRAIN.md).
+
+## Other documents
+
+- [README.md](README.md): introduction and setup entry.
+- [CHANGELOG.md](CHANGELOG.md): verified delivery history.
+- [PROGRESS.md](PROGRESS.md): live state, blockers, and next steps.
+- `AGENTS.md` and `CLAUDE.md`: agent entrypoints. `app/AGENTS.md` delegates
+  to the root rules.
