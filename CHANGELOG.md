@@ -7,7 +7,7 @@
   `d5afc931-6f36-478e-bc2c-65f232d62b63`. Preserves drafts, rejects malformed
   boards, closes HTML/PDF preview bypasses, and fixes cancellation,
   metadata, image activation, and mapped-IP guards. CI and read-only live
-  checks pass. [STATUS.md](STATUS.md) owns remaining limits.
+  checks pass. [PROGRESS.md](PROGRESS.md) owns remaining limits.
 
 ## 2026-10-08
 

@@ -14,8 +14,8 @@ From `app/`, use `bun run check`, `bun run build`, and
 `bun run test:e2e` for the fixture checks.
 
 - [VISION.md](VISION.md): users, outcomes, and boundaries.
-- [BRAIN.md](BRAIN.md): external knowledge and access.
-- [STRUCTURE.md](STRUCTURE.md): code and knowledge architecture.
-- [STATUS.md](STATUS.md): live state, blockers, and next steps.
+- [BRAIN.md](BRAIN.md): where knowledge lives and how to save it.
+- [STRUCTURE.md](STRUCTURE.md): code and knowledge map.
+- [PROGRESS.md](PROGRESS.md): live state, blockers, and next steps.
 
 [CHANGELOG.md](CHANGELOG.md) records verified delivery.
