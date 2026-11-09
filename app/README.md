@@ -33,7 +33,7 @@ What you **don't** get on web (intentional):
 | Editor | [Tiptap](https://tiptap.dev/) 3 |
 | State | [Zustand](https://zustand-demo.pmnd.rs/) 5 |
 | UI | shadcn/ui (Radix primitives) + [Tabler Icons](https://tabler.io/icons) |
-| Fonts | **Fraunces** (display, Medium 500), **General Sans** (body), **JetBrains Mono** (code) — self-hosted in `src/fonts/` |
+| Fonts | **Fraunces** (display, Medium 500), **Be Vietnam Pro** (body), **Source Code Pro** (code) — self-hosted in `src/fonts/`, full Vietnamese diacritic coverage |
 | Hosting | [Cloudflare Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/) (live) + Convex backend; Vercel project kept as rollback (`vercel.json` intact) |
 
 ## Layout
@@ -78,7 +78,7 @@ src/
     toast-store.ts
     mutation-error.ts
   styles/                 # globals, animations, landing, welcome, fonts
-  fonts/                  # Self-hosted: Fraunces, General Sans, JetBrains Mono
+  fonts/                  # Self-hosted: Fraunces, Be Vietnam Pro, Source Code Pro
   assets/logo/            # nook-wordmark.svg, nook-mark-{light,dark}.svg
   __tests__/              # core stores, routes, plans, guest + migration flows
 
@@ -164,7 +164,7 @@ routes/domains (deploy + DNS read only), so domain changes need the dashboard.
 
 Brand identity, voice, and design tokens live in this mono's `brand/` directory at `../brand/`. `BRAND.md` and `DESIGN.md` are authoritative — read those before making visual decisions.
 
-Brand v3 (current): warm-cream + warm-ink palette, Soft Yellow primary, Dusty Pink secondary, Muted Green accent. Fraunces (display) + General Sans (body) + JetBrains Mono (code). Light + Dark only. No glassmorphism, no gradients, no `backdrop-filter`. Tagline: **"Room to think."** Mark: chibi tiger in morion.
+Brand v3 (current): warm-cream + warm-ink palette, Soft Yellow primary, Dusty Pink secondary, Muted Green accent. Fraunces (display) + Be Vietnam Pro (body) + Source Code Pro (code). Light + Dark only. No glassmorphism, no gradients, no `backdrop-filter`. Tagline: **"Room to think."** Mark: chibi tiger in morion.
 
 ## Scripts
 

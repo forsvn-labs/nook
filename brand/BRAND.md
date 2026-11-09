@@ -326,8 +326,8 @@ Nook ships on a deliberately small set of platforms. Each declared platform gets
 | Surface | Visual brand expression |
 |---|---|
 | **Brand mark — app icon & favicon** | The chibi tiger in its nook arch, rendered in the soft muted palette, cropped tight so the tiger and arch fill the tile. Border is warm ink rather than black. At 32px+ the full mark reads; below 32px the simplified nook-arch silhouette takes over. Never corporate-abstract, never metallic. |
-| **Streak & empty-state moments** | Dusty-pink accent for the streak indicator (never alert red). Milestone celebrations use a tiny hand-drawn tiger animation — a wave, a small hop, a sleepy yawn for late-night users. Empty states feature a single naive illustration and one gentle line of General Sans copy. No progress bars, no percentage completions, no "7/30 days" ratio shaming. |
-| **Documentation** | Light theme default, warm-cream, thick ink borders on code blocks and tables. Reads like a well-set book, not a SaaS doc site. Monospace in JetBrains Mono inherits the warm palette (no pure-black code blocks). |
+| **Streak & empty-state moments** | Dusty-pink accent for the streak indicator (never alert red). Milestone celebrations use a tiny hand-drawn tiger animation — a wave, a small hop, a sleepy yawn for late-night users. Empty states feature a single naive illustration and one gentle line of Be Vietnam Pro copy. No progress bars, no percentage completions, no "7/30 days" ratio shaming. |
+| **Documentation** | Light theme default, warm-cream, thick ink borders on code blocks and tables. Reads like a well-set book, not a SaaS doc site. Monospace in Source Code Pro inherits the warm palette (no pure-black code blocks). |
 | **Social media (primarily Instagram, secondarily Twitter/X)** | Square tiles in beige with Fraunces serif quotes or small tiger illustrations. Never product screenshots with feature callouts. The feed should look like an illustrated journal, not a SaaS content calendar. Low posting frequency is part of the brand — once a week with care beats daily with noise. |
 
 ### Web — desktop (Bun + Vercel + Convex)
@@ -361,6 +361,6 @@ Email is a first-class brand channel, not a by-product of product flows. Every e
 
 | Surface | Brand expression |
 |---|---|
-| **Shell (all emails)** | Beige `#F6EFE2` email background (override the mail client's default white), Fraunces serif subject line, warm-ink body text in General Sans at 16px with 1.55 line-height, 560px max content width, single illustration at the top if any. Footer signs "— FORSVN, Buon Ma Thuot" in mono, never with a corporate byline or "Sent via X" tail. |
+| **Shell (all emails)** | Beige `#F6EFE2` email background (override the mail client's default white), Fraunces serif subject line, warm-ink body text in a humanist system sans at 16px with 1.55 line-height, 560px max content width, single illustration at the top if any. Footer signs "— FORSVN, Buon Ma Thuot" in mono, never with a corporate byline or "Sent via X" tail. |
 | **Transactional — magic-link sign-in** | Single sentence "Here's your link." above a Soft Yellow button. 10-minute expiry stated plainly. No "Didn't request this?" scare copy — instead a neutral "If this wasn't you, you can ignore this message." |
-| **Changelog newsletter (monthly)** | Reads like a letter from the studio, not release notes. Opens "Hello —"; 3–5 short paragraphs in General Sans, one naive illustration between sections. Each entry is written plainly and kindly. Signed "FORSVN" at the bottom. Frequency cap: once a month, never more. |
+| **Changelog newsletter (monthly)** | Reads like a letter from the studio, not release notes. Opens "Hello —"; 3–5 short paragraphs in a humanist system sans, one naive illustration between sections. Each entry is written plainly and kindly. Signed "FORSVN" at the bottom. Frequency cap: once a month, never more. |

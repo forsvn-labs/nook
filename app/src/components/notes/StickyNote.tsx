@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useCallback, useMemo, useState, type CSSProperties } from 'react';
+import React, { useRef, useEffect, useLayoutEffect, useCallback, useMemo, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import type { NoteData, NoteUpdates } from '@/lib/note-context';
 import { sanitizeHtml } from '@/lib/ingest';
@@ -35,7 +35,11 @@ export const StickyNote = React.memo(function StickyNote({
   const toggleNoteSelection = useUIStore(state => state.toggleNoteSelection);
   const [showColorPicker, setShowColorPicker] = useState(false);
   const [localColor, setLocalColor] = useState<NoteColor>(parseNoteColor(note.color));
+  const [showMetaActions, setShowMetaActions] = useState(false);
   const colorBtnRef = useRef<HTMLButtonElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const previewRef = useRef<HTMLDivElement>(null);
 
   const showPopIn = useRef(Date.now() - note._creationTime < POP_IN_AGE_MS).current;
 
@@ -81,6 +85,38 @@ export const StickyNote = React.memo(function StickyNote({
   useEffect(() => {
     setLocalColor(parseNoteColor(note.color));
   }, [note.color]);
+
+  // The meta actions (rich HTML / copy CSV) are secondary. Keep them out of
+  // short cards instead of letting the row overflow into the footer.
+  const hasMetaActions = Boolean(note.htmlAlt || note.textPreview);
+  useLayoutEffect(() => {
+    if (!hasMetaActions) {
+      setShowMetaActions(false);
+      return;
+    }
+    const content = contentRef.current;
+    const title = titleRef.current;
+    const preview = previewRef.current;
+    if (!content || !title || !preview) return;
+
+    const measure = () => {
+      const style = getComputedStyle(content);
+      const innerHeight = content.clientHeight
+        - Number.parseFloat(style.paddingTop)
+        - Number.parseFloat(style.paddingBottom);
+      // title mb-2 (8px) + meta row mt-2 (8px) + one 22px chip row
+      const needed = title.offsetHeight + 8 + preview.offsetHeight + 30;
+      setShowMetaActions(innerHeight >= needed);
+    };
+
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(content);
+    observer.observe(title);
+    observer.observe(preview);
+    return () => observer.disconnect();
+  }, [hasMetaActions, note.htmlAlt, note.textPreview, cardPreviewText]);
 
   const handleNoteColorChange = useCallback((color: NoteColor) => {
     setLocalColor(color);
@@ -169,19 +205,21 @@ export const StickyNote = React.memo(function StickyNote({
           style={{ backgroundColor: `var(--note-swatch-${localColor})` }}
           aria-hidden
         />
-        <div className="min-h-0 flex-1 p-4 pt-10">
-          <h3 className={`mb-2 truncate text-base font-medium leading-6 ${note.title === DEFAULT_NOTE_TITLE ? 'text-muted-foreground' : 'text-foreground'}`}>
+        <div ref={contentRef} className="min-h-0 flex-1 overflow-hidden p-4 pt-10">
+          <h3 ref={titleRef} className={`mb-2 truncate text-base font-medium leading-6 ${note.title === DEFAULT_NOTE_TITLE ? 'text-muted-foreground' : 'text-foreground'}`}>
             {note.title}
           </h3>
-          {cardPreviewText && (
-            <p className="pointer-events-none line-clamp-5 whitespace-pre-line text-sm leading-6 text-foreground/70">
-              {cardPreviewText}
-            </p>
-          )}
-          {!cardPreviewText && (
-            <p className="text-sm leading-6 text-muted-foreground">Click to write something down.</p>
-          )}
-          {(note.htmlAlt || note.textPreview) && (
+          <div ref={previewRef}>
+            {cardPreviewText && (
+              <p className="pointer-events-none line-clamp-5 whitespace-pre-line text-sm leading-6 text-foreground/70">
+                {cardPreviewText}
+              </p>
+            )}
+            {!cardPreviewText && (
+              <p className="text-sm leading-6 text-muted-foreground">Click to write something down.</p>
+            )}
+          </div>
+          {showMetaActions && (
             <div
               className="mt-2 flex flex-wrap gap-1"
               onPointerDown={stopPropagation}
@@ -215,7 +253,7 @@ export const StickyNote = React.memo(function StickyNote({
           )}
         </div>
 
-        <div className="flex shrink-0 items-center gap-1 px-3 pb-2 pt-0">
+        <div className="relative z-10 flex shrink-0 items-center gap-1 px-3 pb-2 pt-0">
           <span className="mr-auto select-none text-xs text-muted-foreground">
             {timeAgo}
           </span>

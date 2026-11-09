@@ -58,6 +58,91 @@ test("empty-state headline renders in the Fraunces display face", async ({ page 
   expect(await headline.evaluate((element) => getComputedStyle(element).fontFamily)).toContain("Fraunces");
 });
 
+test("Vietnamese diacritics render with bundled fonts, not a system fallback", async ({ page }) => {
+  await page.goto("/");
+  const probes = [
+    ["font-probe-body", "var(--font-body)"],
+    ["font-probe-mono", "var(--font-mono)"],
+    ["font-probe-display", "var(--font-display)"],
+  ] as const;
+  await page.evaluate(async (items) => {
+    for (const [id, family] of items) {
+      const probe = document.createElement("p");
+      probe.id = id;
+      probe.textContent = "Sắp tới em và vợ";
+      probe.style.cssText = `font-family:${family};font-size:32px`;
+      document.body.append(probe);
+    }
+    await Promise.all([
+      document.fonts.load('32px "Be Vietnam Pro"', "Sắp tới em và vợ"),
+      document.fonts.load('32px "Source Code Pro"', "Sắp tới em và vợ"),
+      document.fonts.load("32px Fraunces", "Sắp tới em và vợ"),
+    ]);
+    await document.fonts.ready;
+  }, probes);
+
+  // CDP reports the font family actually used for each glyph. A missing
+  // Vietnamese glyph would appear here as a system fallback such as Times.
+  const client = await page.context().newCDPSession(page);
+  await client.send("DOM.enable");
+  await client.send("CSS.enable");
+  const { root } = await client.send("DOM.getDocument");
+  const used: Record<string, string[]> = {};
+  for (const [id] of probes) {
+    const { nodeId } = await client.send("DOM.querySelector", { nodeId: root.nodeId, selector: `#${id}` });
+    const { fonts } = await client.send("CSS.getPlatformFontsForNode", { nodeId });
+    used[id] = fonts.map((font) => font.familyName);
+  }
+
+  expect(used["font-probe-body"]).toEqual(["Be Vietnam Pro"]);
+  expect(used["font-probe-mono"].join(" ")).toContain("Source Code Pro");
+  expect(used["font-probe-display"]).toEqual(["Fraunces"]);
+});
+
+test("card meta actions stay clear of the footer on short cards", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === "mobile", "layout is width-independent; desktop covers the regression");
+  await page.goto("/");
+  const long = "Sắp tới em và vợ em có tổ chức đám cưới ở Sài Gòn, ngày 22.11, em gửi thiệp mời ở đây nha, thiệp cứng 2vc em cũng có chuẩn bị, có gì cho em xin địa chỉ";
+  const meta = (height: number, id: string, description: string, fields: BoardPackNote["fields"]) => ({
+    ...card(id, 40 + ["tight", "roomy", "short", "both"].indexOf(id) * 280, 120, 240, height),
+    description,
+    fields,
+  });
+  await openPack(page, [
+    meta(240, "tight", `<p>${long}</p>`, { htmlAlt: `<p>${long}</p>` }),
+    meta(330, "roomy", `<p>${long}</p>`, { htmlAlt: `<p>${long}</p>` }),
+    meta(240, "short", "<p>Ngắn thôi.</p>", { htmlAlt: "<p>Ngắn thôi.</p>" }),
+    meta(330, "both", `<p>${long}</p>`, { htmlAlt: `<p>${long}</p>`, textPreview: "a,b\n1,2" }),
+  ]);
+
+  const shells = page.locator("[data-note-id]");
+  await expect(shells).toHaveCount(4);
+  // A full five-line preview leaves no room for the chip at 240px; it must hide,
+  // not slide under the timestamp.
+  await expect(shells.nth(0).getByRole("button", { name: "rich HTML" })).toHaveCount(0);
+  await expect(shells.nth(1).getByRole("button", { name: "rich HTML" })).toBeVisible();
+  await expect(shells.nth(2).getByRole("button", { name: "rich HTML" })).toBeVisible();
+  await expect(shells.nth(3).getByRole("button", { name: "copy CSV" })).toBeVisible();
+
+  const boxes = await shells.evaluateAll((cards) => cards.map((element) => {
+    const rect = (value: Element) => {
+      const box = value.getBoundingClientRect();
+      return { x: box.x, y: box.y, width: box.width, height: box.height };
+    };
+    const footer = element.querySelector(".mr-auto");
+    const chips = [...element.querySelectorAll("button")].filter((button) => /rich HTML|copy CSV/.test(button.textContent ?? ""));
+    return {
+      time: footer ? rect(footer) : null,
+      chips: chips.map(rect),
+    };
+  }));
+  for (const cardBox of boxes) {
+    for (const chip of cardBox.chips) {
+      expect(cardBox.time && overlaps(chip, cardBox.time), "chip overlaps the footer timestamp").toBe(false);
+    }
+  }
+});
+
 test("repeated pastes land under the pointer without stacking on each other", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === "mobile", "pointer-anchored paste needs a hovering pointer");
   await page.goto("/");

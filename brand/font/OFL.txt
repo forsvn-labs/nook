@@ -94,5 +94,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ---
 
 Fonts included under this license:
-- Clash Display (Indian Type Foundry, via fontshare.com)
-- General Sans (Indian Type Foundry, via fontshare.com)
+- Fraunces (Undercase Type, github.com/undercasetype/Fraunces)
+- Be Vietnam Pro (The Be Vietnam Pro Project Authors, github.com/bettergui/BeVietnamPro)
+- Source Code Pro (Adobe, github.com/adobe-fonts/source-code-pro)

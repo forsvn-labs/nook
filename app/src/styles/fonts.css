@@ -1,37 +1,37 @@
-/* General Sans — body */
+/* Be Vietnam Pro — body. Vietnamese-first humanist sans with full diacritic coverage. */
 @font-face {
-  font-family: 'General Sans';
-  src: url('/fonts/general-sans-400.woff2') format('woff2');
+  font-family: 'Be Vietnam Pro';
+  src: url('/fonts/be-vietnam-pro-400.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: 'General Sans';
-  src: url('/fonts/general-sans-500.woff2') format('woff2');
+  font-family: 'Be Vietnam Pro';
+  src: url('/fonts/be-vietnam-pro-500.woff2') format('woff2');
   font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: 'General Sans';
-  src: url('/fonts/general-sans-600.woff2') format('woff2');
+  font-family: 'Be Vietnam Pro';
+  src: url('/fonts/be-vietnam-pro-600.woff2') format('woff2');
   font-weight: 600;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: 'General Sans';
-  src: url('/fonts/general-sans-700.woff2') format('woff2');
+  font-family: 'Be Vietnam Pro';
+  src: url('/fonts/be-vietnam-pro-700.woff2') format('woff2');
   font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
 
-/* JetBrains Mono — code */
+/* Source Code Pro — code. Vietnamese coverage in the same file. */
 @font-face {
-  font-family: 'JetBrains Mono';
-  src: url('/fonts/jetbrains-mono-400.woff2') format('woff2');
+  font-family: 'Source Code Pro';
+  src: url('/fonts/source-code-pro-400.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -65,6 +65,6 @@
 
 :root {
   --font-display: 'Fraunces', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
-  --font-body:    'General Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif;
-  --font-mono:    'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+  --font-body:    'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif;
+  --font-mono:    'Source Code Pro', 'SF Mono', Menlo, Consolas, monospace;
 }
