@@ -52,6 +52,8 @@ import {
 } from '@/components/ui/context-menu';
 import { GUEST_BOARD_ID } from '@/lib/guest-store';
 import { copyCardsToClipboard, payloadsForCards } from '@/lib/card-export';
+import { cardRect, placeCards } from '@/lib/canvas-geometry';
+import type { PasteAnchor } from '@/hooks/use-canvas-ingest';
 import {
   boundsForNotes,
   DEFAULT_SPACE_HEIGHT,
@@ -97,7 +99,7 @@ const NoteContainer = React.memo(function NoteContainer({
   return (
     <div
       data-note-id={note._id}
-      className={isTearing ? 'note-tearing canvas-card-shell' : 'canvas-card-shell'}
+      className={`group canvas-card-shell${isTearing ? ' note-tearing' : ''}${isSelected ? ' is-selected' : ''}`}
       style={{
         position: 'absolute',
         left: 0,
@@ -105,7 +107,8 @@ const NoteContainer = React.memo(function NoteContainer({
         width: w,
         height: h,
         zIndex: isTearing ? 999999 : Math.max(1, note.zIndex),
-        contain: isTearing ? undefined : 'layout style paint',
+        // No paint containment: it would clip the selection ring, hover lift, and resize grip.
+        contain: isTearing ? undefined : 'layout style',
         transform: `translate3d(${note.x}px, ${note.y}px, 0)`,
         touchAction: 'none',
       }}
@@ -257,6 +260,18 @@ export default function BoardWorkspace({
     return viewportCenterNotePosition(w, h, getLiveViewport(), width, height);
   }, []);
 
+  // Last pointer position over the canvas, used to land keyboard pastes under the cursor.
+  const pointerRef = useRef<{ clientX: number; clientY: number; inside: boolean }>({ clientX: 0, clientY: 0, inside: false });
+  const anchorPoint = useCallback((anchor: PasteAnchor) => {
+    const pointer = pointerRef.current;
+    if (anchor === 'pointer' && pointer.inside) return screenToCanvas(pointer.clientX, pointer.clientY);
+    return viewportCenter(0, 0);
+  }, [screenToCanvas, viewportCenter]);
+  const occupiedRects = useCallback(() => [
+    ...notesRef.current.map(cardRect),
+    ...groupsRef.current.filter((group) => group.noteIds.length === 0).map((group) => ({ x: group.x, y: group.y, width: group.width, height: group.height })),
+  ], []);
+
   const pack = useBoardPack({
     boardId: currentBoardId,
     boardName,
@@ -271,8 +286,10 @@ export default function BoardWorkspace({
     isGuest: emptyState === 'guest' || currentBoardId === GUEST_BOARD_ID,
     canvasRef,
     screenToCanvas,
-    viewportCenter,
+    anchorPoint,
+    occupiedRects,
     maxZIndex,
+    onCreated: (ids) => setAnnouncement(ids.length === 1 ? 'Added a card.' : `Added ${ids.length} cards.`),
     createNote,
     updateNote: actions.updateNote,
     onLimit: () => setNoteLimitOpen(true),
@@ -328,6 +345,10 @@ export default function BoardWorkspace({
         if (n) mutations.push({ id, x: n.x + delta.x, y: n.y + delta.y });
       });
       void mutRef.current.bulkUpdatePositions(mutations).catch((error) => handleMutationError(error instanceof Error ? error : { message: "Couldn't move those cards." }));
+      // A card you just moved should sit on top of the cards it now overlaps.
+      if (!isMultiDrag && currentNotes.some((other) => other._id !== noteId && other.zIndex >= note.zIndex)) {
+        void mutRef.current.bringToFront(noteId).catch(() => {});
+      }
       useGroupStore.getState().setNoteMembership(ids, hoverGroupId);
       if (hoverGroupId) {
         const group = useGroupStore.getState().groups.find((item) => item.id === hoverGroupId);
@@ -377,9 +398,19 @@ export default function BoardWorkspace({
       handleCanvasPointerDown(e);
       return;
     }
-    if (target.closest('button, input, textarea, [contenteditable="true"]')) return;
+    if (target.closest('button, a, input, textarea, video, audio, iframe, [role="tab"], [contenteditable="true"]')) return;
     const noteEl = target.closest('[data-note-id]');
     if (noteEl instanceof HTMLElement && noteEl.dataset.noteId) {
+      if (e.button !== 0) return;
+      const ui = useUIStore.getState();
+      const id = noteEl.dataset.noteId;
+      if (e.shiftKey || e.metaKey || e.ctrlKey) {
+        // Shift/Cmd/Ctrl-click adds or removes a card from the selection.
+        e.preventDefault();
+        ui.toggleNoteSelection(id);
+        return;
+      }
+      if (ui.selectedNoteIds.size > 0 && !ui.selectedNoteIds.has(id)) ui.clearSelection();
       drag.startTracking(noteEl.dataset.noteId, 'note', e.clientX, e.clientY, noteEl, e.pointerId);
       return;
     }
@@ -466,7 +497,8 @@ export default function BoardWorkspace({
       setAnnouncement(`Grouped ${selectedNotes.length} cards.`);
       return;
     }
-    const position = viewportCenter(DEFAULT_SPACE_WIDTH, DEFAULT_SPACE_HEIGHT);
+    const center = viewportCenter(0, 0);
+    const [position] = placeCards([{ width: DEFAULT_SPACE_WIDTH, height: DEFAULT_SPACE_HEIGHT }], center, occupiedRects());
     useGroupStore.getState().createGroup({
       title: 'space',
       x: position.x,
@@ -476,7 +508,7 @@ export default function BoardWorkspace({
       noteIds: [],
     });
     setAnnouncement('New drop space added.');
-  }, [viewportCenter]);
+  }, [viewportCenter, occupiedRects]);
 
   const ungroupSelection = useCallback(() => {
     const selected = Array.from(useUIStore.getState().selectedNoteIds);
@@ -550,6 +582,7 @@ export default function BoardWorkspace({
       fitToScreen();
       return;
     }
+    if (event.key.startsWith('Arrow') && useUIStore.getState().selectedNoteIds.size > 0) return;
     if (event.key === 'ArrowLeft') state.setCanvas({ panX: live.panX + panStep });
     else if (event.key === 'ArrowRight') state.setCanvas({ panX: live.panX - panStep });
     else if (event.key === 'ArrowUp') state.setCanvas({ panY: live.panY + panStep });
@@ -568,59 +601,105 @@ export default function BoardWorkspace({
     };
   }, []);
 
-  const handleNoteTrash = useCallback((noteId: string) => {
-    if (tearTimersRef.current.has(noteId)) return;
-    setTearingNoteIds(prev => {
-      const next = new Set(prev);
-      next.add(noteId);
-      return next;
-    });
+  /** Delete cards with the tear animation, then offer one undo for all of them. */
+  const trashMany = useCallback((requested: string[]) => {
+    const ids = requested.filter((id) => !tearTimersRef.current.has(id));
+    if (ids.length === 0) return;
+    setTearingNoteIds(prev => new Set([...prev, ...ids]));
     const selection = useUIStore.getState().selectedNoteIds;
-    if (selection.has(noteId)) {
-      useUIStore.getState().toggleNoteSelection(noteId);
+    if (ids.some((id) => selection.has(id))) {
+      useUIStore.getState().setSelectedNoteIds(new Set([...selection].filter((id) => !ids.includes(id))));
     }
     const deleteDelay = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       ? 0
       : TEAR_DURATION_MS;
     const timer = setTimeout(() => {
-      tearTimersRef.current.delete(noteId);
+      ids.forEach((id) => tearTimersRef.current.delete(id));
       if (!mountedRef.current) return;
       setTearingNoteIds(prev => {
         const next = new Set(prev);
-        next.delete(noteId);
+        ids.forEach((id) => next.delete(id));
         return next;
       });
-      setOptimisticTrashIds(prev => new Set(prev).add(noteId));
-      useGroupStore.getState().forgetNotes([noteId]);
-      void mutRef.current.trashNote(noteId).then(() => {
+      setOptimisticTrashIds(prev => new Set([...prev, ...ids]));
+      useGroupStore.getState().forgetNotes(ids);
+      const clearOptimistic = () => setOptimisticTrashIds(prev => {
+        const next = new Set(prev);
+        ids.forEach((id) => next.delete(id));
+        return next;
+      });
+      const trash = ids.length === 1 ? mutRef.current.trashNote(ids[0]) : mutRef.current.bulkTrash(ids);
+      void trash.then(() => {
         if (!mountedRef.current) return;
-        setOptimisticTrashIds(prev => {
-          const next = new Set(prev);
-          next.delete(noteId);
-          return next;
-        });
+        clearOptimistic();
+        setAnnouncement(ids.length === 1 ? 'Card deleted. Undo is available.' : `${ids.length} cards deleted. Undo is available.`);
         addToast({
-          title: 'card deleted',
+          title: ids.length === 1 ? 'card deleted' : `${ids.length} cards deleted`,
           variant: 'default',
           action: {
             label: 'undo',
             onClick: () => {
-              void mutRef.current.restoreNote(noteId).catch((error) => handleMutationError(error instanceof Error ? error : { message: "Couldn't restore that card." }));
+              void Promise.all(ids.map((id) => mutRef.current.restoreNote(id)))
+                .catch((error) => handleMutationError(error instanceof Error ? error : { message: "Couldn't restore those cards." }));
             },
           },
         });
       }).catch((err) => {
         if (!mountedRef.current) return;
-        setOptimisticTrashIds(prev => {
-          const next = new Set(prev);
-          next.delete(noteId);
-          return next;
-        });
+        clearOptimistic();
         handleMutationError(err instanceof Error ? err : { message: "Couldn't delete that card." });
       });
     }, deleteDelay);
-    tearTimersRef.current.set(noteId, timer);
+    ids.forEach((id) => tearTimersRef.current.set(id, timer));
   }, []);
+
+  const handleNoteTrash = useCallback((noteId: string) => trashMany([noteId]), [trashMany]);
+
+  // Board-wide shortcuts for the selection. Skipped while typing or inside dialogs and menus.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || isTypingTarget(event.target)) return;
+      const target = event.target instanceof Element ? event.target : null;
+      if (target?.closest('[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]')) return;
+      if (target && target !== document.body && !target.closest('.canvas-grid') && !target.closest('[data-canvas-chrome]')) return;
+      const ui = useUIStore.getState();
+      const selected = ui.selectedNoteIds;
+      const mod = event.metaKey || event.ctrlKey;
+      if (mod && event.key.toLowerCase() === 'a') {
+        event.preventDefault();
+        ui.selectAllNotes(notesRef.current.map((note) => note._id));
+        setAnnouncement(`Selected ${notesRef.current.length} cards.`);
+        return;
+      }
+      if (selected.size === 0) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        ui.clearSelection();
+        setAnnouncement('Selection cleared.');
+        return;
+      }
+      if ((event.key === 'Delete' || event.key === 'Backspace') && !mod) {
+        if (target?.closest('button, a')) return;
+        event.preventDefault();
+        trashMany(Array.from(selected));
+        return;
+      }
+      if (event.key.startsWith('Arrow') && !mod && !event.altKey) {
+        if (target?.closest('button, a, [role="tab"]')) return;
+        event.preventDefault();
+        const step = event.shiftKey ? 40 : 8;
+        const dx = event.key === 'ArrowLeft' ? -step : event.key === 'ArrowRight' ? step : 0;
+        const dy = event.key === 'ArrowUp' ? -step : event.key === 'ArrowDown' ? step : 0;
+        const moves = notesRef.current
+          .filter((note) => selected.has(note._id))
+          .map((note) => ({ id: note._id, x: note.x + dx, y: note.y + dy }));
+        if (moves.length === 0) return;
+        void mutRef.current.bulkUpdatePositions(moves).catch((error) => handleMutationError(error instanceof Error ? error : { message: "Couldn't move those cards." }));
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [trashMany]);
 
   const handleNoteBringToFront = useCallback((noteId: string) => {
     void mutRef.current.bringToFront(noteId).catch((error) => handleMutationError(error instanceof Error ? error : { message: "Couldn't bring that card forward." }));
@@ -663,7 +742,11 @@ export default function BoardWorkspace({
               onMouseLeave={handleMouseLeave}
               onDoubleClick={handleDoubleClick}
               onPointerDown={handleNotePointerDown}
-              onPointerMove={handleCanvasPointerMove}
+              onPointerMove={(event) => {
+                pointerRef.current = { clientX: event.clientX, clientY: event.clientY, inside: true };
+                handleCanvasPointerMove(event);
+              }}
+              onPointerLeave={() => { pointerRef.current.inside = false; }}
               onPointerUp={handleCanvasPointerUp}
               onPointerCancel={handleCanvasPointerUp}
               onKeyDown={handleCanvasKeyDown}
@@ -672,6 +755,8 @@ export default function BoardWorkspace({
                 Drop or paste anything to add a card. Press N for a note, Command V to paste, Command K for the command palette.
                 Command G groups selected cards. Download this nook to open it in another browser.
                 Use arrow keys to move the view, plus and minus to zoom, and 0 to fit all cards.
+                Space on a card or Shift-click selects it. With cards selected, arrow keys move them,
+                Delete removes them with undo, Escape clears the selection, and Command A selects all.
               </p>
               <div
                 ref={canvasContainerRef}
@@ -708,7 +793,7 @@ export default function BoardWorkspace({
               {isLoading && (
                 <div className="absolute inset-0 flex items-center justify-center" role="status">
                   <div className="rounded-[var(--radius)] border-2 border-border bg-card px-5 py-4 shadow-md">
-                    <p className="font-[var(--font-display)] text-lg">opening your board…</p>
+                    <p className="font-[family-name:var(--font-display)] text-lg">opening your board…</p>
                     <p className="mt-1 text-sm text-muted-foreground">Your cards will settle here in a moment.</p>
                   </div>
                 </div>
@@ -813,7 +898,12 @@ export default function BoardWorkspace({
         pasteBusy={ingest.busy}
         showCaptureActions={notes.length > 0 || groups.length > 0}
       />
-      <BulkActionToolbar notes={notes} onGroup={() => createSpace(true)} onUngroup={ungroupSelection} />
+      <BulkActionToolbar
+        notes={notes}
+        onGroup={() => createSpace(true)}
+        onUngroup={ungroupSelection}
+        onDelete={(ids) => trashMany(ids)}
+      />
       <NoteLimitNudge
         open={noteLimitOpen}
         onClose={() => setNoteLimitOpen(false)}
@@ -835,25 +925,29 @@ function CanvasEmptyState({
   pasteBusy: boolean;
   isCreating: boolean;
 }) {
+  const mod = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl';
   return (
     <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
-      <div className="flex max-w-lg flex-col items-center text-center">
+      <div className="canvas-empty flex max-w-xl flex-col items-center text-center">
         <p
-          className="font-[var(--font-display)] font-medium text-foreground"
+          className="font-[family-name:var(--font-display)] font-medium text-foreground text-balance"
           style={{
-            fontSize: 'clamp(2rem, 4vw + 0.75rem, 3.25rem)',
-            lineHeight: 1.1,
-            letterSpacing: '-0.015em',
+            fontSize: 'clamp(2rem, 4vw + 0.75rem, 3.5rem)',
+            lineHeight: 1.05,
+            letterSpacing: '-0.02em',
             fontVariationSettings: "'SOFT' 100, 'opsz' 96",
           }}
         >
           Drop, paste, or click for a note.
         </p>
-        <div className="pointer-events-auto mt-8 inline-flex overflow-hidden rounded-[var(--radius)] border-2 border-border bg-card shadow-[var(--shadow-sm)]">
+        <p className="mt-3 max-w-md text-base leading-relaxed text-muted-foreground text-pretty">
+          A link, a picture, a file, a thought — each becomes a card that stays where you put it.
+        </p>
+        <div className="pointer-events-auto mt-7 inline-flex overflow-hidden rounded-[var(--radius)] border-2 border-border bg-card shadow-[var(--shadow-sm)]">
           <Button
             type="button"
             size="lg"
-            className="h-12 rounded-none border-0 shadow-none"
+            className="h-12 rounded-none border-0 px-5 shadow-none"
             onClick={onAddNote}
             disabled={isCreating}
             onDoubleClick={(event) => event.stopPropagation()}
@@ -863,7 +957,7 @@ function CanvasEmptyState({
           </Button>
           <button
             type="button"
-            className="inline-flex h-12 items-center gap-2 border-l-2 border-border bg-card px-4 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+            className="inline-flex h-12 items-center gap-2 border-l-2 border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
             onClick={onPaste}
             disabled={pasteBusy}
             onDoubleClick={(event) => event.stopPropagation()}
@@ -874,7 +968,7 @@ function CanvasEmptyState({
           </button>
           <button
             type="button"
-            className="inline-flex h-12 items-center gap-2 border-l-2 border-border bg-card px-4 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex h-12 items-center gap-2 border-l-2 border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             onClick={onCreateSpace}
             onDoubleClick={(event) => event.stopPropagation()}
             aria-label="New drop space"
@@ -883,6 +977,12 @@ function CanvasEmptyState({
             space
           </button>
         </div>
+        <p className="mt-6 hidden flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-muted-foreground sm:flex" aria-hidden>
+          <span><kbd>{mod}</kbd> <kbd>V</kbd> paste</span>
+          <span><kbd>N</kbd> new note</span>
+          <span>double-click for a note</span>
+          <span><kbd>{mod}</kbd> <kbd>K</kbd> commands</span>
+        </p>
       </div>
     </div>
   );

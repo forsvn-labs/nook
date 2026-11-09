@@ -223,18 +223,19 @@ export async function itemsFromDataTransfer(data: ClipboardTransfer, source: "pa
   );
   if (item) return [item];
   const known = new Set(["text/plain", "text/html", "text/uri-list", "Files", "text/rtf"]);
-  const leftovers: PasteItem[] = [];
+  // Read every type synchronously: browsers clear event clipboard data once the
+  // handler returns, so a getData call after an await would see an empty string.
+  const custom: { type: string; text: string }[] = [];
   for (const type of Array.from(data.types ?? [])) {
     if (known.has(type)) continue;
     const text = data.getData(type);
-    if (!text) continue;
-    leftovers.push(
-      await itemFromFile(
-        new File([text], timestampName("clipboard", extForMime(type)), { type }),
-      ),
-    );
+    if (text) custom.push({ type, text });
   }
-  return leftovers;
+  return Promise.all(
+    custom.map(({ type, text }) =>
+      itemFromFile(new File([text], timestampName("clipboard", extForMime(type)), { type })),
+    ),
+  );
 }
 
 export async function itemsFromFileList(files: File[]): Promise<PasteItem[]> {

@@ -19,7 +19,7 @@ export function PresenceDot({ initials, name, size = 24, className }: PresenceDo
       className={cn(
         'inline-flex items-center justify-center rounded-full border-2 border-border',
         'bg-secondary text-secondary-foreground',
-        'font-[var(--font-body)] font-medium leading-none',
+        'font-[family-name:var(--font-body)] font-medium leading-none',
         className,
       )}
     >

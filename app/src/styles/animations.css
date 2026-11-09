@@ -78,6 +78,7 @@
 }
 
 .note-shell:focus-visible .sticky-note,
+.canvas-card-shell > [role="group"]:focus-visible .canvas-card-face,
 .sticky-note-selected,
 .canvas-card-face.sticky-note-selected {
   box-shadow:
@@ -200,13 +201,100 @@
   transform-origin: top left;
 }
 
+/* ── Card chrome ──────────────────────────────────────────────
+   Tools (copy, save, select, delete, resize) stay out of the way. With a
+   mouse they appear on hover or keyboard focus; the selection ring shows
+   selection, so many selected cards do not all sprout tool bars. Touch
+   screens have no hover, so a tapped (focused) or selected card shows them. */
+.card-chrome,
+.card-chrome-hover {
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+@media not ((hover: hover) and (pointer: fine)) {
+  .canvas-card-shell:not(:focus-within):not(.is-selected) .card-chrome {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .canvas-card-shell:not(:hover):not(:focus-within) .card-chrome,
+  .canvas-card-shell:not(:hover):not(:focus-within) .card-chrome-hover {
+    opacity: 0;
+  }
+  .dnd-dragging .card-chrome,
+  .canvas-interacting .card-chrome {
+    opacity: 0 !important;
+  }
+}
+
+.card-resize-handle {
+  position: absolute;
+  /* Sits mostly outside the corner so it never covers a card's own tools. */
+  right: -16px;
+  bottom: -16px;
+  z-index: 30;
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: var(--shadow-xs);
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+.card-resize-handle:hover,
+.is-resizing .card-resize-handle {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.card-resize-handle:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+
+.is-resizing,
+.is-resizing * {
+  cursor: nwse-resize !important;
+  user-select: none;
+}
+
+.is-resizing .sticky-note,
+.is-resizing .canvas-card-face {
+  transition: none !important;
+}
+
+.is-live-dragging {
+  z-index: 2147482000 !important;
+  cursor: grabbing;
+}
+
+.canvas-card-face {
+  cursor: grab;
+}
+
+.dnd-dragging,
+.dnd-dragging * {
+  cursor: grabbing !important;
+}
+
 @keyframes note-pop-in {
-  from { opacity: 0; transform: scale(0.95) rotate(-1deg); }
-  to { opacity: 1; transform: scale(1) rotate(0deg); }
+  0% { opacity: 0; transform: scale(0.6) rotate(-2deg); }
+  60% { opacity: 1; transform: scale(1.03) rotate(0.5deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
 }
 
 .note-pop-in {
-  animation: note-pop-in 180ms var(--ease-out) both;
+  /* spring-firm approximation: one small overshoot, no oscillation. */
+  animation: note-pop-in 320ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
 }
 
 .bulk-toolbar-enter {

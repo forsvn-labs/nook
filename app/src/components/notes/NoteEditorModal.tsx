@@ -394,7 +394,7 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
                 type="text"
                 value={modalTitle}
                 onChange={handleTitleChange}
-                className="w-full bg-transparent font-[var(--font-display)] text-xl font-medium leading-tight text-foreground placeholder:text-muted-foreground sm:text-2xl"
+                className="w-full bg-transparent font-[family-name:var(--font-display)] text-xl font-medium leading-tight text-foreground placeholder:text-muted-foreground sm:text-2xl"
                 placeholder="Untitled note"
                 aria-label="Note title"
                 onKeyDown={(e) => {

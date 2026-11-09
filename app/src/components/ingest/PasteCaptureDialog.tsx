@@ -32,7 +32,7 @@ export function PasteCaptureDialog({
           autoCorrect="off"
           spellCheck={false}
           placeholder="Long-press here and choose Paste"
-          className="mt-3 h-28 w-full rounded-md border-2 border-input-border bg-input p-3 font-[var(--font-mono)] text-base"
+          className="mt-3 h-28 w-full rounded-md border-2 border-input-border bg-input p-3 font-[family-name:var(--font-mono)] text-base"
         />
         <Button
           className="mt-4 w-full"

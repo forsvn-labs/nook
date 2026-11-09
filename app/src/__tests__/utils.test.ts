@@ -1,5 +1,5 @@
 import { test, expect, describe } from "bun:test";
-import { htmlToMarkdown, stripHtml } from "../lib/utils";
+import { htmlToMarkdown, notePreviewText, stripHtml } from "../lib/utils";
 
 describe("stripHtml", () => {
   test("removes tags and returns text", () => {
@@ -41,4 +41,19 @@ test("note memoization notices link descriptions, favicons, and media aspect cha
     { ...base, aspectRatio: 2 },
   ];
   for (const card of changed) expect(noteFieldsEqual(base, card)).toBe(false);
+});
+
+describe('note preview text', () => {
+  test('drops a first line that repeats the title', () => {
+    expect(notePreviewText('Groceries', '<p>Groceries</p><ul><li>oat milk</li><li>basil</li></ul>')).toBe('oat milk\nbasil');
+  });
+  test('is empty when the body only repeats the title', () => {
+    expect(notePreviewText('Hello', '<p>Hello</p>')).toBe('');
+  });
+  test('keeps a body that does not start with the title and collapses blank runs', () => {
+    expect(notePreviewText('Plan', '<p>first</p><p></p><p></p><p>second</p>')).toBe('first\n\nsecond');
+  });
+  test('handles a missing body', () => {
+    expect(notePreviewText('Plan', undefined)).toBe('');
+  });
 });

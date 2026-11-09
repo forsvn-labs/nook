@@ -1,0 +1,159 @@
+/**
+ * Pure canvas geometry: card placement, hit tests, drag deltas, edge
+ * auto-pan, and resize math. No DOM access, so every rule is unit-tested.
+ *
+ * World coordinates follow the canvas transform
+ * `scale(zoom) translate(panX, panY)`, so for a point relative to the
+ * canvas element: world = screen / zoom - pan.
+ */
+import { DEFAULT_NOTE_HEIGHT, DEFAULT_NOTE_WIDTH } from './constants';
+import type { CanvasViewport } from './canvas-viewport';
+
+export interface Point { x: number; y: number }
+export interface Size { width: number; height: number }
+export interface Rect extends Point, Size {}
+/** Screen pixels to pan in one animation frame. */
+export interface PanStep { dx: number; dy: number }
+export interface Bounds { minX: number; minY: number; maxX: number; maxY: number }
+
+export const CARD_MIN_SIZE = 160;
+export const CARD_MAX_SIZE = 800;
+/** Gap kept between a newly placed card and its neighbours. */
+export const PLACEMENT_GAP = 24;
+
+export function cardSize(card: { width: number; height: number }): Size {
+  return {
+    width: card.width > 0 ? card.width : DEFAULT_NOTE_WIDTH,
+    height: card.height > 0 ? card.height : DEFAULT_NOTE_HEIGHT,
+  };
+}
+
+export function cardRect(card: { x: number; y: number; width: number; height: number }): Rect {
+  return { x: card.x, y: card.y, ...cardSize(card) };
+}
+
+export function overlapArea(a: Rect, b: Rect): number {
+  const w = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
+  const h = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
+  return w > 0 && h > 0 ? w * h : 0;
+}
+
+function inflate(rect: Rect, by: number): Rect {
+  return { x: rect.x - by, y: rect.y - by, width: rect.width + by * 2, height: rect.height + by * 2 };
+}
+
+function isFree(candidate: Rect, occupied: Rect[]): boolean {
+  const padded = inflate(candidate, PLACEMENT_GAP / 2);
+  for (const rect of occupied) {
+    if (overlapArea(padded, inflate(rect, PLACEMENT_GAP / 2)) > 0) return false;
+  }
+  return true;
+}
+
+/**
+ * Find the free top-left position closest to `desired`. Searches square rings
+ * around the desired spot and returns the nearest free candidate. Falls back to
+ * the desired spot when the neighbourhood is full, so a paste never fails.
+ */
+export function findOpenSpot(desired: Rect, occupied: Rect[], step = 24, maxRings = 40): Point {
+  if (isFree(desired, occupied)) return { x: desired.x, y: desired.y };
+  for (let ring = 1; ring <= maxRings; ring += 1) {
+    let best: Point | null = null;
+    let bestDistance = Infinity;
+    for (let i = -ring; i <= ring; i += 1) {
+      for (let j = -ring; j <= ring; j += 1) {
+        if (Math.max(Math.abs(i), Math.abs(j)) !== ring) continue;
+        const candidate = { ...desired, x: desired.x + i * step, y: desired.y + j * step };
+        // Prefer right and down a little, which reads as "next to" the anchor.
+        const distance = Math.hypot(i, j) - (i > 0 ? 0.01 : 0) - (j > 0 ? 0.005 : 0);
+        if (distance < bestDistance && isFree(candidate, occupied)) {
+          best = { x: candidate.x, y: candidate.y };
+          bestDistance = distance;
+        }
+      }
+    }
+    if (best) return best;
+  }
+  return { x: desired.x, y: desired.y };
+}
+
+/** Place cards around a world-space anchor; the first card centers on it. */
+export function placeCards(sizes: Size[], anchor: Point, occupied: Rect[]): Point[] {
+  const taken = occupied.slice();
+  return sizes.map((size) => {
+    const desired = {
+      x: Math.round(anchor.x - size.width / 2),
+      y: Math.round(anchor.y - size.height / 2),
+      ...size,
+    };
+    const point = findOpenSpot(desired, taken);
+    taken.push({ ...point, ...size });
+    return point;
+  });
+}
+
+export function cardsInBounds(
+  cards: { _id: string; x: number; y: number; width: number; height: number }[],
+  bounds: Bounds,
+): string[] {
+  const hits: string[] = [];
+  for (const card of cards) {
+    const { width, height } = cardSize(card);
+    if (card.x < bounds.maxX && card.x + width > bounds.minX && card.y < bounds.maxY && card.y + height > bounds.minY) {
+      hits.push(card._id);
+    }
+  }
+  return hits;
+}
+
+/**
+ * World-space movement between two pointer samples, each paired with the
+ * viewport at that moment. Keeps a dragged card under the pointer when the
+ * view pans or zooms mid-drag. Client points are relative to the canvas.
+ */
+export function worldDeltaBetween(
+  startClient: Point,
+  startViewport: CanvasViewport,
+  client: Point,
+  viewport: CanvasViewport,
+): Point {
+  const startWorldX = startClient.x / startViewport.zoom - startViewport.panX;
+  const startWorldY = startClient.y / startViewport.zoom - startViewport.panY;
+  const worldX = client.x / viewport.zoom - viewport.panX;
+  const worldY = client.y / viewport.zoom - viewport.panY;
+  return { x: worldX - startWorldX, y: worldY - startWorldY };
+}
+
+/**
+ * Screen pixels to pan per frame while a drag holds the pointer near an edge.
+ * Positive dx reveals content on the left (pan increases).
+ */
+export function edgePanStep(
+  clientX: number,
+  clientY: number,
+  rect: { left: number; top: number; right: number; bottom: number },
+  edge = 56,
+  maxSpeed = 16,
+): PanStep {
+  const speed = (distance: number) => {
+    if (distance >= edge) return 0;
+    const t = 1 - Math.max(0, distance) / edge;
+    return Math.round(maxSpeed * t * t * 100) / 100;
+  };
+  const dx = speed(clientX - rect.left) - speed(rect.right - clientX);
+  const dy = speed(clientY - rect.top) - speed(rect.bottom - clientY);
+  return { dx: dx === 0 ? 0 : dx, dy: dy === 0 ? 0 : dy };
+}
+
+export function clampCardSize(value: number): number {
+  return Math.round(Math.min(CARD_MAX_SIZE, Math.max(CARD_MIN_SIZE, value)));
+}
+
+/** New card size from the stored size plus a screen-space pointer delta. */
+export function resizeFromPointer(start: Size, screenDelta: Point, zoom: number): Size {
+  const base = cardSize(start);
+  return {
+    width: clampCardSize(base.width + screenDelta.x / zoom),
+    height: clampCardSize(base.height + screenDelta.y / zoom),
+  };
+}

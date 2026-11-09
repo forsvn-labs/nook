@@ -95,7 +95,7 @@ export function CanvasControls({
         </Tooltip>
         <button
           type="button"
-          className="h-10 min-w-14 rounded-md px-2 font-[var(--font-mono)] text-xs tabular-nums text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="h-10 min-w-14 rounded-md px-2 font-[family-name:var(--font-mono)] text-xs tabular-nums text-muted-foreground hover:bg-muted hover:text-foreground"
           onClick={() => setCanvas({ ...DEFAULT_CANVAS })}
           title="Reset zoom to 100%"
           aria-label="Reset zoom to 100%"

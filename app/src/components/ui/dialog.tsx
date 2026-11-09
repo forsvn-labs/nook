@@ -56,7 +56,7 @@ export function DialogHeader({ className, ...props }: React.ComponentProps<"div"
 export function DialogTitle({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Title>) {
   return (
     <DialogPrimitive.Title
-      className={cn("font-[var(--font-display)] text-2xl font-medium", className)}
+      className={cn("font-[family-name:var(--font-display)] text-2xl font-medium", className)}
       {...props}
     />
   );

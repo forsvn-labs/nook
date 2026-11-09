@@ -128,7 +128,7 @@ export function Board() {
     return (
       <div className="h-dvh bg-background flex flex-col items-center justify-center gap-3 text-center" role="status">
         <LogoMark className="h-12 w-12 text-foreground motion-safe:animate-pulse" title="" />
-        <p className="font-[var(--font-display)] text-lg">opening your boards…</p>
+        <p className="font-[family-name:var(--font-display)] text-lg">opening your boards…</p>
       </div>
     );
   }
@@ -190,7 +190,7 @@ export function Board() {
                 }
               }}
               onBlur={() => void handleRenameBoard()}
-              className="h-9 max-w-[280px] text-center font-[var(--font-display)] text-xl font-medium border-transparent bg-transparent focus-visible:border-input-border"
+              className="h-9 max-w-[280px] text-center font-[family-name:var(--font-display)] text-xl font-medium border-transparent bg-transparent focus-visible:border-input-border"
               name="board-name-edit"
               aria-label="Board name"
               autoFocus
@@ -202,7 +202,7 @@ export function Board() {
                 setEditingBoardName(currentBoard.name);
                 setIsEditingBoardName(true);
               }}
-              className="font-[var(--font-display)] text-xl font-medium text-foreground truncate max-w-[280px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md px-2"
+              className="font-[family-name:var(--font-display)] text-xl font-medium text-foreground truncate max-w-[280px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md px-2"
               title="Rename board"
             >
               {currentBoard.name}
@@ -302,7 +302,7 @@ function BoardListView({
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
           <div className="flex items-center gap-3">
             <LogoMark className="h-9 w-9 text-foreground" />
-            <span className="font-[var(--font-display)] text-xl font-medium">Nook</span>
+            <span className="font-[family-name:var(--font-display)] text-xl font-medium">Nook</span>
           </div>
           <UserMenu />
         </div>
@@ -311,7 +311,7 @@ function BoardListView({
       <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-10">
         <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="font-[var(--font-display)] text-3xl font-medium">your boards</h1>
+            <h1 className="font-[family-name:var(--font-display)] text-3xl font-medium">your boards</h1>
             <p className="mt-1 text-sm text-muted-foreground">A few separate rooms for what’s on your mind.</p>
           </div>
           <p className="text-sm text-muted-foreground tabular-nums">
@@ -358,7 +358,7 @@ function BoardTile({ board, onClick }: { board: BoardSummary; onClick: () => voi
         backgroundSize: '20px 20px',
       }}
     >
-      <h2 className="font-[var(--font-display)] text-2xl font-medium leading-tight text-foreground line-clamp-2">
+      <h2 className="font-[family-name:var(--font-display)] text-2xl font-medium leading-tight text-foreground line-clamp-2">
         {board.name}
       </h2>
       <p className="absolute bottom-5 left-5 text-sm text-muted-foreground">
@@ -387,7 +387,7 @@ function NewBoardSlot({ onClick }: { onClick: () => void }) {
       )}
     >
       <IconPlus className="w-5 h-5" />
-      <span className="font-[var(--font-display)] text-lg font-medium">new board</span>
+      <span className="font-[family-name:var(--font-display)] text-lg font-medium">new board</span>
     </button>
   );
 }
@@ -397,7 +397,7 @@ function EmptyBoardListState({ onNewBoard }: { onNewBoard: () => void }) {
     <div className="flex flex-col items-center justify-center gap-6 py-20 text-center">
       <ChibiTigerMark size={120} variant="holding-notes" />
       <div className="space-y-2">
-        <p className="font-[var(--font-display)] text-2xl font-medium text-foreground">
+        <p className="font-[family-name:var(--font-display)] text-2xl font-medium text-foreground">
           a room of your own.
         </p>
         <p className="text-sm text-muted-foreground">Start one board. You can make up to three.</p>

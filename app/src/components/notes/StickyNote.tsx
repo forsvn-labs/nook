@@ -7,7 +7,7 @@ import { useUIStore } from '@/lib/store';
 import { IconTrash, IconCheck, IconPalette, IconCopy } from '@tabler/icons-react';
 import { DEFAULT_NOTE_TITLE, NOTE_COLORS, parseNoteColor } from '@/lib/constants';
 import type { NoteColor } from '@/lib/constants';
-import { stripHtml, noteFieldsEqual, relativeTime } from '@/lib/utils';
+import { noteFieldsEqual, notePreviewText, relativeTime } from '@/lib/utils';
 import { NoteColorPicker } from './NoteColorPicker';
 import { noteJitterDegrees } from '@/lib/canvas-viewport';
 import { CardExportActions } from '@/components/cards/CardExportActions';
@@ -55,12 +55,14 @@ export const StickyNote = React.memo(function StickyNote({
     }
   }, [isDragging]);
 
-  const cardPreviewText = useMemo(() => note.description ? stripHtml(note.description) : '', [note.description]);
+  const cardPreviewText = useMemo(() => notePreviewText(note.title, note.description), [note.title, note.description]);
   const timeAgo = relativeTime(note._creationTime);
   const colorLabel = NOTE_COLORS.find((color) => color.name === localColor)?.label ?? 'Paper';
 
-  const openModal = useCallback(() => {
+  const openModal = useCallback((event?: React.MouseEvent) => {
     if (clickGuardRef.current) return;
+    // Shift/Cmd/Ctrl-click selects the card; the canvas handles it on pointer down.
+    if (event && (event.shiftKey || event.metaKey || event.ctrlKey)) return;
     if (onOpenNote) {
       onOpenNote();
       return;
@@ -90,7 +92,8 @@ export const StickyNote = React.memo(function StickyNote({
     setShowColorPicker(false);
   }, [onUpdateColor, note._id]);
 
-  const handleClick = useCallback(() => {
+  const handleClick = useCallback((event: React.MouseEvent) => {
+    if (event.shiftKey || event.metaKey || event.ctrlKey) return;
     if (!isTopNote && !clickGuardRef.current) onBringToFront(note._id);
   }, [isTopNote, onBringToFront, note._id]);
 
@@ -145,7 +148,7 @@ export const StickyNote = React.memo(function StickyNote({
       >
         <button
           type="button"
-          className={`note-action flex items-center justify-center rounded-md border-[1.5px] transition-[background-color,border-color,opacity] ${isSelected ? 'border-border bg-primary text-primary-foreground' : 'border-border bg-card text-transparent sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100'}`}
+          className={`note-action flex items-center justify-center rounded-md border-[1.5px] transition-[background-color,border-color,opacity] ${isSelected ? 'border-border bg-primary text-primary-foreground' : 'border-border bg-card text-transparent card-chrome-hover'}`}
           onClick={handleCheckboxClick}
           aria-label={isSelected ? 'Deselect note' : 'Select note'}
           aria-pressed={isSelected}
@@ -217,13 +220,13 @@ export const StickyNote = React.memo(function StickyNote({
             {timeAgo}
           </span>
 
-          <CardExportActions note={note} labeled={false} />
+          <CardExportActions note={note} labeled={false} className="card-chrome" />
 
           <div className="relative">
             <button
               ref={colorBtnRef}
               type="button"
-              className="notebook-tool sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
+              className="notebook-tool card-chrome"
               onPointerDown={stopPropagation}
               onClick={(e) => {
                 e.stopPropagation();
@@ -255,7 +258,7 @@ export const StickyNote = React.memo(function StickyNote({
 
           <button
             type="button"
-            className="notebook-tool hover:text-destructive sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
+            className="notebook-tool hover:text-destructive card-chrome"
             onPointerDown={stopPropagation}
             onClick={(e) => {
               e.stopPropagation();

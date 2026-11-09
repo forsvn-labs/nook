@@ -86,7 +86,7 @@ export function GroupFrame({
       >
         {editing ? (
           <input
-            className="h-7 min-w-0 flex-1 bg-transparent font-[var(--font-display)] text-sm outline-none"
+            className="h-7 min-w-0 flex-1 bg-transparent font-[family-name:var(--font-display)] text-sm outline-none"
             defaultValue={group.title}
             aria-label="Space name"
             autoFocus
@@ -103,7 +103,7 @@ export function GroupFrame({
         ) : (
           <button
             type="button"
-            className="min-w-0 flex-1 truncate text-left font-[var(--font-display)] text-sm"
+            className="min-w-0 flex-1 truncate text-left font-[family-name:var(--font-display)] text-sm"
             onDoubleClick={(event) => {
               event.stopPropagation();
               setEditing(true);

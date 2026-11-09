@@ -25,7 +25,7 @@ export function LandingPage() {
             <div className="flex items-center gap-3">
               <LogoMark className="h-10 w-10" />
               <span
-                className="font-[var(--font-display)] text-xl font-medium"
+                className="font-[family-name:var(--font-display)] text-xl font-medium"
                 style={{ fontVariationSettings: "'SOFT' 80, 'opsz' 24" }}
               >
                 Nook
@@ -35,7 +35,7 @@ export function LandingPage() {
           </div>
 
           <h1
-            className="mt-10 font-[var(--font-display)] font-medium tracking-tight text-foreground"
+            className="mt-10 font-[family-name:var(--font-display)] font-medium tracking-tight text-foreground"
             style={{
               fontSize: "clamp(2.5rem, 5vw + 1rem, 4.25rem)",
               lineHeight: 1.05,
@@ -45,7 +45,7 @@ export function LandingPage() {
           >
             room to think.
           </h1>
-          <p className="mt-6 max-w-prose font-[var(--font-body)] text-lg leading-relaxed text-muted-foreground">
+          <p className="mt-6 max-w-prose font-[family-name:var(--font-body)] text-lg leading-relaxed text-muted-foreground">
             A free pasteboard. Drop or paste a picture, a link, a file, or a sentence — it stays as a card you can copy or save.
           </p>
           <div className="mt-10 flex flex-wrap items-center gap-3">
