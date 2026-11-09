@@ -235,3 +235,39 @@ test("typed-card tools are reachable without hover", async ({ page }) => {
   await select.click();
   await expect(page.getByRole("toolbar", { name: "1 selected cards" })).toBeVisible();
 });
+
+test("pastes in one event turn do not reuse stale card positions", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    for (const text of ["rapid first", "rapid second", "rapid third"]) {
+      const data = new DataTransfer();
+      data.setData("text/plain", text);
+      window.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+    }
+  });
+  await expect(page.locator("[data-note-id]")).toHaveCount(3);
+  const rects = await cardRects(page);
+  for (let i = 0; i < rects.length; i += 1) {
+    for (let j = i + 1; j < rects.length; j += 1) expect(overlaps(rects[i], rects[j])).toBe(false);
+  }
+});
+
+test("selection color picker escapes the scrolling toolbar and applies color", async ({ page }) => {
+  await page.goto("/");
+  await openPack(page, [card("color", 80, 180)]);
+  await page.getByRole("button", { name: "Select note" }).click();
+  await page.getByRole("button", { name: "Change selected note colors" }).click();
+  const choices = page.getByRole("group", { name: "Note color", exact: true });
+  const swatch = choices.getByRole("button").last();
+  await expect(choices).toBeVisible();
+  // A visible DOM node can still be clipped by its scroll container.
+  await expect.poll(() => swatch.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+  })).toBe(true);
+  await swatch.click();
+  await expect(choices).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("nook_guest_notes") ?? "[]")[0]?.color)).toBe("mint");
+  await page.reload();
+  await expect(page.locator("[data-note-id]")).toHaveCount(1);
+});

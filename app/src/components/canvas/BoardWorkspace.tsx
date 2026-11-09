@@ -50,7 +50,7 @@ import {
   ContextMenuSeparator,
   ContextMenuTrigger,
 } from '@/components/ui/context-menu';
-import { GUEST_BOARD_ID } from '@/lib/guest-store';
+import { GUEST_BOARD_ID, useGuestStore } from '@/lib/guest-store';
 import { copyCardsToClipboard, payloadsForCards } from '@/lib/card-export';
 import { cardRect, placeCards } from '@/lib/canvas-geometry';
 import type { PasteAnchor } from '@/hooks/use-canvas-ingest';
@@ -268,9 +268,12 @@ export default function BoardWorkspace({
     return viewportCenter(0, 0);
   }, [screenToCanvas, viewportCenter]);
   const occupiedRects = useCallback(() => [
-    ...notesRef.current.map(cardRect),
+    // Guest writes are synchronous; React may not have rendered a preceding paste yet.
+    ...(emptyState === 'guest' || currentBoardId === GUEST_BOARD_ID
+      ? useGuestStore.getState().notes.filter((note) => !note.trashed)
+      : notesRef.current).map(cardRect),
     ...groupsRef.current.filter((group) => group.noteIds.length === 0).map((group) => ({ x: group.x, y: group.y, width: group.width, height: group.height })),
-  ], []);
+  ], [emptyState, currentBoardId]);
 
   const pack = useBoardPack({
     boardId: currentBoardId,

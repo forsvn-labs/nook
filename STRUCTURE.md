@@ -89,5 +89,6 @@ New knowledge follows the save rules in [BRAIN.md](BRAIN.md).
 - [README.md](README.md): introduction and setup entry.
 - [CHANGELOG.md](CHANGELOG.md): verified delivery history.
 - [PROGRESS.md](PROGRESS.md): live state, blockers, and next steps.
+- [docs/state-machines.md](docs/state-machines.md): scoped guest capture, geometry, and delete/undo lifecycle review.
 - `AGENTS.md` and `CLAUDE.md`: agent entrypoints. `app/AGENTS.md` delegates
   to the root rules.

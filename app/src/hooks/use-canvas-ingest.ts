@@ -84,16 +84,13 @@ export function useCanvasIngest({
   const persistDrafts = useCallback(async (drafts: CardDraft[], origin: Point) => {
     if (!boardId) return;
     setBusy(true);
-    const points = placeCards(
-      drafts.map((draft) => ({ width: draft.width, height: draft.height })),
-      origin,
-      occupiedRef.current(),
-    );
+    // Keep this batch's earlier positions until its writes reach the render snapshot.
+    const placed: Rect[] = [];
     const created: string[] = [];
     try {
       for (let index = 0; index < drafts.length; index += 1) {
         const draft = drafts[index];
-        const point = points[index];
+        const [point] = placeCards([draft], origin, [...occupiedRef.current(), ...placed]);
         const z = Math.max(zRef.current, zIssuedRef.current) + 1;
         zIssuedRef.current = z;
         try {
@@ -117,6 +114,7 @@ export function useCanvasIngest({
             aspectRatio: draft.aspectRatio,
           });
           created.push(id);
+          placed.push({ ...point, width: draft.width, height: draft.height });
           if (draft.blob) {
             rememberPreviewUrl(id, draft.blob);
             if (isGuest || boardId === GUEST_BOARD_ID) {

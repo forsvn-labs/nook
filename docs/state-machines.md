@@ -1,0 +1,186 @@
+# State machines
+
+Audit baseline: `1f431ff` on 2026-11-09, with the release fixes in PR #9.
+Scope: guest canvas capture, geometry commits, and delete/undo changed by PR #9.
+Method: E1 executed browser regressions; E2 traced writes. No production data writes.
+
+## Summary
+
+| Machine | States | Confirmed | Fixed | Open issues |
+| --- | --- | --- | --- | --- |
+| capture | 4 | 1 | 1 | 0 |
+| card-delete | 3 | 0 | 0 | 0 |
+| geometry | 2 | 0 | 0 | 0 |
+
+## Inventory and exclusions
+
+| Machine | Subject and encoding | Writers and readers | Authority | Scope |
+| --- | --- | --- | --- | --- |
+| capture | Draft, then card with optional blob | Ingest hook, guest store, media renderer | Guest store and IndexedDB | Changed placement path |
+| card-delete | Card `trashed`, UI tear timer | Workspace, guest actions, trash UI | Guest store | Changed bulk delete/undo |
+| geometry | DOM preview and card coordinates | Drag/resize handlers, workspace, guest actions | Guest store | Changed geometry commit paths |
+| board-pack | Import/export and guest replacement | Board-pack hook and library | Existing import validation | Unchanged; existing browser suite covers it |
+| editor-draft | Editor content, autosave/exit flush | Note editor and pending storage | Existing guest draft handling | Unchanged; existing browser suite covers it |
+| cloud-auth-media | Sessions, ownership, uploads, migration | Convex and auth code | Backend | Excluded: no authorized fixture backend; absent in guest release |
+| viewport-selection | Pan, zoom, selection, hover | Canvas/UI stores | Client only | Cosmetic unless it commits geometry or deletion above |
+
+## Machines
+
+### Machine: capture · Guest card capture
+
+- **States:** `draft`, `card`, `media-ready`, `refused`
+- **Initial:** `draft`
+- **Terminal:** `media-ready`, `refused`
+- **Subject:** one paste/drop item
+- **Encoding:** draft exists; created card ID; optional IndexedDB blob
+- **Authority:** `useGuestStore.actions.createNote` and `putGuestBlob`
+
+| State | Meaning | Entered when | Permits |
+| --- | --- | --- | --- |
+| `draft` | Parsed item awaiting creation | Clipboard/file parse succeeds | Create or reject |
+| `card` | Card exists; media may still be pending | Synchronous guest store write | Display text, store media |
+| `media-ready` | Original media is saved locally | IndexedDB write resolves | Display/export |
+| `refused` | Item cannot be created | Invalid draft or active-card limit | Correct input and retry |
+
+#### Transitions
+
+| From | Event | Guard | To | Effects | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | create | Active count below limit | `card` | Read current guest rectangles, choose placement, synchronously append card | `app/src/hooks/use-canvas-ingest.ts` `persistDrafts`; `app/src/lib/guest-store.ts` `createNote` |
+| `draft` | reject | Invalid input or active limit reached | `refused` | Show refusal; stop batch at limit | `app/src/hooks/use-canvas-ingest.ts` |
+| `card` | save-media | Draft has blob | `media-ready` | IndexedDB write | `app/src/lib/guest-blobs.ts` `putGuestBlob` |
+| `card` | media-error | Blob write rejects | `card` | Show error; retain card and session preview | `app/src/hooks/use-canvas-ingest.ts` |
+
+#### Invariants
+
+| ID | Invariant | Enforced by | Evidence |
+| --- | --- | --- | --- |
+| INV-01 | Two guest captures in one event turn use the latest occupied positions | Direct guest-store read for each draft, before synchronous creation | `app/src/components/canvas/BoardWorkspace.tsx` `occupiedRects` |
+| INV-02 | Active guest cards cannot exceed the plan limit | Store count and append are synchronous | `app/src/lib/guest-store.ts` `createNote` |
+
+#### Timers and async edges
+
+Clipboard data is snapshotted before awaiting file parsing. Media parsing and
+IndexedDB writes can yield. Placement is recalculated for each draft immediately
+before creation. Text persistence is debounced by 200 ms, with lifecycle flush.
+There is no automatic media retry. A user repeat paste creates a new card by design.
+
+#### Bypasses
+
+Board imports have their own validation and explicit coordinates. Manual dragging
+can intentionally overlap cards. Free-space search is bounded, so a packed region
+may fall back to overlap. INV-01 concerns stale reads, not an unlimited packing promise.
+
+### Machine: card-delete · Guest delete and undo
+
+- **States:** `active`, `tearing`, `trashed`
+- **Initial:** `active`
+- **Terminal:** none
+- **Subject:** one card, optionally part of a selected batch
+- **Encoding:** UI timer/optimistic set and durable `trashed` flag
+- **Authority:** `useGuestStore.actions`
+
+| State | Meaning | Entered when | Permits |
+| --- | --- | --- | --- |
+| `active` | On board | Create or restore | Edit, move, delete |
+| `tearing` | Delete animation pending | Workspace delete action | Cancel by unmount or commit trash |
+| `trashed` | Hidden, data retained | Guest trash write | Restore subject to capacity |
+
+#### Transitions
+
+| From | Event | Guard | To | Effects | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| `active` | delete | No existing tear timer for ID | `tearing` | Remove selection; schedule tear | `app/src/components/canvas/BoardWorkspace.tsx` `trashMany` |
+| `tearing` | timer | Workspace still mounted | `trashed` | Forget group membership; one bulk guest write; show undo | `app/src/components/canvas/BoardWorkspace.tsx` `trashMany` |
+| `tearing` | unmount | Timer has not fired | `active` | Clear timers; no durable delete | `app/src/components/canvas/BoardWorkspace.tsx` `tearTimersRef` |
+| `trashed` | undo | Active count excluding this ID below limit | `active` | Clear trash flag; retain card data and media | `app/src/lib/guest-store.ts` `restoreNote` |
+| `trashed` | full-board-undo | Active limit reached | `trashed` | Reject and show error | `app/src/lib/guest-store.ts` `restoreNote` |
+
+#### Invariants
+
+| ID | Invariant | Enforced by | Evidence |
+| --- | --- | --- | --- |
+| INV-03 | Trash/restore retains card content and media | Patch only trash fields; no blob removal | `app/src/lib/guest-store.ts` |
+| INV-04 | Restore never exceeds active-card limit | Synchronous count and write per restored ID | `app/src/lib/guest-store.ts` `restoreNote` |
+
+#### Timers and async edges
+
+Tear delay is zero with reduced motion, otherwise `TEAR_DURATION_MS`. Unmount clears
+timers. Duplicate requests during tearing are filtered by ID. Repeated store trash
+writes do not create cards. Bulk undo calls individual restores: if capacity has
+since filled, restore can be partial and reports an error. Group membership is not
+restored by undo; this is existing single-card behavior, not a full-board rollback.
+
+#### Bypasses
+
+Trash UI and single-card shortcuts call the same store actions. Import replaces
+the guest board through its own validated path. No guest server or webhook exists.
+
+### Machine: geometry · Card geometry preview and commit
+
+- **States:** `stored`, `preview`
+- **Initial:** `stored`
+- **Terminal:** none
+- **Subject:** card position or dimensions
+- **Encoding:** DOM transform/size versus guest card coordinates/dimensions
+- **Authority:** guest store; DOM preview is temporary
+
+| State | Meaning | Entered when | Permits |
+| --- | --- | --- | --- |
+| `stored` | DOM reflects stored geometry | Render or successful commit | Start gesture or keyboard update |
+| `preview` | Gesture changes DOM only | Activated drag or resize | Commit or cancel |
+
+#### Transitions
+
+| From | Event | Guard | To | Effects | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| `stored` | pointer-start | Matching primary pointer; drag passes activation threshold | `preview` | Capture origins and live viewport | `app/src/hooks/use-drag-engine.ts`; `app/src/components/cards/ResizeHandle.tsx` |
+| `preview` | pointer-move | Pointer ID matches | `preview` | Update DOM geometry; drag follows viewport | `app/src/hooks/use-drag-engine.ts`; `app/src/components/cards/ResizeHandle.tsx` |
+| `preview` | release | Pointer ID matches | `stored` | Commit position or bounded size | `app/src/components/canvas/BoardWorkspace.tsx`; `app/src/components/cards/ResizeHandle.tsx` |
+| `preview` | cancel | Escape or matching pointercancel | `stored` | Restore origin geometry | `app/src/hooks/use-drag-engine.ts`; `app/src/components/cards/ResizeHandle.tsx` |
+| `stored` | keyboard | Selected card or focused resize handle | `stored` | Commit bounded size or nudge | `app/src/components/canvas/BoardWorkspace.tsx`; `app/src/components/cards/ResizeHandle.tsx` |
+
+#### Invariants
+
+| ID | Invariant | Enforced by | Evidence |
+| --- | --- | --- | --- |
+| INV-05 | Cancel does not commit the preview geometry | Restore origins and skip mutation | `app/src/hooks/use-drag-engine.ts`; `app/src/components/cards/ResizeHandle.tsx` |
+| INV-06 | Resize uses positive bounded dimensions | Clamp to 160–800 | `app/src/lib/canvas-geometry.ts` |
+
+#### Timers and async edges
+
+Drag edge-pan uses animation frames and live viewport subscriptions, stopped on
+gesture end. Store writes are synchronous in guest mode. Durable browser storage
+is debounced. Failed cloud writes are outside this release's verified scope.
+
+## Findings
+
+| ID | Severity | Status | Machine | Finding | Evidence | Issue |
+| --- | --- | --- | --- | --- | --- | --- |
+| F-01 | Medium | Fixed | capture | INV-01: same-turn captures read a stale React snapshot and stack cards | E1: `test: pastes in one event turn do not reuse stale card positions` failed on both browser projects before fix | I-01 |
+
+## Issues
+
+| ID | Priority | Status | Findings | Title | Link |
+| --- | --- | --- | --- | --- | --- |
+| I-01 | P2 | Fixed | F-01 | Read authoritative guest positions for each capture | [PR #9](https://github.com/forsvn-labs/nook/pull/9) |
+
+## Fix log
+
+| Finding | Fix | Tests | Commit | Date |
+| --- | --- | --- | --- | --- |
+| F-01 | Read current guest store and recalculate each draft placement | Same-turn paste browser test | PR #9 release follow-up | 2026-11-09 |
+
+## Candidates and open questions
+
+- Geometry preview rollback after a failed signed-in mutation needs an authorized backend test.
+- Abrupt process/OS loss without lifecycle events can lose debounced storage writes.
+- Unmount during an active drag may retain the viewport subscription; not exercised by the release suite.
+- Physical touch, native screen readers, Safari, and Firefox are not covered by the Chrome fixtures.
+- This is a scoped release audit, not a complete backend or whole-application audit.
+
+## Changelog
+
+| Date | Change | Commit |
+| --- | --- | --- |
+| 2026-11-09 | Guest PR lifecycle review and rapid-paste regression | PR #9 |

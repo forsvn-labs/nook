@@ -3,6 +3,7 @@ import type { NoteData } from '@/lib/note-context';
 import { useNoteContext } from '@/lib/note-context';
 import { useUIStore } from '@/lib/store';
 import { Button } from '@/components/ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { IconTrash, IconX, IconSelectAll, IconPalette, IconCopy, IconDownload, IconFolderPlus } from '@tabler/icons-react';
 import { cn } from '@/lib/utils';
 import { NoteColorPicker } from './NoteColorPicker';
@@ -133,27 +134,23 @@ function BulkActionToolbarContent({ notes, selectedCount, onGroup, onUngroup, on
             ungroup
           </Button>
         )}
-        <div className="relative">
-          <Button
-            variant="ghost"
-            size="sm"
-            className={action}
-            onClick={() => setShowColorPicker(!showColorPicker)}
-            aria-expanded={showColorPicker}
-            aria-label="Change selected note colors"
-          >
-            <IconPalette className="h-4 w-4" aria-hidden />
-            <span className="hidden sm:inline">color</span>
-          </Button>
-          {showColorPicker && (
-            <>
-              <div className="fixed inset-0 z-30" onClick={() => setShowColorPicker(false)} />
-              <div className="absolute left-1/2 top-full z-40 mt-2 -translate-x-1/2 rounded-[var(--radius)] border-2 border-border bg-popover p-2.5 shadow-lg animate-dropdown">
-                <NoteColorPicker currentColor={commonNoteColor} onChange={handleBulkNoteColor} size="md" />
-              </div>
-            </>
-          )}
-        </div>
+        <Popover open={showColorPicker} onOpenChange={setShowColorPicker}>
+          <PopoverTrigger asChild>
+            <Button
+              variant="ghost"
+              size="sm"
+              className={action}
+              aria-expanded={showColorPicker}
+              aria-label="Change selected note colors"
+            >
+              <IconPalette className="h-4 w-4" aria-hidden />
+              <span className="hidden sm:inline">color</span>
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-auto p-2.5" align="end" side="bottom" collisionPadding={12}>
+            <NoteColorPicker currentColor={commonNoteColor} onChange={handleBulkNoteColor} size="md" />
+          </PopoverContent>
+        </Popover>
         <div className="mx-1 h-5 w-[2px] shrink-0 rounded-full bg-border" aria-hidden />
         <Button
           variant="ghost"

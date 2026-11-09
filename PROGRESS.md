@@ -36,7 +36,7 @@ Next action: The authorized build owner diagnoses the optional Workers Builds fa
 | Guest canvas | [PR #6](https://github.com/forsvn-labs/nook/pull/6), deployed and verified at [nook.forsvn.com](https://nook.forsvn.com) on 2026-10-23 |
 | Canvas interaction and design fixes | [PR #9](https://github.com/forsvn-labs/nook/pull/9); next: merge and verify a release |
 
-- Canvas fixes: [PR #9](https://github.com/forsvn-labs/nook/pull/9). Local typecheck, lint, 226 unit/integration tests, build, and 46 desktop/mobile browser cases passed; six mouse-only cases are skipped on mobile. Before/after screenshots are attached to the PR.
+- Canvas fixes: [PR #9](https://github.com/forsvn-labs/nook/pull/9). Local typecheck, lint, 226 unit/integration tests, build, and 50 desktop/mobile browser cases passed; six mouse-only cases are skipped on mobile. Before/after screenshots are attached to the PR.
 - Optional Workers Builds cause remains unknown. Build-metadata access was denied; follow BRAIN Access rules.
 - Production has no Convex backend. See the [review](docs/reviews/2026-10-22.md).
 
@@ -55,7 +55,7 @@ Next action: The authorized build owner diagnoses the optional Workers Builds fa
   free-space paste placement, pan-safe drag with edge auto-pan, a working
   resize grip, keyboard selection actions with undo, and Fraunces/JetBrains
   Mono classes that Tailwind v4 had compiled as font weights. Local evidence:
-  226 unit/integration tests, typecheck, lint, build, and 46 browser cases in
+  226 unit/integration tests, typecheck, lint, build, and 50 browser cases in
   desktop Chrome and Pixel 7 emulation. Physical devices, Safari, Firefox, and
   screen readers remain unverified. Not merged or deployed.
 
