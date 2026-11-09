@@ -10,6 +10,8 @@ import { zoomByWheelDelta } from '@/lib/canvas-viewport';
 /** Walk up from target — if we hit an interactive element before the canvas root, it's not background.
  *  Single walk replaces 5 separate `.closest()` DOM traversals. */
 function isInteractiveSurface(el: HTMLElement): boolean {
+  // Pointer capture and card borders can target the shell rather than its face.
+  if (el.hasAttribute('data-note-id')) return true;
   const tag = el.tagName;
   if (tag === 'BUTTON' || tag === 'INPUT' || tag === 'TEXTAREA') return true;
   if (el.dataset.groupChrome === 'true') return true;

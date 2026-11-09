@@ -98,6 +98,7 @@ export function useDragEngine(
     id: string | null;
     type: 'note' | 'group' | 'trashed-note' | null;
     pointerId: number | null;
+    captureElement: HTMLElement | null;
     startX: number;
     startY: number;
     origins: Map<string, { x: number; y: number }>;
@@ -118,6 +119,7 @@ export function useDragEngine(
     id: null,
     type: null,
     pointerId: null,
+    captureElement: null,
     startX: 0,
     startY: 0,
     origins: new Map(),
@@ -163,7 +165,7 @@ export function useDragEngine(
       tracking.current.trashEl?.classList.remove('trash-over');
       clearHover();
       tracking.current = {
-        id: null, type: null, pointerId: null, startX: 0, startY: 0,
+        id: null, type: null, pointerId: null, captureElement: null, startX: 0, startY: 0,
         origins: new Map(), groupOrigin: null, activated: false,
         isOverTrash: false, trashEl: null, trashRect: null, hoverGroupId: null,
         startViewport: { panX: 0, panY: 0, zoom: 1 }, canvasLeft: 0, canvasTop: 0,
@@ -231,6 +233,13 @@ export function useDragEngine(
         if (!t.activated) {
           if (dx * dx + dy * dy < DRAG_ACTIVATION_DIST_SQ) return;
           t.activated = true;
+          // Capture only real drags. Capturing pointerdown retargets ordinary
+          // clicks to the shell, bypassing card editors and media controls.
+          try {
+            if (t.pointerId !== null) t.captureElement?.setPointerCapture(t.pointerId);
+          } catch {
+            /* window listeners still finish the gesture if capture is unavailable */
+          }
           t.unsubscribeViewport = subscribeLiveViewport(follow);
           canvasRef.current?.classList.add('dnd-dragging');
           t.origins.forEach((_, id) => noteShell(id)?.classList.add('is-live-dragging'));
@@ -406,6 +415,7 @@ export function useDragEngine(
       id,
       type,
       pointerId: pointerId ?? null,
+      captureElement: element,
       startX: clientX,
       startY: clientY,
       origins,
@@ -416,12 +426,6 @@ export function useDragEngine(
       trashRect: null,
       hoverGroupId: null,
     };
-
-    try {
-      if (pointerId !== undefined) element.setPointerCapture(pointerId);
-    } catch {
-      /* capture is best-effort */
-    }
 
     window.addEventListener('pointermove', handlers.move);
     window.addEventListener('pointerup', handlers.up);

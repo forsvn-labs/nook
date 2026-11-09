@@ -186,6 +186,7 @@ test("a dragged card stays under the pointer when the view scrolls mid-drag", as
   const after = (await shell.boundingBox())!;
   expect(Math.round(after.x)).toBe(Math.round(during.x));
   expect(Math.round(after.y)).toBe(Math.round(during.y));
+  await expect(page.getByRole("dialog")).toHaveCount(0); // Drag release must not open the editor.
   // A moved card comes to the front.
   const zOf = (element: Element) => (element instanceof HTMLElement ? Number(element.style.zIndex) : 0);
   const z = await page.locator("[data-note-id]").evaluateAll((elements) => elements.map((element) => (element instanceof HTMLElement ? Number(element.style.zIndex) : 0)));
@@ -270,4 +271,61 @@ test("selection color picker escapes the scrolling toolbar and applies color", a
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("nook_guest_notes") ?? "[]")[0]?.color)).toBe("mint");
   await page.reload();
   await expect(page.locator("[data-note-id]")).toHaveCount(1);
+});
+
+test("clicking a note opens its existing editor immediately and saves edits", async ({ page }) => {
+  await page.goto("/");
+  await openPack(page, [card("edit-existing", 180, 180)]);
+  await page.getByRole("heading", { name: "Card edit-existing", exact: true }).click();
+  const editor = page.getByRole("dialog", { name: "Edit note" });
+  await expect(editor).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Note title" })).toHaveValue("Card edit-existing");
+  await page.getByRole("textbox", { name: "Note title" }).fill("Edited existing card");
+  await page.locator(".tiptap").fill("Still the same card.");
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await expect(page.locator("[data-note-id]")).toHaveCount(1);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Edited existing card", exact: true })).toBeVisible();
+  await expect(page.locator("[data-note-id]")).toHaveCount(1);
+});
+
+test("double-clicking a note edits it without creating a second card", async ({ page }) => {
+  await page.goto("/");
+  await openPack(page, [card("double-edit", 180, 180)]);
+  const shell = page.locator("[data-note-id]");
+  const box = (await shell.boundingBox())!;
+  await page.mouse.dblclick(box.x + 100, box.y + 85);
+  await expect(page.getByRole("dialog", { name: "Edit note" })).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Note title" })).toHaveValue("Card double-edit");
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await expect(shell).toHaveCount(1);
+});
+
+test("double-clicking empty canvas still creates exactly one editable note", async ({ page }) => {
+  await page.goto("/");
+  await page.mouse.dblclick(40, 220);
+  await expect(page.getByRole("dialog", { name: "Edit note" })).toBeVisible();
+  await page.getByRole("textbox", { name: "Note title" }).fill("Created on empty canvas");
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await expect(page.locator("[data-note-id]")).toHaveCount(1);
+});
+
+test("touch tapping a note opens its existing editor", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile", "touch input is covered by the mobile project");
+  await page.goto("/");
+  await openPack(page, [card("touch-edit", 50, 180)]);
+  await page.getByRole("heading", { name: "Card touch-edit", exact: true }).tap();
+  await expect(page.getByRole("textbox", { name: "Note title" })).toHaveValue("Card touch-edit");
+  await expect(page.locator("[data-note-id]")).toHaveCount(1);
+});
+
+test("double-clicking a typed card cannot create a blank note", async ({ page }) => {
+  await page.goto("/");
+  await pasteText(page, "https://example.com/card-open-regression");
+  const shell = page.locator("[data-note-id]");
+  await expect(shell).toHaveCount(1);
+  const box = (await shell.boundingBox())!;
+  await page.mouse.dblclick(box.x + 30, box.y + 25);
+  await expect(page.getByRole("dialog", { name: "Edit note" })).toHaveCount(0);
+  await expect(shell).toHaveCount(1);
 });
