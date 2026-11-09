@@ -13,6 +13,10 @@ Next action: The authorized build owner diagnoses the optional Workers Builds fa
 
 - **Canvas interaction and design fixes** (2026-11-09): People can paste cards into free space, drag and resize them, use keyboard selection and undo, and see the intended fonts. The release is verified live.
 
+## Ready to ship
+
+- **Open existing notes** (2026-11-09): Fixed pointer capture that swallowed ordinary clicks and made double-clicks create a blank card. Release verification is in progress.
+
 ## Blocked
 
 - **Automatic builds** (2026-10-23): The optional build integration fails. Diagnosis needs the authorized build owner.

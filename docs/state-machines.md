@@ -10,7 +10,7 @@ Method: E1 executed browser regressions; E2 traced writes. No production data wr
 | --- | --- | --- | --- | --- |
 | capture | 4 | 1 | 1 | 0 |
 | card-delete | 3 | 0 | 0 | 0 |
-| geometry | 2 | 0 | 0 | 0 |
+| geometry | 2 | 1 | 1 | 0 |
 
 ## Inventory and exclusions
 
@@ -145,9 +145,12 @@ the guest board through its own validated path. No guest server or webhook exist
 | ID | Invariant | Enforced by | Evidence |
 | --- | --- | --- | --- |
 | INV-05 | Cancel does not commit the preview geometry | Restore origins and skip mutation | `app/src/hooks/use-drag-engine.ts`; `app/src/components/cards/ResizeHandle.tsx` |
+| INV-07 | An ordinary card click reaches its editor; card double-click never creates a new note | Capture only after drag activation; card shells are interactive surfaces | `app/src/hooks/use-drag-engine.ts`; `app/src/hooks/use-canvas-interaction.ts` |
 | INV-06 | Resize uses positive bounded dimensions | Clamp to 160–800 | `app/src/lib/canvas-geometry.ts` |
 
 #### Timers and async edges
+
+Pointer tracking preserves the original click target until the drag activation threshold is crossed. Only an activated drag captures the pointer.
 
 Drag edge-pan uses animation frames and live viewport subscriptions, stopped on
 gesture end. Store writes are synchronous in guest mode. Durable browser storage
@@ -158,6 +161,7 @@ is debounced. Failed cloud writes are outside this release's verified scope.
 | ID | Severity | Status | Machine | Finding | Evidence | Issue |
 | --- | --- | --- | --- | --- | --- | --- |
 | F-01 | Medium | Fixed | capture | INV-01: same-turn captures read a stale React snapshot and stack cards | E1: `test: pastes in one event turn do not reuse stale card positions` failed on both browser projects before fix | I-01 |
+| F-02 | Medium | Fixed | geometry | INV-07: early pointer capture retargets clicks to a shell that the canvas treats as empty space | `app/e2e/canvas.e2e.ts` — E1 click and double-click tests failed on both projects; live double-click created a second card | — |
 
 ## Issues
 
@@ -170,6 +174,8 @@ is debounced. Failed cloud writes are outside this release's verified scope.
 | Finding | Fix | Tests | Commit | Date |
 | --- | --- | --- | --- | --- |
 | F-01 | Read current guest store and recalculate each draft placement | Same-turn paste browser test | `e13b863` | 2026-11-09 |
+
+| F-02 | Defer pointer capture until drag activation and classify card shells as interactive | Click/edit/reload, double-click, touch tap, and typed-card regressions | Card-open follow-up | 2026-11-09 |
 
 ## Candidates and open questions
 
