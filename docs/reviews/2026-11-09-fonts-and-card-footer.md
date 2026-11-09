@@ -2,7 +2,7 @@
 
 Date: 2026-11-09
 Scope: guest canvas font stack and the note-card footer rendering bug.
-Result: local checks pass; live release is not claimed.
+Result: local checks pass; released manually and verified live.
 
 ## Font pairing
 
@@ -88,11 +88,30 @@ New browser cases:
 - `card meta actions stay clear of the footer on short cards` checks 240px and
   330px cards with long and short previews, with one and two chips.
 
+## Live release
+
+Released through [PR #13](https://github.com/forsvn-labs/nook/pull/13),
+squash commit `0163147`. The manual Workers deploy produced version
+`2c753695-081e-4ea1-8ca4-bc51560d45eb`. The optional automatic build still
+fails; the authorized build owner still owns that issue.
+
+Live checks at [nook.forsvn.com](https://nook.forsvn.com) on 2026-11-09:
+
+- A 240x240 card with a full Vietnamese preview hides the chip row and shows
+  no overlap with the footer timestamp.
+- A 330x330 card and a short note show their chips above the footer.
+- A 330x330 card with both `rich HTML` and `copy CSV` shows both chips with no
+  overlap.
+- Chrome reports only `Be Vietnam Pro` for the Vietnamese preview text, with
+  147 glyphs and no system fallback.
+- `be-vietnam-pro-400.woff2` and `source-code-pro-400.woff2` return
+  `200 font/woff2`.
+
 ## Limits
 
-- Chrome and Pixel 7 emulation only. Physical iOS/Android devices, Safari, and
-  Firefox remain unverified.
-- The visual check used a local fixture. No production deployment or live
-  verification is claimed.
+- Chrome only. Physical iOS/Android devices, Safari, and Firefox remain
+  unverified.
+- The live check used a local fixture imported through the guest file picker.
+  It did not test a clean first visit on a second device.
 - Fraunces and Source Code Pro are bundled as normal style only, matching the
   previous setup; italics use browser synthesis.

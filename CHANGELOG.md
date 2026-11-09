@@ -1,5 +1,18 @@
 # Nook changelog
 
+## 2026-11-09 — Vietnamese fonts and card footer
+
+- Replaced the body and code faces with Be Vietnam Pro and Source Code Pro.
+  Fraunces stays as the display face. All three have full Vietnamese coverage.
+- Fixed the card `rich HTML` / `copy CSV` chips overlapping the timestamp on
+  short cards. The chip row now appears only when it fits.
+- Released through [PR #13](https://github.com/forsvn-labs/nook/pull/13),
+  squash commit `0163147`, Worker version
+  `2c753695-081e-4ea1-8ca4-bc51560d45eb`. Verified at
+  [nook.forsvn.com](https://nook.forsvn.com). [Release evidence](docs/reviews/2026-11-09-fonts-and-card-footer.md).
+- The manual deploy succeeded. The optional automatic Workers Build still
+  fails and stays with the authorized build owner.
+
 ## 2026-11-09 — Canvas interaction and design fixes
 
 - Follow-up [PR #11](https://github.com/forsvn-labs/nook/pull/11): notes open on click or tap; double-click edits the existing note instead of creating another. Live edit/save/reload verified.
