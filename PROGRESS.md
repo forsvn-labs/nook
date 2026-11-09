@@ -12,7 +12,7 @@ Next action: The authorized build owner diagnoses the optional Workers Builds fa
 | State | Item | Evidence | Date |
 | --- | --- | --- | --- |
 | Shipped | Guest reliability and preview fixes | [PR #6](https://github.com/forsvn-labs/nook/pull/6), verified at [nook.forsvn.com](https://nook.forsvn.com) | 2026-10-23 |
-| Ready to ship, not shipped | Guest canvas interaction and visual fixes: paste placement, drag, resize, selection, brand fonts | [PR #9](https://github.com/forsvn-labs/nook/pull/9); local check, build, and 46 desktop/mobile browser cases passed; not merged or deployed | 2026-11-09 |
+| Ready to ship | Guest canvas interaction and visual fixes: paste placement, drag, resize, selection, brand fonts | [PR #9](https://github.com/forsvn-labs/nook/pull/9); local check, build, and 46 desktop/mobile browser cases passed; not merged or deployed | 2026-11-09 |
 | Blocked | Optional automatic Workers Builds integration; cause unknown | [PR #6](https://github.com/forsvn-labs/nook/pull/6); build-metadata access denied, see BRAIN Access rules | 2026-10-23 |
 | Blocked | Auth, real-session ownership, cross-device sync, guest migration, signed-in media transfer, cloud retry | No authorized fixture backend; production has no Convex backend ([review](docs/reviews/2026-10-22.md)) | 2026-10-23 |
 | Next | Guest rehearsal on physical devices and assistive tools | Existing next step; owner not recorded ([review](docs/reviews/2026-10-22.md)) | 2026-10-23 |
