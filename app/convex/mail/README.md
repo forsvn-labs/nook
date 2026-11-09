@@ -2,7 +2,8 @@
 
 Transactional email templates for Nook. Every template goes through
 `renderMailShell()` so the cream background, Fraunces-ish subject,
-General Sans body, and FORSVN footer stay consistent across clients.
+humanist system-sans body, and FORSVN footer stay consistent across clients.
+Email clients do not load the self-hosted web fonts.
 
 ## Status
 

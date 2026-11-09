@@ -4,7 +4,7 @@
 >
 > **Archetype:** Caregiver (70%) + Everyperson (30%)
 > **Visual metaphor:** Well-kept notebook on a wooden table in afternoon light
-> **Typography:** Fraunces Medium (display) + General Sans (body) + JetBrains Mono (code) — all free for commercial use (OFL / Apache 2.0)
+> **Typography:** Fraunces Medium (display) + Be Vietnam Pro (body) + Source Code Pro (code) — all free for commercial use (SIL OFL 1.1) with full Vietnamese diacritic coverage
 > **Primary color:** Warm cream + warm ink monochrome + Soft Yellow (hue 95) primary + Dusty Pink (hue 20) secondary + Muted Green (hue 150) accent
 > **Base radius:** 0.875rem (14px)
 > **Themes:** Light (default), Dark
@@ -285,15 +285,20 @@ Signature material: **matte paper on a wooden table.** No blur. No translucency.
 | Role | Font | License | Weight / Axes | Character |
 |---|---|---|---|---|
 | **Display** | Fraunces (Google Fonts / Fontshare) | SIL OFL — **free commercial use** | 400, 500, 600, 700; `SOFT` axis 0–100, `opsz` axis 9–144 | Modern serif with humanist warmth. Soft axis at 80–100 + matched opsz gives rounded terminals and optical-scale generosity — reads hand-drawn even in print. Default for headlines, board titles, hero, logo wordmark. |
-| **Body** | General Sans (Fontshare) | SIL OFL — **free commercial use** | 400, 500, 600 | Humanist sans with slightly open apertures and friendly curves. Keeps long reading comfortable at 16–18px. Not geometric (would feel tech), not grotesque (would feel corporate). |
-| **Mono** | JetBrains Mono | Apache 2.0 — **free commercial use** | 400, 500 | Technical precision, code-only. Gentle curves keep it from reading austere. |
+| **Body** | Be Vietnam Pro (Google Fonts) | SIL OFL — **free commercial use** | 400, 500, 600, 700 | Humanist sans drawn for Vietnamese first, so base letters and stacked diacritics share one design. Keeps long reading comfortable at 16–18px. Not geometric (would feel tech), not grotesque (would feel corporate). |
+| **Mono** | Source Code Pro (Adobe, Google Fonts) | SIL OFL — **free commercial use** | 400 | Technical precision, code-only. Vietnamese glyphs live in the same file, so code comments do not switch faces mid-line. |
 
 **Fallback stacks:**
 ```css
 --font-display: 'Fraunces', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
---font-body:    'General Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif;
---font-mono:    'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+--font-body:    'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif;
+--font-mono:    'Source Code Pro', 'SF Mono', Menlo, Consolas, monospace;
 ```
+
+**Vietnamese coverage rule:** every bundled face must contain the full Vietnamese
+set (U+0102–0103, U+0110–0111, U+0128–0129, U+0168–0169, U+01A0–01A1,
+U+01AF–01B0, U+1EA0–1EF9, and combining marks U+0300–0309). A face that covers
+only Latin is rejected, because per-glyph fallback mixes typefaces inside one word.
 
 ### Type Scale
 
@@ -306,24 +311,24 @@ Fluid scale using `clamp()` for H1–H2 so hero text scales between mobile and d
 | H2 | Fraunces | `clamp(1.5rem, 2.5vw + 0.5rem, 2rem)` | 500 | 1.15 | -0.01em | `SOFT 100, opsz 96` | Section headlines |
 | H3 | Fraunces | 1.75rem (28px) | 500 | 1.2 | -0.01em | `SOFT 80, opsz 48` | Subsection, card titles on marketing |
 | H4 | Fraunces | 1.25rem (20px) | 500 | 1.3 | -0.005em | `SOFT 60, opsz 24` | In-product headings, feature blocks |
-| Body Large | General Sans | 1.125rem (18px) | 400 | 1.6 | 0em | — | Marketing body, onboarding copy |
-| Body | General Sans | 1rem (16px) | 400 | 1.55 | 0em | — | Default body, product text |
-| Body Small | General Sans | 0.875rem (14px) | 400 | 1.5 | 0em | — | Secondary product text |
-| Caption | General Sans | 0.8125rem (13px) | 500 | 1.4 | 0.01em | — | Metadata, timestamps |
-| Overline | General Sans | 0.75rem (12px) | 600 | 1.3 | 0.08em uppercase | — | Section labels, eyebrow text |
-| Code | JetBrains Mono | 0.875rem (14px) | 400 | 1.6 | 0em | — | Code blocks, shortcuts |
+| Body Large | Be Vietnam Pro | 1.125rem (18px) | 400 | 1.6 | 0em | — | Marketing body, onboarding copy |
+| Body | Be Vietnam Pro | 1rem (16px) | 400 | 1.55 | 0em | — | Default body, product text |
+| Body Small | Be Vietnam Pro | 0.875rem (14px) | 400 | 1.5 | 0em | — | Secondary product text |
+| Caption | Be Vietnam Pro | 0.8125rem (13px) | 500 | 1.4 | 0.01em | — | Metadata, timestamps |
+| Overline | Be Vietnam Pro | 0.75rem (12px) | 600 | 1.3 | 0.08em uppercase | — | Section labels, eyebrow text |
+| Code | Source Code Pro | 0.875rem (14px) | 400 | 1.6 | 0em | — | Code blocks, shortcuts |
 
 ### Typography Rules
 
-- **Two families + mono. No third family.** Fraunces (display), General Sans (body), JetBrains Mono (code).
-- **Fraunces carries personality; General Sans does the work.** Every marketing headline, empty state headline, and onboarding title is Fraunces. Every UI label, form field, button text, tooltip is General Sans.
+- **Two families + mono. No third family.** Fraunces (display), Be Vietnam Pro (body), Source Code Pro (code).
+- **Fraunces carries personality; Be Vietnam Pro does the work.** Every marketing headline, empty state headline, and onboarding title is Fraunces. Every UI label, form field, button text, tooltip is Be Vietnam Pro.
 - **Display always uses SOFT axis ≥60.** The Soft axis is Fraunces's differentiator — without it, Fraunces reads like any other transitional serif. At 100 it reads hand-drawn. At `<60` it reads editorial-sharp, wrong register.
 - **`opsz` axis follows size.** `opsz 144` for H1 (≥48px), `opsz 96` for H2 (32–48px), `opsz 48` for H3 (24–32px), `opsz 24` for H4 and below. This is how the serif stays generous at scale without becoming spiky at small sizes.
 - **Body LH 1.5–1.6.** Lower = cramped, violates cozy register. Never below 1.5.
 - **Body weight 400 by default.** Rarely 500. Never bold in body. Caregiver voice doesn't shout.
-- **Sticky note content uses General Sans 16px/1.55.** Never Fraunces — the user's own words are body copy, not headlines.
+- **Sticky note content uses Be Vietnam Pro 16px/1.55.** Never Fraunces — the user's own words are body copy, not headlines.
 - **Streak count numeral uses Fraunces (SOFT 100, opsz 144) at display size.** It's a small celebration.
-- **Loading:** `font-display: swap` for Fraunces, `font-display: optional` for General Sans. Size-adjusted fallback metrics via `ascent-override` on `@font-face`.
+- **Loading:** `font-display: swap` for Fraunces, Be Vietnam Pro, and Source Code Pro. Size-adjusted fallback metrics via `ascent-override` on `@font-face`.
 - **Never italicize Fraunces display.** Italic allowed only at Body scale for true emphasis (book titles, etc.) — not for visual flourish.
 
 ---
@@ -960,7 +965,7 @@ Full `prefers-reduced-motion` block specified in Section 9. Additional rules:
 - Use Dusty Pink for streak and celebration moments — never for errors, never for destructive
 - Use Muted Green for success, progress, completion — never for error "progress"
 - Let headlines breathe in Fraunces with Soft axis ≥60, opsz matched to size
-- Keep body in General Sans at 16–18px, line-height 1.5–1.6
+- Keep body in Be Vietnam Pro at 16–18px, line-height 1.5–1.6
 - Round card corners at 12–18px. Round hero cards up to 24px
 - Shadow offset down-right only, warm-ink alpha, short blur. Paper sits on table
 - Give sticky notes a half-degree tilt for handmade feel. Randomize per note within ±1°
@@ -968,7 +973,7 @@ Full `prefers-reduced-motion` block specified in Section 9. Additional rules:
 - Use naive hand-drawn illustrations for empty states and onboarding — imperfect, chibi, flat-fill, ink-outlined
 - Use warm analog photography with 3000–3500K temperature and 40%+ negative space
 - Let the logo sit on a solid cream or warm-charcoal card when context is busy
-- Use mono (JetBrains Mono) for code and keyboard shortcuts only — never for voice or body
+- Use mono (Source Code Pro) for code and keyboard shortcuts only — never for voice or body
 - Treat whitespace as a feature. Resist density
 - Apply focus ring with ink halo universally via `:focus-visible`
 - Add `aria-label` to every pushpin naming the color ("Pushpin: Butter — yellow")
