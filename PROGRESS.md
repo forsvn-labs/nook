@@ -1,6 +1,6 @@
 # Progress
 
-Updated: 2026-10-23 · Stage: live · Health: At risk
+Updated: 2026-11-09 · Stage: live · Health: At risk
 
 The guest-only canvas has a recorded live release. Signed-in paths and the
 optional automatic build remain blocked. Evidence below retains its original dates.
@@ -12,6 +12,7 @@ Next action: The authorized build owner diagnoses the optional Workers Builds fa
 | State | Item | Evidence | Date |
 | --- | --- | --- | --- |
 | Shipped | Guest reliability and preview fixes | [PR #6](https://github.com/forsvn-labs/nook/pull/6), verified at [nook.forsvn.com](https://nook.forsvn.com) | 2026-10-23 |
+| Ready to ship, not shipped | Guest canvas interaction and visual fixes: paste placement, drag, resize, selection, brand fonts | [PR #9](https://github.com/forsvn-labs/nook/pull/9); local check, build, and 46 desktop/mobile browser cases passed; not merged or deployed | 2026-11-09 |
 | Blocked | Optional automatic Workers Builds integration; cause unknown | [PR #6](https://github.com/forsvn-labs/nook/pull/6); build-metadata access denied, see BRAIN Access rules | 2026-10-23 |
 | Blocked | Auth, real-session ownership, cross-device sync, guest migration, signed-in media transfer, cloud retry | No authorized fixture backend; production has no Convex backend ([review](docs/reviews/2026-10-22.md)) | 2026-10-23 |
 | Next | Guest rehearsal on physical devices and assistive tools | Existing next step; owner not recorded ([review](docs/reviews/2026-10-22.md)) | 2026-10-23 |
@@ -26,6 +27,16 @@ Next action: The authorized build owner diagnoses the optional Workers Builds fa
 ## Later
 
 - Collaboration or complete offline behavior requires a separate product decision by Hung. No implementation is claimed.
+
+## 2026-11-09
+
+- Opened [PR #9](https://github.com/forsvn-labs/nook/pull/9) with canvas fixes:
+  free-space paste placement, pan-safe drag with edge auto-pan, a working
+  resize grip, keyboard selection actions with undo, and Fraunces/JetBrains
+  Mono classes that Tailwind v4 had compiled as font weights. Local evidence:
+  226 unit/integration tests, typecheck, lint, build, and 46 browser cases in
+  desktop Chrome and Pixel 7 emulation. Physical devices, Safari, Firefox, and
+  screen readers remain unverified. Not merged or deployed.
 
 ## 2026-11-01
 
