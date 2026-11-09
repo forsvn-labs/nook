@@ -169,7 +169,7 @@ is debounced. Failed cloud writes are outside this release's verified scope.
 
 | Finding | Fix | Tests | Commit | Date |
 | --- | --- | --- | --- | --- |
-| F-01 | Read current guest store and recalculate each draft placement | Same-turn paste browser test | PR #9 release follow-up | 2026-11-09 |
+| F-01 | Read current guest store and recalculate each draft placement | Same-turn paste browser test | `e13b863` | 2026-11-09 |
 
 ## Candidates and open questions
 
