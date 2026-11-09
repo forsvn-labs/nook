@@ -323,13 +323,13 @@ export function RichTextEditor({
             </DropdownMenuItem>
             <DropdownMenuItem
               onSelect={() => editor.chain().toggleHeading({ level: 1 }).run()}
-              className={cn('min-h-11 font-[var(--font-display)] text-lg', editor.isActive('heading', { level: 1 }) && 'bg-muted')}
+              className={cn('min-h-11 font-[family-name:var(--font-display)] text-lg', editor.isActive('heading', { level: 1 }) && 'bg-muted')}
             >
               Heading 1
             </DropdownMenuItem>
             <DropdownMenuItem
               onSelect={() => editor.chain().toggleHeading({ level: 2 }).run()}
-              className={cn('min-h-11 font-[var(--font-display)] text-base', editor.isActive('heading', { level: 2 }) && 'bg-muted')}
+              className={cn('min-h-11 font-[family-name:var(--font-display)] text-base', editor.isActive('heading', { level: 2 }) && 'bg-muted')}
             >
               Heading 2
             </DropdownMenuItem>

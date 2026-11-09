@@ -10,7 +10,7 @@ export function Toaster(props: ToasterProps) {
       toastOptions={{
         classNames: {
           toast:
-            "group rounded-[var(--radius)] border-2 border-border bg-card text-foreground shadow-lg font-[var(--font-body)]",
+            "group rounded-[var(--radius)] border-2 border-border bg-card text-foreground shadow-lg font-[family-name:var(--font-body)]",
           title: "text-sm font-medium",
           description: "text-xs text-muted-foreground",
           actionButton:

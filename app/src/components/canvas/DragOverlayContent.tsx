@@ -15,7 +15,7 @@ function NoteOverlayCard({ note, width, height, className }: { note: NoteData; w
       style={{ width, height, borderRadius: 'var(--radius)' }}
     >
       <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">{kind}</p>
-      <h3 className="mt-1 line-clamp-3 font-[var(--font-display)] text-sm text-foreground/90">{note.title}</h3>
+      <h3 className="mt-1 line-clamp-3 font-[family-name:var(--font-display)] text-sm text-foreground/90">{note.title}</h3>
       {kind === 'note' && note.description && (
         <p className="mt-1.5 line-clamp-3 text-[13px] text-foreground/60">{stripHtml(note.description)}</p>
       )}

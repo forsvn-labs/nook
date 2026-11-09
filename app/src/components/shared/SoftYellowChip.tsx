@@ -15,7 +15,7 @@ export function SoftYellowChip({
 }: SoftYellowChipProps) {
   const classes = cn(
     'inline-flex items-center gap-1.5 rounded-full border-2 border-border bg-primary px-3 py-1',
-    'font-[var(--font-body)] text-xs font-medium text-primary-foreground',
+    'font-[family-name:var(--font-body)] text-xs font-medium text-primary-foreground',
     'shadow-xs',
     className,
   );

@@ -41,6 +41,22 @@ export function isMarqueeBackground(target: EventTarget | null): boolean {
   return false;
 }
 
+/** True when the wheel should scroll card content (for example a data preview) instead of the canvas. */
+function canScrollInside(target: EventTarget | null, root: HTMLElement, dx: number, dy: number): boolean {
+  let el: HTMLElement | null = target instanceof HTMLElement ? target : null;
+  while (el && el !== root) {
+    if (el.dataset.wheelScroll !== undefined || el.hasAttribute('data-radix-scroll-area-viewport')) {
+      const canY = dy !== 0 && el.scrollHeight > el.clientHeight + 1 &&
+        (dy < 0 ? el.scrollTop > 0 : el.scrollTop + el.clientHeight < el.scrollHeight - 1);
+      const canX = dx !== 0 && el.scrollWidth > el.clientWidth + 1 &&
+        (dx < 0 ? el.scrollLeft > 0 : el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
+      if (canY || canX) return true;
+    }
+    el = el.parentElement;
+  }
+  return false;
+}
+
 export function useCanvasInteraction(canvasRef: RefObject<HTMLDivElement | null>) {
   const isPanningRef = useRef(false);
   const isSpacePanningRef = useRef(false);
@@ -246,17 +262,23 @@ export function useCanvasInteraction(canvasRef: RefObject<HTMLDivElement | null>
     if (!el) return;
 
     const onWheel = (e: WheelEvent) => {
+      const zooming = e.ctrlKey || e.metaKey;
+      if (!zooming && canScrollInside(e.target, el, e.deltaX, e.deltaY)) return;
       e.preventDefault();
       const pending = wheelDeltaRef.current;
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 800 : 1;
 
-      if (e.ctrlKey || e.metaKey) {
+      if (zooming) {
         pending.zoomDeltaY += e.deltaY;
         pending.zoomDeltaMode = e.deltaMode;
         pending.zoomClientX = e.clientX;
         pending.zoomClientY = e.clientY;
+      } else if (e.shiftKey && e.deltaX === 0) {
+        // A plain mouse wheel with Shift scrolls sideways.
+        pending.panDeltaX += e.deltaY * unit;
       } else {
-        pending.panDeltaX += e.deltaX;
-        pending.panDeltaY += e.deltaY;
+        pending.panDeltaX += e.deltaX * unit;
+        pending.panDeltaY += e.deltaY * unit;
       }
 
       if (wheelRafRef.current !== null) return;
@@ -312,7 +334,9 @@ export function useCanvasInteraction(canvasRef: RefObject<HTMLDivElement | null>
     const handleKeyDown = (e: KeyboardEvent) => {
       const target = e.target;
       const editing = target instanceof HTMLElement && target.isContentEditable;
-      if (e.code === 'Space' && !e.repeat && !(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || editing)) {
+      const control = target instanceof HTMLElement &&
+        target.closest('button, a, input, textarea, select, [role="button"], [role="tab"], [role="menuitem"], [role="option"], [role="dialog"], [tabindex]:not(.canvas-grid)');
+      if (e.code === 'Space' && !e.repeat && !control && !editing) {
         e.preventDefault();
         isSpacePanningRef.current = true;
         updateCursor();

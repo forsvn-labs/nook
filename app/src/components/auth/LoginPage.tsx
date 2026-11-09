@@ -71,10 +71,10 @@ export function LoginPage() {
       <div className="w-full max-w-[380px] motion-safe:animate-modal-enter">
         <div className="text-center mb-6 flex flex-col items-center gap-3">
           <LogoMark className="h-10 w-10" />
-          <h1 className="font-[var(--font-display)] font-medium text-[2rem] leading-tight text-foreground">
+          <h1 className="font-[family-name:var(--font-display)] font-medium text-[2rem] leading-tight text-foreground">
             save your work?
           </h1>
-          <p className="font-[var(--font-body)] text-base text-muted-foreground max-w-xs">
+          <p className="font-[family-name:var(--font-body)] text-base text-muted-foreground max-w-xs">
             we'll keep your boards in the cloud so they're with you on any device.
           </p>
         </div>

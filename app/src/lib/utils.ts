@@ -191,3 +191,12 @@ export function stripHtml(html: string): string {
   stripHtmlCache.set(html, result);
   return result;
 }
+
+/** Card preview body: plain text without a first line that repeats the title. */
+export function notePreviewText(title: string, description: string | undefined): string {
+  if (!description) return '';
+  const lines = stripHtml(description).replace(/\r/g, '').split('\n');
+  while (lines.length > 0 && lines[0].trim() === '') lines.shift();
+  if (lines.length > 0 && lines[0].trim() === title.trim()) lines.shift();
+  return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}

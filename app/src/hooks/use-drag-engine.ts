@@ -6,7 +6,8 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { getLiveViewport } from '@/lib/canvas-store';
+import { getLiveViewport, subscribeLiveViewport, useCanvasStore, type CanvasViewport } from '@/lib/canvas-store';
+import { edgePanStep, worldDeltaBetween } from '@/lib/canvas-geometry';
 import { useUIStore } from '@/lib/store';
 import type { NoteData } from '@/lib/note-context';
 import { DEFAULT_NOTE_WIDTH, DEFAULT_NOTE_HEIGHT, DRAG_ACTIVATION_DIST_SQ } from '@/lib/constants';
@@ -106,6 +107,13 @@ export function useDragEngine(
     trashEl: HTMLElement | null;
     trashRect: DOMRect | null;
     hoverGroupId: string | null;
+    startViewport: CanvasViewport;
+    canvasLeft: number;
+    canvasTop: number;
+    lastClientX: number;
+    lastClientY: number;
+    autoPanFrame: number | null;
+    unsubscribeViewport: (() => void) | null;
   }>({
     id: null,
     type: null,
@@ -119,6 +127,13 @@ export function useDragEngine(
     trashEl: null,
     trashRect: null,
     hoverGroupId: null,
+    startViewport: { panX: 0, panY: 0, zoom: 1 },
+    canvasLeft: 0,
+    canvasTop: 0,
+    lastClientX: 0,
+    lastClientY: 0,
+    autoPanFrame: null,
+    unsubscribeViewport: null,
   });
 
   const [handlers] = useState(() => {
@@ -135,6 +150,9 @@ export function useDragEngine(
 
     const endDrag = () => {
       off();
+      if (tracking.current.autoPanFrame !== null) cancelAnimationFrame(tracking.current.autoPanFrame);
+      tracking.current.unsubscribeViewport?.();
+      if (tracking.current.activated) useCanvasStore.getState().commitCanvas();
       canvasRef.current?.classList.remove('dnd-dragging');
       tracking.current.origins.forEach((_, id) => {
         noteShell(id)?.classList.remove('is-live-dragging');
@@ -148,6 +166,8 @@ export function useDragEngine(
         id: null, type: null, pointerId: null, startX: 0, startY: 0,
         origins: new Map(), groupOrigin: null, activated: false,
         isOverTrash: false, trashEl: null, trashRect: null, hoverGroupId: null,
+        startViewport: { panX: 0, panY: 0, zoom: 1 }, canvasLeft: 0, canvasTop: 0,
+        lastClientX: 0, lastClientY: 0, autoPanFrame: null, unsubscribeViewport: null,
       };
       dragDeltaRef.current = { noteId: null, dx: 0, dy: 0, selectedIds: [] };
       setState(IDLE);
@@ -164,6 +184,40 @@ export function useDragEngine(
       }
     };
 
+    /** World delta from the drag start to a client point, using the live viewport. */
+    const deltaTo = (clientX: number, clientY: number) => {
+      const t = tracking.current;
+      return worldDeltaBetween(
+        { x: t.startX - t.canvasLeft, y: t.startY - t.canvasTop },
+        t.startViewport,
+        { x: clientX - t.canvasLeft, y: clientY - t.canvasTop },
+        getLiveViewport(),
+      );
+    };
+
+    const follow = () => {
+      const t = tracking.current;
+      if (!t.activated) return;
+      const delta = deltaTo(t.lastClientX, t.lastClientY);
+      moveShells(delta.x, delta.y);
+      dragDeltaRef.current.dx = delta.x;
+      dragDeltaRef.current.dy = delta.y;
+    };
+
+    // Pan the view while the pointer rests near a canvas edge, so a card can be
+    // carried past the visible area. The loop stops when the pointer leaves the edge.
+    const autoPan = () => {
+      const t = tracking.current;
+      t.autoPanFrame = null;
+      const canvas = canvasRef.current;
+      if (!t.activated || !canvas) return;
+      const step = edgePanStep(t.lastClientX, t.lastClientY, canvas.getBoundingClientRect());
+      if (step.dx === 0 && step.dy === 0) return;
+      const v = getLiveViewport();
+      useCanvasStore.getState().setCanvasLive({ panX: v.panX + step.dx / v.zoom, panY: v.panY + step.dy / v.zoom });
+      t.autoPanFrame = requestAnimationFrame(autoPan);
+    };
+
     return {
       off,
       move(e: PointerEvent) {
@@ -177,6 +231,7 @@ export function useDragEngine(
         if (!t.activated) {
           if (dx * dx + dy * dy < DRAG_ACTIVATION_DIST_SQ) return;
           t.activated = true;
+          t.unsubscribeViewport = subscribeLiveViewport(follow);
           canvasRef.current?.classList.add('dnd-dragging');
           t.origins.forEach((_, id) => noteShell(id)?.classList.add('is-live-dragging'));
           if (t.type === 'group' && t.id) groupShell(t.id)?.classList.add('is-live-dragging');
@@ -199,12 +254,10 @@ export function useDragEngine(
           setState(s);
         }
 
-        const zoom = getLiveViewport().zoom;
-        const canvasDx = dx / zoom;
-        const canvasDy = dy / zoom;
-        moveShells(canvasDx, canvasDy);
-        dragDeltaRef.current.dx = canvasDx;
-        dragDeltaRef.current.dy = canvasDy;
+        t.lastClientX = e.clientX;
+        t.lastClientY = e.clientY;
+        follow();
+        if (t.autoPanFrame === null) t.autoPanFrame = requestAnimationFrame(autoPan);
 
         if (!t.trashEl) {
           t.trashEl = document.querySelector<HTMLElement>('[data-trash-drop-zone]');
@@ -250,8 +303,7 @@ export function useDragEngine(
 
         const s = ctx.current.state;
         const v = getLiveViewport();
-        const dx = (e.clientX - t.startX) / v.zoom;
-        const dy = (e.clientY - t.startY) / v.zoom;
+        const { x: dx, y: dy } = deltaTo(e.clientX, e.clientY);
         const droppedOnTrash = t.isOverTrash;
 
         if (s.activeType === 'note' && s.activeId) {
@@ -342,7 +394,15 @@ export function useDragEngine(
       }
     }
 
+    const canvasRect = canvasRef.current?.getBoundingClientRect();
     tracking.current = {
+      startViewport: { ...getLiveViewport() },
+      canvasLeft: canvasRect?.left ?? 0,
+      canvasTop: canvasRect?.top ?? 0,
+      lastClientX: clientX,
+      lastClientY: clientY,
+      autoPanFrame: null,
+      unsubscribeViewport: null,
       id,
       type,
       pointerId: pointerId ?? null,

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { useUIStore } from '@/lib/store';
-import { DEFAULT_NOTE_WIDTH, DEFAULT_NOTE_HEIGHT, MARQUEE_ACTIVATION_DIST_SQ } from '@/lib/constants';
+import { MARQUEE_ACTIVATION_DIST_SQ } from '@/lib/constants';
+import { cardsInBounds } from '@/lib/canvas-geometry';
 import type { NoteData } from '@/lib/note-context';
 
 function setsEqual(a: Set<string>, b: Set<string>): boolean {
@@ -103,13 +104,8 @@ export function useMarqueeSelection(
         prevBoundsRef.current = { minX, minY, maxX, maxY };
 
         const hits = new Set(marqueePreSelectionRef.current);
-        for (const note of notesRef.current) {
-          const noteRight = note.x + Math.max(note.width, DEFAULT_NOTE_WIDTH);
-          const noteBottom = note.y + Math.max(note.height || DEFAULT_NOTE_HEIGHT, DEFAULT_NOTE_HEIGHT);
-
-          if (note.x < maxX && noteRight > minX && note.y < maxY && noteBottom > minY) {
-            hits.add(note._id);
-          }
+        if (isMarqueeRef.current) {
+          for (const id of cardsInBounds(notesRef.current, { minX, minY, maxX, maxY })) hits.add(id);
         }
         const currentSelection = useUIStore.getState().selectedNoteIds;
         if (!setsEqual(hits, currentSelection)) {

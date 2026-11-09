@@ -74,7 +74,7 @@ export function CommandItem({ className, ...props }: React.ComponentProps<typeof
 }
 
 export function CommandShortcut({ className, ...props }: React.ComponentProps<"span">) {
-  return <span className={cn("ml-auto font-[var(--font-mono)] text-xs text-muted-foreground", className)} {...props} />;
+  return <span className={cn("ml-auto font-[family-name:var(--font-mono)] text-xs text-muted-foreground", className)} {...props} />;
 }
 
 export function CommandSeparator({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.Separator>) {

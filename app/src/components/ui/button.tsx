@@ -46,7 +46,7 @@ const buttonVariants = cva(
       size: {
         sm: "h-9 px-3 text-sm",
         default: "h-11 px-4 text-base",
-        lg: "h-[52px] px-6 text-lg font-[var(--font-display)]",
+        lg: "h-[52px] px-6 text-lg font-[family-name:var(--font-display)]",
         icon: "h-11 w-11 p-0",
       },
     },

@@ -15,7 +15,6 @@ import {
   blobCapForMime,
   sizeForKind,
   sizeRefusalMessage,
-  staggerPoint,
   type CardDraft,
   type CardKind,
 } from "@/lib/ingest";
@@ -25,14 +24,23 @@ import { useMediaRemote } from "@/lib/media-remote";
 import { addToast } from "@/lib/toast-store";
 import { handleMutationError } from "@/lib/mutation-error";
 import { GUEST_BOARD_ID } from "@/lib/guest-store";
+import { placeCards, type Point, type Rect } from "@/lib/canvas-geometry";
+
+/** Where a paste should land: under the pointer when it rests on the canvas, else the view center. */
+export type PasteAnchor = "pointer" | "center";
 
 interface UseCanvasIngestArgs {
   boardId: string | null;
   isGuest: boolean;
   canvasRef: React.RefObject<HTMLDivElement | null>;
   screenToCanvas: (x: number, y: number) => { x: number; y: number };
-  viewportCenter: (width: number, height: number) => { x: number; y: number };
+  /** World point for a paste anchor. */
+  anchorPoint: (anchor: PasteAnchor) => Point;
+  /** World rectangles of cards already on the board. */
+  occupiedRects: () => Rect[];
   maxZIndex: number;
+  /** Called with the ids of cards created by one paste or drop. */
+  onCreated?: (ids: string[]) => void;
   createNote: NoteActions["createNote"];
   updateNote: NoteActions["updateNote"];
   onLimit: () => void;
@@ -42,10 +50,11 @@ interface UseCanvasIngestArgs {
 export function useCanvasIngest({
   boardId,
   isGuest,
-  canvasRef,
   screenToCanvas,
-  viewportCenter,
+  anchorPoint,
+  occupiedRects,
   maxZIndex,
+  onCreated,
   createNote,
   updateNote,
   onLimit,
@@ -59,6 +68,12 @@ export function useCanvasIngest({
   const [busy, setBusy] = useState(false);
   const zRef = useRef(maxZIndex);
   zRef.current = maxZIndex;
+  // Concurrent pastes must not reuse a z-index before React re-renders.
+  const zIssuedRef = useRef(0);
+  const createdRef = useRef(onCreated);
+  createdRef.current = onCreated;
+  const occupiedRef = useRef(occupiedRects);
+  occupiedRef.current = occupiedRects;
   const createRef = useRef(createNote);
   createRef.current = createNote;
   const updateRef = useRef(updateNote);
@@ -66,15 +81,18 @@ export function useCanvasIngest({
   const interceptRef = useRef(interceptFiles);
   interceptRef.current = interceptFiles;
 
-  const persistDrafts = useCallback(async (drafts: CardDraft[], origin: { x: number; y: number }) => {
+  const persistDrafts = useCallback(async (drafts: CardDraft[], origin: Point) => {
     if (!boardId) return;
     setBusy(true);
-    let z = zRef.current;
+    // Keep this batch's earlier positions until its writes reach the render snapshot.
+    const placed: Rect[] = [];
+    const created: string[] = [];
     try {
       for (let index = 0; index < drafts.length; index += 1) {
         const draft = drafts[index];
-        const point = staggerPoint(origin.x, origin.y, index);
-        z += 1;
+        const [point] = placeCards([draft], origin, [...occupiedRef.current(), ...placed]);
+        const z = Math.max(zRef.current, zIssuedRef.current) + 1;
+        zIssuedRef.current = z;
         try {
           const id = await createRef.current({
             boardId,
@@ -95,6 +113,8 @@ export function useCanvasIngest({
             textPreview: draft.textPreview,
             aspectRatio: draft.aspectRatio,
           });
+          created.push(id);
+          placed.push({ ...point, width: draft.width, height: draft.height });
           if (draft.blob) {
             rememberPreviewUrl(id, draft.blob);
             if (isGuest || boardId === GUEST_BOARD_ID) {
@@ -140,6 +160,7 @@ export function useCanvasIngest({
       }
     } finally {
       setBusy(false);
+      if (created.length > 0) createdRef.current?.(created);
     }
   }, [boardId, isGuest, onLimit, remote]);
 
@@ -161,32 +182,29 @@ export function useCanvasIngest({
     await persistDrafts(drafts, origin);
   }, [persistDrafts]);
 
-  const dropAt = useCallback((clientX: number, clientY: number) => {
-    const rect = canvasRef.current?.getBoundingClientRect();
-    if (!rect) return screenToCanvas(clientX, clientY);
-    return screenToCanvas(clientX, clientY);
-  }, [canvasRef, screenToCanvas]);
+  const anchorRef = useRef(anchorPoint);
+  anchorRef.current = anchorPoint;
 
-  const pasteAtCenter = useCallback(async (items: Awaited<ReturnType<typeof itemsFromFileList>>) => {
-    const first = items[0];
-    const result = first ? draftFromPasteItem(first) : null;
-    const size = result?.ok ? { width: result.draft.width, height: result.draft.height } : { width: 240, height: 240 };
-    const origin = viewportCenter(size.width, size.height);
-    await ingestItems(items, origin);
-  }, [ingestItems, viewportCenter]);
+  const pasteAt = useCallback(async (items: Awaited<ReturnType<typeof itemsFromFileList>>, anchor: PasteAnchor) => {
+    await ingestItems(items, anchorRef.current(anchor));
+  }, [ingestItems]);
 
   useEffect(() => {
     const onPaste = (event: ClipboardEvent) => {
       if (isTypingTarget(event.target)) return;
+      // A paste inside an open dialog (image preview, palette) is not meant for the board.
+      if (event.target instanceof Element && event.target.closest('[role="dialog"], [role="alertdialog"]')) return;
       if (!boardId) return;
       const data = event.clipboardData;
       if (!data) return;
       event.preventDefault();
-      void itemsFromDataTransfer(data, "paste").then((items) => pasteAtCenter(items));
+      // Resolve the anchor now, while the pointer position matches the paste.
+      const origin = anchorRef.current("pointer");
+      void itemsFromDataTransfer(data, "paste").then((items) => ingestItems(items, origin));
     };
     window.addEventListener("paste", onPaste);
     return () => window.removeEventListener("paste", onPaste);
-  }, [boardId, pasteAtCenter]);
+  }, [boardId, ingestItems]);
 
   useEffect(() => {
     let depth = 0;
@@ -217,11 +235,12 @@ export function useCanvasIngest({
       setDragging(false);
       setHoverKind(null);
       const files = Array.from(event.dataTransfer.files ?? []);
-      const origin = dropAt(event.clientX, event.clientY);
+      const origin = screenToCanvas(event.clientX, event.clientY);
+      // Snapshot the drop data synchronously; it is unreadable after this handler.
+      const pending = itemsFromDataTransfer(event.dataTransfer, "drop");
       void (async () => {
         if (files.length > 0 && interceptRef.current && await interceptRef.current(files)) return;
-        const items = await itemsFromDataTransfer(event.dataTransfer!, "drop");
-        await ingestItems(items, origin);
+        await ingestItems(await pending, origin);
       })();
     };
     window.addEventListener("dragover", onDragOver);
@@ -234,7 +253,7 @@ export function useCanvasIngest({
       window.removeEventListener("dragleave", onDragLeave);
       window.removeEventListener("drop", onDrop);
     };
-  }, [boardId, dropAt, ingestItems]);
+  }, [boardId, screenToCanvas, ingestItems]);
 
   const pasteFromClipboard = useCallback(async () => {
     try {
@@ -246,12 +265,12 @@ export function useCanvasIngest({
           parts.push({ type, blob: await item.getType(type) });
         }
       }
-      await pasteAtCenter(await itemsFromClipboardParts(parts));
+      await pasteAt(await itemsFromClipboardParts(parts), "center");
     } catch {
       try {
         const text = await navigator.clipboard.readText();
         const item = itemFromPlainAndHtml(text, null);
-        if (item) await pasteAtCenter([item]);
+        if (item) await pasteAt([item], "center");
       } catch {
         setPasteCapture(true);
         addToast({
@@ -260,7 +279,7 @@ export function useCanvasIngest({
         });
       }
     }
-  }, [pasteAtCenter]);
+  }, [pasteAt]);
 
   const chooseFiles = useCallback(() => {
     fileInputRef.current?.click();
@@ -274,15 +293,15 @@ export function useCanvasIngest({
       return;
     }
     const items = await itemsFromFileList(files);
-    await pasteAtCenter(items);
+    await pasteAt(items, "center");
     if (fileInputRef.current) fileInputRef.current.value = "";
-  }, [pasteAtCenter]);
+  }, [pasteAt]);
 
   const submitPasteCapture = useCallback(async (text: string) => {
     const item = itemFromPlainAndHtml(text, null);
     setPasteCapture(false);
-    if (item) await pasteAtCenter([item]);
-  }, [pasteAtCenter]);
+    if (item) await pasteAt([item], "center");
+  }, [pasteAt]);
 
   const fetchLink = useCallback(async (noteId: string, url: string) => {
     if (remote && !isGuest) {

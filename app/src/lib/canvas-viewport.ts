@@ -36,6 +36,7 @@ export function fitNotesToViewport(
   viewportWidth: number,
   viewportHeight: number,
   padding = DEFAULT_FIT_PADDING,
+  maxZoom = 1,
 ): CanvasViewport {
   if (notes.length === 0 || viewportWidth <= 0 || viewportHeight <= 0) {
     return { ...DEFAULT_CANVAS };
@@ -57,7 +58,8 @@ export function fitNotesToViewport(
   const contentHeight = Math.max(1, maxY - minY);
   const usableWidth = Math.max(1, viewportWidth - padding * 2);
   const usableHeight = Math.max(1, viewportHeight - padding * 2);
-  const zoom = clampZoom(Math.min(usableWidth / contentWidth, usableHeight / contentHeight));
+  // Fit never magnifies past maxZoom: one small card should not fill the screen.
+  const zoom = clampZoom(Math.min(maxZoom, usableWidth / contentWidth, usableHeight / contentHeight));
   const centerX = (minX + maxX) / 2;
   const centerY = (minY + maxY) / 2;
 

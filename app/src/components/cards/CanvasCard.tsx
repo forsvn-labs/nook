@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import React, { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import {
+  IconCheck,
   IconExternalLink,
   IconFile,
   IconTrash,
 } from "@tabler/icons-react";
+import { useUIStore } from "@/lib/store";
 import type { NoteData, NoteUpdates } from "@/lib/note-context";
 import { noteKind } from "@/lib/note-context";
 import { StickyNote } from "@/components/notes/StickyNote";
@@ -83,10 +85,11 @@ function TypedCard({
     }
   }, [isDragging]);
 
-  const handleClick = useCallback(() => {
-    if (clickGuard.current) return;
+  const handleClick = useCallback((event: React.MouseEvent) => {
+    if (clickGuard.current || event.shiftKey || event.metaKey || event.ctrlKey) return;
     onBringToFront(note._id);
   }, [note._id, onBringToFront]);
+  const toggleSelection = useUIStore((state) => state.toggleNoteSelection);
 
   return (
     <div
@@ -98,10 +101,13 @@ function TypedCard({
         if (event.key === "Delete" || event.key === "Backspace") {
           event.preventDefault();
           onTrash(note._id);
+        } else if (event.key === " ") {
+          event.preventDefault();
+          toggleSelection(note._id);
         }
       }}
       role="group"
-      aria-label={`${kind} card, ${note.title}`}
+      aria-label={`${kind} card, ${note.title}${isSelected ? ", selected" : ""}. Space selects, Delete removes.`}
     >
       <div
         className={cn(
@@ -121,21 +127,35 @@ function TypedCard({
         {kind === "document" && <DocumentBody note={note} />}
         {kind === "data" && <DataBody note={note} />}
       </div>
-      <div className="absolute left-2 top-2 z-20">
+      {/* Floating tool bar above the card. Its bottom padding bridges the gap so hover stays continuous. */}
+      <div className="card-chrome card-toolbar absolute inset-x-0 bottom-full z-30 flex items-center justify-between gap-2 pb-1.5">
         <CardExportActions note={note} />
+        <div className="flex gap-1" onPointerDown={(event) => event.stopPropagation()}>
+          <button
+            type="button"
+            className={cn("notebook-tool", isSelected ? "bg-primary text-primary-foreground" : "text-muted-foreground")}
+            onClick={(event) => {
+              event.stopPropagation();
+              toggleSelection(note._id);
+            }}
+            aria-label={isSelected ? "Deselect card" : "Select card"}
+            aria-pressed={isSelected}
+          >
+            <IconCheck className="h-3.5 w-3.5" strokeWidth={isSelected ? 3 : 2} />
+          </button>
+          <button
+            type="button"
+            className="notebook-tool text-foreground hover:text-destructive"
+            onClick={(event) => {
+              event.stopPropagation();
+              onTrash(note._id);
+            }}
+            aria-label="Remove card"
+          >
+            <IconTrash className="h-3.5 w-3.5" />
+          </button>
+        </div>
       </div>
-      <button
-        type="button"
-        className="notebook-tool absolute right-2 top-2 z-20 text-foreground hover:text-destructive"
-        onPointerDown={(event) => event.stopPropagation()}
-        onClick={(event) => {
-          event.stopPropagation();
-          onTrash(note._id);
-        }}
-        aria-label="Remove card"
-      >
-        <IconTrash className="h-3.5 w-3.5" />
-      </button>
       <ResizeHandle note={note} onResize={onResize} />
     </div>
   );
@@ -143,7 +163,7 @@ function TypedCard({
 
 function KindStamp({ children }: { children: string }) {
   return (
-    <span className="inline-flex items-center rounded-md border-2 border-border bg-card px-2 py-0.5 font-[var(--font-body)] text-[10px] font-medium uppercase tracking-wide text-foreground">
+    <span className="inline-flex self-start items-center rounded-md border-2 border-border bg-card px-2 py-0.5 font-[family-name:var(--font-body)] text-[10px] font-medium uppercase tracking-wide text-foreground">
       {children}
     </span>
   );
@@ -157,8 +177,9 @@ function ImageBody({ note }: { note: NoteData }) {
         <>
           <button
             type="button"
-            className="relative flex min-h-0 flex-1 items-center justify-center bg-[var(--canvas-bg)]"
+            className="relative flex min-h-0 flex-1 cursor-zoom-in items-center justify-center bg-[var(--muted)]"
             onClick={(event) => {
+              if (event.shiftKey || event.metaKey || event.ctrlKey) return;
               event.stopPropagation();
               setOpen(true);
             }}
@@ -169,11 +190,13 @@ function ImageBody({ note }: { note: NoteData }) {
             ) : (
               <p className="text-sm text-muted-foreground">loading picture…</p>
             )}
-            <span className="pointer-events-none absolute left-2 top-10">
+            <span className="pointer-events-none absolute left-2 top-2">
               <KindStamp>picture</KindStamp>
             </span>
+            <span className="card-chrome pointer-events-none absolute inset-x-0 bottom-0">
+              <FileCaption note={note} />
+            </span>
           </button>
-          <FileCaption note={note} />
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogContent className="max-w-3xl p-2">
               <DialogTitle className="sr-only">{note.fileName ?? note.title}</DialogTitle>
@@ -204,7 +227,7 @@ function VideoBody({ note }: { note: NoteData }) {
             ) : (
               <p className="m-auto text-sm text-muted-foreground">loading video…</p>
             )}
-            <span className="pointer-events-none absolute left-2 top-10">
+            <span className="pointer-events-none absolute left-2 top-2">
               <KindStamp>video</KindStamp>
             </span>
           </div>
@@ -219,11 +242,11 @@ function AudioBody({ note }: { note: NoteData }) {
   return (
     <CardMedia noteId={note._id} storageId={note.storageId}>
       {(src) => (
-        <div className="flex h-full flex-col justify-center gap-3 p-4 pt-12">
+        <div className="flex h-full flex-col justify-center gap-3 p-4">
           <div className="flex items-center justify-between gap-2">
             <KindStamp>audio</KindStamp>
           </div>
-          <p className="truncate font-[var(--font-display)] text-sm">{note.fileName ?? note.title}</p>
+          <p className="truncate font-[family-name:var(--font-display)] text-sm">{note.fileName ?? note.title}</p>
           {src ? (
             <audio src={src} controls className="w-full" onPointerDown={(event) => event.stopPropagation()} />
           ) : (
@@ -316,14 +339,14 @@ function LinkBody({
       {!yt && !vm && note.unfurlImage && (
         <img src={note.unfurlImage} alt="" className="h-28 w-full object-cover" />
       )}
-      <div className="flex flex-1 flex-col gap-2 p-3 pt-10">
+      <div className="flex min-h-0 flex-1 flex-col gap-2 p-3">
         <KindStamp>link</KindStamp>
         <div className="flex items-start gap-2">
           {note.unfurlFavicon && (
             <img src={note.unfurlFavicon} alt="" className="mt-0.5 h-4 w-4 rounded-sm" />
           )}
           <div className="min-w-0">
-            <p className="line-clamp-2 font-[var(--font-display)] text-sm leading-snug">{title}</p>
+            <p className="line-clamp-2 font-[family-name:var(--font-display)] text-sm leading-snug">{title}</p>
             <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{note.unfurlDescription || host}</p>
           </div>
         </div>
@@ -358,14 +381,14 @@ function DocumentBody({ note }: { note: NoteData }) {
   return (
     <CardMedia noteId={note._id} storageId={note.storageId}>
       {(src) => (
-        <div className="flex h-full flex-col p-3 pt-12">
+        <div className="flex h-full flex-col p-4">
           <div className="mb-3 flex items-start justify-between gap-2">
             <div className="flex h-12 w-10 items-center justify-center rounded-md border-2 border-border bg-[var(--yellow-50)] dark:bg-[var(--ink-800)]">
               <IconFile className="h-5 w-5" />
             </div>
             <KindStamp>file</KindStamp>
           </div>
-          <p className="truncate font-[var(--font-display)] text-sm">{note.fileName ?? note.title}</p>
+          <p className="truncate font-[family-name:var(--font-display)] text-sm">{note.fileName ?? note.title}</p>
           <p className="text-xs text-muted-foreground">
             {labelForMime(note.mime ?? "")}
             {note.fileSize ? ` · ${formatBytes(note.fileSize)}` : ""}
@@ -461,7 +484,7 @@ function DataBytes({
   }, [src, fallback]);
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center justify-between gap-2 border-b-[1.5px] border-border px-3 py-2 pt-10">
+      <div className="flex items-center justify-between gap-2 px-3 pb-1 pt-3">
         <Badge variant="outline">{labelForMime(note.mime ?? "text/plain")}</Badge>
       </div>
       <Tabs defaultValue="preview" className="flex min-h-0 flex-1 flex-col px-3 pb-3">
@@ -470,15 +493,15 @@ function DataBytes({
           <TabsTrigger value="raw">raw</TabsTrigger>
         </TabsList>
         <TabsContent value="preview" className="mt-2 min-h-0 flex-1">
-          <ScrollArea className="h-full">
-            <pre className="p-1 font-[var(--font-mono)] text-[11px] leading-relaxed text-foreground/80">
+          <ScrollArea className="h-full" data-wheel-scroll>
+            <pre className="p-1 font-[family-name:var(--font-mono)] text-[11px] leading-relaxed text-foreground/80">
               {formatted.slice(0, 4000) || "// empty"}
             </pre>
           </ScrollArea>
         </TabsContent>
         <TabsContent value="raw" className="mt-2 min-h-0 flex-1">
           <ScrollArea className="h-full">
-            <pre className="p-1 font-[var(--font-mono)] text-[11px] leading-relaxed text-foreground/80">
+            <pre className="p-1 font-[family-name:var(--font-mono)] text-[11px] leading-relaxed text-foreground/80">
               {raw || "// empty"}
             </pre>
           </ScrollArea>

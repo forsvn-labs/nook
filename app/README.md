@@ -4,7 +4,7 @@ The free web version of **Nook** — a spatial pasteboard where anything you dro
 
 **Built by [FORSVN](https://forsvn.com)**. Live at
 [nook.forsvn.com](https://nook.forsvn.com) as a guest pasteboard (no Convex on production). See
-the project `ROADMAP.md` for current host truth.
+the project `PROGRESS.md` for current host truth.
 
 ## What you get on web
 
@@ -200,7 +200,15 @@ Browser traces, screenshots, and JSON results default to
 another output directory. The GitHub regression workflow uploads these artifacts.
 Use `NOOK_PREVIEW_DIR=/absolute/path/to/dist` to test a preserved baseline build.
 The browser test matrix uses desktop Chrome and Pixel 7 emulation; it does not
-substitute for physical iOS/Safari or screen-reader testing.
+substitute for physical iOS/Safari or screen-reader testing. `e2e/canvas.e2e.ts`
+covers paste placement, selection, keyboard nudge and delete with undo, resize,
+drag while the view scrolls, and toolbar layout. Mouse-only cases skip on the
+mobile project.
+
+Canvas shortcuts: paste with Cmd/Ctrl+V lands under the pointer in free space.
+Shift-click or Space selects a card. With a selection, arrow keys move cards
+(Shift moves 40px), Delete removes them with one undo, Escape clears, and
+Cmd/Ctrl+A selects all. Arrow keys on a focused resize grip resize the card.
 
 The portable-file import limit is 128 MB for the complete board file, with the
 existing per-media size caps applied to decoded attachments. Malformed imports

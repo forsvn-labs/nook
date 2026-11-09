@@ -1,0 +1,273 @@
+import { expect, test, type Page } from "@playwright/test";
+import type { BoardPackNote } from "../src/lib/board-pack";
+
+// Canvas interaction regressions: placement, selection, keyboard, resize,
+// drag under pan, and toolbar layout. Desktop uses mouse and hover; mobile
+// (Pixel 7 emulation) checks layout and touch-reachable controls only.
+
+const card = (id: string, x: number, y: number, width = 240, height = 240, zIndex = 1): BoardPackNote => ({
+  id, title: `Card ${id}`, color: "yellow", x, y, width, height, zIndex, createdAt: 1, fields: {},
+});
+const pack = (notes: BoardPackNote[]) => ({
+  format: "nook.board", version: 1, exportedAt: "2026-11-09T00:00:00Z",
+  board: { name: "Canvas fixture" }, viewport: { panX: 0, panY: 0, zoom: 1 }, groups: [], notes,
+});
+
+async function openPack(page: Page, notes: BoardPackNote[]) {
+  await page.getByLabel("Open a Nook file", { exact: true }).first().setInputFiles({
+    name: "fixture.nook.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(pack(notes))),
+  });
+  await expect(page.locator("[data-note-id]")).toHaveCount(notes.length);
+}
+
+async function pasteText(page: Page, text: string) {
+  await page.evaluate((value) => {
+    const data = new DataTransfer();
+    data.setData("text/plain", value);
+    window.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+  }, text);
+}
+
+async function cardRects(page: Page) {
+  return page.locator("[data-note-id]").evaluateAll((elements) => elements.map((element) => {
+    const rect = element.getBoundingClientRect();
+    return { id: element.getAttribute("data-note-id") ?? "", x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+  }));
+}
+
+function overlaps(a: { x: number; y: number; width: number; height: number }, b: typeof a) {
+  return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+}
+
+async function shellOf(page: Page, title: string) {
+  return page.locator("[data-note-id]").filter({ has: page.getByRole("group", { name: new RegExp(title) }) });
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.route("**/*", (route) => {
+    const url = new URL(route.request().url());
+    return ["127.0.0.1", "localhost"].includes(url.hostname) || ["blob:", "data:"].includes(url.protocol)
+      ? route.continue() : route.abort("blockedbyclient");
+  });
+});
+
+test("empty-state headline renders in the Fraunces display face", async ({ page }) => {
+  await page.goto("/");
+  const headline = page.getByText("Drop, paste, or click for a note.", { exact: true });
+  await expect(headline).toBeVisible();
+  expect(await headline.evaluate((element) => getComputedStyle(element).fontFamily)).toContain("Fraunces");
+});
+
+test("repeated pastes land under the pointer without stacking on each other", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === "mobile", "pointer-anchored paste needs a hovering pointer");
+  await page.goto("/");
+  await page.mouse.move(500, 420);
+  for (const text of ["first thought", "https://example.com/second", "{\"third\": true}", "fourth thought"]) {
+    await pasteText(page, text);
+    await expect.poll(async () => (await cardRects(page)).length).toBeGreaterThan(0);
+  }
+  await expect(page.locator("[data-note-id]")).toHaveCount(4);
+  await page.mouse.move(5, 5);
+  const rects = await cardRects(page);
+  for (let i = 0; i < rects.length; i += 1) {
+    for (let j = i + 1; j < rects.length; j += 1) expect(overlaps(rects[i], rects[j])).toBe(false);
+  }
+  // The first card centers on the pointer.
+  const first = rects.find((rect) => rect.x <= 500 && rect.x + rect.width >= 500 && rect.y <= 420 && rect.y + rect.height >= 420);
+  expect(first).toBeTruthy();
+  await page.screenshot({ path: testInfo.outputPath("paste-placement.png") });
+});
+
+test("sticky-note resize grip appears on hover, resizes, and Escape cancels", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === "mobile", "hover grip is a desktop behavior");
+  await page.goto("/");
+  await openPack(page, [card("resize", 100, 140)]);
+  const shell = page.locator("[data-note-id]");
+  const grip = shell.getByRole("button", { name: /Resize card/ });
+  await shell.hover();
+  await expect(grip).toHaveCSS("opacity", "1");
+  const box = (await grip.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 80, box.y + 40, { steps: 5 });
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await expect.poll(async () => (await shell.boundingBox())!.width).toBeCloseTo(240, 0);
+  await shell.hover();
+  const again = (await grip.boundingBox())!;
+  await page.mouse.move(again.x + again.width / 2, again.y + again.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(again.x + 80, again.y + 40, { steps: 5 });
+  await page.mouse.up();
+  await expect.poll(async () => Math.round((await shell.boundingBox())!.width)).toBeGreaterThan(300);
+  await page.reload();
+  await expect.poll(async () => Math.round((await page.locator("[data-note-id]").boundingBox())!.width)).toBeGreaterThan(300);
+  // Keyboard resize for people who do not drag.
+  await page.locator("[data-note-id]").getByRole("button", { name: /Resize card/ }).focus();
+  const before = (await page.locator("[data-note-id]").boundingBox())!.height;
+  await page.keyboard.press("Shift+ArrowDown");
+  await expect.poll(async () => Math.round((await page.locator("[data-note-id]").boundingBox())!.height)).toBe(Math.round(before + 40));
+});
+
+test("shift-click selects cards, Delete removes them, and one undo restores all", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === "mobile", "modifier clicks need a keyboard");
+  await page.goto("/");
+  await openPack(page, [card("a", 60, 140), card("b", 340, 140), card("c", 620, 140)]);
+  for (const id of ["a", "b"]) {
+    const box = (await (await shellOf(page, `Card ${id}`)).boundingBox())!;
+    await page.keyboard.down("Shift");
+    await page.mouse.click(box.x + 120, box.y + 120);
+    await page.keyboard.up("Shift");
+  }
+  await expect(page.getByRole("toolbar", { name: "2 selected cards" })).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0); // Shift-click must not open the editor.
+  await page.locator(".canvas-grid").focus();
+  await page.keyboard.press("Delete");
+  await expect(page.locator("[data-note-id]")).toHaveCount(1);
+  await page.getByRole("button", { name: "undo" }).click();
+  await expect(page.locator("[data-note-id]")).toHaveCount(3);
+});
+
+test("arrow keys nudge the selection and Escape clears it", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === "mobile", "keyboard nudge is checked on desktop");
+  await page.goto("/");
+  await openPack(page, [card("nudge", 200, 200)]);
+  await page.getByRole("button", { name: "Select note" }).click();
+  await page.locator(".canvas-grid").focus();
+  const before = (await page.locator("[data-note-id]").boundingBox())!;
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Shift+ArrowDown");
+  await expect.poll(async () => {
+    const after = (await page.locator("[data-note-id]").boundingBox())!;
+    return [Math.round(after.x - before.x), Math.round(after.y - before.y)];
+  }).toEqual([8, 40]);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("toolbar", { name: /selected cards/ })).toHaveCount(0);
+});
+
+test("marquee selection uses each card's real size", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === "mobile", "marquee is a mouse gesture");
+  await page.goto("/");
+  await openPack(page, [card("small", 100, 200, 160, 160), card("far", 700, 200)]);
+  // Sweep the empty strip right of the small card. The old hit test treated it as 240px wide.
+  await page.mouse.move(300, 210);
+  await page.mouse.down();
+  await page.mouse.move(330, 260, { steps: 4 });
+  await page.mouse.up();
+  await expect(page.getByRole("toolbar", { name: /selected cards/ })).toHaveCount(0);
+  await page.mouse.move(80, 180);
+  await page.mouse.down();
+  await page.mouse.move(150, 260, { steps: 4 });
+  await page.mouse.up();
+  await expect(page.getByRole("toolbar", { name: "1 selected cards" })).toBeVisible();
+});
+
+test("a dragged card stays under the pointer when the view scrolls mid-drag", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === "mobile", "wheel scrolling during a drag is a desktop gesture");
+  await page.goto("/");
+  await openPack(page, [card("drag", 300, 200), card("other", 900, 200, 240, 240, 5)]);
+  const shell = await shellOf(page, "Card drag");
+  const start = (await shell.boundingBox())!;
+  const grabX = start.x + 120;
+  const grabY = start.y + 100;
+  await page.mouse.move(grabX, grabY);
+  await page.mouse.down();
+  await page.mouse.move(grabX + 60, grabY + 20, { steps: 5 });
+  await page.mouse.wheel(0, 200);
+  await page.mouse.move(grabX + 80, grabY + 20, { steps: 2 });
+  // The grab point keeps the same offset inside the card. Pointer moves are
+  // frame-aligned, so poll instead of reading one frame early.
+  await expect.poll(async () => {
+    const box = (await shell.boundingBox())!;
+    return [Math.round(grabX + 80 - box.x), Math.round(grabY + 20 - box.y)];
+  }).toEqual([120, 100]);
+  const during = (await shell.boundingBox())!;
+  await page.mouse.up();
+  const after = (await shell.boundingBox())!;
+  expect(Math.round(after.x)).toBe(Math.round(during.x));
+  expect(Math.round(after.y)).toBe(Math.round(during.y));
+  // A moved card comes to the front.
+  const zOf = (element: Element) => (element instanceof HTMLElement ? Number(element.style.zIndex) : 0);
+  const z = await page.locator("[data-note-id]").evaluateAll((elements) => elements.map((element) => (element instanceof HTMLElement ? Number(element.style.zIndex) : 0)));
+  const dragZ = await shell.evaluate(zOf);
+  expect(dragZ).toBe(Math.max(...z));
+});
+
+test("fit view does not magnify a single card past 100%", async ({ page }) => {
+  await page.goto("/");
+  await openPack(page, [card("fit", 100, 100)]);
+  await page.getByRole("button", { name: "Fit cards to view" }).click();
+  await expect(page.getByRole("button", { name: "Reset zoom to 100%" })).toHaveText("100%");
+});
+
+test("Space activates a focused toolbar button instead of starting a pan", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Zoom in" }).focus();
+  await page.keyboard.press("Space");
+  await expect(page.getByRole("button", { name: "Reset zoom to 100%" })).toHaveText("115%");
+});
+
+test("selection toolbar never covers the capture dock or view controls", async ({ page }, testInfo) => {
+  await page.goto("/");
+  await openPack(page, [card("x", 40, 160), card("y", 320, 160)]);
+  await page.getByRole("button", { name: "Select note" }).first().click();
+  const toolbar = page.getByRole("toolbar", { name: /selected cards/ });
+  await expect(toolbar).toBeVisible();
+  const bar = (await toolbar.boundingBox())!;
+  for (const name of ["Add note", "Paste", "Zoom in", "Fit cards to view"]) {
+    const box = (await page.getByRole("button", { name, exact: true }).last().boundingBox())!;
+    expect(overlaps(bar, box), `${name} overlaps the selection toolbar`).toBe(false);
+  }
+  const viewport = page.viewportSize()!;
+  expect(bar.x).toBeGreaterThanOrEqual(0);
+  expect(bar.x + bar.width).toBeLessThanOrEqual(viewport.width);
+  await page.screenshot({ path: testInfo.outputPath("selection-toolbar.png") });
+});
+
+test("typed-card tools are reachable without hover", async ({ page }) => {
+  await page.goto("/");
+  await pasteText(page, "https://example.com/reachable");
+  await expect(page.locator("[data-note-id]")).toHaveCount(1);
+  const shell = page.locator("[data-note-id]");
+  await shell.getByRole("group").focus();
+  const select = shell.getByRole("button", { name: "Select card" });
+  await expect(select).toHaveCSS("opacity", "1");
+  await select.click();
+  await expect(page.getByRole("toolbar", { name: "1 selected cards" })).toBeVisible();
+});
+
+test("pastes in one event turn do not reuse stale card positions", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    for (const text of ["rapid first", "rapid second", "rapid third"]) {
+      const data = new DataTransfer();
+      data.setData("text/plain", text);
+      window.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+    }
+  });
+  await expect(page.locator("[data-note-id]")).toHaveCount(3);
+  const rects = await cardRects(page);
+  for (let i = 0; i < rects.length; i += 1) {
+    for (let j = i + 1; j < rects.length; j += 1) expect(overlaps(rects[i], rects[j])).toBe(false);
+  }
+});
+
+test("selection color picker escapes the scrolling toolbar and applies color", async ({ page }) => {
+  await page.goto("/");
+  await openPack(page, [card("color", 80, 180)]);
+  await page.getByRole("button", { name: "Select note" }).click();
+  await page.getByRole("button", { name: "Change selected note colors" }).click();
+  const choices = page.getByRole("group", { name: "Note color", exact: true });
+  const swatch = choices.getByRole("button").last();
+  await expect(choices).toBeVisible();
+  // A visible DOM node can still be clipped by its scroll container.
+  await expect.poll(() => swatch.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+  })).toBe(true);
+  await swatch.click();
+  await expect(choices).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("nook_guest_notes") ?? "[]")[0]?.color)).toBe("mint");
+  await page.reload();
+  await expect(page.locator("[data-note-id]")).toHaveCount(1);
+});

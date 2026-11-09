@@ -39,6 +39,7 @@ List tracked paths with `git ls-tree -r --name-only HEAD`.
 | `app/src/hooks/` | Paste/drop, canvas interaction, dragging, and selection |
 | `app/src/lib/ingest/` | Clipboard and file ingest |
 | `app/src/lib/canvas-store.ts` | Canvas state |
+| `app/src/lib/canvas-geometry.ts` | Card placement, selection bounds, drag, edge pan, and resize math |
 | `app/src/lib/guest-store.ts` | Guest JSON in localStorage |
 | `app/src/lib/guest-blobs.ts` | Guest media blobs in IndexedDB |
 | `app/src/lib/board-pack.ts` | Portable board import and export |
@@ -88,5 +89,6 @@ New knowledge follows the save rules in [BRAIN.md](BRAIN.md).
 - [README.md](README.md): introduction and setup entry.
 - [CHANGELOG.md](CHANGELOG.md): verified delivery history.
 - [PROGRESS.md](PROGRESS.md): live state, blockers, and next steps.
+- [docs/state-machines.md](docs/state-machines.md): scoped guest capture, geometry, and delete/undo lifecycle review.
 - `AGENTS.md` and `CLAUDE.md`: agent entrypoints. `app/AGENTS.md` delegates
   to the root rules.

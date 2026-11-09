@@ -46,7 +46,7 @@ export function GuestBoard() {
           <LogoMark className="h-8 w-8" />
           <div className="flex flex-col items-start leading-tight">
             <span
-              className="font-[var(--font-display)] text-base font-medium text-foreground"
+              className="font-[family-name:var(--font-display)] text-base font-medium text-foreground"
               style={{ fontVariationSettings: "'SOFT' 80, 'opsz' 24" }}
             >
               Nook
@@ -86,7 +86,7 @@ function GuestSignInChip() {
       <button
         type="button"
         onClick={() => navigate('/login')}
-        className="rounded-[var(--radius)] border-2 border-border bg-primary px-3 py-2 font-[var(--font-body)] text-sm font-medium text-primary-foreground shadow-[var(--shadow-sticky)] hover:bg-[var(--yellow-500)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="rounded-[var(--radius)] border-2 border-border bg-primary px-3 py-2 font-[family-name:var(--font-body)] text-sm font-medium text-primary-foreground shadow-[var(--shadow-sticky)] hover:bg-[var(--yellow-500)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         sign in to save
       </button>
