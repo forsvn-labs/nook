@@ -22,6 +22,7 @@ Next action: The authorized build owner diagnoses the optional Workers Builds fa
 
 ## Up next
 
+- **Vietnamese fonts and card footer** ([PR #13](https://github.com/forsvn-labs/nook/pull/13)): Review and release the Be Vietnam Pro / Source Code Pro swap and the chip-overlap fix. Local typecheck, lint, 227 tests, build, and 62 browser cases pass. No live verification yet.
 - **Device checks**: Test the guest canvas on physical devices and with assistive tools. An owner is not yet recorded.
 
 ## Later
@@ -36,6 +37,7 @@ Next action: The authorized build owner diagnoses the optional Workers Builds fa
 | Open existing notes | [PR #11](https://github.com/forsvn-labs/nook/pull/11); deployed and verified at [nook.forsvn.com](https://nook.forsvn.com); [evidence](docs/reviews/2026-11-09.md#follow-up-existing-card-opening) |
 | Guest canvas | [PR #6](https://github.com/forsvn-labs/nook/pull/6), deployed and verified at [nook.forsvn.com](https://nook.forsvn.com) on 2026-10-23 |
 | Canvas interaction and design fixes | [PR #9](https://github.com/forsvn-labs/nook/pull/9); deployed and verified at [nook.forsvn.com](https://nook.forsvn.com); [release evidence](docs/reviews/2026-11-09.md) |
+| Vietnamese fonts and card footer | [PR #13](https://github.com/forsvn-labs/nook/pull/13); local only, not live; [evidence](docs/reviews/2026-11-09-fonts-and-card-footer.md) |
 
 - Canvas fixes: [PR #9](https://github.com/forsvn-labs/nook/pull/9). Local typecheck, lint, 226 unit/integration tests, build, and 50 desktop/mobile browser cases passed; six mouse-only cases are skipped on mobile. Before/after screenshots are attached to the PR.
 - Optional Workers Builds cause remains unknown. Build-metadata access was denied; follow BRAIN Access rules.
