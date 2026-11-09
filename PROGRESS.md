@@ -13,9 +13,7 @@ Next action: The authorized build owner diagnoses the optional Workers Builds fa
 
 - **Canvas interaction and design fixes** (2026-11-09): People can paste cards into free space, drag and resize them, use keyboard selection and undo, and see the intended fonts. The release is verified live.
 
-## Ready to ship
-
-- **Open existing notes** (2026-11-09): Fixed pointer capture that swallowed ordinary clicks and made double-clicks create a blank card. Release verification is in progress.
+- **Open existing notes** (2026-11-09): A click or touch tap opens the existing note. Double-click no longer creates a blank card. Editing, saving, and reload were verified live.
 
 ## Blocked
 
@@ -35,6 +33,7 @@ Next action: The authorized build owner diagnoses the optional Workers Builds fa
 
 | Item | Evidence |
 | --- | --- |
+| Open existing notes | [PR #11](https://github.com/forsvn-labs/nook/pull/11); deployed and verified at [nook.forsvn.com](https://nook.forsvn.com); [evidence](docs/reviews/2026-11-09.md#follow-up-existing-card-opening) |
 | Guest canvas | [PR #6](https://github.com/forsvn-labs/nook/pull/6), deployed and verified at [nook.forsvn.com](https://nook.forsvn.com) on 2026-10-23 |
 | Canvas interaction and design fixes | [PR #9](https://github.com/forsvn-labs/nook/pull/9); deployed and verified at [nook.forsvn.com](https://nook.forsvn.com); [release evidence](docs/reviews/2026-11-09.md) |
 

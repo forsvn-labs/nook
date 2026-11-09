@@ -2,6 +2,8 @@
 
 ## 2026-11-09 — Canvas interaction and design fixes
 
+- Follow-up [PR #11](https://github.com/forsvn-labs/nook/pull/11): notes open on click or tap; double-click edits the existing note instead of creating another. Live edit/save/reload verified.
+
 - Pasted cards find free space, including rapid pastes before the screen updates.
 - Dragged cards stay under the pointer; edge dragging pans the view.
 - Resize controls work with pointer and keyboard, with Escape to cancel.

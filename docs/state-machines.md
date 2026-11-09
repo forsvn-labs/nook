@@ -161,7 +161,7 @@ is debounced. Failed cloud writes are outside this release's verified scope.
 | ID | Severity | Status | Machine | Finding | Evidence | Issue |
 | --- | --- | --- | --- | --- | --- | --- |
 | F-01 | Medium | Fixed | capture | INV-01: same-turn captures read a stale React snapshot and stack cards | E1: `test: pastes in one event turn do not reuse stale card positions` failed on both browser projects before fix | I-01 |
-| F-02 | Medium | Fixed | geometry | INV-07: early pointer capture retargets clicks to a shell that the canvas treats as empty space | `app/e2e/canvas.e2e.ts` — E1 click and double-click tests failed on both projects; live double-click created a second card | — |
+| F-02 | Medium | Fixed | geometry | INV-07: early pointer capture retargets clicks to a shell that the canvas treats as empty space | `app/e2e/canvas.e2e.ts` — E1 click and double-click tests failed on both projects; live double-click created a second card | I-02 |
 
 ## Issues
 
@@ -169,13 +169,15 @@ is debounced. Failed cloud writes are outside this release's verified scope.
 | --- | --- | --- | --- | --- | --- |
 | I-01 | P2 | Fixed | F-01 | Read authoritative guest positions for each capture | [PR #9](https://github.com/forsvn-labs/nook/pull/9) |
 
+| I-02 | P2 | Fixed | F-02 | Preserve ordinary card clicks until drag activation | [PR #11](https://github.com/forsvn-labs/nook/pull/11) |
+
 ## Fix log
 
 | Finding | Fix | Tests | Commit | Date |
 | --- | --- | --- | --- | --- |
 | F-01 | Read current guest store and recalculate each draft placement | Same-turn paste browser test | `e13b863` | 2026-11-09 |
 
-| F-02 | Defer pointer capture until drag activation and classify card shells as interactive | Click/edit/reload, double-click, touch tap, and typed-card regressions | Card-open follow-up | 2026-11-09 |
+| F-02 | Defer pointer capture until drag activation and classify card shells as interactive | Click/edit/reload, double-click, touch tap, and typed-card regressions | `449f3c6` | 2026-11-09 |
 
 ## Candidates and open questions
 
