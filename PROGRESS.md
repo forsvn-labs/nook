@@ -2,7 +2,7 @@
 
 Updated: 2026-11-09 · Stage: live · Health: At risk
 
-The guest-only canvas has a recorded live release. Signed-in paths and the
+The improved guest canvas is live. Signed-in paths and the
 optional automatic build remain blocked. Evidence below retains its original dates.
 
 Next action: The authorized build owner diagnoses the optional Workers Builds failure without routing around denied access.
@@ -11,9 +11,7 @@ Next action: The authorized build owner diagnoses the optional Workers Builds fa
 
 - **Guest canvas** (2026-10-23): People can collect cards and save portable boards in the released guest app.
 
-## Ready to ship
-
-- **Canvas interaction and design fixes** (2026-11-09): Paste placement, dragging, resizing, selection, and fonts are improved in PR #9. The changes are not merged or deployed.
+- **Canvas interaction and design fixes** (2026-11-09): People can paste cards into free space, drag and resize them, use keyboard selection and undo, and see the intended fonts. The release is verified live.
 
 ## Blocked
 
@@ -34,7 +32,7 @@ Next action: The authorized build owner diagnoses the optional Workers Builds fa
 | Item | Evidence |
 | --- | --- |
 | Guest canvas | [PR #6](https://github.com/forsvn-labs/nook/pull/6), deployed and verified at [nook.forsvn.com](https://nook.forsvn.com) on 2026-10-23 |
-| Canvas interaction and design fixes | [PR #9](https://github.com/forsvn-labs/nook/pull/9); next: merge and verify a release |
+| Canvas interaction and design fixes | [PR #9](https://github.com/forsvn-labs/nook/pull/9); deployed and verified at [nook.forsvn.com](https://nook.forsvn.com); [release evidence](docs/reviews/2026-11-09.md) |
 
 - Canvas fixes: [PR #9](https://github.com/forsvn-labs/nook/pull/9). Local typecheck, lint, 226 unit/integration tests, build, and 50 desktop/mobile browser cases passed; six mouse-only cases are skipped on mobile. Before/after screenshots are attached to the PR.
 - Optional Workers Builds cause remains unknown. Build-metadata access was denied; follow BRAIN Access rules.
@@ -51,13 +49,15 @@ Next action: The authorized build owner diagnoses the optional Workers Builds fa
 
 ## 2026-11-09
 
+- Shipped the canvas interaction and design improvements. Live checks confirmed paste placement, color selection, delete/undo, and reload.
+
 - Opened [PR #9](https://github.com/forsvn-labs/nook/pull/9) with canvas fixes:
   free-space paste placement, pan-safe drag with edge auto-pan, a working
   resize grip, keyboard selection actions with undo, and Fraunces/JetBrains
   Mono classes that Tailwind v4 had compiled as font weights. Local evidence:
   226 unit/integration tests, typecheck, lint, build, and 50 browser cases in
   desktop Chrome and Pixel 7 emulation. Physical devices, Safari, Firefox, and
-  screen readers remain unverified. Not merged or deployed.
+  screen readers remain unverified. This was the pre-release check; the live release evidence is linked above.
 
 ## 2026-11-01
 

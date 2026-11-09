@@ -1,5 +1,14 @@
 # Nook changelog
 
+## 2026-11-09 — Canvas interaction and design fixes
+
+- Pasted cards find free space, including rapid pastes before the screen updates.
+- Dragged cards stay under the pointer; edge dragging pans the view.
+- Resize controls work with pointer and keyboard, with Escape to cancel.
+- Selection supports keyboard movement, bulk delete, and undo.
+- Fixed brand fonts, card tools, toolbar spacing, and the bulk color picker.
+- Released through [PR #9](https://github.com/forsvn-labs/nook/pull/9) and verified at [nook.forsvn.com](https://nook.forsvn.com). [Release evidence](docs/reviews/2026-11-09.md).
+
 ## 2026-10-23
 
 - Shipped [PR #6](https://github.com/forsvn-labs/nook/pull/6), merge
