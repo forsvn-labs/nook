@@ -4,7 +4,7 @@ The free web version of **Nook** — a spatial pasteboard where anything you dro
 
 **Built by [FORSVN](https://forsvn.com)**. Live at
 [nook.forsvn.com](https://nook.forsvn.com) as a guest pasteboard (no Convex on production). See
-the project `ROADMAP.md` for current host truth.
+the project `PROGRESS.md` for current host truth.
 
 ## What you get on web
 

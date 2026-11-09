@@ -7,26 +7,47 @@ optional automatic build remain blocked. Evidence below retains its original dat
 
 Next action: The authorized build owner diagnoses the optional Workers Builds failure without routing around denied access.
 
-## Current state
+## Shipped
 
-| State | Item | Evidence | Date |
-| --- | --- | --- | --- |
-| Shipped | Guest reliability and preview fixes | [PR #6](https://github.com/forsvn-labs/nook/pull/6), verified at [nook.forsvn.com](https://nook.forsvn.com) | 2026-10-23 |
-| Ready to ship | Guest canvas interaction and visual fixes: paste placement, drag, resize, selection, brand fonts | [PR #9](https://github.com/forsvn-labs/nook/pull/9); local check, build, and 46 desktop/mobile browser cases passed; not merged or deployed | 2026-11-09 |
-| Blocked | Optional automatic Workers Builds integration; cause unknown | [PR #6](https://github.com/forsvn-labs/nook/pull/6); build-metadata access denied, see BRAIN Access rules | 2026-10-23 |
-| Blocked | Auth, real-session ownership, cross-device sync, guest migration, signed-in media transfer, cloud retry | No authorized fixture backend; production has no Convex backend ([review](docs/reviews/2026-10-22.md)) | 2026-10-23 |
-| Next | Guest rehearsal on physical devices and assistive tools | Existing next step; owner not recorded ([review](docs/reviews/2026-10-22.md)) | 2026-10-23 |
+- **Guest canvas** (2026-10-23): People can collect cards and save portable boards in the released guest app.
 
-## Gates
+## Ready to ship
+
+- **Canvas interaction and design fixes** (2026-11-09): Paste placement, dragging, resizing, selection, and fonts are improved in PR #9. The changes are not merged or deployed.
+
+## Blocked
+
+- **Automatic builds** (2026-10-23): The optional build integration fails. Diagnosis needs the authorized build owner.
+- **Signed-in use** (2026-10-23): Sign-in, cross-device sync, guest migration, signed-in media transfer, and cloud retry need an authorized test backend.
+
+## Up next
+
+- **Device checks**: Test the guest canvas on physical devices and with assistive tools. An owner is not yet recorded.
+
+## Later
+
+- Collaboration or complete offline behavior requires a separate product decision by Hung. No implementation is claimed.
+
+<details>
+<summary>Technical details</summary>
+
+| Item | Evidence |
+| --- | --- |
+| Guest canvas | [PR #6](https://github.com/forsvn-labs/nook/pull/6), deployed and verified at [nook.forsvn.com](https://nook.forsvn.com) on 2026-10-23 |
+| Canvas interaction and design fixes | [PR #9](https://github.com/forsvn-labs/nook/pull/9); next: merge and verify a release |
+
+- Canvas fixes: [PR #9](https://github.com/forsvn-labs/nook/pull/9). Local typecheck, lint, 226 unit/integration tests, build, and 46 desktop/mobile browser cases passed; six mouse-only cases are skipped on mobile. Before/after screenshots are attached to the PR.
+- Optional Workers Builds cause remains unknown. Build-metadata access was denied; follow BRAIN Access rules.
+- Production has no Convex backend. See the [review](docs/reviews/2026-10-22.md).
+
+### Gates
 
 - Provision an authorized fixture backend before testing signed-in paths or enabling them live.
 - Review fetch policy in a fixture backend before production use. Literal-host tests do not verify DNS rebinding or egress enforcement.
 - Keep coverage limits explicit: physical devices, Safari, Firefox, native screen readers, full drag/resize alternatives, and crashes without lifecycle events remain unverified. See the [review checklist](docs/reviews/2026-10-22.md#remaining-checks-and-limits).
 - A source commit or passing tests does not establish delivery. A manual release does not repair the automatic build integration.
 
-## Later
-
-- Collaboration or complete offline behavior requires a separate product decision by Hung. No implementation is claimed.
+</details>
 
 ## 2026-11-09
 
