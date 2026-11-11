@@ -471,3 +471,12 @@ These checks use isolated
 loopback browser profiles. Linux Firefox/WebKit CI on the pushed head remains a
 merge gate. Physical-device tests remain deferred. No provider setup, paid
 settings, build-metadata access, merge, or release is part of this correction.
+
+Final controlled-order repeat: 50/50 WebKit runs passed in 2.0 minutes, with
+immediate export, 49/1 import, full card identity, and reload checks in every run.
+Output: `/tmp/nook-rename-repeat.log`; JSON: `/tmp/nook-rename-repeat.json`.
+Horsemen and state-document checks report no errors; pre-existing warnings remain.
+The source fix is commit `305d53a`; the following evidence commit records this
+repeat. The existing PR branch is retained for parent integration. No release
+claim is made. This closes the observed candidate; it does not establish an
+atomic export across simultaneous edits in other tabs or signed-in provider use.
