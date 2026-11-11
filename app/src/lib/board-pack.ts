@@ -1,4 +1,4 @@
-import { getGuestBlob, putGuestBlob } from "./guest-blobs";
+import { getGuestBlob, putGuestBlobs } from "./guest-blobs";
 import type { CanvasGroup } from "./group-store";
 import type { CanvasViewport } from "./canvas-store";
 import type { NoteData } from "./note-context";
@@ -133,7 +133,6 @@ function fieldsFromNote(note: NoteData): CardFields {
   if (note.mime) fields.mime = note.mime;
   if (note.fileName) fields.fileName = note.fileName;
   if (note.fileSize !== undefined) fields.fileSize = note.fileSize;
-  if (note.storageId) fields.storageId = note.storageId;
   if (note.href) fields.href = note.href;
   if (note.htmlAlt) fields.htmlAlt = note.htmlAlt;
   if (note.unfurlTitle) fields.unfurlTitle = note.unfurlTitle;
@@ -181,6 +180,9 @@ export async function buildBoardPack(input: {
   viewport: CanvasViewport;
 }): Promise<BoardPack> {
   const notes: BoardPackNote[] = [];
+  const media = input.notes.filter(note => !note.trashed && (cardNeedsBytes(note.kind ?? "note") || note.kind === "data"));
+  // Issue reads together so the store can serve the board in one transaction.
+  const blobs = new Map(await Promise.all(media.map(async note => [note._id, await getGuestBlob(note._id)] as const)));
   for (const note of input.notes) {
     if (note.trashed) continue;
     const packed: BoardPackNote = {
@@ -199,8 +201,9 @@ export async function buildBoardPack(input: {
     // Plain notes and links carry their content in JSON, so avoid opening a
     // media database for each of up to 50 text cards.
     const kind = note.kind ?? "note";
-    const blob = cardNeedsBytes(kind) || kind === "data" ? await getGuestBlob(note._id) : null;
-    if (blob && blob.size > 0) {
+    const blob = blobs.get(note._id) ?? null;
+    if (!blob && cardNeedsBytes(kind)) throw new Error("Original media is missing. This board cannot be exported safely.");
+    if (blob) {
       packed.blob = {
         mime: blob.type || note.mime || "application/octet-stream",
         fileName: note.fileName,
@@ -342,7 +345,5 @@ export function materializeBoardPack(
 }
 
 export async function persistImportedBlobs(blobs: Array<{ id: string; blob: Blob }>): Promise<void> {
-  for (const entry of blobs) {
-    await putGuestBlob(entry.id, entry.blob);
-  }
+  await putGuestBlobs(blobs);
 }

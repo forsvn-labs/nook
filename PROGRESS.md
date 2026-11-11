@@ -1,6 +1,6 @@
 # Progress
 
-Updated: 2026-11-09 · Stage: live · Health: At risk
+Updated: 2026-11-11 · Stage: live · Health: At risk
 
 The improved guest canvas is live. Signed-in paths and the
 optional automatic build remain blocked. Evidence below retains its original dates.
@@ -16,6 +16,10 @@ Next action: The authorized build owner diagnoses the optional Workers Builds fa
 - **Open existing notes** (2026-11-09): A click or touch tap opens the existing note. Double-click no longer creates a blank card. Editing, saving, and reload were verified live.
 
 - **Vietnamese fonts and card footer** (2026-11-09): Vietnamese text renders in one consistent face. The `rich HTML` / `copy CSV` chips no longer cover the timestamp on short cards. The manual release is verified live; the optional automatic build still fails.
+
+## In progress
+
+- **Reliable media boards** (2026-11-11): Full-board media imports now use one storage transaction in local checks. Failed and cancelled imports, capacity changes, and missing export files have regression coverage. Release checks are in progress.
 
 ## Blocked
 
@@ -35,11 +39,13 @@ Next action: The authorized build owner diagnoses the optional Workers Builds fa
 
 | Item | Evidence |
 | --- | --- |
+| Reliable media boards | [Local checks and measurements](docs/reviews/2026-11-11-media-integrity.md); awaiting PR checks and deployment |
 | Open existing notes | [PR #11](https://github.com/forsvn-labs/nook/pull/11); deployed and verified at [nook.forsvn.com](https://nook.forsvn.com); [evidence](docs/reviews/2026-11-09.md#follow-up-existing-card-opening) |
 | Guest canvas | [PR #6](https://github.com/forsvn-labs/nook/pull/6), deployed and verified at [nook.forsvn.com](https://nook.forsvn.com) on 2026-10-23 |
 | Canvas interaction and design fixes | [PR #9](https://github.com/forsvn-labs/nook/pull/9); deployed and verified at [nook.forsvn.com](https://nook.forsvn.com); [release evidence](docs/reviews/2026-11-09.md) |
 | Vietnamese fonts and card footer | [PR #13](https://github.com/forsvn-labs/nook/pull/13), merge `0163147`; Worker `2c753695-081e-4ea1-8ca4-bc51560d45eb`; verified at [nook.forsvn.com](https://nook.forsvn.com); [evidence](docs/reviews/2026-11-09-fonts-and-card-footer.md) |
 
+- Media import/export checks: [evidence and repeatable benchmark](docs/reviews/2026-11-11-media-integrity.md). This work is not yet deployed.
 - Canvas fixes: [PR #9](https://github.com/forsvn-labs/nook/pull/9). Local typecheck, lint, 226 unit/integration tests, build, and 50 desktop/mobile browser cases passed; six mouse-only cases are skipped on mobile. Before/after screenshots are attached to the PR.
 - Optional Workers Builds cause remains unknown. Build-metadata access was denied; follow BRAIN Access rules.
 - Production has no Convex backend. See the [review](docs/reviews/2026-10-22.md).

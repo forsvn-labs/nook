@@ -161,3 +161,11 @@ test("importNotes keeps the packed card ids", async () => {
   expect(notes[0]._id).toBe(id);
   expect(notes[0].title).toBe("imported");
 });
+
+test('import rejects the whole batch if concurrent actions consumed its capacity', async () => {
+  const store = useGuestStore.getState();
+  const template = { _id: 'seed', _creationTime: 1, userId: 'guest', boardId: GUEST_BOARD_ID, title: 'safe', color: 'yellow', x: 0, y: 0, width: 240, height: 240, zIndex: 1, trashed: false };
+  useGuestStore.setState({ notes: Array.from({ length: 49 }, (_, i) => ({ ...template, _id: `existing-${i}` })) });
+  await expect(store.actions.importNotes!([{ ...template, _id: 'incoming-1' }, { ...template, _id: 'incoming-2' }])).rejects.toThrow('NoteLimitReached');
+  expect(useGuestStore.getState().notes).toHaveLength(49);
+});

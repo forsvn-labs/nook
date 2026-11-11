@@ -24,10 +24,10 @@ export function CardMedia({
       if (peeked) setGuestUrl(peeked);
     };
     applyPeek(noteId);
-    void getGuestBlob(noteId).then((blob) => {
+    if (!peekPreviewUrl(noteId)) void getGuestBlob(noteId).then((blob) => {
       if (cancelled || !blob) return;
       setGuestUrl(rememberPreviewUrl(noteId, blob));
-    });
+    }).catch(() => { /* Storage may be unavailable; retain the placeholder. */ });
     const unsubscribe = subscribePreview(applyPeek);
     return () => {
       cancelled = true;
