@@ -1,5 +1,16 @@
 # Nook changelog
 
+## 2026-11-11 — Reliable guest media boards
+
+- Media imports use one storage transaction and roll back failed batches.
+- Imports handle capacity changes, cancellation, and duplicate requests.
+- Board exports reject missing original media and omit backend storage IDs.
+- Released through [PR #14](https://github.com/forsvn-labs/nook/pull/14), merge
+  `3a18dfe`, Worker `a350dd5d-0d84-415b-9cec-ee355f8df0ba`. Live media
+  checks and 61 file/route comparisons per hostname passed.
+  [Evidence and limits](docs/reviews/2026-11-11-media-integrity.md#release).
+- The optional automatic build remains unresolved; production stays guest-only.
+
 ## 2026-11-09 — Vietnamese fonts and card footer
 
 - Replaced the body and code faces with Be Vietnam Pro and Source Code Pro.

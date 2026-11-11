@@ -1,6 +1,6 @@
 # Guest media integrity and performance
 
-Baseline: `8a556fd`. Current work is ready for release checks, not yet shipped.
+Baseline: `8a556fd`. Released manually and verified live on 2026-11-11.
 This record covers guest media import/export. It does not establish signed-in
 security or repair the optional Workers Builds integration.
 
@@ -80,4 +80,75 @@ remain excluded. No revenue result is claimed.
 
 ## Release
 
-Pending PR and final checks. Merge and deployment are separate evidence gates.
+[PR #14](https://github.com/forsvn-labs/nook/pull/14) merged normally on
+2026-11-11 at 03:53 UTC, with no admin override. Its checked head was
+`5fd25170af648d60a4197150400529f1f04a2748`; squash merge
+`3a18dfe7fdf63a1d78459c3ef743f2356316db31` has the same source tree.
+`guest-regressions` and `CodeRabbit` passed at that head; there were no submitted
+human reviews. The sole failed check was the documented optional
+`Workers Builds: nook` integration. No build-metadata or log endpoint was
+accessed, and no branch protection, access, domain, or account setting changed.
+The native GitHub connector returned 404; the existing authorized GitHub CLI
+completed the normal merge.
+
+The documented `bun run build` / `bunx wrangler deploy` route produced Worker
+version `a350dd5d-0d84-415b-9cec-ee355f8df0ba`. Build output confirmed
+`Convex: unset — guest pasteboard only`. No backend, auth, payment, or charge
+was added. Deployment succeeded; it does not repair the optional build.
+
+Live evidence from an isolated agent-browser Chrome session:
+
+- Both `https://nook.forsvn.com` and
+  `https://nook.levinhhungg.workers.dev` matched the local build in all 61
+  comparisons each: 56 public files plus `/`, `/about`, `/terms`, `/privacy`,
+  and `/login`. SHA-256 comparisons include the HTML and JavaScript entry.
+- On the custom domain, two PNG cards imported and survived reload. The
+  downloaded board preserved both media payloads byte-for-byte and omitted
+  the fixture backend storage IDs.
+- Importing a card with no original media produced the expected export
+  warning: “Original media is missing. This board cannot be exported safely.”
+- No browser page errors were reported. The isolated browser was closed.
+- Direct Python HTTP requests returned 403 for both public hosts. That attempt
+  did not prove artifact equivalence. The successful comparisons above used
+  same-origin fetch in the already authorized, isolated browser. No Cloudflare
+  management metadata was requested.
+
+### Release artifacts and repeat commands
+
+Main record: this document. It links the measured implementation result to the
+live release. Local raw evidence is under
+`app/test-results/release-20261111/` (ignored by Git):
+
+- `build.log`, `deploy.log`: build and deployment output, including Worker version.
+- `assets-browser.json`, `assets-workers-browser.json`: successful hashes and HTTP
+  status for each public file and route. `assets.json` and `assets-summary.json`
+  retain the failed direct HTTP attempt.
+- `media.nook.json`, `missing.nook.json`: synthetic import fixtures;
+  `export.nook.json`: the downloaded board used for byte comparison.
+- `media-live.png`, `missing-media-live.png`, `missing-media-snapshot.txt`:
+  live guest evidence. These are local verification artifacts, not committed assets.
+- `verify-assets-browser.js`: repeat the artifact comparison against this build.
+
+Repeat from the repository root with a new isolated session, after building the
+same release source. Browser refs change, so take a fresh snapshot before each
+file upload or download:
+
+```sh
+agent-browser --session nook-release-check open https://nook.forsvn.com
+agent-browser --session nook-release-check eval --stdin < app/test-results/release-20261111/verify-assets-browser.js
+agent-browser --session nook-release-check snapshot -i
+# Upload media.nook.json through the Open a Nook file ref, reload, and download.
+# Compare both exported blob.dataUrl values with the fixture; fields must omit storageId.
+# Upload missing.nook.json, click download, and check the exact warning above.
+agent-browser --session nook-release-check open https://nook.levinhhungg.workers.dev
+agent-browser --session nook-release-check eval --stdin < app/test-results/release-20261111/verify-assets-browser.js
+agent-browser --session nook-release-check close
+```
+
+These local files are not proof of remote Drive archival. Signed-in media and
+backend security still need an authorized fixture backend. Concurrent tabs can
+still overwrite guest state; lifecycle flush does not cover a browser/OS crash
+with no lifecycle event. Physical devices, Safari, Firefox, and native screen
+readers remain unverified. The live check was desktop Chrome; the 72 passing
+browser cases and eight skips above are the earlier local/CI fixture evidence.
+The timing sample remains a local measurement, not a production latency promise.

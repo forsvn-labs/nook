@@ -2,7 +2,7 @@
 
 Updated: 2026-11-11 · Stage: live · Health: At risk
 
-The improved guest canvas is live. Signed-in paths and the
+The guest media import and export fixes are live. Signed-in paths and the
 optional automatic build remain blocked. Evidence below retains its original dates.
 
 Next action: The authorized build owner diagnoses the optional Workers Builds failure without routing around denied access.
@@ -17,9 +17,11 @@ Next action: The authorized build owner diagnoses the optional Workers Builds fa
 
 - **Vietnamese fonts and card footer** (2026-11-09): Vietnamese text renders in one consistent face. The `rich HTML` / `copy CSV` chips no longer cover the timestamp on short cards. The manual release is verified live; the optional automatic build still fails.
 
+- **Reliable media boards** (2026-11-11): Media imports save as one batch. Missing original files stop board downloads instead of producing an incomplete copy. Import, reload, and export were verified live.
+
 ## In progress
 
-- **Reliable media boards** (2026-11-11): Full-board media imports now use one storage transaction in local checks. Failed and cancelled imports, capacity changes, and missing export files have regression coverage. Release checks are in progress.
+- None in this release scope.
 
 ## Blocked
 
@@ -39,13 +41,13 @@ Next action: The authorized build owner diagnoses the optional Workers Builds fa
 
 | Item | Evidence |
 | --- | --- |
-| Reliable media boards | [Local checks and measurements](docs/reviews/2026-11-11-media-integrity.md); awaiting PR checks and deployment |
+| Reliable media boards | [PR #14](https://github.com/forsvn-labs/nook/pull/14), merge `3a18dfe`; Worker `a350dd5d-0d84-415b-9cec-ee355f8df0ba`; [live checks and measurements](docs/reviews/2026-11-11-media-integrity.md#release) |
 | Open existing notes | [PR #11](https://github.com/forsvn-labs/nook/pull/11); deployed and verified at [nook.forsvn.com](https://nook.forsvn.com); [evidence](docs/reviews/2026-11-09.md#follow-up-existing-card-opening) |
 | Guest canvas | [PR #6](https://github.com/forsvn-labs/nook/pull/6), deployed and verified at [nook.forsvn.com](https://nook.forsvn.com) on 2026-10-23 |
 | Canvas interaction and design fixes | [PR #9](https://github.com/forsvn-labs/nook/pull/9); deployed and verified at [nook.forsvn.com](https://nook.forsvn.com); [release evidence](docs/reviews/2026-11-09.md) |
 | Vietnamese fonts and card footer | [PR #13](https://github.com/forsvn-labs/nook/pull/13), merge `0163147`; Worker `2c753695-081e-4ea1-8ca4-bc51560d45eb`; verified at [nook.forsvn.com](https://nook.forsvn.com); [evidence](docs/reviews/2026-11-09-fonts-and-card-footer.md) |
 
-- Media import/export checks: [evidence and repeatable benchmark](docs/reviews/2026-11-11-media-integrity.md). This work is not yet deployed.
+- Media import/export checks: [evidence and repeatable benchmark](docs/reviews/2026-11-11-media-integrity.md). Released manually and verified on both public hostnames on 2026-11-11.
 - Canvas fixes: [PR #9](https://github.com/forsvn-labs/nook/pull/9). Local typecheck, lint, 226 unit/integration tests, build, and 50 desktop/mobile browser cases passed; six mouse-only cases are skipped on mobile. Before/after screenshots are attached to the PR.
 - Optional Workers Builds cause remains unknown. Build-metadata access was denied; follow BRAIN Access rules.
 - Production has no Convex backend. See the [review](docs/reviews/2026-10-22.md).
@@ -58,6 +60,10 @@ Next action: The authorized build owner diagnoses the optional Workers Builds fa
 - A source commit or passing tests does not establish delivery. A manual release does not repair the automatic build integration.
 
 </details>
+
+## 2026-11-11
+
+- Shipped the guest media fixes. Live checks confirmed media import, reload, matching exported bytes, and the missing-media warning. The optional automatic build and signed-in fixture remain blocked.
 
 ## 2026-11-09
 
