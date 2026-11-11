@@ -43,6 +43,20 @@ export const importLocalData = mutation({
 
     const { maxBoards, maxNotesPerBoard } = PLAN_LIMITS.free;
 
+    if (args.boards.length > maxBoards) throw new Error("BoardLimitReached");
+    const boardKeys = new Set<string>();
+    for (const board of args.boards) {
+      if (!board.name.trim() || boardKeys.has(board.localId)) throw new Error("Invalid migration board");
+      boardKeys.add(board.localId);
+    }
+    const counts = new Map<string, number>();
+    for (const note of args.notes) {
+      if (!boardKeys.has(note.localBoardId)) throw new Error("Invalid migration board");
+      const count = (counts.get(note.localBoardId) ?? 0) + 1;
+      if (count > maxNotesPerBoard) throw new Error("NoteLimitReached");
+      counts.set(note.localBoardId, count);
+    }
+
     const idMap: Record<string, Id<"boards">> = {};
     const boardsToImport = args.boards.slice(0, maxBoards);
 

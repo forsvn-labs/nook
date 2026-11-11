@@ -353,7 +353,15 @@ test("selection color picker escapes the scrolling toolbar and applies color", a
   })).toBe(true);
   await swatch.click();
   await expect(choices).toHaveCount(0);
-  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("nook_guest_notes") ?? "[]")[0]?.color)).toBe("mint");
+  await expect.poll(() => page.evaluate(() => new Promise(resolve => {
+    const request = indexedDB.open('nook-guest-state', 1);
+    request.onsuccess = () => {
+      const db = request.result;
+      const tx = db.transaction('state');
+      const read = tx.objectStore('state').get('notes');
+      tx.oncomplete = () => { resolve(read.result?.notes[0]?.color); db.close(); };
+    };
+  }))).toBe('mint');
   await page.reload();
   await expect(page.locator("[data-note-id]")).toHaveCount(1);
 });

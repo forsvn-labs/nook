@@ -70,6 +70,9 @@ export async function withUploadedGuestBlobs(
     }
     const blob = await getGuestBlob(note._id);
     if (!blob) {
+      if (note.kind && ['image', 'video', 'audio', 'document'].includes(note.kind)) {
+        throw new Error("Original media is missing. Browser cards were kept; restore the file before syncing.");
+      }
       next.push(note);
       continue;
     }

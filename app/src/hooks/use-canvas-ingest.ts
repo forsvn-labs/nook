@@ -23,7 +23,7 @@ import { forgetPreviewUrl, rememberPreviewUrl, uploadBlobToConvex } from "@/lib/
 import { useMediaRemote } from "@/lib/media-remote";
 import { addToast } from "@/lib/toast-store";
 import { handleMutationError } from "@/lib/mutation-error";
-import { GUEST_BOARD_ID } from "@/lib/guest-store";
+import { GUEST_BOARD_ID, createGuestCard } from "@/lib/guest-store";
 import { placeCards, type Point, type Rect } from "@/lib/canvas-geometry";
 
 /** Where a paste should land: under the pointer when it rests on the canvas, else the view center. */
@@ -94,7 +94,10 @@ export function useCanvasIngest({
         const z = Math.max(zRef.current, zIssuedRef.current) + 1;
         zIssuedRef.current = z;
         try {
-          const id = await createRef.current({
+          const create = isGuest || boardId === GUEST_BOARD_ID
+            ? (args: Parameters<NoteActions['createNote']>[0]) => createGuestCard(args, draft.blob)
+            : createRef.current;
+          const id = await create({
             boardId,
             title: draft.title,
             description: draft.description,
@@ -118,7 +121,7 @@ export function useCanvasIngest({
           if (draft.blob) {
             rememberPreviewUrl(id, draft.blob);
             if (isGuest || boardId === GUEST_BOARD_ID) {
-              await putGuestBlob(id, draft.blob);
+              // Bytes committed before createGuestCard acknowledged the card.
             } else if (remote) {
               try {
                 const url = await remote.generateUploadUrl();
@@ -164,6 +167,13 @@ export function useCanvasIngest({
     }
   }, [boardId, isGuest, onLimit, remote]);
 
+  const ingestQueue = useRef(Promise.resolve());
+  const enqueueDrafts = useCallback((drafts: CardDraft[], origin: Point) => {
+    const pending = ingestQueue.current.then(() => persistDrafts(drafts, origin));
+    ingestQueue.current = pending.catch(() => {});
+    return pending;
+  }, [persistDrafts]);
+
   const ingestItems = useCallback(async (
     items: Awaited<ReturnType<typeof itemsFromFileList>>,
     origin: { x: number; y: number },
@@ -179,8 +189,8 @@ export function useCanvasIngest({
       drafts.push(result.draft);
     }
     if (drafts.length === 0) return;
-    await persistDrafts(drafts, origin);
-  }, [persistDrafts]);
+    await enqueueDrafts(drafts, origin);
+  }, [enqueueDrafts]);
 
   const anchorRef = useRef(anchorPoint);
   anchorRef.current = anchorPoint;

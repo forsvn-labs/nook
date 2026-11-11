@@ -100,12 +100,12 @@ export const remove = mutation({
       .withIndex("by_board_trashed", (q) => q.eq("boardId", args.id))
       .collect();
     const seen = new Set<string>();
+    for (const note of notes) await ctx.db.delete(note._id);
     for (const note of notes) {
       if (note.storageId && !seen.has(note.storageId)) {
         seen.add(note.storageId);
         await deleteOwnedStorage(ctx, note.storageId);
       }
-      await ctx.db.delete(note._id);
     }
     await ctx.db.delete(args.id);
   },

@@ -21,6 +21,7 @@ export async function writeOwnership(
   userId: string,
   storageId: Id<"_storage">,
 ): Promise<void> {
+  if (!await ctx.db.system.get(storageId)) throw new Error("Not found");
   const existing = await ctx.db
     .query("ownedFiles")
     .withIndex("by_storageId", (q) => q.eq("storageId", storageId))
@@ -36,6 +37,8 @@ export async function deleteOwnedStorage(
   ctx: MutationCtx,
   storageId: Id<"_storage">,
 ): Promise<void> {
+  const referenced = await ctx.db.query("notes").filter(q => q.eq(q.field("storageId"), storageId)).first();
+  if (referenced) return;
   const existing = await ctx.db
     .query("ownedFiles")
     .withIndex("by_storageId", (q) => q.eq("storageId", storageId))

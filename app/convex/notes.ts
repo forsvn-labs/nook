@@ -176,11 +176,11 @@ export const update = mutation({
     const sanitized = sanitizeNoteFields(updates);
     if (sanitized.storageId) {
       await assertOwnsStorage(ctx, user._id, sanitized.storageId);
-      if (note.storageId && note.storageId !== sanitized.storageId) {
-        await deleteOwnedStorage(ctx, note.storageId);
-      }
     }
     await ctx.db.patch(id, sanitized);
+    if (sanitized.storageId && note.storageId && note.storageId !== sanitized.storageId) {
+      await deleteOwnedStorage(ctx, note.storageId);
+    }
   },
 });
 

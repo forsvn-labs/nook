@@ -50,7 +50,7 @@ import {
   ContextMenuSeparator,
   ContextMenuTrigger,
 } from '@/components/ui/context-menu';
-import { GUEST_BOARD_ID, useGuestStore } from '@/lib/guest-store';
+import { GUEST_BOARD_ID, useGuestStore, nudgeGuestNotes } from '@/lib/guest-store';
 import { copyCardsToClipboard, payloadsForCards } from '@/lib/card-export';
 import { cardRect, placeCards } from '@/lib/canvas-geometry';
 import type { PasteAnchor } from '@/hooks/use-canvas-ingest';
@@ -693,6 +693,10 @@ export default function BoardWorkspace({
         const step = event.shiftKey ? 40 : 8;
         const dx = event.key === 'ArrowLeft' ? -step : event.key === 'ArrowRight' ? step : 0;
         const dy = event.key === 'ArrowUp' ? -step : event.key === 'ArrowDown' ? step : 0;
+        if (notesRef.current.some(n => n.boardId === GUEST_BOARD_ID)) {
+          void nudgeGuestNotes(Array.from(selected), dx, dy).catch(error => handleMutationError(error));
+          return;
+        }
         const moves = notesRef.current
           .filter((note) => selected.has(note._id))
           .map((note) => ({ id: note._id, x: note.x + dx, y: note.y + dy }));

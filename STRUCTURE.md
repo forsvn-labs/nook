@@ -40,7 +40,9 @@ List tracked paths with `git ls-tree -r --name-only HEAD`.
 | `app/src/lib/ingest/` | Clipboard and file ingest |
 | `app/src/lib/canvas-store.ts` | Canvas state |
 | `app/src/lib/canvas-geometry.ts` | Card placement, selection bounds, drag, edge pan, and resize math |
-| `app/src/lib/guest-store.ts` | Guest JSON in localStorage |
+| `app/src/lib/guest-store.ts` | Guest actions, migration cleanup, and cross-tab refresh |
+| `app/src/lib/guest-database.ts` | Transactional IndexedDB card state and synchronous editor recovery journal |
+| `app/fixtures/convex.test.ts` | Disposable Convex handler and Better Auth session fixture |
 | `app/src/lib/guest-blobs.ts` | Guest media blobs in IndexedDB |
 | `app/src/lib/board-pack.ts` | Portable board import and export |
 | `app/convex/` | Optional ownership, authentication, sync, and signed-in media |

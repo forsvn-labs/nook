@@ -62,6 +62,13 @@ export function LandingPage() {
             Three boards, fifty cards each. No account required to try it.
           </p>
 
+          <p className="mt-6 text-sm text-muted-foreground">
+            Nook stays free. If it helps you, you can{' '}
+            <a href="https://github.com/sponsors/hungv47" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-foreground">
+              support its maker on GitHub Sponsors
+            </a>. Support is optional.
+          </p>
+
           <footer className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t-2 border-border pt-6 text-xs text-muted-foreground">
             <p>&copy; {CURRENT_YEAR} Nook · by FORSVN</p>
             <button

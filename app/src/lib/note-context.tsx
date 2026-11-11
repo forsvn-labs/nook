@@ -53,7 +53,7 @@ export interface NoteActions {
   bulkTrash: (ids: string[]) => Promise<void>;
   bulkUpdatePositions: (updates: { id: string; x: number; y: number }[]) => Promise<void>;
   bulkUpdateColor: (ids: string[], color: string) => Promise<void>;
-  importNotes?: (notes: NoteData[]) => Promise<void>;
+  importNotes?: (notes: NoteData[], canCommit?: () => boolean) => Promise<void>;
 }
 
 export interface NoteContextValue {

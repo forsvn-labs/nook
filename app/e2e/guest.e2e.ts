@@ -154,26 +154,23 @@ test("guest routes are honest about unavailable login and live sharing", async (
   await expect(page.locator("[data-note-id]")).toHaveCount(0);
 });
 
-test("storage quota failure is visible and retry saves the pending draft", async ({ page }) => {
+test("storage quota failure rejects the import and retry saves it", async ({ page }) => {
   await page.addInitScript(() => {
-    const original = Storage.prototype.setItem;
-    Storage.prototype.setItem = function (key, value) {
-      if (key === "nook_guest_notes") throw new DOMException("Full", "QuotaExceededError");
-      return original.call(this, key, value);
+    const original = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function(...args) {
+      if (this.name === 'state') throw new DOMException('Storage full', 'QuotaExceededError');
+      return original.apply(this,args);
     };
-    Object.assign(window, { restoreNookStorage: () => { Storage.prototype.setItem = original; } });
+    Object.assign(window, { restoreNookStorage: () => { IDBObjectStore.prototype.put = original; } });
   });
-  await page.goto("/");
+  await page.goto('/');
   await openPack(page, pack());
-  await expect(page.getByText("Changes couldn't be saved on this device", { exact: true })).toBeVisible();
-  await page.evaluate(() => {
-    if (!window.restoreNookStorage) throw new Error("Missing storage recovery fixture");
-    window.restoreNookStorage();
-  });
-  await page.getByRole("button", { name: "Try again", exact: true }).click();
-  await expect(page.getByText("Changes couldn't be saved on this device", { exact: true })).toHaveCount(0);
-  await page.reload();
-  await expect(page.locator("[data-note-id]")).toHaveCount(1);
+  await expect(page.getByText('Storage full', { exact: true }).first()).toBeVisible();
+  await expect(page.locator('[data-note-id]')).toHaveCount(0);
+  await page.evaluate(() => window.restoreNookStorage?.());
+  await openPack(page, pack());
+  await expect(page.locator('[data-note-id]')).toHaveCount(1);
+  expect((await downloadPack(page)).notes).toHaveLength(1);
 });
 
 test("canceling native share does not report a failure or download a file", async ({ page }) => {
@@ -256,7 +253,7 @@ test("PDF media keeps its preview and portable bytes after MIME validation", asy
 });
 
 test("legacy guest blobs cannot use stale PDF metadata to enable active HTML previews", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/home");
   await page.evaluate(async () => {
     const id = "legacy-fixture";
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
@@ -274,7 +271,7 @@ test("legacy guest blobs cannot use stale PDF metadata to enable active HTML pre
     db.close();
     localStorage.setItem("nook_guest_notes", JSON.stringify([{ _id: id, _creationTime: 1, userId: "guest", boardId: "guest-board", title: "Legacy fixture", color: "yellow", x: 70, y: 140, width: 240, height: 240, zIndex: 1, trashed: false, kind: "document", mime: "application/pdf", fileName: "fixture.pdf" }]));
   });
-  await page.reload();
+  await page.goto("/");
   await expect(page.locator("[data-note-id]")).toHaveCount(1);
   const exported = await downloadPack(page);
   expect(exported.notes[0].blob.mime).toBe("text/html");
