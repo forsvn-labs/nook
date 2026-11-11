@@ -2,12 +2,12 @@
 
 Updated: 2026-11-11 · Stage: live · Health: At risk
 
-The guest media fixes, transactional card storage, editor recovery, and optional
-support link are live. The disposable backend now passes real local HTTP, auth-session, concurrency, and
+The cross-browser media and title fixes, transactional card storage, editor
+recovery, and optional support link are live. The disposable backend now passes real local HTTP, auth-session, concurrency, and
 scheduler checks. Provider delivery/sign-in and the optional automatic build remain unverified. Evidence below retains its original dates.
 
-Next action: Finish Linux verification on the updated PR head, then merge and release.
-Real email/OAuth and automatic-build diagnosis still need authorized provider access.
+Next action: No release work remains. Real email/OAuth and automatic-build
+diagnosis still need authorized provider access; physical-device testing is deferred.
 
 ## Shipped
 
@@ -23,9 +23,13 @@ Real email/OAuth and automatic-build diagnosis still need authorized provider ac
 
 - **Card recovery and voluntary support** (2026-11-11): Cards from two tabs survive reload. An immediate editor reload recovers the latest change. The optional support link is live.
 
+- **Cross-browser media and title editing** (2026-11-11): Media bytes and file types survive import, reload, and export. Selecting the title keeps typing in that field. Both public hosts pass live checks.
+
+- **Local backend verification** (2026-11-11): A fresh anonymous Convex backend passes real magic-link HTTP, cookie/JWT sessions, ownership, concurrent writes, migration retry, uploads, scheduling, and logout. Email delivery and Google identity remain external. Cross-browser checks found a media save failure. Media and editor-focus fixes pass local checks; Linux CI and live release checks now pass.
+
 ## In progress
 
-- **Local backend verification** (2026-11-11): A fresh anonymous Convex backend passes real magic-link HTTP, cookie/JWT sessions, ownership, concurrent writes, migration retry, uploads, scheduling, and logout. Email delivery and Google identity remain external. Cross-browser checks found a media save failure. Media and editor-focus fixes pass local checks; final Linux checks and release remain.
+- None in this release.
 
 ## Blocked
 
@@ -46,7 +50,7 @@ Real email/OAuth and automatic-build diagnosis still need authorized provider ac
 | Item | Evidence |
 | --- | --- |
 | Card recovery and voluntary support | [PR #16](https://github.com/forsvn-labs/nook/pull/16); [Evidence and rollout](docs/reviews/2026-11-11-storage-closure.md); 254 tests, typecheck/lint/build, 75 browser cases and 9 skips passed before release; merge `34ff748`; Worker `f6aba290-64f5-4e43-9d85-bc61b14bbe1e` at 100%; [live evidence](docs/reviews/2026-11-11-storage-closure.md#release) |
-| Cross-browser compatibility | [PR #18](https://github.com/forsvn-labs/nook/pull/18); 257 tests, types, lint, and build pass; 91 local browser passes, 9 existing skips. A controlled frame regression proves and fixes title input redirected into the body; immediate export, import, and reload preserve the edited card in 50/50 WebKit repeats. Final Linux CI and release pending; [evidence and recovery](docs/reviews/2026-11-11-storage-closure.md#linux-ci-media-compatibility-correction-pr-18) |
+| Cross-browser media and title editing | [PR #18](https://github.com/forsvn-labs/nook/pull/18); 257 tests, types, lint, and build pass; 91 local browser passes, 9 existing skips. A controlled frame regression proves and fixes title input redirected into the body; immediate export, import, and reload preserve the edited card in 50/50 WebKit repeats. Linux CI: 257 unit tests / 553 assertions and 103 browser passes, 9 skips. Merged `0932e83`; Worker `191f0b31-ac86-4492-9680-4b86159df0b3` at 100%; 8 live media/title cases pass across both hosts in Chrome/WebKit; [evidence and recovery](docs/reviews/2026-11-11-storage-closure.md#linux-ci-media-compatibility-correction-pr-18) |
 | Local backend verification | `bun test fixtures/convex.test.ts` remains handler proof; `bun tools/run-local-backend.ts` now proves disposable real backend transport; [evidence](docs/reviews/2026-11-11-storage-closure.md#local-transport-and-browser-follow-up) |
 | Reliable media boards | [PR #14](https://github.com/forsvn-labs/nook/pull/14), merge `3a18dfe`; Worker `a350dd5d-0d84-415b-9cec-ee355f8df0ba`; [live checks and measurements](docs/reviews/2026-11-11-media-integrity.md#release) |
 | Open existing notes | [PR #11](https://github.com/forsvn-labs/nook/pull/11); deployed and verified at [nook.forsvn.com](https://nook.forsvn.com); [evidence](docs/reviews/2026-11-09.md#follow-up-existing-card-opening) |
@@ -63,12 +67,14 @@ Real email/OAuth and automatic-build diagnosis still need authorized provider ac
 
 - The local transport fixture proves loopback auth/session behavior and backend transactions. Provision an authorized deployment and provider setup before enabling signed-in paths live.
 - Review fetch policy in a fixture backend before production use. Literal-host tests do not verify DNS rebinding or egress enforcement.
-- Keep coverage limits explicit: physical devices (deferred), physical Safari, Firefox on this host, native screen readers, full drag/resize alternatives, and sudden OS/power loss remain unverified. WebKit media compatibility and the Firefox import test correction are recorded in the follow-up evidence; final Linux CI remains a gate. Renderer-crash recovery is tested separately. See the [review checklist](docs/reviews/2026-10-22.md#remaining-checks-and-limits).
+- Keep coverage limits explicit: physical devices (deferred), physical Safari, Firefox on this host, native screen readers, full drag/resize alternatives, and sudden OS/power loss remain unverified. WebKit media compatibility and the Firefox import test correction are recorded in the follow-up evidence; Linux Firefox/WebKit checks pass on the merged PR head. Renderer-crash recovery is tested separately. See the [review checklist](docs/reviews/2026-10-22.md#remaining-checks-and-limits).
 - A source commit or passing tests does not establish delivery. A manual release does not repair the automatic build integration.
 
 </details>
 
 ## 2026-11-11
+
+- Shipped cross-browser media storage and title focus fixes. Linux checks pass. Both public hosts preserve exact media bytes and title edits through export and reload.
 
 - Shipped card recovery and optional support. Live checks preserved cards across two tabs, recovered an immediate editor reload, and kept imported image bytes intact through export. Both public hosts serve the release.
 

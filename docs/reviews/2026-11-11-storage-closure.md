@@ -480,3 +480,104 @@ The source fix is commit `305d53a`; the following evidence commit records this
 repeat. The existing PR branch is retained for parent integration. No release
 claim is made. This closes the observed candidate; it does not establish an
 atomic export across simultaneous edits in other tabs or signed-in provider use.
+
+
+## PR #18 release
+
+Released on 2026-11-11. This receipt supersedes the pending Linux and release
+statements in the historical sections above. It contains the exact source,
+deployment, live checks, and repeat procedure for this guest-only release.
+
+- PR: https://github.com/forsvn-labs/nook/pull/18; head
+  `dad9657fc4d15d98b846838ecf81ed8e161f8bde`.
+- [Linux run 42991694027](https://github.com/forsvn-labs/nook/actions/runs/42991694027):
+  required `guest-regressions` SUCCESS at 09:05:16 UTC. Types, lint, build,
+  257 unit tests / 553 assertions, and 103 browser cases passed; nine existing
+  skips, zero failures. CodeRabbit SUCCESS. Optional Workers Builds FAILURE;
+  no build-metadata or log access was attempted and it was not retried.
+- Normal squash merge with `gh pr merge 18 --squash --match-head-commit
+  dad9657fc4d15d98b846838ecf81ed8e161f8bde`, no override.
+  Merge `0932e8347ccaf23dac014bb8122465f459eb7871` at 09:56:26 UTC.
+- Built merged main from `app/` with `BUN_PUBLIC_CONVEX_URL=''
+  BUN_PUBLIC_CONVEX_SITE_URL='' bun run build`; output explicitly confirms
+  `Convex: unset — guest pasteboard only`. Deployed with `bunx wrangler deploy`.
+- Worker `191f0b31-ac86-4492-9680-4b86159df0b3`, deployment
+  `2026-11-11T09:56:57.066Z`, 100% traffic confirmed by
+  `bunx wrangler deployments list`. Previous version was
+  `f6aba290-64f5-4e43-9d85-bc61b14bbe1e`.
+
+### Live results
+
+Both https://nook.forsvn.com and https://nook.levinhhungg.workers.dev:
+
+- 55 static files match local SHA-256 hashes. Seven routes return 200 and
+  entry `/chunk-g361aa1h.js`: `/`, `/home`, `/privacy`, `/terms`, `/support`,
+  `/login`, `/board/release-smoke`. HTML includes host injection and is not
+  claimed byte-identical. Login route delivery is not provider proof.
+- Eight targeted live cases passed in 27.6 seconds: media import/reload/export
+  and controlled title-focus regression, in Chrome and WebKit, on each host.
+  Exact PNG bytes and MIME survive; title focus, immediate export, 49/1 import
+  capacity, full card identity, and post-reload export all pass.
+- Two asset/route checks passed. Direct Python asset fetching received HTTP 403.
+  Same-origin browser requests supplied the comparison. The isolated runner's
+  plain favicon fetch failed; a cache-busting query completed all comparisons.
+  Cloudflare's injected analytics script remains blocked by the existing CSP.
+  No policy, permission, or account setting changed.
+
+Local output under `app/test-results/`: `pr18-ci.log`,
+`pr18-release-build.log`, `pr18-release-deploy.log`, `pr18-live.log`,
+`pr18-assets.log`, and `pr18-assets.json`. These are ignored run artifacts;
+this committed receipt retains the result. Browser contexts closed on runner
+exit. No real browser profile or physical device was used.
+
+### Repeat the targeted live run
+
+From `app/`, build the release source first. The following creates disposable
+copies of the existing regression runner, changes only the host allowlist, and
+adds a MIME assertion. It runs against both live guest hosts in fresh isolated
+contexts. It does not enable backend or provider paths.
+
+```sh
+python3 - <<'PYRUN'
+from pathlib import Path
+s = Path('e2e/guest.e2e.ts').read_text()
+s = s.replace('["127.0.0.1", "localhost"]', '["nook.forsvn.com", "nook.levinhhungg.workers.dev"]')
+s = s.replace('expect(exported.notes[0].blob.dataUrl.split(",")[1]).toBe(png);', 'expect(exported.notes[0].blob.dataUrl.split(",")[1]).toBe(png); expect(exported.notes[0].blob.mime).toBe("image/png");')
+Path('e2e/pr18-live.e2e.ts').write_text(s)
+Path('pr18-live.config.ts').write_text('''import {defineConfig, devices} from "@playwright/test";
+export default defineConfig({testDir:"./e2e", testMatch:"pr18-live.e2e.ts", workers:1, retries:0,
+timeout:30000, grep:/media and spaces survive|rapid title entry/,
+reporter:[["list"]], outputDir:"test-results/pr18-live", use:{reducedMotion:"reduce"},
+projects:["https://nook.forsvn.com","https://nook.levinhhungg.workers.dev"].flatMap(baseURL=>[
+{name:baseURL+" chrome",use:{...devices["Desktop Chrome"],channel:"chrome",baseURL}},
+{name:baseURL+" webkit",use:{...devices["Desktop Safari"],baseURL}}])});''')
+PYRUN
+bunx playwright test --config pr18-live.config.ts
+rm e2e/pr18-live.e2e.ts pr18-live.config.ts
+```
+
+For asset verification, use a fresh isolated browser at each host; hash local
+`dist/` files except `index.html` and `_headers`, then compare SHA-256 with
+same-origin `fetch(path + '?release=0932e83', {cache: 'reload'})` bytes.
+Check the seven routes against the module entry in local `dist/index.html`.
+Expected output per host: 55 hashes, seven routes, zero failures.
+
+### Remaining limits and recovery
+
+No paid service, production backend, provider configuration, data deletion,
+new migration, or domain change. Physical-device testing remains explicitly
+deferred. Real mailbox/Google identity, cross-device sync, native assistive tools,
+physical Safari, eviction, OS/power loss, and production DNS/egress controls are
+not proved. Firefox proof comes from Linux CI; the local Mac Firefox launch
+limit remains. Local backend transport proof above remains valid, not production
+backend proof. Automatic-build diagnosis waits for the authorized owner.
+
+Keep the databases and journals. Before rollback, export through this compatible
+build; old builds cannot read the new media byte records. No site-data cleanup.
+
+Cleanup: removed this release's temporary live test and config files. Test
+contexts closed on completion. Retained ignored logs as run evidence. Safe
+`git branch -d verify/local-transport-engines` refused because squash merge does
+not establish ancestry; the branch was retained, without force deletion.
+Unrelated branches and worktrees were preserved. Horsemen check and
+`git diff --check` pass (existing documentation warnings remain).
