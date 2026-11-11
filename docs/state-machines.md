@@ -181,8 +181,8 @@ is debounced. Failed cloud writes are outside this release's verified scope.
 
 | I-02 | P2 | Fixed | F-02 | Preserve ordinary card clicks until drag activation | [PR #11](https://github.com/forsvn-labs/nook/pull/11) |
 
-| I-03 | P1 | Fixed | F-03, F-04, F-05 | Transactional guest cards and editor recovery | — |
-| I-04 | P1 | Fixed | F-06, F-07, F-08, F-09 | Refuse incomplete migration and preserve media references | — |
+| I-03 | P1 | Fixed | F-03, F-04, F-05 | Transactional guest cards and editor recovery | [PR #16](https://github.com/forsvn-labs/nook/pull/16) |
+| I-04 | P1 | Fixed | F-06, F-07, F-08, F-09 | Refuse incomplete migration and preserve media references | [PR #16](https://github.com/forsvn-labs/nook/pull/16) |
 
 ## Fix log
 
@@ -191,6 +191,14 @@ is debounced. Failed cloud writes are outside this release's verified scope.
 | F-01 | Read current guest store and recalculate each draft placement | Same-turn paste browser test | `e13b863` | 2026-11-09 |
 
 | F-02 | Defer pointer capture until drag activation and classify card shells as interactive | Click/edit/reload, double-click, touch tap, and typed-card regressions | `449f3c6` | 2026-11-09 |
+
+| F-03 | IndexedDB read/check/write transaction | Independent-tab barrier races and stale-memory test | `ba2c03c` | 2026-11-11 |
+| F-04 | Commit acknowledgment plus editor journal | Immediate reload and renderer-crash tests | `ba2c03c` | 2026-11-11 |
+| F-05 | Abort failures and preserve legacy JSON | Quota, corruption, and retry tests | `ba2c03c` | 2026-11-11 |
+| F-06 | Reject invalid or over-limit migration | Convex fixture rollback and 50-card boundary | `ba2c03c` | 2026-11-11 |
+| F-07 | Require existing storage before claim | Deleted-media claim fixture | `ba2c03c` | 2026-11-11 |
+| F-08 | Delete media only after removing its final reference | Shared-media board deletion fixture | `ba2c03c` | 2026-11-11 |
+| F-09 | Reject missing guest originals | Missing-media migration regression | `ba2c03c` | 2026-11-11 |
 
 ## Candidates and open questions
 

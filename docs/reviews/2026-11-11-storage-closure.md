@@ -1,7 +1,7 @@
 # Card recovery, cloud fixture, and optional support
 
-Baseline: `f1487cdf6b3cc56f69e2e731afb1f0230ceab56b`. Work is ready for
-release after gates; this record does not claim a live deployment.
+Baseline: `f1487cdf6b3cc56f69e2e731afb1f0230ceab56b`. [PR #16](https://github.com/forsvn-labs/nook/pull/16),
+implementation `ba2c03c`. Local gates passed; merge and release remain; this record does not claim a live deployment.
 
 The main implementation record is [state-machines.md](../state-machines.md).
 It describes the storage contract, regressions, and rollback. This file records

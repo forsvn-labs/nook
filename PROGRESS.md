@@ -43,7 +43,7 @@ Next action: Merge after PR checks, release through the existing manual route, a
 
 | Item | Evidence |
 | --- | --- |
-| Card recovery and voluntary support | [Evidence and rollout](docs/reviews/2026-11-11-storage-closure.md); 254 tests, typecheck/lint/build, 75 browser cases and 9 skips passed |
+| Card recovery and voluntary support | [PR #16](https://github.com/forsvn-labs/nook/pull/16); [Evidence and rollout](docs/reviews/2026-11-11-storage-closure.md); 254 tests, typecheck/lint/build, 75 browser cases and 9 skips passed |
 | Local signed-in fixture | `bun test fixtures/convex.test.ts` from app; synthetic sessions and handler proof only |
 | Reliable media boards | [PR #14](https://github.com/forsvn-labs/nook/pull/14), merge `3a18dfe`; Worker `a350dd5d-0d84-415b-9cec-ee355f8df0ba`; [live checks and measurements](docs/reviews/2026-11-11-media-integrity.md#release) |
 | Open existing notes | [PR #11](https://github.com/forsvn-labs/nook/pull/11); deployed and verified at [nook.forsvn.com](https://nook.forsvn.com); [evidence](docs/reviews/2026-11-09.md#follow-up-existing-card-opening) |
