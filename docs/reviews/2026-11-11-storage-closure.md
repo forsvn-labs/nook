@@ -199,3 +199,284 @@ The implementation branch `fix/durable-guest-fixture-support` was removed locall
 and remotely only after its exact head was confirmed as an ancestor of merged
 main. Unrelated branches were preserved. Release records use a separate docs PR;
 remove that branch only after confirming integration and no unique work.
+
+## Local transport and browser follow-up
+
+Baseline `d2f961a`, 2026-11-11. Verification-only changes; production behavior and
+Worker `f6aba290-64f5-4e43-9d85-bc61b14bbe1e` remain unchanged. Earlier coverage
+limits above describe the release check at that time; this section narrows them.
+
+### Real local backend
+
+The installed Convex CLI supports `CONVEX_AGENT_MODE=anonymous` and `--local`.
+It downloaded its official backend and ran a fresh SQLite-backed Convex process
+on loopback ports 3230/3231. No cloud project or live backend was created.
+Executor had no Convex tool; installed CLI capabilities supplied this route.
+
+From `app/`, repeat with:
+
+```sh
+bun tools/run-local-backend.ts
+```
+
+The runner owns its temporary copy/database and removes it on exit. It rejects
+occupied ports. Test-only internal functions stay in a `.ts.txt` fixture outside
+`convex/`; neither tokens nor fixture functions ship with the guest build.
+`transport-check.ts` uses real HTTP clients and an HTTP proxy that returns 503
+only after the backend response has committed. The assertions cover these failure
+modes: missing identity; foreign owner; racing independent fields; competing last
+slots; over-limit migration rollback; lost response and duplicate delivery;
+transaction rollback before scheduling; scheduler execution; foreign file claim;
+shared-media deletion; revoked session with an already-issued JWT.
+
+Observed output (`app/test-results/local-transport.log`):
+
+```text
+PASS fresh anonymous local backend (no cloud project)
+PASS real magic-link HTTP, cookie session, JWT issued (local token fixture; no email delivery)
+PASS real JWT auth + ownership isolation over HTTP
+PASS concurrent independent HTTP writes preserve fields and enforce 50-card limit
+PASS migration rollback and lost-after-commit HTTP response retry: exactly one board/card
+PASS real scheduler: failed transaction creates no job; committed job runs
+PASS real upload/claim owner isolation and shared media reference deletion
+PASS revoked real auth session rejects an already-issued JWT
+```
+
+The real `/api/auth/sign-in/magic-link`, verification, session, token, and sign-out
+routes run unchanged. A local internal query retrieves the verification token in
+place of email delivery. This is stronger than synthetic session rows but does
+not prove ownership of an external mailbox or a Google identity. Scheduler probes
+verify the real backend primitive; Nook currently has no scheduled application
+jobs. This does not establish production egress/DNS controls or cross-device sync.
+
+### Isolated browser engines
+
+Official Playwright Firefox 157 (build 1555) and WebKit 27.2 (build 2370) were
+installed for the existing Playwright 1.64 test suite. No real browser profile was
+used. The CLI's engine installer automatically removed stale cached engine
+versions; no user profile or data was deleted.
+
+```sh
+bunx playwright install firefox webkit
+NOOK_TEST_REPORT=test-results/engine-closure.json NOOK_TEST_OUTPUT=test-results/engine-closure bun run test:e2e --project=firefox --project=webkit
+```
+
+On macOS 27.2 (26B123):
+
+- Firefox exited before test execution: `Could not find profile folder.` The same
+  failure occurred with the default temporary directory, `/tmp`, and an explicit
+  empty repository-local profile. No application result is claimed.
+- WebKit passed nine focused storage cases: 50 two-page barrier races and the
+  final-slot race; group/viewport isolation; create/edit/reload/export; quota
+  refusal and retry; immediate editor reload; capacity during slow import;
+  overlapping import refusal; leaving during import; missing-media export refusal.
+- WebKit media import and rollback-retry did not complete. A separate raw
+  `indexedDB.open` / `objectStore.put(new Blob(['test']))` probe on loopback, without
+  Nook storage code, failed with `UnknownError: Error preparing Blob/File data to
+  be stored in object store`. This host cannot establish WebKit Blob durability.
+  This initial host-only conclusion was superseded by the Linux CI evidence below.
+- The existing local Docker context is a local Unix socket but its daemon is not
+  running. No remote Docker endpoint was used. Linux CI now installs all three
+  engines and runs the targeted Firefox/WebKit cases; that result is pending.
+
+Repeat the nine passing WebKit cases:
+
+```sh
+NOOK_TEST_REPORT=test-results/webkit-storage.json NOOK_TEST_OUTPUT=test-results/webkit-storage bun run test:e2e --project=webkit e2e/durability.e2e.ts e2e/guest.e2e.ts --grep 'barrier|snapshots|create, edit|quota|reloading an open|overlapping|slow import|missing original'
+```
+
+Only Chromium uses CDP renderer termination. WebKit/Firefox close the tab and
+check committed data; that is not a renderer-crash claim. Physical Safari, native
+assistive tools, eviction, and OS/power loss remain outside this evidence.
+Physical reader testing is explicitly deferred; no device copies were made.
+
+### Group and viewport boundary
+
+Two pages release writes together. Both cards survive. Groups retain one coherent
+last-writer snapshot, viewport retains one coherent tuple, and changing boards
+loads that board's own state. Competing space creation does not merge and one
+space snapshot is replaced. This is the existing documented limit, not a violation
+of a promised collaboration invariant. No new production fix is warranted by
+this test. The same new case passes desktop Chrome and Pixel emulation.
+
+### Gates and handoff
+
+`bun run check`: typecheck/lint and 254 tests pass (542 assertions).
+`bun run build`: passes. At that baseline, source changes were fixtures, test
+configuration, and records only; no manual release was needed. The later media
+compatibility fix below changes production code and needs a release. No verified release tests were repeated
+without a changed path. The parent must finish the new PR's required Linux CI,
+merge without overrides when green, then remove this worker's branch after
+confirming integration. This child does not watch or poll CI.
+
+Remaining external dependencies: authorized email/OAuth provider and deployment
+configuration for real identity and cross-device sync; the authorized Workers
+Builds owner for the recorded 403/12004 denial. The denial was not retried.
+The initial engine-host conclusion is superseded by the Linux CI follow-up below.
+No paid plan or live backend is needed. Free core, privacy, support, and permissions are unchanged.
+
+
+### Linux CI media compatibility correction (PR #18)
+
+Baseline: `266c13d5b4d573ae4d97aa7982b6d6abd55dd591`. Linux run
+[42987803381](https://github.com/forsvn-labs/nook/actions/runs/42987803381)
+passed types, lint, 254 unit tests, and build; browser result was 96 pass,
+9 skip, 3 fail. Its `nook-guest-regression-results` artifact contains traces and
+error contexts for the three failures. The same two WebKit cases failed locally
+before this fix: media import/reload/export had no image; rollback/retry had zero
+cards instead of two. WebKit media compatibility is a product issue, not merely
+an unverified Mac host limitation.
+
+The Firefox trace records `opened 50 cards`, not the expected 49, and no
+`Concurrent card`. The toast assertion started about 0.83 seconds after the
+synthetic paste. This is not evidence of an expired correct toast. The test never
+established the competing card. Its 400 ms delay is replaced by a file-read
+barrier. While blocked, the test creates a card through the normal editor and
+exports it. Only then does it release import. The final assertions require
+50 cards, the 49/1 result, and the same concurrent card ID with identical complete
+exported data. No application capacity guard changed. This proves identity more
+strictly than the old title-only check and does not rely on synthetic clipboard
+behavior or a timer.
+
+During repeat checks, adding a rename to this setup exposed a separate observation:
+2/50 exports returned `New note` instead of the edited title; a second repeat
+waiting for the title on the canvas still saw this in 6/50 runs. This observation
+is retained as a candidate in the state document, not silently classified as a
+resolved save bug. The final capacity regression creates but does not rename the
+concurrent card, keeping its scope on import/capacity and proving the full record
+survives. Parent follow-up must isolate rapid rename/export ordering; its cause
+and durable outcome have not been proved here.
+
+Failure modes and checks:
+
+- Blob structured-clone refusal: new writes use tagged ArrayBuffer records and
+  preserve every byte and MIME. A unit fixture rejects raw Blob puts; it failed
+  before the fix and passes afterward, including all 256 byte values and empty
+  bytes/MIME.
+- Legacy records: read original Blob values alongside new records, without a
+  migration, deletion, or rewrite. Unit compatibility and the existing Chrome
+  legacy MIME browser regression cover this boundary.
+- Preparation failure: a rejected Blob read happens before any write transaction;
+  old bytes survive and retry works. The new test failed before the fix.
+- Quota, synchronous write failure, and transaction abort: the existing tests
+  still require all-or-nothing batch writes, rejection, closed handles, and retry.
+  WebKit's browser retry still requires two cards after reload and exact exported
+  PNG bytes. No assertion or timeout was weakened.
+- Memory and lifetime: sequential byte reads retain one exact buffer per selected
+  input, without base64 expansion or a persistent success cache. Existing import
+  limits (128 MB file, 50 cards, per-media caps) remain. One transaction writes
+  the prepared batch; there is no asynchronous read inside that transaction.
+  IndexedDB cloning and reconstructed Blobs can add transient copies; this is
+  bounded by the accepted batch, not a constant-memory streaming claim.
+
+Repeat from `app/`:
+
+```sh
+bun test --preload ./tools/preload-dom.mjs src/__tests__/media-storage.test.ts
+bun run check
+bun run build
+NOOK_TEST_REPORT=/tmp/nook-pr18-green.json NOOK_TEST_OUTPUT=/tmp/nook-pr18-green bun run test:e2e --project=desktop --project=mobile --project=webkit
+```
+
+Before-fix output: both WebKit regressions failed; new storage tests had 7 pass
+and 2 fail. After-fix unit output: 9 media tests pass; full check has 257 pass,
+0 fail, 553 assertions; typecheck, lint, and build pass. Local browser output: 88 passed, 9 existing skips (desktop Chrome, Pixel
+emulation, and all 11 targeted WebKit cases). Both previously failing WebKit
+cases pass with their unchanged byte/reload/rollback assertions. Firefox is
+reserved for Linux CI because the local engine cannot launch.
+
+Rollout/recovery: no database version change or destructive migration. New code
+reads both formats; older builds cannot read new byte records. Close old tabs,
+export important boards with the new build before rollback, and preserve the
+entire database. Restore the compatible build to recover new-format records.
+Portable board files are unchanged. Existing legacy Blob data is left intact.
+Production remains guest-only. The completed real local backend transport proof
+above is unchanged. Final Linux CI, merge, manual release, and exact live-build
+verification remain parent gates; this worker does not watch or poll CI.
+
+Final import-capacity identity barrier: 50/50 WebKit repetitions passed (1.6m).
+Repeat from `app/` with:
+
+```sh
+NOOK_TEST_REPORT=/tmp/nook-pr18-barrier-identity.json NOOK_TEST_OUTPUT=/tmp/nook-pr18-barrier-identity bun run test:e2e --project=webkit e2e/guest.e2e.ts --grep 'slow import uses current capacity' --repeat-each=50
+```
+
+Horsemen and state-audit checks: no errors; existing record/terminal-state warnings
+remain. No other repository, production backend, or provider configuration changed.
+The branch belongs to the existing PR and is not deleted before integration.
+The final identity test also passes desktop Chrome and Pixel emulation: 2/2,
+using the same command with `--project=desktop --project=mobile` and without
+`--repeat-each`. Local diagnostic logs/traces remain under `/tmp/nook-pr18-*`
+for parent handoff, including the separate rename/export candidate.
+
+
+### Rapid rename/export resolution (PR #18)
+
+Baseline: `5b02832b79416923f3943ea03257c424f3619723`. The candidate above
+is resolved as an opening-focus race, not a lost committed title. This is a
+product fix: a user who selects the title before the opening animation frame
+must keep focus there.
+
+Evidence and ordering:
+
+1. All eight retained failure traces (2 in `/tmp/nook-pr18-barrier`, 6 in
+   `/tmp/nook-pr18-barrier-final`) contain the card accessible name
+   `Sticky note, Butter. New note. Content: Concurrent card.` The former regex
+   `/Sticky note.*Concurrent card/` matched the body preview, not the title.
+2. An instrumented reproduction on the baseline failed 1/30 WebKit repetitions.
+   Its localStorage journal contains only
+   `updates: {description: "<p>Concurrent card</p>"}`; there is no title update.
+   The subsequent IndexedDB state write has title `New note` and that body.
+   Done waits for the update's commit before closing; the downloaded file
+   contains the same fields. Log: `/tmp/nook-rename-diagnostic.log`.
+3. `fill` focuses/selects the title, then inserts text. The opening
+   `requestAnimationFrame` can run between those steps and focus the body.
+   Thus input, journal, commit, and export agree, but the input went to the
+   wrong field. The blocked file read makes this repeatable to investigate;
+   no import commit occurs during the mistaken input.
+4. A deterministic regression holds opening animation-frame callbacks, focuses
+   and selects the title, then releases them before inserting text. The original
+   build fails the title-focus assertion in 3/3 WebKit runs. No delay, retry,
+   relaxed assertion, or storage mock is used. Red output and traces:
+   `/tmp/nook-rename-red.log`, `/tmp/nook-rename-red.json`, `/tmp/nook-rename-red/`.
+
+The fix leaves focus alone if it is already inside the editor panel. Normal
+opening autofocus still runs when focus is outside. Storage transactions,
+recovery journals, export format, media records, and legacy reads are unchanged.
+
+Failure modes covered by the new browser regression:
+
+- Opening autofocus steals title input: require title focus after frame release.
+- Text goes to the body: require the exact exported title and no such body text.
+- Immediate close/export loses input: export immediately after Done and compare.
+- Import overwrites the competing card: retain 49/1 capacity result and compare
+  the complete card by ID before and after import.
+- Durable state differs: reload and compare the complete exported card again.
+
+Repeat from `app/`:
+
+```sh
+bun run check
+bun run build
+NOOK_TEST_REPORT=/tmp/nook-rename-green.json NOOK_TEST_OUTPUT=/tmp/nook-rename-green bun run test:e2e --project=desktop --project=mobile --project=webkit
+NOOK_TEST_REPORT=/tmp/nook-rename-repeat.json NOOK_TEST_OUTPUT=/tmp/nook-rename-repeat bun run test:e2e --project=webkit --grep 'rapid title entry' --repeat-each=50
+```
+
+Validation: 257 unit tests / 553 assertions, typecheck, lint, and build pass.
+The full local browser matrix has 91 passes and 9 existing skips, including the
+new regression on desktop Chrome, Pixel emulation, and WebKit. Outputs:
+`/tmp/nook-rename-check.log`, `/tmp/nook-rename-build.log`,
+`/tmp/nook-rename-green.log`, and `/tmp/nook-rename-green.json`.
+These checks use isolated
+loopback browser profiles. Linux Firefox/WebKit CI on the pushed head remains a
+merge gate. Physical-device tests remain deferred. No provider setup, paid
+settings, build-metadata access, merge, or release is part of this correction.
+
+Final controlled-order repeat: 50/50 WebKit runs passed in 2.0 minutes, with
+immediate export, 49/1 import, full card identity, and reload checks in every run.
+Output: `/tmp/nook-rename-repeat.log`; JSON: `/tmp/nook-rename-repeat.json`.
+Horsemen and state-document checks report no errors; pre-existing warnings remain.
+The source fix is commit `305d53a`; the following evidence commit records this
+repeat. The existing PR branch is retained for parent integration. No release
+claim is made. This closes the observed candidate; it does not establish an
+atomic export across simultaneous edits in other tabs or signed-in provider use.

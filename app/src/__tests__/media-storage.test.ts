@@ -100,3 +100,56 @@ test('export reads a full media board in one transaction', async () => {
     else Reflect.deleteProperty(globalThis, 'FileReader');
   }
 });
+
+// Some WebKit builds reject Blob structured clones. Storage must not depend on
+// that path, and old Blob records must remain readable beside new byte records.
+test('media round-trips exact bytes and MIME when IndexedDB cannot store Blobs', async () => {
+  const putOriginal = IDBObjectStore.prototype.put;
+  const put = spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function (this: IDBObjectStore, value, key) {
+    if (value instanceof Blob) throw new DOMException('Blob storage unavailable', 'UnknownError');
+    return putOriginal.call(this, value, key);
+  });
+  try {
+    const bytes = Uint8Array.from({ length: 256 }, (_, i) => i);
+    await putGuestBlob('binary', new Blob([bytes], { type: 'application/octet-stream' }));
+    const loaded = await getGuestBlob('binary');
+    expect(loaded?.type).toBe('application/octet-stream');
+    expect(new Uint8Array(await loaded!.arrayBuffer())).toEqual(bytes);
+    await putGuestBlob('empty', new Blob([], { type: '' }));
+    expect((await getGuestBlob('empty'))?.size).toBe(0);
+    expect((await getGuestBlob('empty'))?.type).toBe('');
+  } finally { put.mockRestore(); }
+});
+
+test('legacy Blob records remain readable beside new media records', async () => {
+  await putGuestBlob('new', new Blob(['new bytes'], { type: 'text/plain' }));
+  const db = await new Promise<IDBDatabase>((resolve, reject) => {
+    const request = indexedDB.open('nook-guest-blobs', 1);
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction('blobs', 'readwrite');
+      tx.objectStore('blobs').put(new Blob(['legacy bytes'], { type: 'image/png' }), 'legacy');
+      tx.oncomplete = () => resolve();
+      tx.onabort = () => reject(tx.error);
+    });
+  } finally { db.close(); }
+  const legacy = await getGuestBlob('legacy');
+  expect(legacy?.type).toBe('image/png');
+  expect(await legacy?.text()).toBe('legacy bytes');
+  expect(await (await getGuestBlob('new'))?.text()).toBe('new bytes');
+});
+
+test('a byte preparation failure preserves all previous records and allows retry', async () => {
+  await putGuestBlob('batch-0', new Blob(['original']));
+  const batch = entries();
+  const read = spyOn(batch[1]!.blob, 'arrayBuffer').mockRejectedValue(new Error('Unreadable media'));
+  try { await expect(persistImportedBlobs(batch)).rejects.toThrow('Unreadable media'); }
+  finally { read.mockRestore(); }
+  expect(await listGuestBlobIds()).toEqual(['batch-0']);
+  expect(await (await getGuestBlob('batch-0'))?.text()).toBe('original');
+  await persistImportedBlobs(batch);
+  expect(await listGuestBlobIds()).toHaveLength(50);
+});

@@ -1,0 +1,17 @@
+// Copied only into the disposable backend, never the application backend.
+import { internalQuery, internalMutation } from './_generated/server';
+import { components } from './_generated/api';
+import { v } from 'convex/values';
+export const verification = internalQuery({args:{email:v.string()},handler:async(ctx,{email})=>{
+ const result=await ctx.runQuery(components.betterAuth.adapter.findMany,{model:'verification',paginationOpts:{numItems:100,cursor:null}});
+ return result.page.find(row=>{try{return JSON.parse(row.value).email===email;}catch{return false;}})?.identifier;
+}});
+export const schedule = internalMutation({args:{id:v.id('notes'),fail:v.boolean()},handler:async(ctx,{id,fail})=>{
+ const job=await ctx.scheduler.runAfter(0,'fixture:finish' as any,{id});
+ if(fail) throw new Error('rollback fixture');
+ return job;
+}});
+export const finish = internalMutation({args:{id:v.id('notes')},handler:async(ctx,{id})=>{await ctx.db.patch(id,{title:'scheduled'});}});
+export const job = internalQuery({args:{id:v.id('_scheduled_functions')},handler:async(ctx,{id})=>ctx.db.system.get(id)});
+
+export const jobs = internalQuery({args:{},handler:async(ctx)=>(await ctx.db.system.query('_scheduled_functions').collect()).length});
