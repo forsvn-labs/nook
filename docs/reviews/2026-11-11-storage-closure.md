@@ -88,3 +88,13 @@ The fixture is an in-process Convex model, not a local production backend. It
 cannot prove real backend transaction scheduling or DNS/egress protection.
 Same-field card edits use commit order; Nook is not a collaborative editor.
 No physical-device evidence is claimed. No physical device was written.
+
+## CI test isolation follow-up
+
+CI ran the theme suite before durability tests and exposed an incomplete global
+Storage mock. The explicit theme-then-durability run reproduced all three CI
+failures. The mock now implements the Storage contract and restores the original
+global after the suite. The same ordered run and full check pass.
+Rerun from `app/`: `bun test --preload ./tools/preload-dom.mjs ./src/__tests__/theme.test.ts ./src/__tests__/guest-durability.test.ts`.
+Red/green logs: `/tmp/nook-ci-mock-before.log`, `/tmp/nook-ci-mock-after.log`;
+full gate: `/tmp/nook-ci-check-after.log`. No application code changed.
