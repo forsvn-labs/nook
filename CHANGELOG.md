@@ -1,5 +1,16 @@
 # Nook changelog
 
+## 2026-11-11 — Card recovery and voluntary support
+
+- Card updates use transactional browser storage. Editor input has a recovery journal.
+- Legacy data stays intact. Old-tab edits need export before reload; do not clear site data.
+- The home page links to optional GitHub Sponsors support. Nook remains free.
+- Released [PR #16](https://github.com/forsvn-labs/nook/pull/16), merge `34ff748`,
+  as Worker `f6aba290-64f5-4e43-9d85-bc61b14bbe1e` at 100% traffic.
+  Two-tab preservation, immediate editor reload, media import/export, and both
+  public hosts passed live checks. [Evidence and limits](docs/reviews/2026-11-11-storage-closure.md#release).
+- Production stays guest-only. Real provider login and backend scheduling remain unverified.
+
 ## 2026-11-11 — Reliable guest media boards
 
 - Media imports use one storage transaction and roll back failed batches.

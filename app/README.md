@@ -71,7 +71,8 @@ src/
     convex.tsx            # ConvexClientProvider
     convex-hooks.ts       # Typed wrappers around useQuery/useMutation
     router.tsx            # Custom SPA router (window.history)
-    guest-store.ts        # Guest/anonymous card JSON in localStorage
+    guest-store.ts        # Guest card actions and cross-tab refresh
+    guest-database.ts     # IndexedDB card transactions and edit recovery journal
     guest-migration.ts    # Guest import payload + IndexedDB blob upload on sign-in
     guest-blobs.ts        # IndexedDB blobs for guest media
     ingest/               # Clipboard contract: MIME maps, guessText, drafts, size caps
