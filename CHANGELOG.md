@@ -1,5 +1,17 @@
 # Nook changelog
 
+## 2026-11-11 — Cross-browser media and title editing
+
+- Media storage preserves bytes and MIME types in WebKit while retaining legacy files.
+- Opening the editor no longer moves focus away from a title selected for typing.
+- Released [PR #18](https://github.com/forsvn-labs/nook/pull/18), merge `0932e83`,
+  as Worker `191f0b31-ac86-4492-9680-4b86159df0b3` at 100% traffic.
+- Linux CI: 257 unit tests and 103 browser passes, nine existing skips. Both live
+  hosts pass eight targeted Chrome/WebKit media and title tests.
+  [Release evidence and limits](docs/reviews/2026-11-11-storage-closure.md#pr-18-release).
+- Free guest-only service remains unchanged. Real providers and automatic builds
+  remain external limits; physical-device testing is deferred.
+
 ## 2026-11-11 — Card recovery and voluntary support
 
 - Card updates use transactional browser storage. Editor input has a recovery journal.
