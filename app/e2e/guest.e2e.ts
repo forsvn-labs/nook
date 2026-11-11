@@ -4,7 +4,7 @@ import type { CardFields } from "../src/lib/card-fields";
 import AxeBuilder from "@axe-core/playwright";
 
 declare global {
-  interface Window { restoreNookStorage?: () => void; }
+  interface Window { restoreNookStorage?: () => void; importReadStarted?: boolean; releaseImportRead?: () => void; }
 }
 
 const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jHVkAAAAASUVORK5CYII=";
@@ -282,21 +282,29 @@ test('slow import uses current capacity and reports the actual number added', as
   await page.goto('/');
   await page.evaluate(() => {
     const original = File.prototype.text;
+    const barrier = new Promise<void>(resolve => { window.releaseImportRead = resolve; });
     File.prototype.text = async function () {
-      await new Promise(resolve => setTimeout(resolve, 400));
+      window.importReadStarted = true;
+      await barrier;
+      File.prototype.text = original;
       return original.call(this);
     };
   });
   await openPack(page, pack(Array.from({ length: 50 }, (_, i) => card(`slow-${i}`))));
-  await page.evaluate(() => {
-    const data = new DataTransfer();
-    data.setData('text/plain', 'Concurrent card');
-    window.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
-  });
+  await page.waitForFunction(() => window.importReadStarted);
+  // Use the real creation path: synthetic clipboard contents differ by engine.
+  // Prove the competing card committed while the file read is still blocked.
+  await page.getByRole('button', { name: 'Add note', exact: true }).click();
+  await page.getByRole('button', { name: 'Done', exact: true }).click();
+  await expect(page.locator('[data-note-id]')).toHaveCount(1);
+  const before = await downloadPack(page);
+  expect(before.notes).toHaveLength(1);
+  expect(before.notes[0].title).toBe('New note');
+  await page.evaluate(() => window.releaseImportRead!());
   await expect(page.locator('[data-note-id]')).toHaveCount(50);
   await expect(page.getByText('opened 49 cards · 1 skipped at the limit', { exact: true })).toBeVisible();
   const saved = await downloadPack(page);
-  expect(saved.notes.some((note: BoardPackNote) => note.title === 'Concurrent card')).toBe(true);
+  expect(saved.notes.find((note: BoardPackNote) => note.id === before.notes[0].id)).toEqual(before.notes[0]);
 });
 
 test('overlapping imports do not duplicate cards', async ({ page }) => {

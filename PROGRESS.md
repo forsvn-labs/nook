@@ -25,7 +25,7 @@ Real email/OAuth and automatic-build diagnosis still need authorized provider ac
 
 ## In progress
 
-- **Local backend verification** (2026-11-11): A fresh anonymous Convex backend passes real magic-link HTTP, cookie/JWT sessions, ownership, concurrent writes, migration retry, uploads, scheduling, and logout. Email delivery and Google identity remain external. Nine WebKit storage cases pass; Firefox and Blob-backed WebKit checks need a compatible test host.
+- **Local backend verification** (2026-11-11): A fresh anonymous Convex backend passes real magic-link HTTP, cookie/JWT sessions, ownership, concurrent writes, migration retry, uploads, scheduling, and logout. Email delivery and Google identity remain external. Cross-browser checks found a media save failure. The fix passes local checks; final Linux checks and release remain.
 
 ## Blocked
 
@@ -46,6 +46,7 @@ Real email/OAuth and automatic-build diagnosis still need authorized provider ac
 | Item | Evidence |
 | --- | --- |
 | Card recovery and voluntary support | [PR #16](https://github.com/forsvn-labs/nook/pull/16); [Evidence and rollout](docs/reviews/2026-11-11-storage-closure.md); 254 tests, typecheck/lint/build, 75 browser cases and 9 skips passed before release; merge `34ff748`; Worker `f6aba290-64f5-4e43-9d85-bc61b14bbe1e` at 100%; [live evidence](docs/reviews/2026-11-11-storage-closure.md#release) |
+| Cross-browser compatibility | [PR #18](https://github.com/forsvn-labs/nook/pull/18); 257 tests and build pass; 88 local browser passes, 9 existing skips; all 11 WebKit storage cases pass. Final Linux CI and release pending; [evidence and recovery](docs/reviews/2026-11-11-storage-closure.md#linux-ci-media-compatibility-correction-pr-18) |
 | Local backend verification | `bun test fixtures/convex.test.ts` remains handler proof; `bun tools/run-local-backend.ts` now proves disposable real backend transport; [evidence](docs/reviews/2026-11-11-storage-closure.md#local-transport-and-browser-follow-up) |
 | Reliable media boards | [PR #14](https://github.com/forsvn-labs/nook/pull/14), merge `3a18dfe`; Worker `a350dd5d-0d84-415b-9cec-ee355f8df0ba`; [live checks and measurements](docs/reviews/2026-11-11-media-integrity.md#release) |
 | Open existing notes | [PR #11](https://github.com/forsvn-labs/nook/pull/11); deployed and verified at [nook.forsvn.com](https://nook.forsvn.com); [evidence](docs/reviews/2026-11-09.md#follow-up-existing-card-opening) |
@@ -62,7 +63,7 @@ Real email/OAuth and automatic-build diagnosis still need authorized provider ac
 
 - The local transport fixture proves loopback auth/session behavior and backend transactions. Provision an authorized deployment and provider setup before enabling signed-in paths live.
 - Review fetch policy in a fixture backend before production use. Literal-host tests do not verify DNS rebinding or egress enforcement.
-- Keep coverage limits explicit: physical devices (deferred), physical Safari, Firefox on this host, native screen readers, full drag/resize alternatives, and sudden OS/power loss remain unverified. WebKit storage coverage and host engine failures are recorded in the follow-up evidence. Renderer-crash recovery is tested separately. See the [review checklist](docs/reviews/2026-10-22.md#remaining-checks-and-limits).
+- Keep coverage limits explicit: physical devices (deferred), physical Safari, Firefox on this host, native screen readers, full drag/resize alternatives, and sudden OS/power loss remain unverified. WebKit media compatibility and the Firefox import test correction are recorded in the follow-up evidence; final Linux CI remains a gate. Renderer-crash recovery is tested separately. See the [review checklist](docs/reviews/2026-10-22.md#remaining-checks-and-limits).
 - A source commit or passing tests does not establish delivery. A manual release does not repair the automatic build integration.
 
 </details>

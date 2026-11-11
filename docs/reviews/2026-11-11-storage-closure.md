@@ -274,7 +274,7 @@ On macOS 27.2 (26B123):
   `indexedDB.open` / `objectStore.put(new Blob(['test']))` probe on loopback, without
   Nook storage code, failed with `UnknownError: Error preparing Blob/File data to
   be stored in object store`. This host cannot establish WebKit Blob durability.
-  Do not alter stored media formats to mask this engine failure.
+  This initial host-only conclusion was superseded by the Linux CI evidence below.
 - The existing local Docker context is a local Unix socket but its daemon is not
   running. No remote Docker endpoint was used. Linux CI now installs all three
   engines and runs the targeted Firefox/WebKit cases; that result is pending.
@@ -302,8 +302,9 @@ this test. The same new case passes desktop Chrome and Pixel emulation.
 ### Gates and handoff
 
 `bun run check`: typecheck/lint and 254 tests pass (542 assertions).
-`bun run build`: passes. Source changes are fixtures, test configuration, and
-records only; no manual release is needed. No verified release tests were repeated
+`bun run build`: passes. At that baseline, source changes were fixtures, test
+configuration, and records only; no manual release was needed. The later media
+compatibility fix below changes production code and needs a release. No verified release tests were repeated
 without a changed path. The parent must finish the new PR's required Linux CI,
 merge without overrides when green, then remove this worker's branch after
 confirming integration. This child does not watch or poll CI.
@@ -311,5 +312,99 @@ confirming integration. This child does not watch or poll CI.
 Remaining external dependencies: authorized email/OAuth provider and deployment
 configuration for real identity and cross-device sync; the authorized Workers
 Builds owner for the recorded 403/12004 denial. The denial was not retried.
-Engine compatibility is a test-host dependency pending Linux CI, not a need for a
-paid plan or a live backend. Free core, privacy, support, and permissions are unchanged.
+The initial engine-host conclusion is superseded by the Linux CI follow-up below.
+No paid plan or live backend is needed. Free core, privacy, support, and permissions are unchanged.
+
+
+### Linux CI media compatibility correction (PR #18)
+
+Baseline: `266c13d5b4d573ae4d97aa7982b6d6abd55dd591`. Linux run
+[42987803381](https://github.com/forsvn-labs/nook/actions/runs/42987803381)
+passed types, lint, 254 unit tests, and build; browser result was 96 pass,
+9 skip, 3 fail. Its `nook-guest-regression-results` artifact contains traces and
+error contexts for the three failures. The same two WebKit cases failed locally
+before this fix: media import/reload/export had no image; rollback/retry had zero
+cards instead of two. WebKit media compatibility is a product issue, not merely
+an unverified Mac host limitation.
+
+The Firefox trace records `opened 50 cards`, not the expected 49, and no
+`Concurrent card`. The toast assertion started about 0.83 seconds after the
+synthetic paste. This is not evidence of an expired correct toast. The test never
+established the competing card. Its 400 ms delay is replaced by a file-read
+barrier. While blocked, the test creates a card through the normal editor and
+exports it. Only then does it release import. The final assertions require
+50 cards, the 49/1 result, and the same concurrent card ID with identical complete
+exported data. No application capacity guard changed. This proves identity more
+strictly than the old title-only check and does not rely on synthetic clipboard
+behavior or a timer.
+
+During repeat checks, adding a rename to this setup exposed a separate observation:
+2/50 exports returned `New note` instead of the edited title; a second repeat
+waiting for the title on the canvas still saw this in 6/50 runs. This observation
+is retained as a candidate in the state document, not silently classified as a
+resolved save bug. The final capacity regression creates but does not rename the
+concurrent card, keeping its scope on import/capacity and proving the full record
+survives. Parent follow-up must isolate rapid rename/export ordering; its cause
+and durable outcome have not been proved here.
+
+Failure modes and checks:
+
+- Blob structured-clone refusal: new writes use tagged ArrayBuffer records and
+  preserve every byte and MIME. A unit fixture rejects raw Blob puts; it failed
+  before the fix and passes afterward, including all 256 byte values and empty
+  bytes/MIME.
+- Legacy records: read original Blob values alongside new records, without a
+  migration, deletion, or rewrite. Unit compatibility and the existing Chrome
+  legacy MIME browser regression cover this boundary.
+- Preparation failure: a rejected Blob read happens before any write transaction;
+  old bytes survive and retry works. The new test failed before the fix.
+- Quota, synchronous write failure, and transaction abort: the existing tests
+  still require all-or-nothing batch writes, rejection, closed handles, and retry.
+  WebKit's browser retry still requires two cards after reload and exact exported
+  PNG bytes. No assertion or timeout was weakened.
+- Memory and lifetime: sequential byte reads retain one exact buffer per selected
+  input, without base64 expansion or a persistent success cache. Existing import
+  limits (128 MB file, 50 cards, per-media caps) remain. One transaction writes
+  the prepared batch; there is no asynchronous read inside that transaction.
+  IndexedDB cloning and reconstructed Blobs can add transient copies; this is
+  bounded by the accepted batch, not a constant-memory streaming claim.
+
+Repeat from `app/`:
+
+```sh
+bun test --preload ./tools/preload-dom.mjs src/__tests__/media-storage.test.ts
+bun run check
+bun run build
+NOOK_TEST_REPORT=/tmp/nook-pr18-green.json NOOK_TEST_OUTPUT=/tmp/nook-pr18-green bun run test:e2e --project=desktop --project=mobile --project=webkit
+```
+
+Before-fix output: both WebKit regressions failed; new storage tests had 7 pass
+and 2 fail. After-fix unit output: 9 media tests pass; full check has 257 pass,
+0 fail, 553 assertions; typecheck, lint, and build pass. Local browser output: 88 passed, 9 existing skips (desktop Chrome, Pixel
+emulation, and all 11 targeted WebKit cases). Both previously failing WebKit
+cases pass with their unchanged byte/reload/rollback assertions. Firefox is
+reserved for Linux CI because the local engine cannot launch.
+
+Rollout/recovery: no database version change or destructive migration. New code
+reads both formats; older builds cannot read new byte records. Close old tabs,
+export important boards with the new build before rollback, and preserve the
+entire database. Restore the compatible build to recover new-format records.
+Portable board files are unchanged. Existing legacy Blob data is left intact.
+Production remains guest-only. The completed real local backend transport proof
+above is unchanged. Final Linux CI, merge, manual release, and exact live-build
+verification remain parent gates; this worker does not watch or poll CI.
+
+Final import-capacity identity barrier: 50/50 WebKit repetitions passed (1.6m).
+Repeat from `app/` with:
+
+```sh
+NOOK_TEST_REPORT=/tmp/nook-pr18-barrier-identity.json NOOK_TEST_OUTPUT=/tmp/nook-pr18-barrier-identity bun run test:e2e --project=webkit e2e/guest.e2e.ts --grep 'slow import uses current capacity' --repeat-each=50
+```
+
+Horsemen and state-audit checks: no errors; existing record/terminal-state warnings
+remain. No other repository, production backend, or provider configuration changed.
+The branch belongs to the existing PR and is not deleted before integration.
+The final identity test also passes desktop Chrome and Pixel emulation: 2/2,
+using the same command with `--project=desktop --project=mobile` and without
+`--repeat-each`. Local diagnostic logs/traces remain under `/tmp/nook-pr18-*`
+for parent handoff, including the separate rename/export candidate.

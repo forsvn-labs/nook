@@ -244,6 +244,14 @@ A rollback must preserve the new database and `nook_guest_edit_` journal keys.
 Restore this version or export its board before rolling back; an old build cannot
 read the new database. Do not clear site data to repair a storage error.
 
+Guest media uses `nook.media.bytes.v1` records in the existing `nook-guest-blobs`
+database (version 1). Each record holds exact ArrayBuffer bytes and the Blob MIME.
+Existing Blob records remain readable and are not rewritten. Close old tabs before
+using this build: older code cannot read new byte records. Before rollback, export
+important boards using this build. Keep the database intact and restore this build
+to recover new-format media; do not clear site data. No automatic conversion or
+repair runs. The portable board format is unchanged.
+
 Guest media bytes are staged before card metadata. A process interruption can
 leave unused bytes; cleanup never removes blobs during guest migration. No
 automatic destructive repair runs. Duplicate edits replay once per writer sequence.
@@ -268,6 +276,7 @@ jobs. These checks do not prove external email/OAuth identity or cross-device sy
 
 Run `bun run test:e2e --project=firefox --project=webkit` for the targeted engine
 matrix. The 2026-11-11 Mac host could not launch Firefox disposable profiles, and
-WebKit rejected raw IndexedDB Blob writes independently of Nook. Linux CI carries
-these checks. Nine WebKit storage cases passed locally; see the
+WebKit rejected raw IndexedDB Blob writes on both this host and Linux CI. New
+media writes use exact ArrayBuffer bytes plus MIME; existing Blob records remain
+readable. Linux CI carries Firefox proof; see the
 [follow-up evidence](../docs/reviews/2026-11-11-storage-closure.md#local-transport-and-browser-follow-up).

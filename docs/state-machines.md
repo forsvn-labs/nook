@@ -1,6 +1,6 @@
 # State machines
 
-Audit baseline: `d2f961a` on 2026-11-11 (verification follow-up; no production lifecycle changes).
+Audit baseline: `266c13d5b4d573ae4d97aa7982b6d6abd55dd591` on 2026-11-11 (Linux CI media compatibility follow-up).
 Scope: guest cards, editor recovery, import cancellation, and cloud auth/media/migration handlers. Earlier canvas evidence retains its date.
 Method: E1 executed browser regressions; E2 traced writes. No production data writes.
 
@@ -13,6 +13,7 @@ Method: E1 executed browser regressions; E2 traced writes. No production data wr
 | geometry | 2 | 1 | 1 | 0 |
 | guest-storage | 4 | 3 | 3 | 0 |
 | cloud-auth-media | 4 | 4 | 4 | 0 |
+| guest-media | 4 | 1 | 1 | 0 |
 
 ## Inventory and exclusions
 
@@ -173,6 +174,8 @@ is debounced. Failed cloud writes are outside this release's verified scope.
 | F-08 | High | Fixed | cloud-auth-media | INV-14: deleting one board removes media referenced by another | E1: `test: fixture: deleting one board preserves media referenced by another board` | I-04 |
 | F-09 | High | Fixed | cloud-auth-media | INV-13: missing guest media is silently omitted from migration | E1: `test: missing original media aborts migration and keeps browser cards` | I-04 |
 
+| F-10 | Medium | Fixed | guest-media | INV-15: valid media cannot commit on WebKit when raw Blob storage fails | E1: `app/e2e/guest.e2e.ts` media cases fail on Linux run 42987803381 and locally before fix | I-05 |
+
 ## Issues
 
 | ID | Priority | Status | Findings | Title | Link |
@@ -183,6 +186,8 @@ is debounced. Failed cloud writes are outside this release's verified scope.
 
 | I-03 | P1 | Fixed | F-03, F-04, F-05 | Transactional guest cards and editor recovery | [PR #16](https://github.com/forsvn-labs/nook/pull/16) |
 | I-04 | P1 | Fixed | F-06, F-07, F-08, F-09 | Refuse incomplete migration and preserve media references | [PR #16](https://github.com/forsvn-labs/nook/pull/16) |
+
+| I-05 | P2 | Fixed | F-10 | Store exact bytes while preserving legacy Blob reads | [PR #18](https://github.com/forsvn-labs/nook/pull/18) |
 
 ## Fix log
 
@@ -200,12 +205,15 @@ is debounced. Failed cloud writes are outside this release's verified scope.
 | F-08 | Delete media only after removing its final reference | Shared-media board deletion fixture | `ba2c03c` | 2026-11-11 |
 | F-09 | Reject missing guest originals | Missing-media migration regression | `ba2c03c` | 2026-11-11 |
 
+| F-10 | Prepare byte records before one atomic transaction; read both formats | WebKit import/reload/export and rollback/retry; media-storage unit boundaries | PR #18 | 2026-11-11 |
+
 ## Candidates and open questions
 
 - Geometry preview rollback after a failed signed-in mutation needs an authorized backend test.
 - Renderer-crash card recovery is verified. OS/power loss, storage eviction, and groups/viewport atomicity remain outside the claim.
 - Unmount during an active drag may retain the viewport subscription; not exercised by the release suite.
 - Physical touch, native screen readers, Safari, and Firefox are not covered by the Chrome fixtures.
+- Rapid rename followed by board export during a blocked import returned the prior title in 2/50 WebKit runs, and in 6/50 with a visible-title wait. Candidate: isolate editor/export ordering and durable state; no cause or fix is claimed. Final capacity proof compares the unedited concurrent card by ID and complete exported record. Evidence: `docs/reviews/2026-11-11-storage-closure.md`.
 - This is a scoped release audit, not a complete backend or whole-application audit.
 
 ## Changelog
@@ -390,6 +398,56 @@ Competing space creation is not merged. Neither authority removes cards or write
 into another board. This is the recorded limitation, not a new collaboration
 invariant. No production state transition changed and no new fault was confirmed.
 Nine targeted WebKit storage cases pass, including 50 independent-page races.
-Firefox launch and raw WebKit Blob storage fail on this Mac independently of the
-application; Linux CI coverage is pending. Physical reader testing is deferred.
+Firefox launch fails on this Mac. The initial WebKit host-only conclusion was
+superseded by Linux CI media failures; see the compatibility extension below.
+Physical reader testing is deferred.
 See `docs/reviews/2026-11-11-storage-closure.md` for exact commands and limits.
+
+
+### Machine: guest-media · Compatible durable media
+
+- **States:** `prepared`, `writing`, `stored`, `refused`
+- **Initial:** `prepared`
+- **Terminal:** `stored`
+- **Subject:** one bounded guest media batch
+- **Encoding:** tagged `nook.media.bytes.v1` ArrayBuffer plus MIME; legacy Blob values remain valid
+- **Authority:** `app/src/lib/guest-blobs.ts` `putGuestBlobs` and IndexedDB commit
+
+| State | Meaning | Entered when | Permits |
+| --- | --- | --- | --- |
+| `prepared` | Input Blobs await byte conversion | Validated import or ingest | Convert before opening a transaction |
+| `writing` | All exact byte records are prepared | One readwrite transaction starts | Queue every record synchronously |
+| `stored` | Entire batch committed | Transaction completes | Read, preview, export, delete |
+| `refused` | Preparation or write failed | Read rejection, quota, abort, or storage error | Report failure and retry; no success cache |
+
+#### Transitions
+
+| From | Event | Guard | To | Effects | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| `prepared` | prepare | All Blob reads succeed | `writing` | Open one transaction, put tagged records | `app/src/lib/guest-blobs.ts` |
+| `prepared` | read-error | Any byte read rejects | `refused` | Leave all prior records unchanged | `app/src/__tests__/media-storage.test.ts` |
+| `writing` | commit | Every queued write succeeds | `stored` | Resolve only on complete | `app/src/lib/guest-blobs.ts` |
+| `writing` | abort | Any write or transaction fails | `refused` | Roll back the complete batch and close | `app/src/__tests__/media-storage.test.ts` |
+| `refused` | retry | User repeats valid import | `prepared` | Prepare again; no false-success cache | `app/e2e/guest.e2e.ts` |
+
+#### Invariants
+
+| ID | Invariant | Enforced by | Evidence |
+| --- | --- | --- | --- |
+| INV-15 | Valid media preserves exact bytes/MIME without requiring Blob structured-clone storage | Prepare ArrayBuffers; read tagged records and legacy Blobs | `app/src/__tests__/media-storage.test.ts`; `app/e2e/guest.e2e.ts` |
+| INV-16 | A batch write either commits all records or leaves old bytes intact | Preparation before transaction; synchronous queue; abort on failure | `app/src/lib/guest-blobs.ts` |
+
+No timer or automatic retry. Independent writers use IndexedDB transaction
+serialization; reads resolve after commit. IDs belong to the importing operation.
+Card metadata remains a separate authority, so interruption can leave unreferenced
+media. No destructive cleanup or legacy conversion is added. The 128 MB portable
+file, 50-card, and per-media limits still bound accepted imports. Sequential byte
+preparation avoids parallel conversion peaks and keeps no permanent byte cache.
+
+F-10 is E1: the existing media import/reload/export and rollback/retry cases fail
+on baseline WebKit both in Linux CI and locally. A unit boundary that rejects raw
+Blob writes also fails before the fix. Firefox's separate CI failure showed
+`opened 50 cards` with no concurrent card; the corrected file-read barrier proves
+the extra card is saved before releasing import, preserving its final 49/1 and
+strengthening export assertions to compare its ID and entire record. See `docs/reviews/2026-11-11-storage-closure.md` for commands,
+results, and rollback rules. Linux CI remains the Firefox execution gate.

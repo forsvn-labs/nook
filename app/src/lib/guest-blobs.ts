@@ -2,6 +2,15 @@ const DB_NAME = "nook-guest-blobs";
 const STORE = "blobs";
 const DB_VERSION = 1;
 
+type StoredMedia = { format: "nook.media.bytes.v1"; bytes: ArrayBuffer; mime: string };
+
+function isStoredMedia(value: unknown): value is StoredMedia {
+  return value instanceof Object && "format" in value &&
+    value.format === "nook.media.bytes.v1" && "bytes" in value &&
+    value.bytes instanceof ArrayBuffer && "mime" in value &&
+    Object.prototype.toString.call(value.mime) === "[object String]";
+}
+
 // Fallback only: never let a cache hide failed writes or resurrect deleted bytes.
 const memory = new Map<string, Blob>();
 const idbAvailable = () => typeof indexedDB !== "undefined";
@@ -25,7 +34,9 @@ async function transact<T>(mode: IDBTransactionMode, run: (store: IDBObjectStore
     return await new Promise<T>((resolve, reject) => {
       const tx = db.transaction(STORE, mode);
       let result: () => T;
-      tx.oncomplete = () => resolve(result());
+      tx.oncomplete = () => {
+        try { resolve(result()); } catch (error) { reject(error); }
+      };
       tx.onabort = () => reject(tx.error ?? new Error("indexedDB transaction aborted"));
       tx.onerror = () => reject(tx.error ?? new Error("indexedDB transaction failed"));
       try { result = run(tx.objectStore(STORE)); }
@@ -43,8 +54,16 @@ export async function putGuestBlobs(entries: Array<{ id: string; blob: Blob }>):
     for (const { id, blob } of entries) memory.set(id, blob);
     return;
   }
+  // Prepare before opening the transaction: awaiting Blob reads inside it lets
+  // IndexedDB auto-commit. Sequential reads avoid parallel conversion peaks;
+  // one exact byte buffer per input is retained, with no base64/string expansion.
+  // Board import and ingest enforce their existing file/count/byte limits.
+  const prepared: Array<{ id: string; value: StoredMedia }> = [];
+  for (const { id, blob } of entries) {
+    prepared.push({ id, value: { format: "nook.media.bytes.v1", bytes: await blob.arrayBuffer(), mime: blob.type } });
+  }
   await transact("readwrite", store => {
-    for (const { id, blob } of entries) store.put(blob, id);
+    for (const { id, value } of prepared) store.put(value, id);
     return () => undefined;
   });
 }
@@ -68,7 +87,13 @@ export async function getGuestBlob(id: string): Promise<Blob | null> {
       pendingReads = [];
       void transact("readonly", store => {
         const requests = new Map([...new Set(batch.map(entry => entry.id))].map(key => [key, store.get(key)]));
-        return () => new Map([...requests].map(([key, request]) => [key, request.result instanceof Blob ? request.result : null]));
+        return () => new Map([...requests].map(([key, request]) => {
+          const value: unknown = request.result;
+          // Read old Blobs without rewriting them; decode new records at the boundary.
+          const blob = value instanceof Blob ? value : isStoredMedia(value)
+            ? new Blob([value.bytes], { type: value.mime }) : null;
+          return [key, blob];
+        }));
       }).then(values => {
         for (const entry of batch) entry.resolve(values.get(entry.id) ?? null);
       }, error => {
