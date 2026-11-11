@@ -2,11 +2,11 @@
 
 Updated: 2026-11-11 · Stage: live · Health: At risk
 
-The guest media import and export fixes are live. Transactional card storage,
-editor recovery, a disposable cloud fixture, and optional support passed local verification and await release.
+The guest media fixes, transactional card storage, editor recovery, and optional
+support link are live. The disposable cloud fixture passed local verification only.
 Real provider sign-in and the optional automatic build remain unverified. Evidence below retains its original dates.
 
-Next action: Merge after PR checks, release through the existing manual route, and verify both public hosts.
+Next action: Keep the storage recovery instructions available. Real sign-in and automatic-build diagnosis wait for authorized provider access.
 
 ## Shipped
 
@@ -20,9 +20,10 @@ Next action: Merge after PR checks, release through the existing manual route, a
 
 - **Reliable media boards** (2026-11-11): Media imports save as one batch. Missing original files stop board downloads instead of producing an incomplete copy. Import, reload, and export were verified live.
 
+- **Card recovery and voluntary support** (2026-11-11): Cards from two tabs survive reload. An immediate editor reload recovers the latest change. The optional support link is live.
+
 ## In progress
 
-- **Card recovery and voluntary support** (2026-11-11): Transactional card storage, editor recovery, and the optional support link passed local checks; they await merge and release.
 - **Local signed-in fixture** (2026-11-11): Synthetic Better Auth sessions exercise ownership, migration, media references, and retries with convex-test. This is not provider login or real backend proof.
 
 ## Blocked
@@ -43,7 +44,7 @@ Next action: Merge after PR checks, release through the existing manual route, a
 
 | Item | Evidence |
 | --- | --- |
-| Card recovery and voluntary support | [PR #16](https://github.com/forsvn-labs/nook/pull/16); [Evidence and rollout](docs/reviews/2026-11-11-storage-closure.md); 254 tests, typecheck/lint/build, 75 browser cases and 9 skips passed |
+| Card recovery and voluntary support | [PR #16](https://github.com/forsvn-labs/nook/pull/16); [Evidence and rollout](docs/reviews/2026-11-11-storage-closure.md); 254 tests, typecheck/lint/build, 75 browser cases and 9 skips passed before release; merge `34ff748`; Worker `f6aba290-64f5-4e43-9d85-bc61b14bbe1e` at 100%; [live evidence](docs/reviews/2026-11-11-storage-closure.md#release) |
 | Local signed-in fixture | `bun test fixtures/convex.test.ts` from app; synthetic sessions and handler proof only |
 | Reliable media boards | [PR #14](https://github.com/forsvn-labs/nook/pull/14), merge `3a18dfe`; Worker `a350dd5d-0d84-415b-9cec-ee355f8df0ba`; [live checks and measurements](docs/reviews/2026-11-11-media-integrity.md#release) |
 | Open existing notes | [PR #11](https://github.com/forsvn-labs/nook/pull/11); deployed and verified at [nook.forsvn.com](https://nook.forsvn.com); [evidence](docs/reviews/2026-11-09.md#follow-up-existing-card-opening) |
@@ -67,7 +68,9 @@ Next action: Merge after PR checks, release through the existing manual route, a
 
 ## 2026-11-11
 
-- Shipped the guest media fixes. Live checks confirmed media import, reload, matching exported bytes, and the missing-media warning. The optional automatic build and signed-in fixture remain blocked.
+- Shipped card recovery and optional support. Live checks preserved cards across two tabs, recovered an immediate editor reload, and kept imported image bytes intact through export. Both public hosts serve the release.
+
+- Shipped the guest media fixes. Live checks confirmed media import, reload, matching exported bytes, and the missing-media warning. The optional automatic build and real signed-in use remain blocked. The synthetic signed-in fixture now passes locally.
 
 ## 2026-11-09
 
