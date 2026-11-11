@@ -4,10 +4,10 @@ import { ChibiTigerNudge } from "@/components/shared/ChibiTigerNudge";
 import { addToast } from "@/lib/toast-store";
 import {
   clearGuestNotes,
+  refreshGuestNotes,
   useGuestStore,
 } from "@/lib/guest-store";
 import {
-  applyGuestMigrationOutcome,
   buildGuestImportPayload,
   withUploadedGuestBlobs,
   type GuestMigrationOutcome,
@@ -26,16 +26,12 @@ export function GuestMigrationPrompt() {
     [guestNotes],
   );
 
-  useEffect(() => {
-    if (guestNotes.length > 0 && payload.notes.length === 0) {
-      clearGuestNotes();
-    }
-  }, [guestNotes.length, payload.notes.length]);
+  useEffect(() => { void refreshGuestNotes().catch(() => {}); }, []);
 
   const open = !done && payload.notes.length > 0;
 
   function finish(outcome: GuestMigrationOutcome) {
-    applyGuestMigrationOutcome(outcome, clearGuestNotes);
+    void outcome;
     setDone(true);
   }
 
@@ -56,6 +52,7 @@ export function GuestMigrationPrompt() {
         finish("not-imported");
         return;
       }
+      await clearGuestNotes(guestNotes);
       finish("imported");
       addToast({ title: "your cards are saved", variant: "success" });
     } catch (err) {

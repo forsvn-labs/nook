@@ -93,7 +93,7 @@ export function useBoardPack({
         staged = imported.blobs.map(blob => blob.id);
         if (!isCurrent()) return;
         for (const blob of imported.blobs) rememberPreviewUrl(blob.id, blob.blob);
-        await importNotes(imported.notes);
+        await importNotes(imported.notes, isCurrent);
         staged = [];
       } else {
         const idMap = new Map<string, string>();

@@ -5,6 +5,7 @@ if (typeof globalThis.localStorage === "undefined") {
   Object.defineProperty(globalThis, "localStorage", {
     configurable: true,
     value: {
+      get length(){return store.size;}, key:(i:number)=>[...store.keys()][i]??null,
       getItem: (key: string) => store.get(key) ?? null,
       setItem: (key: string, value: string) => {
         store.set(key, value);
@@ -20,7 +21,6 @@ if (typeof globalThis.localStorage === "undefined") {
 }
 
 import {
-  GUEST_STORAGE_KEY,
   GUEST_BOARD_ID,
   GUEST_NOTE_LIMIT,
   clearGuestNotes,
@@ -28,9 +28,9 @@ import {
   useGuestStore,
 } from "../lib/guest-store";
 
-function resetGuestState() {
-  clearGuestNotes();
+async function resetGuestState() {
   localStorage.clear();
+  await clearGuestNotes();
 }
 
 async function dropNote(title: string, x: number, y: number) {
@@ -51,8 +51,8 @@ async function flushSaveTimer() {
   await new Promise((resolve) => setTimeout(resolve, 220));
 }
 
-beforeEach(() => {
-  resetGuestState();
+beforeEach(async () => {
+  await resetGuestState();
 });
 
 test("guest drops three notes and they appear in store + localStorage", async () => {
@@ -66,7 +66,7 @@ test("guest drops three notes and they appear in store + localStorage", async ()
 
   await flushSaveTimer();
 
-  const persisted = JSON.parse(localStorage.getItem(GUEST_STORAGE_KEY) ?? "[]");
+  const persisted = await readGuestNotes();
   expect(persisted).toHaveLength(3);
   expect(persisted.map((n: { title: string }) => n.title)).toEqual([
     "one",
@@ -80,7 +80,7 @@ test("notes persist across a simulated reload", async () => {
   await dropNote("two", 20, 20);
   await flushSaveTimer();
 
-  const snapshot = localStorage.getItem(GUEST_STORAGE_KEY);
+  const snapshot = JSON.stringify(await readGuestNotes());
   expect(snapshot).toBeTruthy();
 
   // Simulate reload: drop in-memory state, re-parse localStorage.
@@ -94,12 +94,12 @@ test("guest notes are cleared from memory and storage after a successful import"
   await dropNote("saved", 10, 10);
   await flushSaveTimer();
 
-  expect(readGuestNotes()).toHaveLength(1);
-  clearGuestNotes();
+  expect(await readGuestNotes()).toHaveLength(1);
+  await clearGuestNotes();
 
   expect(useGuestStore.getState().notes).toEqual([]);
-  expect(readGuestNotes()).toEqual([]);
-  expect(localStorage.getItem(GUEST_STORAGE_KEY)).toBeNull();
+  expect(await readGuestNotes()).toEqual([]);
+  expect(await readGuestNotes()).toEqual([]);
 });
 
 test("guest hits the 50-note ceiling on the 51st create", async () => {
@@ -166,6 +166,7 @@ test('import rejects the whole batch if concurrent actions consumed its capacity
   const store = useGuestStore.getState();
   const template = { _id: 'seed', _creationTime: 1, userId: 'guest', boardId: GUEST_BOARD_ID, title: 'safe', color: 'yellow', x: 0, y: 0, width: 240, height: 240, zIndex: 1, trashed: false };
   useGuestStore.setState({ notes: Array.from({ length: 49 }, (_, i) => ({ ...template, _id: `existing-${i}` })) });
+  await store.actions.importNotes!(useGuestStore.getState().notes);
   await expect(store.actions.importNotes!([{ ...template, _id: 'incoming-1' }, { ...template, _id: 'incoming-2' }])).rejects.toThrow('NoteLimitReached');
   expect(useGuestStore.getState().notes).toHaveLength(49);
 });

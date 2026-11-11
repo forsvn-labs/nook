@@ -2,10 +2,11 @@
 
 Updated: 2026-11-11 · Stage: live · Health: At risk
 
-The guest media import and export fixes are live. Signed-in paths and the
-optional automatic build remain blocked. Evidence below retains its original dates.
+The guest media import and export fixes are live. Transactional card storage,
+editor recovery, a disposable cloud fixture, and optional support passed local verification and await release.
+Real provider sign-in and the optional automatic build remain unverified. Evidence below retains its original dates.
 
-Next action: The authorized build owner diagnoses the optional Workers Builds failure without routing around denied access.
+Next action: Merge after PR checks, release through the existing manual route, and verify both public hosts.
 
 ## Shipped
 
@@ -21,12 +22,13 @@ Next action: The authorized build owner diagnoses the optional Workers Builds fa
 
 ## In progress
 
-- None in this release scope.
+- **Card recovery and voluntary support** (2026-11-11): Transactional card storage, editor recovery, and the optional support link passed local checks; they await merge and release.
+- **Local signed-in fixture** (2026-11-11): Synthetic Better Auth sessions exercise ownership, migration, media references, and retries with convex-test. This is not provider login or real backend proof.
 
 ## Blocked
 
 - **Automatic builds** (2026-10-23): The optional build integration fails. Diagnosis needs the authorized build owner.
-- **Signed-in use** (2026-10-23): Sign-in, cross-device sync, guest migration, signed-in media transfer, and cloud retry need an authorized test backend.
+- **Real signed-in use** (2026-11-11): Provider login, real Convex concurrency and transport retries, and cross-device sync still need an authorized backend and provider setup. The disposable in-process fixture needs no account.
 
 ## Up next
 
@@ -41,6 +43,8 @@ Next action: The authorized build owner diagnoses the optional Workers Builds fa
 
 | Item | Evidence |
 | --- | --- |
+| Card recovery and voluntary support | [PR #16](https://github.com/forsvn-labs/nook/pull/16); [Evidence and rollout](docs/reviews/2026-11-11-storage-closure.md); 254 tests, typecheck/lint/build, 75 browser cases and 9 skips passed |
+| Local signed-in fixture | `bun test fixtures/convex.test.ts` from app; synthetic sessions and handler proof only |
 | Reliable media boards | [PR #14](https://github.com/forsvn-labs/nook/pull/14), merge `3a18dfe`; Worker `a350dd5d-0d84-415b-9cec-ee355f8df0ba`; [live checks and measurements](docs/reviews/2026-11-11-media-integrity.md#release) |
 | Open existing notes | [PR #11](https://github.com/forsvn-labs/nook/pull/11); deployed and verified at [nook.forsvn.com](https://nook.forsvn.com); [evidence](docs/reviews/2026-11-09.md#follow-up-existing-card-opening) |
 | Guest canvas | [PR #6](https://github.com/forsvn-labs/nook/pull/6), deployed and verified at [nook.forsvn.com](https://nook.forsvn.com) on 2026-10-23 |
@@ -54,9 +58,9 @@ Next action: The authorized build owner diagnoses the optional Workers Builds fa
 
 ### Gates
 
-- Provision an authorized fixture backend before testing signed-in paths or enabling them live.
+- The local fixture tests handlers and synthetic sessions only. Provision an authorized real backend before enabling signed-in paths live.
 - Review fetch policy in a fixture backend before production use. Literal-host tests do not verify DNS rebinding or egress enforcement.
-- Keep coverage limits explicit: physical devices, Safari, Firefox, native screen readers, full drag/resize alternatives, and crashes without lifecycle events remain unverified. See the [review checklist](docs/reviews/2026-10-22.md#remaining-checks-and-limits).
+- Keep coverage limits explicit: physical devices, Safari, Firefox, native screen readers, full drag/resize alternatives, and sudden OS/power loss remain unverified. Renderer-crash recovery is tested separately. See the [review checklist](docs/reviews/2026-10-22.md#remaining-checks-and-limits).
 - A source commit or passing tests does not establish delivery. A manual release does not repair the automatic build integration.
 
 </details>

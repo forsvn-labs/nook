@@ -19,3 +19,8 @@ if (typeof globalThis.DOMParser === "undefined") {
     });
   }
 }
+
+import { beforeEach } from 'bun:test';
+import { IDBFactory } from 'fake-indexeddb';
+beforeEach(() => Object.defineProperty(globalThis, 'indexedDB', { configurable: true, value: new IDBFactory() }));
+Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: new Window({ url: 'https://nook.test/' }).localStorage });

@@ -195,8 +195,8 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
 
   requestCloseRef.current = requestClose;
 
-  // Guest mutations update the local store synchronously. Capture the editor's
-  // latest DOM contents before a tab exit, rather than waiting for autosave.
+  // Guest edits enter a synchronous journal before the async database commit.
+  // Lifecycle flush also captures any final editor DOM update.
   const flushGuestDraftRef = useRef(() => {});
   flushGuestDraftRef.current = () => {
     if (note.boardId !== GUEST_BOARD_ID) return;
@@ -295,7 +295,7 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
       setDebouncedWordCount(text ? text.split(/\s+/).length : 0);
     }, 500);
 
-    autoSaveTimer.set(() => {
+    const saveDescription = () => {
       const html = sanitizeHtml(editorInstanceRef.current?.getHTML() ?? modalDescriptionRef.current);
       modalDescriptionRef.current = html;
       if (html !== lastSavedRef.current.description) {
@@ -303,19 +303,23 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
       } else {
         setAutoSaveStatus('idle');
       }
-    }, 3000);
-  }, [persistUpdates, autoSaveTimer, statsTimer]);
+    };
+    if (note.boardId === GUEST_BOARD_ID) saveDescription();
+    else autoSaveTimer.set(saveDescription, 3000);
+  }, [persistUpdates, autoSaveTimer, statsTimer, note.boardId]);
 
   const handleTitleChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
     setModalTitle(val);
-    titleAutoSaveTimer.set(() => {
+    const saveTitle = () => {
       const trimmed = val.trim();
       if (trimmed && trimmed !== lastSavedRef.current.title) {
         void persistUpdates({ title: trimmed });
       }
-    }, 3000);
-  }, [persistUpdates, titleAutoSaveTimer]);
+    };
+    if (note.boardId === GUEST_BOARD_ID) saveTitle();
+    else titleAutoSaveTimer.set(saveTitle, 3000);
+  }, [persistUpdates, titleAutoSaveTimer, note.boardId]);
 
   const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
     if (e.key === 'Escape') {

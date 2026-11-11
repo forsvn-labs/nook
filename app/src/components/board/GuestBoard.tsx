@@ -2,12 +2,13 @@ import { useEffect, type ReactNode } from 'react';
 import { useUIStore } from '@/lib/store';
 import { GuestNoteProvider } from '@/lib/note-context';
 import { NoteEditorModalWrapper } from '../notes/NoteEditorModalWrapper';
-import { GUEST_BOARD_ID, useGuestStore } from '@/lib/guest-store';
+import { GUEST_BOARD_ID, useGuestStore, refreshGuestNotes } from '@/lib/guest-store';
 import { isConvexConfigured } from '@/lib/convex-config';
 import { useRoute } from '@/lib/router';
 import { LogoMark } from '../shared/LogoMark';
 import BoardWorkspace from '../canvas/BoardWorkspace';
 import { cn } from '@/lib/utils';
+import { addToast } from '@/lib/toast-store';
 import { useBoardPack } from '@/hooks/use-board-pack';
 
 const GRADUATE_AT_NOTES = 2;
@@ -37,6 +38,7 @@ export function GuestBoard() {
 
   useEffect(() => {
     setCurrentBoard(GUEST_BOARD_ID);
+    void refreshGuestNotes().catch(error => addToast({ title: error.message, variant: 'error', duration: 0 }));
   }, [setCurrentBoard]);
 
   return (

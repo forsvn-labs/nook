@@ -212,9 +212,39 @@ Cmd/Ctrl+A selects all. Arrow keys on a focused resize grip resize the card.
 
 The portable-file import limit is 128 MB for the complete board file, with the
 existing per-media size caps applied to decoded attachments. Malformed imports
-are rejected before card creation. The guest canvas flushes pending changes on
-page exit and visibility changes; a sudden browser/OS crash can still prevent a
-lifecycle event. Download important boards as a portable copy.
+are rejected before card creation. Guest cards commit through IndexedDB transactions. Editor changes first enter a
+synchronous local journal and replay on reload. The original localStorage board
+remains untouched for recovery; already-open old tabs do not write the new database.
+Groups and viewport remain separate, so complete board-wide crash atomicity and
+concurrent space edits are not guaranteed. Browser eviction and OS/power loss are
+not covered by renderer-crash tests. Download important boards as a portable copy.
 
 See [the review record](../docs/reviews/2026-10-22.md) for exact coverage, measured
 performance, known backend gaps, and the review branch's delivery state.
+
+
+## Disposable signed-in fixture
+
+Run `bun test fixtures/convex.test.ts`. It uses convex-test 0.0.38, the real
+application handlers, the Better Auth component, and synthetic user/session rows.
+No service, provisioning, credentials, email, OAuth, or production writes are used.
+The fixture checks auth refusal, owner isolation, media claims/references, atomic
+migration refusal, valid limits, and retry after a lost response. It does not model
+real Convex scheduling or prove provider login or network retry behavior.
+
+## Storage rollout and recovery
+
+The new `nook-guest-state` database reads `nook_guest_notes` only when it has no
+committed state. It never deletes or overwrites that legacy key. Close old tabs
+before editing; old-version edits stay in their old board and are not merged into
+the new database. Export those old-tab cards before reload if they must be kept.
+A rollback must preserve the new database and `nook_guest_edit_` journal keys.
+Restore this version or export its board before rolling back; an old build cannot
+read the new database. Do not clear site data to repair a storage error.
+
+Guest media bytes are staged before card metadata. A process interruption can
+leave unused bytes; cleanup never removes blobs during guest migration. No
+automatic destructive repair runs. Duplicate edits replay once per writer sequence.
+Different card fields merge; competing edits of the same field use commit order.
+Optional support is linked from `/home` to the owner's existing GitHub Sponsors
+page. It adds no account, payment form, tracking, paid tier, or feature restriction.

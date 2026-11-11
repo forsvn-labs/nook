@@ -1,31 +1,39 @@
 import { create } from "zustand";
 import type { NoteData, NoteActions, CreateNoteArgs } from "./note-context";
+import { transactGuestNotes, journalGuestEdit } from './guest-database';
+import { putGuestBlob, deleteGuestBlob } from './guest-blobs';
 import { PLAN_LIMITS } from "../../shared/plans";
-import { safeLocalStorageGet } from "./utils";
-import { cancelStorageWrite, scheduleStorageWrite } from "./pending-storage";
-import { clearGuestBlobs } from "./guest-blobs";
+
 
 export const GUEST_NOTE_LIMIT = PLAN_LIMITS.free.maxNotesPerBoard;
 export const GUEST_BOARD_ID = "guest-board";
-export const GUEST_STORAGE_KEY = "nook_guest_notes";
+export { LEGACY_GUEST_STORAGE_KEY } from './guest-database';
+export const GUEST_STORAGE_KEY = "nook_guest_notes"; // Legacy recovery source only.
 
-export function readGuestNotes(): NoteData[] {
-  const notes = safeLocalStorageGet<unknown>(GUEST_STORAGE_KEY, []);
-  // SAFETY: guest storage is JSON written by this store in the NoteData shape.
-  return Array.isArray(notes) ? (notes as NoteData[]) : [];
+export async function readGuestNotes(): Promise<NoteData[]> {
+  return transactGuestNotes(notes => notes);
 }
 
-function saveNotes(notes: NoteData[]) {
-  scheduleStorageWrite(GUEST_STORAGE_KEY, () => JSON.stringify(notes), 200);
+export async function refreshGuestNotes() {
+  useGuestStore.setState({ notes: await readGuestNotes() });
 }
 
-export function clearGuestNotes() {
-  cancelStorageWrite(GUEST_STORAGE_KEY);
-  useGuestStore.setState({ notes: [] });
-  try {
-    localStorage.removeItem(GUEST_STORAGE_KEY);
-  } catch { /* ignore */ }
-  void clearGuestBlobs();
+async function writeGuestNotes(change: (notes: NoteData[]) => NoteData[]) {
+  const next = await transactGuestNotes(change);
+  useGuestStore.setState({ notes: next });
+  channel?.postMessage('changed');
+}
+
+export async function nudgeGuestNotes(ids: string[], dx: number, dy: number) {
+  const selected = new Set(ids);
+  await writeGuestNotes(notes => notes.map(n => selected.has(n._id) ? { ...n, x: n.x + dx, y: n.y + dy } : n));
+}
+
+// Remove only unchanged cards from the exact successful migration snapshot.
+// Keep blobs: another tab/import may still reference them; no cross-store delete.
+export async function clearGuestNotes(snapshot?: NoteData[]) {
+  const migrated = new Map((snapshot ?? await readGuestNotes()).map(n => [n._id, JSON.stringify(n)]));
+  await writeGuestNotes(notes => notes.filter(n => migrated.get(n._id) !== JSON.stringify(n)));
 }
 
 interface GuestStoreState {
@@ -64,66 +72,68 @@ function cardFromArgs(id: string, args: CreateNoteArgs): NoteData {
   };
 }
 
-export const useGuestStore = create<GuestStoreState>((set, get) => {
-  const mutateNotes = (fn: (notes: NoteData[]) => NoteData[]) => {
-    set(state => {
-      const next = fn(state.notes);
-      saveNotes(next);
-      return { notes: next };
+export async function createGuestCard(args: CreateNoteArgs, blob?: Blob) {
+  const id = crypto.randomUUID();
+  // Stage bytes first. A crash can leave unreferenced bytes, never an acknowledged
+  // new card pointing at bytes that have not committed yet.
+  if (blob) await putGuestBlob(id, blob);
+  try {
+    await writeGuestNotes(notes => {
+      if (notes.filter(n => !n.trashed).length >= GUEST_NOTE_LIMIT) throw new Error("NoteLimitReached");
+      return [...notes, cardFromArgs(id, args)];
     });
-  };
+    return id;
+  } catch (error) {
+    if (blob) await deleteGuestBlob(id).catch(() => {});
+    throw error;
+  }
+}
 
-  const patchNote = (id: string, patch: Partial<NoteData>) => {
+export const useGuestStore = create<GuestStoreState>(() => {
+  const mutateNotes = writeGuestNotes;
+  const patchNote = (id: string, patch: Partial<NoteData>) =>
     mutateNotes(notes => notes.map(n => n._id === id ? { ...n, ...patch } : n));
-  };
 
   const actions: NoteActions = {
-    createNote: async (args) => {
-      const activeCount = get().notes.filter(n => !n.trashed).length;
-      if (activeCount >= GUEST_NOTE_LIMIT) {
-        throw new Error("NoteLimitReached");
-      }
-      const id = crypto.randomUUID();
-      const note = cardFromArgs(id, args);
-      mutateNotes(notes => [...notes, note]);
-      return id;
-    },
+    createNote: createGuestCard,
 
     updateNote: async (id, updates) => {
-      patchNote(id, updates);
+      journalGuestEdit(id, updates);
+      await writeGuestNotes(notes => notes);
     },
 
     updateNotePosition: async (id, x, y) => {
-      patchNote(id, { x, y });
+      await patchNote(id, { x, y });
     },
 
     bringToFront: async (id) => {
-      const maxZ = Math.max(0, ...get().notes.map(n => n.zIndex));
-      patchNote(id, { zIndex: maxZ + 1 });
+      await mutateNotes(notes => {
+        const maxZ = Math.max(0, ...notes.map(n => n.zIndex));
+        return notes.map(n => n._id === id ? { ...n, zIndex: maxZ + 1 } : n);
+      });
     },
 
     trashNote: async (id) => {
-      patchNote(id, { trashed: true, trashedAt: Date.now() });
+      await patchNote(id, { trashed: true, trashedAt: Date.now() });
     },
 
     restoreNote: async (id) => {
-      const activeCount = get().notes.filter(n => !n.trashed && n._id !== id).length;
-      if (activeCount >= GUEST_NOTE_LIMIT) {
-        throw new Error("NoteLimitReached");
-      }
-      patchNote(id, { trashed: false, trashedAt: undefined });
+      await mutateNotes(notes => {
+        if (notes.filter(n => !n.trashed && n._id !== id).length >= GUEST_NOTE_LIMIT) throw new Error("NoteLimitReached");
+        return notes.map(n => n._id === id ? { ...n, trashed: false, trashedAt: undefined } : n);
+      });
     },
 
     bulkTrash: async (ids) => {
       const idSet = new Set(ids);
-      mutateNotes(notes =>
+      await mutateNotes(notes =>
         notes.map(n => idSet.has(n._id) ? { ...n, trashed: true, trashedAt: Date.now() } : n)
       );
     },
 
     bulkUpdatePositions: async (updates) => {
       const map = new Map(updates.map(u => [u.id, u]));
-      mutateNotes(notes =>
+      await mutateNotes(notes =>
         notes.map(n => {
           const u = map.get(n._id);
           return u ? { ...n, x: u.x, y: u.y } : n;
@@ -133,21 +143,29 @@ export const useGuestStore = create<GuestStoreState>((set, get) => {
 
     bulkUpdateColor: async (ids, color) => {
       const idSet = new Set(ids);
-      mutateNotes(notes =>
+      await mutateNotes(notes =>
         notes.map(n => idSet.has(n._id) ? { ...n, color } : n)
       );
     },
 
-    importNotes: async (incoming) => {
-      const activeCount = get().notes.filter(n => !n.trashed).length;
-      const room = Math.max(0, GUEST_NOTE_LIMIT - activeCount);
-      if (incoming.length > room) throw new Error("NoteLimitReached");
-      mutateNotes(notes => [...notes, ...incoming]);
+    importNotes: async (incoming, canCommit) => {
+      await mutateNotes(notes => {
+        if (canCommit && !canCommit()) throw new Error("Import cancelled before commit");
+        const ids = new Set(notes.map(n => n._id));
+        const fresh = incoming.filter(n => !ids.has(n._id));
+        if (notes.filter(n => !n.trashed).length + fresh.filter(n => !n.trashed).length > GUEST_NOTE_LIMIT) throw new Error("NoteLimitReached");
+        return [...notes, ...fresh];
+      });
     },
   };
 
   return {
-    notes: readGuestNotes(),
+    notes: [],
     actions,
   };
 });
+
+// Notifications carry no user data. The database remains the authority.
+const channel = typeof window !== 'undefined' && typeof BroadcastChannel !== 'undefined'
+  ? new BroadcastChannel('nook-guest-state') : null;
+if (channel) channel.onmessage = () => { void refreshGuestNotes().catch(() => {}); };

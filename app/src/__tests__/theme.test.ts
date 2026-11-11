@@ -1,7 +1,10 @@
-import { beforeEach, expect, test } from "bun:test";
+import { afterAll, beforeEach, expect, test } from "bun:test";
 
 const store = new Map<string, string>();
-const memoryStorage = {
+const originalStorage = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+const memoryStorage: Storage = {
+  get length() { return store.size; },
+  key: (index: number) => [...store.keys()][index] ?? null,
   getItem: (key: string) => store.get(key) ?? null,
   setItem: (key: string, value: string) => {
     store.set(key, value);
@@ -17,6 +20,11 @@ const memoryStorage = {
 Object.defineProperty(globalThis, "localStorage", {
   configurable: true,
   value: memoryStorage,
+});
+
+afterAll(() => {
+  if (originalStorage) Object.defineProperty(globalThis, "localStorage", originalStorage);
+  else Reflect.deleteProperty(globalThis, "localStorage");
 });
 
 import { readInitialTheme } from "../lib/theme";

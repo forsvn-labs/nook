@@ -1,7 +1,7 @@
 # State machines
 
-Audit baseline: `1f431ff` on 2026-11-09, with the release fixes in PR #9.
-Scope: guest canvas capture, geometry commits, and delete/undo changed by PR #9.
+Audit baseline: `f1487cd` on 2026-11-11.
+Scope: guest cards, editor recovery, import cancellation, and cloud auth/media/migration handlers. Earlier canvas evidence retains its date.
 Method: E1 executed browser regressions; E2 traced writes. No production data writes.
 
 ## Summary
@@ -11,6 +11,8 @@ Method: E1 executed browser regressions; E2 traced writes. No production data wr
 | capture | 4 | 1 | 1 | 0 |
 | card-delete | 3 | 0 | 0 | 0 |
 | geometry | 2 | 1 | 1 | 0 |
+| guest-storage | 4 | 3 | 3 | 0 |
+| cloud-auth-media | 4 | 4 | 4 | 0 |
 
 ## Inventory and exclusions
 
@@ -21,7 +23,7 @@ Method: E1 executed browser regressions; E2 traced writes. No production data wr
 | geometry | DOM preview and card coordinates | Drag/resize handlers, workspace, guest actions | Guest store | Changed geometry commit paths |
 | board-pack | Import/export and guest replacement | Board-pack hook and library | Existing import validation | Unchanged; existing browser suite covers it |
 | editor-draft | Editor content, autosave/exit flush | Note editor and pending storage | Existing guest draft handling | Unchanged; existing browser suite covers it |
-| cloud-auth-media | Sessions, ownership, uploads, migration | Convex and auth code | Backend | Excluded: no authorized fixture backend; absent in guest release |
+| cloud-auth-media | Sessions, ownership, uploads, migration | Convex and auth code | Backend | Included: disposable convex-test fixture; absent in guest release |
 | viewport-selection | Pan, zoom, selection, hover | Canvas/UI stores | Client only | Cosmetic unless it commits geometry or deletion above |
 
 ## Machines
@@ -46,7 +48,7 @@ Method: E1 executed browser regressions; E2 traced writes. No production data wr
 
 | From | Event | Guard | To | Effects | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| `draft` | create | Active count below limit | `card` | Read current guest rectangles, choose placement, synchronously append card | `app/src/hooks/use-canvas-ingest.ts` `persistDrafts`; `app/src/lib/guest-store.ts` `createNote` |
+| `draft` | create | Active count below limit | `card` | Serialize ingest batches, choose placement, commit card | `app/src/hooks/use-canvas-ingest.ts` `persistDrafts`; `app/src/lib/guest-store.ts` `createNote` |
 | `draft` | reject | Invalid input or active limit reached | `refused` | Show refusal; stop batch at limit | `app/src/hooks/use-canvas-ingest.ts` |
 | `card` | save-media | Draft has blob | `media-ready` | IndexedDB write | `app/src/lib/guest-blobs.ts` `putGuestBlob` |
 | `card` | media-error | Blob write rejects | `card` | Show error; retain card and session preview | `app/src/hooks/use-canvas-ingest.ts` |
@@ -56,13 +58,13 @@ Method: E1 executed browser regressions; E2 traced writes. No production data wr
 | ID | Invariant | Enforced by | Evidence |
 | --- | --- | --- | --- |
 | INV-01 | Two guest captures in one event turn use the latest occupied positions | Direct guest-store read for each draft, before synchronous creation | `app/src/components/canvas/BoardWorkspace.tsx` `occupiedRects` |
-| INV-02 | Active guest cards cannot exceed the plan limit | Store count and append are synchronous | `app/src/lib/guest-store.ts` `createNote` |
+| INV-02 | Active guest cards cannot exceed the plan limit | Count and append share one IndexedDB readwrite transaction | `app/src/lib/guest-store.ts` `createNote` |
 
 #### Timers and async edges
 
 Clipboard data is snapshotted before awaiting file parsing. Media parsing and
 IndexedDB writes can yield. Placement is recalculated for each draft immediately
-before creation. Text persistence is debounced by 200 ms, with lifecycle flush.
+before creation. Card state commits through IndexedDB; editor input first enters a synchronous journal.
 There is no automatic media retry. A user repeat paste creates a new card by design.
 
 #### Bypasses
@@ -163,6 +165,14 @@ is debounced. Failed cloud writes are outside this release's verified scope.
 | F-01 | Medium | Fixed | capture | INV-01: same-turn captures read a stale React snapshot and stack cards | E1: `test: pastes in one event turn do not reuse stale card positions` failed on both browser projects before fix | I-01 |
 | F-02 | Medium | Fixed | geometry | INV-07: early pointer capture retargets clicks to a shell that the canvas treats as empty space | `app/e2e/canvas.e2e.ts` — E1 click and double-click tests failed on both projects; live double-click created a second card | I-02 |
 
+| F-03 | High | Fixed | guest-storage | INV-10: stale whole-board writes remove newer cards | E1: `test: stale memory cannot remove a card written by another tab`; Chromium two-tab barrier race | I-03 |
+| F-04 | High | Fixed | guest-storage | INV-11: acknowledged cards exist only in a debounce queue | E1: `test: acknowledged create survives reload without lifecycle or timer` | I-03 |
+| F-05 | Medium | Fixed | guest-storage | INV-12: quota failures report success and corrupt JSON is replaced | E1: `app/src/__tests__/guest-durability.test.ts` | I-03 |
+| F-06 | High | Fixed | cloud-auth-media | INV-13: migration silently drops cards then returns imported | E1: `test: fixture: over-limit migration fails atomically instead of silently dropping cards` | I-04 |
+| F-07 | Medium | Fixed | cloud-auth-media | INV-14: deleted storage IDs can be claimed | E1: `app/fixtures/convex.test.ts` | I-04 |
+| F-08 | High | Fixed | cloud-auth-media | INV-14: deleting one board removes media referenced by another | E1: `test: fixture: deleting one board preserves media referenced by another board` | I-04 |
+| F-09 | High | Fixed | cloud-auth-media | INV-13: missing guest media is silently omitted from migration | E1: `test: missing original media aborts migration and keeps browser cards` | I-04 |
+
 ## Issues
 
 | ID | Priority | Status | Findings | Title | Link |
@@ -170,6 +180,9 @@ is debounced. Failed cloud writes are outside this release's verified scope.
 | I-01 | P2 | Fixed | F-01 | Read authoritative guest positions for each capture | [PR #9](https://github.com/forsvn-labs/nook/pull/9) |
 
 | I-02 | P2 | Fixed | F-02 | Preserve ordinary card clicks until drag activation | [PR #11](https://github.com/forsvn-labs/nook/pull/11) |
+
+| I-03 | P1 | Fixed | F-03, F-04, F-05 | Transactional guest cards and editor recovery | [PR #16](https://github.com/forsvn-labs/nook/pull/16) |
+| I-04 | P1 | Fixed | F-06, F-07, F-08, F-09 | Refuse incomplete migration and preserve media references | [PR #16](https://github.com/forsvn-labs/nook/pull/16) |
 
 ## Fix log
 
@@ -179,10 +192,18 @@ is debounced. Failed cloud writes are outside this release's verified scope.
 
 | F-02 | Defer pointer capture until drag activation and classify card shells as interactive | Click/edit/reload, double-click, touch tap, and typed-card regressions | `449f3c6` | 2026-11-09 |
 
+| F-03 | IndexedDB read/check/write transaction | Independent-tab barrier races and stale-memory test | `ba2c03c` | 2026-11-11 |
+| F-04 | Commit acknowledgment plus editor journal | Immediate reload and renderer-crash tests | `ba2c03c` | 2026-11-11 |
+| F-05 | Abort failures and preserve legacy JSON | Quota, corruption, and retry tests | `ba2c03c` | 2026-11-11 |
+| F-06 | Reject invalid or over-limit migration | Convex fixture rollback and 50-card boundary | `ba2c03c` | 2026-11-11 |
+| F-07 | Require existing storage before claim | Deleted-media claim fixture | `ba2c03c` | 2026-11-11 |
+| F-08 | Delete media only after removing its final reference | Shared-media board deletion fixture | `ba2c03c` | 2026-11-11 |
+| F-09 | Reject missing guest originals | Missing-media migration regression | `ba2c03c` | 2026-11-11 |
+
 ## Candidates and open questions
 
 - Geometry preview rollback after a failed signed-in mutation needs an authorized backend test.
-- Abrupt process/OS loss without lifecycle events can lose debounced storage writes.
+- Renderer-crash card recovery is verified. OS/power loss, storage eviction, and groups/viewport atomicity remain outside the claim.
 - Unmount during an active drag may retain the viewport subscription; not exercised by the release suite.
 - Physical touch, native screen readers, Safari, and Firefox are not covered by the Chrome fixtures.
 - This is a scoped release audit, not a complete backend or whole-application audit.
@@ -205,7 +226,7 @@ fake-indexeddb, and isolated Chrome/Pixel fixtures. See
 | Idle | Read one selected file | A second import on the same mounted canvas is ignored while busy |
 | Reading | Validate, or cancel on board change/unmount | Recheck current context before parsing and use current guest capacity |
 | Validated | Stage all selected media in one write transaction | Error or abort rolls back every write; no success cache |
-| Media committed | Append the whole selected card batch | Recheck capacity synchronously; reject instead of silently truncating |
+| Media committed | Append the whole selected card batch | Recheck capacity and cancellation in the metadata transaction; reject the batch |
 | Cards committed | Publish groups and viewport in the same context | Stale completion cannot change another board's groups or view |
 | Cancelled / rejected | Delete only this import's staged IDs and revoke their previews | Cleanup is best effort if storage itself remains unavailable |
 | Exporting | Read the media snapshot, then encode and download | Missing required original bytes reject export; backend IDs are omitted |
@@ -227,11 +248,126 @@ This prevents a cached successful read from hiding later deletion or replacement
 A full media export issues its reads together in one transaction. Empty text
 exports still need no media database.
 
-Limits: localStorage metadata and IndexedDB are separate stores, so a process
-crash between their commits can leave orphaned media. No crash-atomic board
-transaction, cross-tab coordination, complete localStorage schema validation,
-or signed-in backend verification is claimed. Object-URL previews remain
+Historical PR #14 limit: metadata and media used separate stores. The extension
+below moves card metadata to transactional IndexedDB and adds editor recovery.
+Media and card commits remain separate; a process interruption can leave unused
+bytes. Groups and viewport remain separate. No whole-board crash atomicity,
+real provider login, or real Convex concurrency proof is claimed. Object-URL previews remain
 session state. A missing IndexedDB uses the existing memory-only fallback.
 The 50-card, 128 MB file, and per-media limits remain; very large valid files can
 still occupy substantial decoding memory. Canvas virtualization was not added:
 the measured target is the supported full 50-card board.
+
+
+### Machine: guest-storage · Card persistence and recovery
+
+- **States:** `legacy`, `committed`, `journaled`, `refused`
+- **Initial:** `legacy`
+- **Terminal:** none
+- **Authority:** `transactGuestNotes` in `app/src/lib/guest-database.ts`
+- **Subject:** the `state/notes` row in `nook-guest-state`, plus unique editor journal keys
+- **Encoding:** notes and per-writer replay watermarks share one IndexedDB row. Legacy storage is retained untouched.
+
+| State | Meaning | Entered when | Permits |
+| --- | --- | --- | --- |
+| `legacy` | No new database row | First visit after upgrade | Read legacy and commit once |
+| `committed` | Cards and replay markers committed | Transaction complete | Read, mutate, export |
+| `journaled` | Editor input durable in a unique localStorage key | Input event writes before awaiting | Replay or retain on failure |
+| `refused` | Quota, corruption, cancellation, capacity, or storage failure | Guard or transaction rejects | Keep original; correct condition and retry |
+
+#### Transitions
+
+| From | Event | Guard | To | Effects | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| `legacy` | initialize | Legacy JSON is an array of identified cards | `committed` | Copy into new DB without changing legacy | `app/src/lib/guest-database.ts` |
+| `legacy` | refuse | Invalid JSON or unavailable storage | `refused` | Leave original untouched | `app/src/lib/guest-database.ts` |
+| `committed` | change | Current capacity and optional import context permit | `committed` | Read/check/write in one transaction; then notify tabs | `app/src/lib/guest-store.ts` |
+| `committed` | edit | Journal write succeeds | `journaled` | Unique writer/sequence record stores changed fields | `app/src/lib/guest-database.ts` |
+| `journaled` | replay | Writer sequence exceeds stored watermark | `committed` | Patch existing IDs only; commit watermark; remove processed keys afterwards | `app/src/lib/guest-database.ts` |
+| `journaled` | retry-failure | Storage unavailable | `refused` | Retain journal and original database | `app/src/lib/guest-database.ts` |
+| `committed` | reject | Capacity, quota, or cancelled context | `refused` | Abort metadata transaction | `app/src/lib/guest-store.ts` |
+| `refused` | retry | Cause resolved | `committed` | Re-read authority; apply or replay once | `app/src/lib/guest-database.ts` |
+
+#### Invariants
+
+| ID | Invariant | Enforced by | Evidence |
+| --- | --- | --- | --- |
+| INV-10 | One tab cannot replace unrelated cards from stale memory | Serialized IndexedDB readwrite transaction | `app/e2e/durability.e2e.ts` |
+| INV-11 | Successful card actions have committed storage | Resolve on transaction complete; input journal precedes async editor save | `app/src/lib/guest-database.ts` |
+| INV-12 | Failure preserves old data and does not acknowledge an unsaved change | Abort/reject, no legacy overwrite, no migration-wide blob deletion | `app/src/__tests__/guest-durability.test.ts` |
+
+No card debounce remains. Editor journal replay occurs on startup, notification,
+and mutation. Notifications carry no card data and are not the authority.
+An interrupted cleanup replays no applied writer sequence. A cleared card is not
+resurrected by a journal patch. Imported IDs dedupe. Migration removes only cards
+identical to its successful upload snapshot; edited/new cards and blobs remain.
+Per-writer watermarks grow with editor sessions; there is no destructive compaction.
+Same-field competing edits use commit order; this is not collaborative text editing.
+
+Race evidence: two independent Chromium pages enqueue behind an explicit barrier,
+50 repetitions, then compete for the final card slot. Read/check/commit serializes;
+one final-slot writer succeeds and one refuses. A renderer is crashed through CDP
+without pagehide; the surviving/reloaded page reads committed cards. Unit tests use
+fake-indexeddb and cannot establish browser or real backend scheduling alone.
+
+### Machine: cloud-auth-media · Fixture auth, migration, and files
+
+- **States:** `unauthenticated`, `empty`, `imported`, `refused`
+- **Initial:** `unauthenticated`
+- **Terminal:** none
+- **Authority:** Convex mutations and Better Auth component
+- **Subject:** session, boards, notes, ownedFiles, storage records
+- **Encoding:** valid session plus ownership and referenced storage IDs
+
+| State | Meaning | Entered when | Permits |
+| --- | --- | --- | --- |
+| `unauthenticated` | Missing or expired session | No valid synthetic session | Empty queries; writes refused |
+| `empty` | Valid owner with no boards | Fixture creates session | All-or-nothing migration |
+| `imported` | Account has a board | Valid migration/create | Owner writes; migration retry returns not-imported |
+| `refused` | Invalid ownership, limits, media, mapping | Mutation or preparation rejects | Keep guest cards; retry valid payload |
+
+#### Transitions
+
+| From | Event | Guard | To | Effects | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| `unauthenticated` | authenticate-fixture | Synthetic unexpired user/session | `empty` | No email/OAuth or external provisioning | `app/fixtures/convex.test.ts` |
+| `empty` | import | Valid mappings, limits, and owned media | `imported` | One mutation writes all boards/cards | `app/convex/migration.ts` |
+| `empty` | reject-import | Invalid mapping, limit, or ownership | `refused` | Mutation rolls back; guest source stays | `app/fixtures/convex.test.ts` |
+| `refused` | retry | Valid owner and payload, no board exists | `imported` | Retry commits all rows | `app/convex/migration.ts` |
+| `imported` | duplicate-import | Board already exists | `imported` | No second import; source is not cleared on not-imported | `app/convex/migration.ts` |
+| `imported` | remove-board | Actor owns board | `imported` | Delete its notes, then delete only unreferenced media | `app/convex/boards.ts` |
+
+#### Invariants
+
+| ID | Invariant | Enforced by | Evidence |
+| --- | --- | --- | --- |
+| INV-13 | Successful migration does not silently omit requested cards or missing originals | Preflight limits/mapping; missing-media rejection; transactional rollback | `app/convex/migration.ts`; `app/src/lib/guest-migration.ts` |
+| INV-14 | Foreign actors cannot mutate an owner's board/media; shared media survives one reference deletion | Owner guards, existing storage check, remaining-reference check | `app/convex/files.ts`; `app/fixtures/convex.test.ts` |
+
+Fixture replay simulates lost responses by repeating the handler after commit.
+No network login/transport retries, real Convex OCC race, DNS egress, or provider
+session exchange is proven. Uploaded-but-unreferenced cloud files may remain after
+interruption; no production cleanup or repair is performed. Production stays guest-only.
+
+## Issue drafts
+
+PROGRESS is the active project tracker. I-03 and I-04 above group the implemented
+changes; no new external tracker was introduced. Red evidence is in
+`/tmp/nook-durability-red.log`, `/tmp/nook-convex-red.log`, and
+`/tmp/nook-migration-red.log`. The first browser implementation (Web Locks plus
+localStorage) failed the independent-page race and was replaced with IndexedDB.
+Run `bun run check`, `bun run build`, and `bun run test:e2e` from `app/`.
+
+## Rollout and remaining boundaries
+
+No destructive migration, production data repair, auth enablement, paid route,
+or denied build-metadata access. Preserve the old localStorage key and existing
+media database. A rollback to an old build cannot read the new database: export
+through the new version first or restore it. Old tabs' edits remain in their legacy
+board and need export before reload. Never clear site data as a repair step.
+
+Groups, viewport, and media are separate authorities. Concurrent space edits and
+whole-board crash atomicity remain limitations; staged unused media is safe to
+retain. Physical devices, native assistive tools, OS/power failure, real provider
+login, and real backend concurrency remain unverified. The voluntary support link
+has no payment/account state inside Nook; GitHub owns that external flow.

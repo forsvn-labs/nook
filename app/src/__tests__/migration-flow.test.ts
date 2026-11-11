@@ -5,6 +5,7 @@ if (typeof globalThis.localStorage === "undefined") {
   Object.defineProperty(globalThis, "localStorage", {
     configurable: true,
     value: {
+      get length(){return store.size;}, key:(i:number)=>[...store.keys()][i]??null,
       getItem: (key: string) => store.get(key) ?? null,
       setItem: (key: string, value: string) => {
         store.set(key, value);
@@ -150,3 +151,8 @@ test.each(GUEST_MIGRATION_CASES)(
     expect(clearCount).toBe(expectedClearCount);
   },
 );
+test('missing original media aborts migration and keeps browser cards', async () => {
+  const seeded = seedGuestNotes([{title:'missing image',kind:'image'}]);
+  await expect(withUploadedGuestBlobs(seeded,async()=> 'unused')).rejects.toThrow('Original media is missing');
+  expect(localStorage.getItem(GUEST_STORAGE_KEY)).toBeTruthy();
+});
