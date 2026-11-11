@@ -192,3 +192,46 @@ is debounced. Failed cloud writes are outside this release's verified scope.
 | Date | Change | Commit |
 | --- | --- | --- |
 | 2026-11-09 | Guest PR lifecycle review and rapid-paste regression | PR #9 |
+
+## 2026-11-11: Guest media and portable-board extension
+
+Baseline: `8a556fd`. Scope: browser-local import/export and media transactions.
+No delegated or adversarial review. Evidence: unit fault injection with
+fake-indexeddb, and isolated Chrome/Pixel fixtures. See
+[measurements and commands](reviews/2026-11-11-media-integrity.md).
+
+| State | Allowed transition | Invariant / failure behavior |
+| --- | --- | --- |
+| Idle | Read one selected file | A second import on the same mounted canvas is ignored while busy |
+| Reading | Validate, or cancel on board change/unmount | Recheck current context before parsing and use current guest capacity |
+| Validated | Stage all selected media in one write transaction | Error or abort rolls back every write; no success cache |
+| Media committed | Append the whole selected card batch | Recheck capacity synchronously; reject instead of silently truncating |
+| Cards committed | Publish groups and viewport in the same context | Stale completion cannot change another board's groups or view |
+| Cancelled / rejected | Delete only this import's staged IDs and revoke their previews | Cleanup is best effort if storage itself remains unavailable |
+| Exporting | Read the media snapshot, then encode and download | Missing required original bytes reject export; backend IDs are omitted |
+
+Confirmed baseline failures (each reproduced before its fix):
+
+- Fifty media files opened 50 databases and committed 50 independent writes.
+- A failure at the second write left the first file orphaned.
+- A failed write was still readable from memory as if it had succeeded.
+- Slow import used stale capacity and reported cards it had not added.
+- Two overlapping file selections duplicated cards.
+- Leaving the canvas during file reading did not prevent late card creation.
+- Missing original media still produced a successful but incomplete download.
+- Portable metadata carried unnecessary backend storage identifiers.
+
+Read batching now combines same-turn card preview/export-control reads, then
+forgets the batch. There is no persistent byte cache when IndexedDB is present.
+This prevents a cached successful read from hiding later deletion or replacement.
+A full media export issues its reads together in one transaction. Empty text
+exports still need no media database.
+
+Limits: localStorage metadata and IndexedDB are separate stores, so a process
+crash between their commits can leave orphaned media. No crash-atomic board
+transaction, cross-tab coordination, complete localStorage schema validation,
+or signed-in backend verification is claimed. Object-URL previews remain
+session state. A missing IndexedDB uses the existing memory-only fallback.
+The 50-card, 128 MB file, and per-media limits remain; very large valid files can
+still occupy substantial decoding memory. Canvas virtualization was not added:
+the measured target is the supported full 50-card board.

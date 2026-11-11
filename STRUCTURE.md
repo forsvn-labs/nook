@@ -45,7 +45,8 @@ List tracked paths with `git ls-tree -r --name-only HEAD`.
 | `app/src/lib/board-pack.ts` | Portable board import and export |
 | `app/convex/` | Optional ownership, authentication, sync, and signed-in media |
 | `app/src/__tests__/`, `app/e2e/` | Unit/integration and guest browser fixtures |
-| `app/tools/measure-export.ts` | Export measurements |
+| `app/tools/measure-export.ts` | Text export measurements |
+| `app/tools/measure-media-import.ts` | Full 50-file import timing and database-open measurements |
 | `app/wrangler.jsonc` | Assets-only Worker configuration |
 
 Entry points: `app/src/index.tsx` for Bun development,

@@ -143,3 +143,15 @@ test("imported media uses the decoded blob MIME rather than an untrusted PDF lab
   expect(imported.blobs[0].blob.type.split(";")[0]).toBe("text/html");
   expect(imported.notes[0].mime).toBe(imported.blobs[0].blob.type);
 });
+
+test('export refuses a media card whose original bytes are missing', async () => {
+  const imported = materializeBoardPack({ ...pack, notes: [{ ...pack.notes[0], fields: { kind: 'image', mime: 'image/png' } }] }, GUEST_BOARD_ID);
+  await expect(buildBoardPack({ name: 'Missing', notes: imported.notes, groups: [], viewport: pack.viewport })).rejects.toThrow('missing');
+});
+
+test('portable files do not disclose backend storage identifiers', async () => {
+  const imported = materializeBoardPack(pack, GUEST_BOARD_ID);
+  imported.notes[0].storageId = 'private-backend-id';
+  const result = await buildBoardPack({ name: 'Text', notes: imported.notes, groups: [], viewport: pack.viewport });
+  expect(result.notes[0].fields.storageId).toBeUndefined();
+});

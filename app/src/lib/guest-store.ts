@@ -141,8 +141,8 @@ export const useGuestStore = create<GuestStoreState>((set, get) => {
     importNotes: async (incoming) => {
       const activeCount = get().notes.filter(n => !n.trashed).length;
       const room = Math.max(0, GUEST_NOTE_LIMIT - activeCount);
-      if (room === 0) throw new Error("NoteLimitReached");
-      mutateNotes(notes => [...notes, ...incoming.slice(0, room)]);
+      if (incoming.length > room) throw new Error("NoteLimitReached");
+      mutateNotes(notes => [...notes, ...incoming]);
     },
   };
 

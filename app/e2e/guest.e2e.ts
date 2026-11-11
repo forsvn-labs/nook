@@ -280,3 +280,101 @@ test("legacy guest blobs cannot use stale PDF metadata to enable active HTML pre
   expect(exported.notes[0].blob.mime).toBe("text/html");
   expect(await page.getByRole("button", { name: "preview", exact: true }).count()).toBe(0);
 });
+
+test('slow import uses current capacity and reports the actual number added', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    const original = File.prototype.text;
+    File.prototype.text = async function () {
+      await new Promise(resolve => setTimeout(resolve, 400));
+      return original.call(this);
+    };
+  });
+  await openPack(page, pack(Array.from({ length: 50 }, (_, i) => card(`slow-${i}`))));
+  await page.evaluate(() => {
+    const data = new DataTransfer();
+    data.setData('text/plain', 'Concurrent card');
+    window.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+  });
+  await expect(page.locator('[data-note-id]')).toHaveCount(50);
+  await expect(page.getByText('opened 49 cards · 1 skipped at the limit', { exact: true })).toBeVisible();
+  const saved = await downloadPack(page);
+  expect(saved.notes.some((note: BoardPackNote) => note.title === 'Concurrent card')).toBe(true);
+});
+
+test('overlapping imports do not duplicate cards', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    const original = File.prototype.text;
+    File.prototype.text = async function () {
+      await new Promise(resolve => setTimeout(resolve, 300));
+      return original.call(this);
+    };
+  });
+  await openPack(page, pack());
+  await openPack(page, pack());
+  await page.waitForTimeout(700);
+  await expect(page.locator('[data-note-id]')).toHaveCount(1);
+});
+
+test('media import rollback leaves no partial bytes and can be retried', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put;
+    let count = 0;
+    IDBObjectStore.prototype.put = function (...args) {
+      if (++count === 2) { IDBObjectStore.prototype.put = put; throw new DOMException('Fixture quota failure', 'QuotaExceededError'); }
+      return put.apply(this, args);
+    };
+  });
+  const fixture = pack([0, 1].map(i => ({ ...card(`media-${i}`, { kind: 'image', mime: 'image/png' }), blob: { mime: 'image/png', dataUrl: `data:image/png;base64,${png}` } })));
+  await openPack(page, fixture);
+  await expect(page.getByText('Fixture quota failure', { exact: true })).toBeVisible();
+  await expect(page.locator('[data-note-id]')).toHaveCount(0);
+  const ids = await page.evaluate(async () => {
+    return new Promise<IDBValidKey[]>((resolve, reject) => {
+      const open = indexedDB.open('nook-guest-blobs', 1);
+      open.onsuccess = () => {
+        const db = open.result;
+        const request = db.transaction('blobs').objectStore('blobs').getAllKeys();
+        request.onsuccess = () => { resolve(request.result); db.close(); };
+        request.onerror = () => reject(request.error);
+      };
+    });
+  });
+  expect(ids).toEqual([]);
+  await openPack(page, fixture);
+  await expect(page.locator('[data-note-id]')).toHaveCount(2);
+  await page.reload();
+  await expect(page.locator('[data-note-id]')).toHaveCount(2);
+  const saved = await downloadPack(page);
+  expect(saved.notes.every((note: BoardPackNote) => note.blob?.dataUrl === `data:image/png;base64,${png}`)).toBe(true);
+});
+
+test('leaving the canvas cancels a slow import before it creates cards', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    const original = File.prototype.text;
+    File.prototype.text = async function () {
+      await new Promise(resolve => setTimeout(resolve, 600));
+      return original.call(this);
+    };
+  });
+  await openPack(page, pack());
+  await page.evaluate(() => { history.pushState({}, '', '/terms'); window.dispatchEvent(new PopStateEvent('popstate')); });
+  await expect(page.getByRole('heading', { name: 'Terms of Service' })).toBeVisible();
+  await page.waitForTimeout(800);
+  await page.goto('/');
+  await expect(page.locator('[data-note-id]')).toHaveCount(0);
+});
+
+test('missing original media prevents a misleading successful board download', async ({ page }) => {
+  await page.goto('/');
+  await openPack(page, pack([card('missing', { kind: 'image', mime: 'image/png' })]));
+  await expect(page.locator('[data-note-id]')).toHaveCount(1);
+  const downloads: string[] = [];
+  page.on('download', download => downloads.push(download.suggestedFilename()));
+  await page.getByRole('button', { name: 'download', exact: true }).click();
+  await expect(page.getByText('Original media is missing. This board cannot be exported safely.', { exact: true })).toBeVisible();
+  expect(downloads).toEqual([]);
+});
