@@ -199,3 +199,117 @@ The implementation branch `fix/durable-guest-fixture-support` was removed locall
 and remotely only after its exact head was confirmed as an ancestor of merged
 main. Unrelated branches were preserved. Release records use a separate docs PR;
 remove that branch only after confirming integration and no unique work.
+
+## Local transport and browser follow-up
+
+Baseline `d2f961a`, 2026-11-11. Verification-only changes; production behavior and
+Worker `f6aba290-64f5-4e43-9d85-bc61b14bbe1e` remain unchanged. Earlier coverage
+limits above describe the release check at that time; this section narrows them.
+
+### Real local backend
+
+The installed Convex CLI supports `CONVEX_AGENT_MODE=anonymous` and `--local`.
+It downloaded its official backend and ran a fresh SQLite-backed Convex process
+on loopback ports 3230/3231. No cloud project or live backend was created.
+Executor had no Convex tool; installed CLI capabilities supplied this route.
+
+From `app/`, repeat with:
+
+```sh
+bun tools/run-local-backend.ts
+```
+
+The runner owns its temporary copy/database and removes it on exit. It rejects
+occupied ports. Test-only internal functions stay in a `.ts.txt` fixture outside
+`convex/`; neither tokens nor fixture functions ship with the guest build.
+`transport-check.ts` uses real HTTP clients and an HTTP proxy that returns 503
+only after the backend response has committed. The assertions cover these failure
+modes: missing identity; foreign owner; racing independent fields; competing last
+slots; over-limit migration rollback; lost response and duplicate delivery;
+transaction rollback before scheduling; scheduler execution; foreign file claim;
+shared-media deletion; revoked session with an already-issued JWT.
+
+Observed output (`app/test-results/local-transport.log`):
+
+```text
+PASS fresh anonymous local backend (no cloud project)
+PASS real magic-link HTTP, cookie session, JWT issued (local token fixture; no email delivery)
+PASS real JWT auth + ownership isolation over HTTP
+PASS concurrent independent HTTP writes preserve fields and enforce 50-card limit
+PASS migration rollback and lost-after-commit HTTP response retry: exactly one board/card
+PASS real scheduler: failed transaction creates no job; committed job runs
+PASS real upload/claim owner isolation and shared media reference deletion
+PASS revoked real auth session rejects an already-issued JWT
+```
+
+The real `/api/auth/sign-in/magic-link`, verification, session, token, and sign-out
+routes run unchanged. A local internal query retrieves the verification token in
+place of email delivery. This is stronger than synthetic session rows but does
+not prove ownership of an external mailbox or a Google identity. Scheduler probes
+verify the real backend primitive; Nook currently has no scheduled application
+jobs. This does not establish production egress/DNS controls or cross-device sync.
+
+### Isolated browser engines
+
+Official Playwright Firefox 157 (build 1555) and WebKit 27.2 (build 2370) were
+installed for the existing Playwright 1.64 test suite. No real browser profile was
+used. The CLI's engine installer automatically removed stale cached engine
+versions; no user profile or data was deleted.
+
+```sh
+bunx playwright install firefox webkit
+NOOK_TEST_REPORT=test-results/engine-closure.json NOOK_TEST_OUTPUT=test-results/engine-closure bun run test:e2e --project=firefox --project=webkit
+```
+
+On macOS 27.2 (26B123):
+
+- Firefox exited before test execution: `Could not find profile folder.` The same
+  failure occurred with the default temporary directory, `/tmp`, and an explicit
+  empty repository-local profile. No application result is claimed.
+- WebKit passed nine focused storage cases: 50 two-page barrier races and the
+  final-slot race; group/viewport isolation; create/edit/reload/export; quota
+  refusal and retry; immediate editor reload; capacity during slow import;
+  overlapping import refusal; leaving during import; missing-media export refusal.
+- WebKit media import and rollback-retry did not complete. A separate raw
+  `indexedDB.open` / `objectStore.put(new Blob(['test']))` probe on loopback, without
+  Nook storage code, failed with `UnknownError: Error preparing Blob/File data to
+  be stored in object store`. This host cannot establish WebKit Blob durability.
+  Do not alter stored media formats to mask this engine failure.
+- The existing local Docker context is a local Unix socket but its daemon is not
+  running. No remote Docker endpoint was used. Linux CI now installs all three
+  engines and runs the targeted Firefox/WebKit cases; that result is pending.
+
+Repeat the nine passing WebKit cases:
+
+```sh
+NOOK_TEST_REPORT=test-results/webkit-storage.json NOOK_TEST_OUTPUT=test-results/webkit-storage bun run test:e2e --project=webkit e2e/durability.e2e.ts e2e/guest.e2e.ts --grep 'barrier|snapshots|create, edit|quota|reloading an open|overlapping|slow import|missing original'
+```
+
+Only Chromium uses CDP renderer termination. WebKit/Firefox close the tab and
+check committed data; that is not a renderer-crash claim. Physical Safari, native
+assistive tools, eviction, and OS/power loss remain outside this evidence.
+Physical reader testing is explicitly deferred; no device copies were made.
+
+### Group and viewport boundary
+
+Two pages release writes together. Both cards survive. Groups retain one coherent
+last-writer snapshot, viewport retains one coherent tuple, and changing boards
+loads that board's own state. Competing space creation does not merge and one
+space snapshot is replaced. This is the existing documented limit, not a violation
+of a promised collaboration invariant. No new production fix is warranted by
+this test. The same new case passes desktop Chrome and Pixel emulation.
+
+### Gates and handoff
+
+`bun run check`: typecheck/lint and 254 tests pass (542 assertions).
+`bun run build`: passes. Source changes are fixtures, test configuration, and
+records only; no manual release is needed. No verified release tests were repeated
+without a changed path. The parent must finish the new PR's required Linux CI,
+merge without overrides when green, then remove this worker's branch after
+confirming integration. This child does not watch or poll CI.
+
+Remaining external dependencies: authorized email/OAuth provider and deployment
+configuration for real identity and cross-device sync; the authorized Workers
+Builds owner for the recorded 403/12004 denial. The denial was not retried.
+Engine compatibility is a test-host dependency pending Linux CI, not a need for a
+paid plan or a live backend. Free core, privacy, support, and permissions are unchanged.

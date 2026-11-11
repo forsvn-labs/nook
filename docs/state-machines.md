@@ -1,6 +1,6 @@
 # State machines
 
-Audit baseline: `f1487cd` on 2026-11-11.
+Audit baseline: `d2f961a` on 2026-11-11 (verification follow-up; no production lifecycle changes).
 Scope: guest cards, editor recovery, import cancellation, and cloud auth/media/migration handlers. Earlier canvas evidence retains its date.
 Method: E1 executed browser regressions; E2 traced writes. No production data writes.
 
@@ -23,7 +23,7 @@ Method: E1 executed browser regressions; E2 traced writes. No production data wr
 | geometry | DOM preview and card coordinates | Drag/resize handlers, workspace, guest actions | Guest store | Changed geometry commit paths |
 | board-pack | Import/export and guest replacement | Board-pack hook and library | Existing import validation | Unchanged; existing browser suite covers it |
 | editor-draft | Editor content, autosave/exit flush | Note editor and pending storage | Existing guest draft handling | Unchanged; existing browser suite covers it |
-| cloud-auth-media | Sessions, ownership, uploads, migration | Convex and auth code | Backend | Included: disposable convex-test fixture; absent in guest release |
+| cloud-auth-media | Sessions, ownership, uploads, migration | Convex and auth code | Backend | Included: convex-test plus disposable real local backend transport; absent in guest release |
 | viewport-selection | Pan, zoom, selection, hover | Canvas/UI stores | Client only | Cosmetic unless it commits geometry or deletion above |
 
 ## Machines
@@ -369,5 +369,27 @@ board and need export before reload. Never clear site data as a repair step.
 Groups, viewport, and media are separate authorities. Concurrent space edits and
 whole-board crash atomicity remain limitations; staged unused media is safe to
 retain. Physical devices, native assistive tools, OS/power failure, real provider
-login, and real backend concurrency remain unverified. The voluntary support link
+login remain unverified. Real local backend concurrency is verified below. The voluntary support link
 has no payment/account state inside Nook; GitHub owns that external flow.
+
+
+## Local transport verification follow-up
+
+`app/tools/run-local-backend.ts` runs a fresh actual Convex backend, then
+`app/tools/transport-check.ts` exercises the unchanged handlers over HTTP.
+INV-13 and INV-14 pass with rollback, response loss after commit, independent
+clients, actual uploads, and media reference deletion. Real magic-link HTTP routes
+issue cookies and a JWT; logout revokes the session and the issued JWT loses write
+access. The test-only internal token lookup substitutes for email delivery, not
+external identity proof. Scheduler probes confirm failed mutations enqueue no job
+and committed jobs execute; the application itself has no scheduled jobs.
+
+The two-tab group/viewport test confirms the existing snapshot rule: the last
+whole-group snapshot wins, and the viewport is a coherent last-writer tuple.
+Competing space creation is not merged. Neither authority removes cards or writes
+into another board. This is the recorded limitation, not a new collaboration
+invariant. No production state transition changed and no new fault was confirmed.
+Nine targeted WebKit storage cases pass, including 50 independent-page races.
+Firefox launch and raw WebKit Blob storage fail on this Mac independently of the
+application; Linux CI coverage is pending. Physical reader testing is deferred.
+See `docs/reviews/2026-11-11-storage-closure.md` for exact commands and limits.

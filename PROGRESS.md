@@ -3,10 +3,11 @@
 Updated: 2026-11-11 · Stage: live · Health: At risk
 
 The guest media fixes, transactional card storage, editor recovery, and optional
-support link are live. The disposable cloud fixture passed local verification only.
-Real provider sign-in and the optional automatic build remain unverified. Evidence below retains its original dates.
+support link are live. The disposable backend now passes real local HTTP, auth-session, concurrency, and
+scheduler checks. Provider delivery/sign-in and the optional automatic build remain unverified. Evidence below retains its original dates.
 
-Next action: Keep the storage recovery instructions available. Real sign-in and automatic-build diagnosis wait for authorized provider access.
+Next action: Finish the verification PR checks, including Firefox/WebKit on Linux.
+Real email/OAuth and automatic-build diagnosis still need authorized provider access.
 
 ## Shipped
 
@@ -24,16 +25,16 @@ Next action: Keep the storage recovery instructions available. Real sign-in and 
 
 ## In progress
 
-- **Local signed-in fixture** (2026-11-11): Synthetic Better Auth sessions exercise ownership, migration, media references, and retries with convex-test. This is not provider login or real backend proof.
+- **Local backend verification** (2026-11-11): A fresh anonymous Convex backend passes real magic-link HTTP, cookie/JWT sessions, ownership, concurrent writes, migration retry, uploads, scheduling, and logout. Email delivery and Google identity remain external. Nine WebKit storage cases pass; Firefox and Blob-backed WebKit checks need a compatible test host.
 
 ## Blocked
 
 - **Automatic builds** (2026-10-23): The optional build integration fails. Diagnosis needs the authorized build owner.
-- **Real signed-in use** (2026-11-11): Provider login, real Convex concurrency and transport retries, and cross-device sync still need an authorized backend and provider setup. The disposable in-process fixture needs no account.
+- **Real signed-in use** (2026-11-11): Real email delivery, Google OAuth, and cross-device sync still need an authorized backend and provider setup. Local backend transport checks need no account or cloud project.
 
 ## Up next
 
-- **Device checks**: Test the guest canvas on physical devices and with assistive tools. An owner is not yet recorded.
+- **Device checks**: Physical reader testing is explicitly deferred by Hung. No device copies. Native assistive-tool checks remain unverified.
 
 ## Later
 
@@ -45,7 +46,7 @@ Next action: Keep the storage recovery instructions available. Real sign-in and 
 | Item | Evidence |
 | --- | --- |
 | Card recovery and voluntary support | [PR #16](https://github.com/forsvn-labs/nook/pull/16); [Evidence and rollout](docs/reviews/2026-11-11-storage-closure.md); 254 tests, typecheck/lint/build, 75 browser cases and 9 skips passed before release; merge `34ff748`; Worker `f6aba290-64f5-4e43-9d85-bc61b14bbe1e` at 100%; [live evidence](docs/reviews/2026-11-11-storage-closure.md#release) |
-| Local signed-in fixture | `bun test fixtures/convex.test.ts` from app; synthetic sessions and handler proof only |
+| Local backend verification | `bun test fixtures/convex.test.ts` remains handler proof; `bun tools/run-local-backend.ts` now proves disposable real backend transport; [evidence](docs/reviews/2026-11-11-storage-closure.md#local-transport-and-browser-follow-up) |
 | Reliable media boards | [PR #14](https://github.com/forsvn-labs/nook/pull/14), merge `3a18dfe`; Worker `a350dd5d-0d84-415b-9cec-ee355f8df0ba`; [live checks and measurements](docs/reviews/2026-11-11-media-integrity.md#release) |
 | Open existing notes | [PR #11](https://github.com/forsvn-labs/nook/pull/11); deployed and verified at [nook.forsvn.com](https://nook.forsvn.com); [evidence](docs/reviews/2026-11-09.md#follow-up-existing-card-opening) |
 | Guest canvas | [PR #6](https://github.com/forsvn-labs/nook/pull/6), deployed and verified at [nook.forsvn.com](https://nook.forsvn.com) on 2026-10-23 |
@@ -59,9 +60,9 @@ Next action: Keep the storage recovery instructions available. Real sign-in and 
 
 ### Gates
 
-- The local fixture tests handlers and synthetic sessions only. Provision an authorized real backend before enabling signed-in paths live.
+- The local transport fixture proves loopback auth/session behavior and backend transactions. Provision an authorized deployment and provider setup before enabling signed-in paths live.
 - Review fetch policy in a fixture backend before production use. Literal-host tests do not verify DNS rebinding or egress enforcement.
-- Keep coverage limits explicit: physical devices, Safari, Firefox, native screen readers, full drag/resize alternatives, and sudden OS/power loss remain unverified. Renderer-crash recovery is tested separately. See the [review checklist](docs/reviews/2026-10-22.md#remaining-checks-and-limits).
+- Keep coverage limits explicit: physical devices (deferred), physical Safari, Firefox on this host, native screen readers, full drag/resize alternatives, and sudden OS/power loss remain unverified. WebKit storage coverage and host engine failures are recorded in the follow-up evidence. Renderer-crash recovery is tested separately. See the [review checklist](docs/reviews/2026-10-22.md#remaining-checks-and-limits).
 - A source commit or passing tests does not establish delivery. A manual release does not repair the automatic build integration.
 
 </details>

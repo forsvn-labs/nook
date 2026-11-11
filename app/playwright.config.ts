@@ -11,14 +11,15 @@ export default defineConfig({
   outputDir: process.env.NOOK_TEST_OUTPUT ?? "/tmp/nook-review-20261022/browser-artifacts",
   use: {
     baseURL: "http://127.0.0.1:4179",
-    channel: process.env.CI ? undefined : "chrome",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
     reducedMotion: "reduce",
   },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
-    { name: "mobile", use: { ...devices["Pixel 7"], defaultBrowserType: "chromium" } },
+    { name: "desktop", use: { ...devices["Desktop Chrome"], channel: process.env.CI ? undefined : "chrome" } },
+    { name: "firefox", grep: /barrier|snapshots|reload|quota|rollback|overlapping|missing original|slow import/, use: { ...devices["Desktop Firefox"], channel: undefined } },
+    { name: "webkit", grep: /barrier|snapshots|reload|quota|rollback|overlapping|missing original|slow import/, use: { ...devices["Desktop Safari"], channel: undefined } },
+    { name: "mobile", use: { ...devices["Pixel 7"], channel: process.env.CI ? undefined : "chrome", defaultBrowserType: "chromium" } },
   ],
   webServer: {
     command: "bun tools/serve-preview.ts",

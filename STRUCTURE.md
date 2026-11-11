@@ -42,6 +42,8 @@ List tracked paths with `git ls-tree -r --name-only HEAD`.
 | `app/src/lib/canvas-geometry.ts` | Card placement, selection bounds, drag, edge pan, and resize math |
 | `app/src/lib/guest-store.ts` | Guest actions, migration cleanup, and cross-tab refresh |
 | `app/src/lib/guest-database.ts` | Transactional IndexedDB card state and synchronous editor recovery journal |
+| `app/tools/run-local-backend.ts`, `app/tools/transport-check.ts` | Disposable real Convex transport runner and assertions; local only |
+| `app/fixtures/local-backend/fixture.ts.txt` | Internal token/scheduler probes copied only into the disposable backend |
 | `app/fixtures/convex.test.ts` | Disposable Convex handler and Better Auth session fixture |
 | `app/src/lib/guest-blobs.ts` | Guest media blobs in IndexedDB |
 | `app/src/lib/board-pack.ts` | Portable board import and export |

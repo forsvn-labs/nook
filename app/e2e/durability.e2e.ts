@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
-test('independent tabs serialize 50 barrier races and survive renderer loss',async({context,page},testInfo)=>{
- test.skip(testInfo.project.name !== 'desktop','Authority test uses desktop Chromium; no device claim.');
+test('independent tabs serialize 50 barrier races and retain commits after a tab ends',async({context,page,browserName},testInfo)=>{
+ test.skip(testInfo.project.name === 'mobile','Desktop engine authority checks; no physical device claim.');
  test.setTimeout(90_000);
  const source=await readFile('test-results/storage-fixture.js','utf8');
  await context.route('**/storage-fixture.js',route=>route.fulfill({contentType:'application/javascript',body:source}));
@@ -41,10 +41,15 @@ test('independent tabs serialize 50 barrier races and survive renderer loss',asy
  // @ts-expect-error fixture barrier
  expect((await Promise.all([page.evaluate(()=>window.guestWrite),b.evaluate(()=>window.guestWrite)])).sort()).toEqual(['refused','saved']);
  // Kill a renderer without pagehide; the other tab and new renderer retain commits.
- const cdp=await context.newCDPSession(page);
- const crashed = page.waitForEvent('crash');
- void cdp.send('Page.crash').catch(()=>{});
- await crashed;
+ if (browserName === 'chromium') {
+   const cdp=await context.newCDPSession(page);
+   const crashed = page.waitForEvent('crash');
+   void cdp.send('Page.crash').catch(()=>{});
+   await crashed;
+ } else {
+   // No CDP crash API on these engines: close is not a renderer-crash claim.
+   await page.close();
+ }
  await b.reload();
  expect(await b.locator('[data-note-id]').count()).toBe(0); // /home has no canvas
  await b.goto('/');
@@ -57,4 +62,53 @@ test('support stays optional and uses the verified owner destination',async({pag
  await expect(link).toHaveAttribute('href','https://github.com/sponsors/hungv47');
  await expect(link).toHaveAttribute('rel','noopener noreferrer');
  await expect(page.getByText('Support is optional.',{exact:false})).toBeVisible();
+});
+
+test('simultaneous group and viewport snapshots stay board-scoped and cannot remove cards', async ({context,page}) => {
+ const source=await readFile('test-results/storage-fixture.js','utf8');
+ await context.route('**/storage-fixture.js',route=>route.fulfill({contentType:'application/javascript',body:source}));
+ const b=await context.newPage();
+ for(const p of [page,b]) {
+  await p.goto('/home');
+  await p.evaluate(async()=>{
+   // @ts-expect-error test-only module
+   const f=window.fixture=await import('/storage-fixture.js');
+   f.useGroupStore.getState().loadForBoard('guest-board');
+   f.useCanvasStore.getState().loadForBoard('guest-board');
+  });
+ }
+ for(const [p,title,x] of [[page,'A',10],[b,'B',20]] as const) {
+  await p.evaluate(({title,x})=>{
+   // @ts-expect-error test fixture
+   const f=window.fixture;
+   Object.assign(window,{spaceWrite:new Promise<void>(release=>Object.assign(window,{releaseSpace:release})).then(async()=>{
+    await f.useGuestStore.getState().actions.createNote({boardId:'guest-board',title,color:'yellow',x:0,y:0,width:240,height:240,zIndex:1});
+    f.useGroupStore.getState().createGroup({id:title,title,x,y:0,width:300,height:300,noteIds:[]});
+    f.useCanvasStore.getState().setCanvas({panX:x,panY:x,zoom:1});
+    f.flushStorageWrites();
+   })});
+  },{title,x});
+ }
+ // @ts-expect-error test barrier
+ await Promise.all([page.evaluate(()=>window.releaseSpace()),b.evaluate(()=>window.releaseSpace())]);
+ // @ts-expect-error test barrier
+ await Promise.all([page.evaluate(()=>window.spaceWrite),b.evaluate(()=>window.spaceWrite)]);
+ const result=await page.evaluate(async()=>{
+  // @ts-expect-error test fixture
+  const f=window.fixture;
+  const notes=await f.readGuestNotes();const groups=f.readGroups('guest-board');
+  const viewport=JSON.parse(localStorage.getItem('nook_canvas_guest-board')!);
+  f.useGroupStore.getState().loadForBoard('other-board');
+  f.useCanvasStore.getState().loadForBoard('other-board');
+  return {titles:notes.map(n=>n.title).sort(),groups,viewport,otherGroups:f.useGroupStore.getState().groups,otherViewport:f.getLiveViewport()};
+ });
+ expect(result.titles).toEqual(['A','B']);
+ // Documented last-writer snapshot contract, not a collaboration merge promise.
+ expect(result.groups).toHaveLength(1);
+ expect(['A','B']).toContain(result.groups[0].title);
+ expect([10,20]).toContain(result.viewport.panX);
+ expect(result.viewport.panY).toBe(result.viewport.panX);
+ expect(result.otherGroups).toEqual([]);
+ expect(result.otherViewport.panX).not.toBe(result.viewport.panX);
+ await b.close();
 });

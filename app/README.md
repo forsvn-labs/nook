@@ -192,7 +192,7 @@ Proprietary. Built by FORSVN.
 
 From `app`, run `bun install --frozen-lockfile`, `bun run check`, `bun run build`,
 then `bun run test:e2e`. Local browser tests use installed Google Chrome. On CI,
-run `bunx playwright install --with-deps chromium` first. Tests launch a loopback
+run `bunx playwright install --with-deps chromium firefox webkit` first. Tests launch a loopback
 static server and block external browser requests. They never log in or write to
 a production backend.
 
@@ -200,7 +200,8 @@ Browser traces, screenshots, and JSON results default to
 `/tmp/nook-review-20261022/`; set `NOOK_TEST_OUTPUT` and `NOOK_TEST_REPORT` to choose
 another output directory. The GitHub regression workflow uploads these artifacts.
 Use `NOOK_PREVIEW_DIR=/absolute/path/to/dist` to test a preserved baseline build.
-The browser test matrix uses desktop Chrome and Pixel 7 emulation; it does not
+The browser test matrix uses desktop Chrome and Pixel 7 emulation, plus targeted
+Firefox and WebKit storage cases. It does not
 substitute for physical iOS/Safari or screen-reader testing. `e2e/canvas.e2e.ts`
 covers paste placement, selection, keyboard nudge and delete with undo, resize,
 drag while the view scrolls, and toolbar layout. Mouse-only cases skip on the
@@ -249,3 +250,24 @@ automatic destructive repair runs. Duplicate edits replay once per writer sequen
 Different card fields merge; competing edits of the same field use commit order.
 Optional support is linked from `/home` to the owner's existing GitHub Sponsors
 page. It adds no account, payment form, tracking, paid tier, or feature restriction.
+
+### Real local backend transport
+
+Run `bun tools/run-local-backend.ts` from `app/`. It copies backend source into a
+fresh ignored directory, runs the installed Convex CLI in anonymous local mode,
+and removes the temporary database after the assertions. Ports 3230–3232 must
+be free. First use downloads the official backend. No cloud project, production
+environment, email service, or OAuth credentials are used.
+
+The checks cover real HTTP magic-link verification, cookie sessions, Convex JWTs,
+ownership, concurrent field writes and capacity, migration rollback and lost
+responses, uploads, shared media references, scheduler commit/rollback, and logout.
+The internal verification-token lookup substitutes for email delivery. The
+scheduler probe tests the backend primitive; Nook has no application scheduled
+jobs. These checks do not prove external email/OAuth identity or cross-device sync.
+
+Run `bun run test:e2e --project=firefox --project=webkit` for the targeted engine
+matrix. The 2026-11-11 Mac host could not launch Firefox disposable profiles, and
+WebKit rejected raw IndexedDB Blob writes independently of Nook. Linux CI carries
+these checks. Nine WebKit storage cases passed locally; see the
+[follow-up evidence](../docs/reviews/2026-11-11-storage-closure.md#local-transport-and-browser-follow-up).
