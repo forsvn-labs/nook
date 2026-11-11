@@ -408,3 +408,66 @@ The final identity test also passes desktop Chrome and Pixel emulation: 2/2,
 using the same command with `--project=desktop --project=mobile` and without
 `--repeat-each`. Local diagnostic logs/traces remain under `/tmp/nook-pr18-*`
 for parent handoff, including the separate rename/export candidate.
+
+
+### Rapid rename/export resolution (PR #18)
+
+Baseline: `5b02832b79416923f3943ea03257c424f3619723`. The candidate above
+is resolved as an opening-focus race, not a lost committed title. This is a
+product fix: a user who selects the title before the opening animation frame
+must keep focus there.
+
+Evidence and ordering:
+
+1. All eight retained failure traces (2 in `/tmp/nook-pr18-barrier`, 6 in
+   `/tmp/nook-pr18-barrier-final`) contain the card accessible name
+   `Sticky note, Butter. New note. Content: Concurrent card.` The former regex
+   `/Sticky note.*Concurrent card/` matched the body preview, not the title.
+2. An instrumented reproduction on the baseline failed 1/30 WebKit repetitions.
+   Its localStorage journal contains only
+   `updates: {description: "<p>Concurrent card</p>"}`; there is no title update.
+   The subsequent IndexedDB state write has title `New note` and that body.
+   Done waits for the update's commit before closing; the downloaded file
+   contains the same fields. Log: `/tmp/nook-rename-diagnostic.log`.
+3. `fill` focuses/selects the title, then inserts text. The opening
+   `requestAnimationFrame` can run between those steps and focus the body.
+   Thus input, journal, commit, and export agree, but the input went to the
+   wrong field. The blocked file read makes this repeatable to investigate;
+   no import commit occurs during the mistaken input.
+4. A deterministic regression holds opening animation-frame callbacks, focuses
+   and selects the title, then releases them before inserting text. The original
+   build fails the title-focus assertion in 3/3 WebKit runs. No delay, retry,
+   relaxed assertion, or storage mock is used. Red output and traces:
+   `/tmp/nook-rename-red.log`, `/tmp/nook-rename-red.json`, `/tmp/nook-rename-red/`.
+
+The fix leaves focus alone if it is already inside the editor panel. Normal
+opening autofocus still runs when focus is outside. Storage transactions,
+recovery journals, export format, media records, and legacy reads are unchanged.
+
+Failure modes covered by the new browser regression:
+
+- Opening autofocus steals title input: require title focus after frame release.
+- Text goes to the body: require the exact exported title and no such body text.
+- Immediate close/export loses input: export immediately after Done and compare.
+- Import overwrites the competing card: retain 49/1 capacity result and compare
+  the complete card by ID before and after import.
+- Durable state differs: reload and compare the complete exported card again.
+
+Repeat from `app/`:
+
+```sh
+bun run check
+bun run build
+NOOK_TEST_REPORT=/tmp/nook-rename-green.json NOOK_TEST_OUTPUT=/tmp/nook-rename-green bun run test:e2e --project=desktop --project=mobile --project=webkit
+NOOK_TEST_REPORT=/tmp/nook-rename-repeat.json NOOK_TEST_OUTPUT=/tmp/nook-rename-repeat bun run test:e2e --project=webkit --grep 'rapid title entry' --repeat-each=50
+```
+
+Validation: 257 unit tests / 553 assertions, typecheck, lint, and build pass.
+The full local browser matrix has 91 passes and 9 existing skips, including the
+new regression on desktop Chrome, Pixel emulation, and WebKit. Outputs:
+`/tmp/nook-rename-check.log`, `/tmp/nook-rename-build.log`,
+`/tmp/nook-rename-green.log`, and `/tmp/nook-rename-green.json`.
+These checks use isolated
+loopback browser profiles. Linux Firefox/WebKit CI on the pushed head remains a
+merge gate. Physical-device tests remain deferred. No provider setup, paid
+settings, build-metadata access, merge, or release is part of this correction.

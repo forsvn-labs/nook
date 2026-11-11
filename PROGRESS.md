@@ -6,7 +6,7 @@ The guest media fixes, transactional card storage, editor recovery, and optional
 support link are live. The disposable backend now passes real local HTTP, auth-session, concurrency, and
 scheduler checks. Provider delivery/sign-in and the optional automatic build remain unverified. Evidence below retains its original dates.
 
-Next action: Finish the verification PR checks, including Firefox/WebKit on Linux.
+Next action: Finish Linux verification on the updated PR head, then merge and release.
 Real email/OAuth and automatic-build diagnosis still need authorized provider access.
 
 ## Shipped
@@ -25,7 +25,7 @@ Real email/OAuth and automatic-build diagnosis still need authorized provider ac
 
 ## In progress
 
-- **Local backend verification** (2026-11-11): A fresh anonymous Convex backend passes real magic-link HTTP, cookie/JWT sessions, ownership, concurrent writes, migration retry, uploads, scheduling, and logout. Email delivery and Google identity remain external. Cross-browser checks found a media save failure. The fix passes local checks; final Linux checks and release remain.
+- **Local backend verification** (2026-11-11): A fresh anonymous Convex backend passes real magic-link HTTP, cookie/JWT sessions, ownership, concurrent writes, migration retry, uploads, scheduling, and logout. Email delivery and Google identity remain external. Cross-browser checks found a media save failure. Media and editor-focus fixes pass local checks; final Linux checks and release remain.
 
 ## Blocked
 
@@ -46,7 +46,7 @@ Real email/OAuth and automatic-build diagnosis still need authorized provider ac
 | Item | Evidence |
 | --- | --- |
 | Card recovery and voluntary support | [PR #16](https://github.com/forsvn-labs/nook/pull/16); [Evidence and rollout](docs/reviews/2026-11-11-storage-closure.md); 254 tests, typecheck/lint/build, 75 browser cases and 9 skips passed before release; merge `34ff748`; Worker `f6aba290-64f5-4e43-9d85-bc61b14bbe1e` at 100%; [live evidence](docs/reviews/2026-11-11-storage-closure.md#release) |
-| Cross-browser compatibility | [PR #18](https://github.com/forsvn-labs/nook/pull/18); 257 tests and build pass; 88 local browser passes, 9 existing skips; all 11 WebKit storage cases pass. Final Linux CI and release pending; [evidence and recovery](docs/reviews/2026-11-11-storage-closure.md#linux-ci-media-compatibility-correction-pr-18) |
+| Cross-browser compatibility | [PR #18](https://github.com/forsvn-labs/nook/pull/18); 257 tests, types, lint, and build pass; 91 local browser passes, 9 existing skips. A controlled frame regression proves and fixes title input redirected into the body; immediate export, import, and reload preserve the edited card. Final Linux CI and release pending; [evidence and recovery](docs/reviews/2026-11-11-storage-closure.md#linux-ci-media-compatibility-correction-pr-18) |
 | Local backend verification | `bun test fixtures/convex.test.ts` remains handler proof; `bun tools/run-local-backend.ts` now proves disposable real backend transport; [evidence](docs/reviews/2026-11-11-storage-closure.md#local-transport-and-browser-follow-up) |
 | Reliable media boards | [PR #14](https://github.com/forsvn-labs/nook/pull/14), merge `3a18dfe`; Worker `a350dd5d-0d84-415b-9cec-ee355f8df0ba`; [live checks and measurements](docs/reviews/2026-11-11-media-integrity.md#release) |
 | Open existing notes | [PR #11](https://github.com/forsvn-labs/nook/pull/11); deployed and verified at [nook.forsvn.com](https://nook.forsvn.com); [evidence](docs/reviews/2026-11-09.md#follow-up-existing-card-opening) |

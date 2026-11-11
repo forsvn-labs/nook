@@ -232,6 +232,9 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
     document.body.style.overflow = 'hidden';
 
     const focusFrame = requestAnimationFrame(() => {
+      // Opening work can run after the user has already selected a field.
+      // Do not redirect their next keystroke from the title into the body.
+      if (modalPanelRef.current?.contains(document.activeElement)) return;
       if (!modalTitle.trim()) {
         modalTitleInputRef.current?.focus();
       } else if (!editorInstanceRef.current?.commands.focus('start')) {

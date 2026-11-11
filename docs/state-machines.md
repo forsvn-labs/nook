@@ -14,6 +14,7 @@ Method: E1 executed browser regressions; E2 traced writes. No production data wr
 | guest-storage | 4 | 3 | 3 | 0 |
 | cloud-auth-media | 4 | 4 | 4 | 0 |
 | guest-media | 4 | 1 | 1 | 0 |
+| editor-focus | 3 | 1 | 1 | 0 |
 
 ## Inventory and exclusions
 
@@ -23,7 +24,8 @@ Method: E1 executed browser regressions; E2 traced writes. No production data wr
 | card-delete | Card `trashed`, UI tear timer | Workspace, guest actions, trash UI | Guest store | Changed bulk delete/undo |
 | geometry | DOM preview and card coordinates | Drag/resize handlers, workspace, guest actions | Guest store | Changed geometry commit paths |
 | board-pack | Import/export and guest replacement | Board-pack hook and library | Existing import validation | Unchanged; existing browser suite covers it |
-| editor-draft | Editor content, autosave/exit flush | Note editor and pending storage | Existing guest draft handling | Unchanged; existing browser suite covers it |
+| editor-draft | Editor content, autosave/exit flush | Note editor and pending storage | Existing guest draft handling | Storage unchanged; opening focus covered below |
+| editor-focus | Pending frame, active editor, closed | Note editor and browser focus | DOM activeElement | Opening autofocus must preserve a selected field |
 | cloud-auth-media | Sessions, ownership, uploads, migration | Convex and auth code | Backend | Included: convex-test plus disposable real local backend transport; absent in guest release |
 | viewport-selection | Pan, zoom, selection, hover | Canvas/UI stores | Client only | Cosmetic unless it commits geometry or deletion above |
 
@@ -176,6 +178,8 @@ is debounced. Failed cloud writes are outside this release's verified scope.
 
 | F-10 | Medium | Fixed | guest-media | INV-15: valid media cannot commit on WebKit when raw Blob storage fails | E1: `app/e2e/guest.e2e.ts` media cases fail on Linux run 42987803381 and locally before fix | I-05 |
 
+| F-11 | Medium | Fixed | editor-focus | INV-17: delayed opening focus redirects title input into the body | E1: `app/e2e/guest.e2e.ts` rapid title entry fails 3/3 on baseline WebKit; all 8 earlier failure traces agree | I-06 |
+
 ## Issues
 
 | ID | Priority | Status | Findings | Title | Link |
@@ -188,6 +192,8 @@ is debounced. Failed cloud writes are outside this release's verified scope.
 | I-04 | P1 | Fixed | F-06, F-07, F-08, F-09 | Refuse incomplete migration and preserve media references | [PR #16](https://github.com/forsvn-labs/nook/pull/16) |
 
 | I-05 | P2 | Fixed | F-10 | Store exact bytes while preserving legacy Blob reads | [PR #18](https://github.com/forsvn-labs/nook/pull/18) |
+
+| I-06 | P2 | Fixed | F-11 | Preserve focus already inside the editor | [PR #18](https://github.com/forsvn-labs/nook/pull/18) |
 
 ## Fix log
 
@@ -207,13 +213,15 @@ is debounced. Failed cloud writes are outside this release's verified scope.
 
 | F-10 | Prepare byte records before one atomic transaction; read both formats | WebKit import/reload/export and rollback/retry; media-storage unit boundaries | PR #18 | 2026-11-11 |
 
+| F-11 | Skip opening autofocus when focus is already inside the panel | Controlled frame, immediate export, import identity, reload | PR #18 | 2026-11-11 |
+
 ## Candidates and open questions
 
 - Geometry preview rollback after a failed signed-in mutation needs an authorized backend test.
 - Renderer-crash card recovery is verified. OS/power loss, storage eviction, and groups/viewport atomicity remain outside the claim.
 - Unmount during an active drag may retain the viewport subscription; not exercised by the release suite.
 - Physical touch, native screen readers, Safari, and Firefox are not covered by the Chrome fixtures.
-- Rapid rename followed by board export during a blocked import returned the prior title in 2/50 WebKit runs, and in 6/50 with a visible-title wait. Candidate: isolate editor/export ordering and durable state; no cause or fix is claimed. Final capacity proof compares the unedited concurrent card by ID and complete exported record. Evidence: `docs/reviews/2026-11-11-storage-closure.md`.
+- The rapid rename/export candidate is resolved as F-11. All eight retained failures wrote the requested text into the body after opening autofocus stole title focus. The old visible-title regex also matched the body preview. See the rapid rename/export resolution in `docs/reviews/2026-11-11-storage-closure.md`.
 - This is a scoped release audit, not a complete backend or whole-application audit.
 
 ## Changelog
@@ -451,3 +459,30 @@ Blob writes also fails before the fix. Firefox's separate CI failure showed
 the extra card is saved before releasing import, preserving its final 49/1 and
 strengthening export assertions to compare its ID and entire record. See `docs/reviews/2026-11-11-storage-closure.md` for commands,
 results, and rollback rules. Linux CI remains the Firefox execution gate.
+
+
+### Machine: editor-focus · Opening note editor
+
+- **States:** `pending-frame`, `active`, `closed`
+- **Initial:** `pending-frame`
+- **Terminal:** `closed`
+- **Authority:** DOM `document.activeElement`; the editor opening effect
+
+#### Transitions
+
+| From | Event | Guard | To | Effects | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| `pending-frame` | opening frame | Mounted | `active` | Keep focus inside panel; otherwise focus initial title/body or panel fallback | `app/src/components/notes/NoteEditorModal.tsx`; `app/e2e/guest.e2e.ts` |
+| `pending-frame` | unmount | Always | `closed` | Cancel opening frame | `app/src/components/notes/NoteEditorModal.tsx` |
+| `active` | Done | Save acknowledged | `closed` | Close; preserve committed input | `app/e2e/guest.e2e.ts` |
+
+#### Invariants
+
+| ID | Invariant | Enforced by | Evidence |
+| --- | --- | --- | --- |
+| INV-17 | Opening autofocus does not redirect input from a field already selected inside the editor | Panel containment check at frame execution | `app/e2e/guest.e2e.ts`: slow import rapid title entry survives autofocus, export, and reload |
+
+No new timer, storage writer, migration, or export snapshot policy. F-11 is E1:
+the original build fails under a controlled frame ordering before the fix.
+The earlier broad accessible-name assertion matched body text and did not prove
+a title update. See the dated evidence for journal, transaction, and export order.

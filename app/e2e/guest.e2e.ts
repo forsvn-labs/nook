@@ -4,7 +4,7 @@ import type { CardFields } from "../src/lib/card-fields";
 import AxeBuilder from "@axe-core/playwright";
 
 declare global {
-  interface Window { restoreNookStorage?: () => void; importReadStarted?: boolean; releaseImportRead?: () => void; }
+  interface Window { releaseEditorFrames?: () => Promise<void>; restoreNookStorage?: () => void; importReadStarted?: boolean; releaseImportRead?: () => void; }
 }
 
 const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jHVkAAAAASUVORK5CYII=";
@@ -305,6 +305,56 @@ test('slow import uses current capacity and reports the actual number added', as
   await expect(page.getByText('opened 49 cards · 1 skipped at the limit', { exact: true })).toBeVisible();
   const saved = await downloadPack(page);
   expect(saved.notes.find((note: BoardPackNote) => note.id === before.notes[0].id)).toEqual(before.notes[0]);
+});
+
+test('slow import rapid title entry survives autofocus, export, and reload', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    const original = File.prototype.text;
+    const barrier = new Promise<void>(resolve => { window.releaseImportRead = resolve; });
+    File.prototype.text = async function () {
+      window.importReadStarted = true;
+      await barrier;
+      File.prototype.text = original;
+      return original.call(this);
+    };
+    // Hold opening-frame work until the user has focused the title. This is the
+    // precise ordering previously seen between WebKit fill's focus and insert.
+    document.addEventListener('click', function arm(event) {
+      if (!(event.target instanceof Element) || event.target.closest('button')?.getAttribute('aria-label') !== 'Add note') return;
+      document.removeEventListener('click', arm, true);
+      const originalFrame = window.requestAnimationFrame;
+      const frames: FrameRequestCallback[] = [];
+      window.requestAnimationFrame = callback => { frames.push(callback); return -frames.length; };
+      window.releaseEditorFrames = async () => {
+        window.requestAnimationFrame = originalFrame;
+        for (const callback of frames) callback(performance.now());
+        await new Promise<void>(resolve => originalFrame(() => resolve()));
+      };
+    }, true);
+  });
+  await openPack(page, pack(Array.from({ length: 50 }, (_, i) => card(`rename-${i}`))));
+  await page.waitForFunction(() => window.importReadStarted);
+  await page.getByRole('button', { name: 'Add note', exact: true }).click();
+  const title = page.getByRole('textbox', { name: 'Note title' });
+  await title.focus();
+  await title.evaluate(input => { if (input instanceof HTMLInputElement) input.select(); });
+  await page.evaluate(() => window.releaseEditorFrames!());
+  await expect(title).toBeFocused();
+  await page.keyboard.insertText('Concurrent card');
+  await page.getByRole('button', { name: 'Done', exact: true }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  const before = await downloadPack(page);
+  expect(before.notes).toHaveLength(1);
+  expect(before.notes[0].title).toBe('Concurrent card');
+  expect(before.notes[0].description ?? '').not.toContain('Concurrent card');
+  await page.evaluate(() => window.releaseImportRead!());
+  await expect(page.locator('[data-note-id]')).toHaveCount(50);
+  await expect(page.getByText('opened 49 cards · 1 skipped at the limit', { exact: true })).toBeVisible();
+  expect((await downloadPack(page)).notes.find((note: BoardPackNote) => note.id === before.notes[0].id)).toEqual(before.notes[0]);
+  await page.reload();
+  await expect(page.locator('[data-note-id]')).toHaveCount(50);
+  expect((await downloadPack(page)).notes.find((note: BoardPackNote) => note.id === before.notes[0].id)).toEqual(before.notes[0]);
 });
 
 test('overlapping imports do not duplicate cards', async ({ page }) => {
