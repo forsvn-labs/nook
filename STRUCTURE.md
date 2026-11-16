@@ -86,6 +86,7 @@ Where new work goes:
 | `brand/` | Brand sources and required assets |
 | `docs/context/` | Dated imported sources, not another current plan |
 | `docs/reviews/` | Dated code-dependent review evidence and measurements |
+| `scripts/ci/audit.ts` | Read up to 150 Actions runs, all job attempts, and stage timings; run with `bun scripts/ci/audit.ts forsvn-labs/nook /tmp/nook-ci-audit` |
 
 New knowledge follows the save rules in [BRAIN.md](BRAIN.md).
 

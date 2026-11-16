@@ -9,6 +9,10 @@ permissions:
 jobs:
   guest-regressions:
     runs-on: ubuntu-24.04
+    # Match @playwright/test exactly. Includes all browsers and their OS libraries.
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.0-noble@sha256:06a9939e57531807f8d5fd76ce44b53165ffb7d7501d87ab10e285c20b1e971f
+      options: --ipc=host
     timeout-minutes: 15
     defaults:
       run:
@@ -21,7 +25,6 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run check
       - run: bun run build
-      - run: bunx playwright install --with-deps chromium firefox webkit
       - run: bun run test:e2e
         env:
           NOOK_TEST_REPORT: ${{ runner.temp }}/nook-e2e/results.json

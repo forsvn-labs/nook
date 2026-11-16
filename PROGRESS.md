@@ -1,13 +1,14 @@
 # Progress
 
-Updated: 2026-11-11 · Stage: live · Health: At risk
+Updated: 2026-11-16 · Stage: live · Health: At risk
 
 The cross-browser media and title fixes, transactional card storage, editor
 recovery, and optional support link are live. The disposable backend now passes real local HTTP, auth-session, concurrency, and
 scheduler checks. Provider delivery/sign-in and the optional automatic build remain unverified. Evidence below retains its original dates.
 
-Next action: No release work remains. Real email/OAuth and automatic-build
-diagnosis still need authorized provider access; physical-device testing is deferred.
+Next action: Reduce CI setup time from measured runs. Enforcing a merge queue
+needs a GitHub plan change; Blacksmith access remains unverified. No application
+release work remains. Physical-device testing is deferred.
 
 ## Shipped
 
@@ -29,7 +30,9 @@ diagnosis still need authorized provider access; physical-device testing is defe
 
 ## In progress
 
-- None in this release.
+- **Faster, reliable CI** (2026-11-16): Audited all 20 available runs (150 requested).
+  Browser dependency downloads cause the largest delay. Compare a pinned browser
+  image before changing test execution. No speed target is verified yet.
 
 ## Blocked
 
@@ -64,6 +67,11 @@ diagnosis still need authorized provider access; physical-device testing is defe
 - Production has no Convex backend. See the [review](docs/reviews/2026-10-22.md).
 
 ### Gates
+
+- CI changes must not reach main without the full suite in a required merge queue.
+  GitHub rejects rulesets and branch protection on the current private-repository
+  plan. Organization runner inventory requires access not held by the current CLI.
+  Do not substitute PR selection for the full merge-queue suite.
 
 - The local transport fixture proves loopback auth/session behavior and backend transactions. Provision an authorized deployment and provider setup before enabling signed-in paths live.
 - Review fetch policy in a fixture backend before production use. Literal-host tests do not verify DNS rebinding or egress enforcement.

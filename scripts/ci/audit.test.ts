@@ -1,0 +1,26 @@
+import { expect, test } from "bun:test";
+import { percentile, summarizeJob } from "./audit";
+
+test("nearest-rank percentiles do not interpolate a small sample", () => {
+  expect(percentile([4, 1, 3, 2], 0.5)).toBe(2);
+  expect(percentile([4, 1, 3, 2], 0.95)).toBe(4);
+  expect(percentile([], 0.95)).toBeNull();
+});
+
+const at = (seconds: number) => new Date(seconds * 1000).toISOString();
+test("classifies every browser installation variant as setup and keeps unaccounted time", () => {
+  const result = summarizeJob({
+    id: 1, name: "checks", conclusion: "failure", created_at: at(0),
+    started_at: at(2), completed_at: at(40),
+    steps: [
+      { name: "Run bunx playwright install --with-deps chromium", conclusion: "success", started_at: at(3), completed_at: at(23) },
+      { name: "Run bun test", conclusion: "failure", started_at: at(24), completed_at: at(30) },
+      { name: "Run bun run build", conclusion: "skipped", started_at: at(30), completed_at: at(30) },
+    ],
+  });
+  expect(result).toMatchObject({ waiting: 2, setup: 20, running: 6, overhead: 12, total: 40 });
+});
+
+test("missing timestamps and cancelled jobs cannot silently become zero-duration successes", () => {
+  expect(() => summarizeJob({ id: 2, name: "checks", conclusion: "cancelled", steps: [] })).toThrow();
+});
