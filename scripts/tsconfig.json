@@ -1,0 +1,10 @@
+{
+  "extends": "../app/tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM"],
+    "types": ["bun"],
+    "typeRoots": ["../app/node_modules/@types"]
+  },
+  "include": ["./**/*.ts"],
+  "exclude": []
+}

@@ -7,11 +7,11 @@ must be renamed because it shadows Bun's built-in command.
 
 ## Before and after on this Mac
 
-| Tool | Three clean-project samples, seconds | Median |
-| --- | --- | ---: |
-| TypeScript 5.9.3 (`tsc --noEmit`) | 110.494, 113.776, 85.693 | 110.494 |
-| Bun 1.4.3 native check | 8.567, 3.509, 3.241 | 3.509 |
-| tsrs 0.25.0-ts7.1.0-beta | 5.656, 2.845, 2.982 | 2.982 |
+| Tool                              | Three clean-project samples, seconds |  Median |
+| --------------------------------- | ------------------------------------ | ------: |
+| TypeScript 5.9.3 (`tsc --noEmit`) | 110.494, 113.776, 85.693             | 110.494 |
+| Bun 1.4.3 native check            | 8.567, 3.509, 3.241                  |   3.509 |
+| tsrs 0.25.0-ts7.1.0-beta          | 5.656, 2.845, 2.982                  |   2.982 |
 
 These are local wall-clock samples on a shared, busy Mac, not CI p50/p95.
 The first native samples overlap other validation work. Preserve them; do not

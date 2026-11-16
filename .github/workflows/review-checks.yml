@@ -2,8 +2,8 @@ name: Nook regression checks
 on:
   pull_request:
     paths:
-      - 'app/**'
-      - '.github/workflows/review-checks.yml'
+      - "app/**"
+      - ".github/workflows/review-checks.yml"
 permissions:
   contents: read
 jobs:
@@ -22,6 +22,8 @@ jobs:
         with:
           bun-version: 1.4.3
       - run: bun install --frozen-lockfile
+      - run: bun test scripts/ci
+        working-directory: .
       - run: bun run verify
       - run: bun run build
       - name: Pull browser image

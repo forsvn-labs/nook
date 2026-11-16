@@ -15,14 +15,12 @@
     "typecheck:local": "tsrs --noEmit -p tsconfig.json",
     "typecheck:reference": "tsc --noEmit",
     "lint": "oxlint",
+    "format": "oxfmt --write .",
+    "format:check": "oxfmt --check .",
+    "hooks:install": "git config core.hooksPath .githooks",
     "verify": "bun run typecheck && bun run lint && bun test --preload ./tools/preload-dom.mjs",
     "deploy:convex": "bunx convex deploy",
     "test:e2e": "playwright test"
-  },
-  "portless": {
-    "name": "nook-web",
-    "script": "dev:app",
-    "appPort": 3002
   },
   "dependencies": {
     "@convex-dev/better-auth": "^0.11.2",
@@ -70,8 +68,14 @@
     "convex-test": "0.0.38",
     "fake-indexeddb": "^6.2.8",
     "happy-dom": "^20.14.3",
+    "oxfmt": "0.78.0",
     "oxlint": "1.81.0",
     "tsrs": "0.25.0-ts7.1.0-beta",
     "typescript": "5.9.3"
+  },
+  "portless": {
+    "name": "nook-web",
+    "script": "dev:app",
+    "appPort": 3002
   }
 }
