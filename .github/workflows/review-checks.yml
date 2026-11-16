@@ -11,7 +11,12 @@ concurrency:
 permissions:
   contents: read
 jobs:
-  guest-regressions:
+  checks:
+    name: ${{ matrix.task }}
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [lint, typecheck, build, unit, migration, transport, browser]
     runs-on: ubuntu-24.04
     env:
       # Match @playwright/test exactly. Includes browsers and their OS libraries.
@@ -36,13 +41,26 @@ jobs:
       - run: bun install --frozen-lockfile
       - name: Record dependency cache result
         run: echo "node_modules exact cache hit=${{ steps.dependencies.outputs.cache-hit }}" >> "$GITHUB_STEP_SUMMARY"
-      - run: bun test scripts/ci
-        working-directory: .
-      - run: bun run verify
+      - run: bun run lint
+        if: matrix.task == 'lint'
+      - run: bun run typecheck && bun check -p ../scripts/tsconfig.json
+        if: matrix.task == 'typecheck'
       - run: bun run build
+        if: matrix.task == 'build' || matrix.task == 'browser'
+      - run: bun test src/__tests__ --randomize --seed "$GITHUB_RUN_ID"
+        if: matrix.task == 'unit'
+      - run: bun test scripts/ci --randomize --seed "$GITHUB_RUN_ID"
+        working-directory: .
+        if: matrix.task == 'unit'
+      - run: bun test fixtures/convex.test.ts --randomize --seed "$GITHUB_RUN_ID"
+        if: matrix.task == 'migration'
+      - run: bun tools/run-local-backend.ts
+        if: matrix.task == 'transport'
       - name: Pull browser image
+        if: matrix.task == 'browser'
         run: docker pull "$PLAYWRIGHT_IMAGE"
       - name: Run browser tests
+        if: matrix.task == 'browser'
         run: |
           mkdir -p "${{ runner.temp }}/nook-e2e"
           docker run --rm --init --ipc=host \
@@ -54,8 +72,18 @@ jobs:
             -e NOOK_TEST_OUTPUT=/results/artifacts \
             "$PLAYWRIGHT_IMAGE" bun run test:e2e
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always()
+        if: always() && matrix.task == 'browser'
         with:
           name: nook-guest-regression-results
           path: ${{ runner.temp }}/nook-e2e
           if-no-files-found: ignore
+  full-suite:
+    if: always()
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 1
+    steps:
+      - name: Require every check
+        env:
+          CHECKS_RESULT: ${{ needs.checks.result }}
+        run: test "$CHECKS_RESULT" = success
