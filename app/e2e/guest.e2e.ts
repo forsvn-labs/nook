@@ -4,14 +4,46 @@ import type { CardFields } from "../src/lib/card-fields";
 import AxeBuilder from "@axe-core/playwright";
 
 declare global {
-  interface Window { releaseEditorFrames?: () => Promise<void>; restoreNookStorage?: () => void; importReadStarted?: boolean; releaseImportRead?: () => void; }
+  interface Window {
+    releaseEditorFrames?: () => Promise<void>;
+    restoreNookStorage?: () => void;
+    importReadStarted?: boolean;
+    releaseImportRead?: () => void;
+  }
 }
 
-const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jHVkAAAAASUVORK5CYII=";
-const card = (id: string, fields: CardFields = {}) => ({ id, title: `Fixture ${id}`, color: "yellow", x: 70, y: 140, width: 240, height: 240, zIndex: 1, createdAt: 1, fields });
-const pack = (notes: BoardPackNote[] = [card("one")]) => ({ format: "nook.board", version: 1, exportedAt: "2026-10-22T00:00:00Z", board: { name: "Fixture board" }, viewport: { panX: 0, panY: 0, zoom: 1 }, groups: [], notes });
+const png =
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jHVkAAAAASUVORK5CYII=";
+const card = (id: string, fields: CardFields = {}) => ({
+  id,
+  title: `Fixture ${id}`,
+  color: "yellow",
+  x: 70,
+  y: 140,
+  width: 240,
+  height: 240,
+  zIndex: 1,
+  createdAt: 1,
+  fields,
+});
+const pack = (notes: BoardPackNote[] = [card("one")]) => ({
+  format: "nook.board",
+  version: 1,
+  exportedAt: "2026-10-22T00:00:00Z",
+  board: { name: "Fixture board" },
+  viewport: { panX: 0, panY: 0, zoom: 1 },
+  groups: [],
+  notes,
+});
 async function openPack<T>(page: Page, value: T) {
-  await page.getByLabel("Open a Nook file", { exact: true }).first().setInputFiles({ name: "fixture.nook.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(value)) });
+  await page
+    .getByLabel("Open a Nook file", { exact: true })
+    .first()
+    .setInputFiles({
+      name: "fixture.nook.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(value)),
+    });
 }
 async function downloadPack(page: Page) {
   const download = page.waitForEvent("download");
@@ -24,16 +56,18 @@ async function downloadPack(page: Page) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.route("**/*", route => {
+  await page.route("**/*", (route) => {
     const url = new URL(route.request().url());
-    return ["127.0.0.1", "localhost"].includes(url.hostname) || ["blob:", "data:"].includes(url.protocol)
-      ? route.continue() : route.abort("blockedbyclient");
+    return ["127.0.0.1", "localhost"].includes(url.hostname) ||
+      ["blob:", "data:"].includes(url.protocol)
+      ? route.continue()
+      : route.abort("blockedbyclient");
   });
 });
 
 test("create, edit, close, reload, and export a guest note", async ({ page }) => {
   const errors: string[] = [];
-  page.on("pageerror", error => errors.push(error.message));
+  page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
   await page.getByRole("button", { name: "Add note", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Edit note" })).toBeVisible();
@@ -50,10 +84,15 @@ test("create, edit, close, reload, and export a guest note", async ({ page }) =>
 });
 
 test("clipboard refusal falls back to a cancellable manual paste dialog", async ({ page }) => {
-  await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { configurable: true, value: {
-    read: () => Promise.reject(new DOMException("Denied", "NotAllowedError")),
-    readText: () => Promise.reject(new DOMException("Denied", "NotAllowedError")),
-  } }));
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        read: () => Promise.reject(new DOMException("Denied", "NotAllowedError")),
+        readText: () => Promise.reject(new DOMException("Denied", "NotAllowedError")),
+      },
+    }),
+  );
   await page.goto("/");
   await page.getByRole("button", { name: "Paste", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "paste it here" })).toBeVisible();
@@ -66,11 +105,18 @@ test("clipboard refusal falls back to a cancellable manual paste dialog", async 
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
-test("bad board files cannot replace identity or poison the existing canvas, and retry works", async ({ page }, testInfo) => {
+test("bad board files cannot replace identity or poison the existing canvas, and retry works", async ({
+  page,
+}, testInfo) => {
   await page.goto("/");
   await openPack(page, pack());
   await expect(page.locator("[data-note-id]")).toHaveCount(1);
-  await openPack(page, { ...pack(), notes: [{ ...card("attack"), fields: { _id: "stolen", boardId: "other", title: { crash: true } } }] });
+  await openPack(page, {
+    ...pack(),
+    notes: [
+      { ...card("attack"), fields: { _id: "stolen", boardId: "other", title: { crash: true } } },
+    ],
+  });
   await expect(page.getByText("That file isn’t a Nook board.", { exact: true })).toBeVisible();
   await expect(page.locator("[data-note-id]")).toHaveCount(1);
   await page.screenshot({ path: testInfo.outputPath("invalid-file-recovered.png") });
@@ -78,22 +124,52 @@ test("bad board files cannot replace identity or poison the existing canvas, and
   await expect(page.locator("[data-note-id]")).toHaveCount(2);
 });
 
-test("media and spaces survive import, reload, and export without losing bytes", async ({ page }) => {
+test("media and spaces survive import, reload, and export without losing bytes", async ({
+  page,
+}) => {
   await page.goto("/");
-  const value = pack([{ ...card("picture", { kind: "image", mime: "image/png", fileName: "fixture.png" }), blob: { mime: "image/png", dataUrl: `data:image/png;base64,${png}` } }]);
-  const grouped = { ...value, groups: [{ id: "space", title: "Photos", x: 25, y: 100, width: 350, height: 330, noteIds: ["picture"] }] };
+  const value = pack([
+    {
+      ...card("picture", { kind: "image", mime: "image/png", fileName: "fixture.png" }),
+      blob: { mime: "image/png", dataUrl: `data:image/png;base64,${png}` },
+    },
+  ]);
+  const grouped = {
+    ...value,
+    groups: [
+      {
+        id: "space",
+        title: "Photos",
+        x: 25,
+        y: 100,
+        width: 350,
+        height: 330,
+        noteIds: ["picture"],
+      },
+    ],
+  };
   await openPack(page, grouped);
-  await expect(page.locator('[data-note-id] img').first()).toBeVisible();
+  await expect(page.locator("[data-note-id] img").first()).toBeVisible();
   await page.reload();
-  await expect(page.locator('[data-note-id] img').first()).toBeVisible();
+  await expect(page.locator("[data-note-id] img").first()).toBeVisible();
   const exported = await downloadPack(page);
   expect(exported.notes[0].blob.dataUrl.split(",")[1]).toBe(png);
   expect(exported.groups[0].noteIds).toEqual([exported.notes[0].id]);
 });
 
-test("image preview opens from its named button with keyboard and pointer activation", async ({ page }) => {
+test("image preview opens from its named button with keyboard and pointer activation", async ({
+  page,
+}) => {
   await page.goto("/");
-  await openPack(page, pack([{ ...card("picture", { kind: "image", mime: "image/png", fileName: "fixture.png" }), blob: { mime: "image/png", dataUrl: `data:image/png;base64,${png}` } }]));
+  await openPack(
+    page,
+    pack([
+      {
+        ...card("picture", { kind: "image", mime: "image/png", fileName: "fixture.png" }),
+        blob: { mime: "image/png", dataUrl: `data:image/png;base64,${png}` },
+      },
+    ]),
+  );
   const button = page.getByRole("button", { name: "Open image", exact: true });
   await button.focus();
   await page.keyboard.press("Enter");
@@ -105,7 +181,12 @@ test("image preview opens from its named button with keyboard and pointer activa
 
 test("50-card ceiling, delete, and undo preserve the active-card limit", async ({ page }) => {
   await page.goto("/");
-  const notes = Array.from({ length: 50 }, (_, i) => ({ ...card(String(i)), x: (i % 5) * 260 + 10, y: Math.floor(i / 5) * 260 + 120, zIndex: i + 1 }));
+  const notes = Array.from({ length: 50 }, (_, i) => ({
+    ...card(String(i)),
+    x: (i % 5) * 260 + 10,
+    y: Math.floor(i / 5) * 260 + 120,
+    zIndex: i + 1,
+  }));
   await openPack(page, pack(notes));
   await expect(page.locator("[data-note-id]")).toHaveCount(50);
   await page.getByRole("button", { name: "Add note", exact: true }).click();
@@ -123,10 +204,14 @@ test("50-card ceiling, delete, and undo preserve the active-card limit", async (
   await expect(page.locator("[data-note-id]")).toHaveCount(50);
 });
 
-test("320px viewport retains usable controls, focus, and editor layout", async ({ page }, testInfo) => {
+test("320px viewport retains usable controls, focus, and editor layout", async ({
+  page,
+}, testInfo) => {
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto("/");
-  const controls = page.getByRole("button", { name: /^(Add note|Paste|New drop space|download|share|open|Zoom in|Zoom out)$/ });
+  const controls = page.getByRole("button", {
+    name: /^(Add note|Paste|New drop space|download|share|open|Zoom in|Zoom out)$/,
+  });
   for (const element of await controls.all()) {
     const rect = await element.boundingBox();
     expect(rect).not.toBeNull();
@@ -139,8 +224,12 @@ test("320px viewport retains usable controls, focus, and editor layout", async (
   await page.getByRole("textbox", { name: "Note title" }).fill("Mobile fixture");
   await page.locator(".tiptap").fill("A mobile draft");
   await page.screenshot({ path: testInfo.outputPath("editor-320.png") });
-  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
-  expect(results.violations.filter(v => ["critical", "serious"].includes(v.impact ?? ""))).toEqual([]);
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(
+    results.violations.filter((v) => ["critical", "serious"].includes(v.impact ?? "")),
+  ).toEqual([]);
   await page.getByRole("button", { name: "Done", exact: true }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
@@ -157,45 +246,58 @@ test("guest routes are honest about unavailable login and live sharing", async (
 test("storage quota failure rejects the import and retry saves it", async ({ page }) => {
   await page.addInitScript(() => {
     const original = IDBObjectStore.prototype.put;
-    IDBObjectStore.prototype.put = function(...args) {
-      if (this.name === 'state') throw new DOMException('Storage full', 'QuotaExceededError');
-      return original.apply(this,args);
+    IDBObjectStore.prototype.put = function (...args) {
+      if (this.name === "state") throw new DOMException("Storage full", "QuotaExceededError");
+      return original.apply(this, args);
     };
-    Object.assign(window, { restoreNookStorage: () => { IDBObjectStore.prototype.put = original; } });
+    Object.assign(window, {
+      restoreNookStorage: () => {
+        IDBObjectStore.prototype.put = original;
+      },
+    });
   });
-  await page.goto('/');
+  await page.goto("/");
   await openPack(page, pack());
-  await expect(page.getByText('Storage full', { exact: true }).first()).toBeVisible();
-  await expect(page.locator('[data-note-id]')).toHaveCount(0);
+  await expect(page.getByText("Storage full", { exact: true }).first()).toBeVisible();
+  await expect(page.locator("[data-note-id]")).toHaveCount(0);
   await page.evaluate(() => window.restoreNookStorage?.());
   await openPack(page, pack());
-  await expect(page.locator('[data-note-id]')).toHaveCount(1);
+  await expect(page.locator("[data-note-id]")).toHaveCount(1);
   expect((await downloadPack(page)).notes).toHaveLength(1);
 });
 
 test("canceling native share does not report a failure or download a file", async ({ page }) => {
   let downloads = 0;
-  page.on("download", () => { downloads++; });
+  page.on("download", () => {
+    downloads++;
+  });
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "canShare", { configurable: true, value: () => true });
-    Object.defineProperty(navigator, "share", { configurable: true, value: () => {
-      Object.assign(window, { nookShareAttempted: true });
-      return Promise.reject(new DOMException("Canceled", "AbortError"));
-    } });
+    Object.defineProperty(navigator, "share", {
+      configurable: true,
+      value: () => {
+        Object.assign(window, { nookShareAttempted: true });
+        return Promise.reject(new DOMException("Canceled", "AbortError"));
+      },
+    });
   });
   await page.goto("/");
   await page.getByRole("button", { name: "share", exact: true }).click();
   await page.waitForFunction(() => "nookShareAttempted" in window);
-  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+  );
   expect(await page.getByText("couldn't share just now", { exact: true }).count()).toBe(0);
   expect(downloads).toBe(0);
 });
 
-test("pointer cancellation restores a dragged card instead of committing its position", async ({ page }) => {
+test("pointer cancellation restores a dragged card instead of committing its position", async ({
+  page,
+}) => {
   await page.goto("/");
   await openPack(page, pack());
   const shell = page.locator("[data-note-id]");
-  const before = await shell.evaluate(element => element.style.transform);
+  const before = await shell.evaluate((element) => element.style.transform);
   const face = page.locator(".sticky-note");
   const rect = await face.boundingBox();
   expect(rect).not.toBeNull();
@@ -205,46 +307,73 @@ test("pointer cancellation restores a dragged card instead of committing its pos
   await page.mouse.down();
   await page.mouse.move(x + 65, y + 50, { steps: 4 });
   await expect(shell).not.toHaveCSS("transform", "matrix(1, 0, 0, 1, 70, 140)");
-  await page.evaluate(({ x, y }) => window.dispatchEvent(new PointerEvent("pointercancel", { pointerId: 1, clientX: x, clientY: y })), { x: x + 65, y: y + 50 });
+  await page.evaluate(
+    ({ x, y }) =>
+      window.dispatchEvent(
+        new PointerEvent("pointercancel", { pointerId: 1, clientX: x, clientY: y }),
+      ),
+    { x: x + 65, y: y + 50 },
+  );
   await page.mouse.up();
-  await expect.poll(() => shell.evaluate(element => element.style.transform)).toBe(before);
+  await expect.poll(() => shell.evaluate((element) => element.style.transform)).toBe(before);
   const exported = await downloadPack(page);
   expect(exported.notes[0].x).toBe(70);
   expect(exported.notes[0].y).toBe(140);
 });
 
-test("reloading an open editor preserves a draft before the three-second autosave", async ({ page }) => {
+test("reloading an open editor preserves a draft before the three-second autosave", async ({
+  page,
+}) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Add note", exact: true }).click();
   await page.getByRole("textbox", { name: "Note title" }).fill("Draft before tab exit");
   await page.locator(".tiptap").fill("Do not lose these last words");
   await page.reload();
-  await expect(page.getByRole("group", { name: /Sticky note.*Draft before tab exit/ })).toBeVisible();
+  await expect(
+    page.getByRole("group", { name: /Sticky note.*Draft before tab exit/ }),
+  ).toBeVisible();
   await expect(page.getByText("Do not lose these last words", { exact: true })).toBeVisible();
 });
 
-test("HTML files cannot gain an active preview by using a PDF filename or MIME label", async ({ page }) => {
+test("HTML files cannot gain an active preview by using a PDF filename or MIME label", async ({
+  page,
+}) => {
   await page.goto("/");
-  const html = '<!doctype html><p>Fixture document</p><script>parent.document.documentElement.dataset.nookPreviewProbe="executed"</script>';
+  const html =
+    '<!doctype html><p>Fixture document</p><script>parent.document.documentElement.dataset.nookPreviewProbe="executed"</script>';
   const dataUrl = `data:text/html;base64,${Buffer.from(html).toString("base64")}`;
-  await openPack(page, pack(["text/html", "application/pdf"].map((mime, index) => ({
-    ...card(`document-${index}`, { kind: "document", mime, fileName: "fixture.pdf" }),
-    blob: { mime, dataUrl },
-  }))));
+  await openPack(
+    page,
+    pack(
+      ["text/html", "application/pdf"].map((mime, index) => ({
+        ...card(`document-${index}`, { kind: "document", mime, fileName: "fixture.pdf" }),
+        blob: { mime, dataUrl },
+      })),
+    ),
+  );
   await expect(page.locator("[data-note-id]")).toHaveCount(2);
   await expect(page.getByRole("button", { name: "preview", exact: true })).toHaveCount(0);
   expect(await page.locator("html").getAttribute("data-nook-preview-probe")).toBeNull();
   const exported = await downloadPack(page);
-  expect(exported.notes.every((note: BoardPackNote) => note.fields.mime === "text/html")).toBe(true);
+  expect(exported.notes.every((note: BoardPackNote) => note.fields.mime === "text/html")).toBe(
+    true,
+  );
 });
 
 test("PDF media keeps its preview and portable bytes after MIME validation", async ({ page }) => {
   await page.goto("/");
-  const pdf = "%PDF-1.1\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF";
+  const pdf =
+    "%PDF-1.1\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF";
   const encoded = Buffer.from(pdf).toString("base64");
-  await openPack(page, pack([{ ...card("pdf", { kind: "document", mime: "application/pdf", fileName: "fixture.pdf" }),
-    blob: { mime: "application/pdf", dataUrl: `data:application/pdf;base64,${encoded}` },
-  }]));
+  await openPack(
+    page,
+    pack([
+      {
+        ...card("pdf", { kind: "document", mime: "application/pdf", fileName: "fixture.pdf" }),
+        blob: { mime: "application/pdf", dataUrl: `data:application/pdf;base64,${encoded}` },
+      },
+    ]),
+  );
   const exported = await downloadPack(page);
   expect(exported.notes[0].blob.dataUrl.split(",")[1]).toBe(encoded);
   await page.getByRole("button", { name: "preview", exact: true }).click();
@@ -252,7 +381,9 @@ test("PDF media keeps its preview and portable bytes after MIME validation", asy
   await expect(page.getByRole("dialog").locator("iframe")).toBeVisible();
 });
 
-test("legacy guest blobs cannot use stale PDF metadata to enable active HTML previews", async ({ page }) => {
+test("legacy guest blobs cannot use stale PDF metadata to enable active HTML previews", async ({
+  page,
+}) => {
   await page.goto("/home");
   await page.evaluate(async () => {
     const id = "legacy-fixture";
@@ -264,12 +395,41 @@ test("legacy guest blobs cannot use stale PDF metadata to enable active HTML pre
     });
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction("blobs", "readwrite");
-      tx.objectStore("blobs").put(new Blob(['<p>Legacy fixture</p><script>parent.document.documentElement.dataset.nookPreviewProbe="executed"</script>'], { type: "text/html" }), id);
+      tx.objectStore("blobs").put(
+        new Blob(
+          [
+            '<p>Legacy fixture</p><script>parent.document.documentElement.dataset.nookPreviewProbe="executed"</script>',
+          ],
+          { type: "text/html" },
+        ),
+        id,
+      );
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
     });
     db.close();
-    localStorage.setItem("nook_guest_notes", JSON.stringify([{ _id: id, _creationTime: 1, userId: "guest", boardId: "guest-board", title: "Legacy fixture", color: "yellow", x: 70, y: 140, width: 240, height: 240, zIndex: 1, trashed: false, kind: "document", mime: "application/pdf", fileName: "fixture.pdf" }]));
+    localStorage.setItem(
+      "nook_guest_notes",
+      JSON.stringify([
+        {
+          _id: id,
+          _creationTime: 1,
+          userId: "guest",
+          boardId: "guest-board",
+          title: "Legacy fixture",
+          color: "yellow",
+          x: 70,
+          y: 140,
+          width: 240,
+          height: 240,
+          zIndex: 1,
+          trashed: false,
+          kind: "document",
+          mime: "application/pdf",
+          fileName: "fixture.pdf",
+        },
+      ]),
+    );
   });
   await page.goto("/");
   await expect(page.locator("[data-note-id]")).toHaveCount(1);
@@ -278,11 +438,13 @@ test("legacy guest blobs cannot use stale PDF metadata to enable active HTML pre
   expect(await page.getByRole("button", { name: "preview", exact: true }).count()).toBe(0);
 });
 
-test('slow import uses current capacity and reports the actual number added', async ({ page }) => {
-  await page.goto('/');
+test("slow import uses current capacity and reports the actual number added", async ({ page }) => {
+  await page.goto("/");
   await page.evaluate(() => {
     const original = File.prototype.text;
-    const barrier = new Promise<void>(resolve => { window.releaseImportRead = resolve; });
+    const barrier = new Promise<void>((resolve) => {
+      window.releaseImportRead = resolve;
+    });
     File.prototype.text = async function () {
       window.importReadStarted = true;
       await barrier;
@@ -294,24 +456,30 @@ test('slow import uses current capacity and reports the actual number added', as
   await page.waitForFunction(() => window.importReadStarted);
   // Use the real creation path: synthetic clipboard contents differ by engine.
   // Prove the competing card committed while the file read is still blocked.
-  await page.getByRole('button', { name: 'Add note', exact: true }).click();
-  await page.getByRole('button', { name: 'Done', exact: true }).click();
-  await expect(page.locator('[data-note-id]')).toHaveCount(1);
+  await page.getByRole("button", { name: "Add note", exact: true }).click();
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await expect(page.locator("[data-note-id]")).toHaveCount(1);
   const before = await downloadPack(page);
   expect(before.notes).toHaveLength(1);
-  expect(before.notes[0].title).toBe('New note');
+  expect(before.notes[0].title).toBe("New note");
   await page.evaluate(() => window.releaseImportRead!());
-  await expect(page.locator('[data-note-id]')).toHaveCount(50);
-  await expect(page.getByText('opened 49 cards · 1 skipped at the limit', { exact: true })).toBeVisible();
+  await expect(page.locator("[data-note-id]")).toHaveCount(50);
+  await expect(
+    page.getByText("opened 49 cards · 1 skipped at the limit", { exact: true }),
+  ).toBeVisible();
   const saved = await downloadPack(page);
-  expect(saved.notes.find((note: BoardPackNote) => note.id === before.notes[0].id)).toEqual(before.notes[0]);
+  expect(saved.notes.find((note: BoardPackNote) => note.id === before.notes[0].id)).toEqual(
+    before.notes[0],
+  );
 });
 
-test('slow import rapid title entry survives autofocus, export, and reload', async ({ page }) => {
-  await page.goto('/');
+test("slow import rapid title entry survives autofocus, export, and reload", async ({ page }) => {
+  await page.goto("/");
   await page.evaluate(() => {
     const original = File.prototype.text;
-    const barrier = new Promise<void>(resolve => { window.releaseImportRead = resolve; });
+    const barrier = new Promise<void>((resolve) => {
+      window.releaseImportRead = resolve;
+    });
     File.prototype.text = async function () {
       window.importReadStarted = true;
       await barrier;
@@ -320,116 +488,179 @@ test('slow import rapid title entry survives autofocus, export, and reload', asy
     };
     // Hold opening-frame work until the user has focused the title. This is the
     // precise ordering previously seen between WebKit fill's focus and insert.
-    document.addEventListener('click', function arm(event) {
-      if (!(event.target instanceof Element) || event.target.closest('button')?.getAttribute('aria-label') !== 'Add note') return;
-      document.removeEventListener('click', arm, true);
-      const originalFrame = window.requestAnimationFrame;
-      const frames: FrameRequestCallback[] = [];
-      window.requestAnimationFrame = callback => { frames.push(callback); return -frames.length; };
-      window.releaseEditorFrames = async () => {
-        window.requestAnimationFrame = originalFrame;
-        for (const callback of frames) callback(performance.now());
-        await new Promise<void>(resolve => originalFrame(() => resolve()));
-      };
-    }, true);
+    document.addEventListener(
+      "click",
+      function arm(event) {
+        if (
+          !(event.target instanceof Element) ||
+          event.target.closest("button")?.getAttribute("aria-label") !== "Add note"
+        )
+          return;
+        document.removeEventListener("click", arm, true);
+        const originalFrame = window.requestAnimationFrame;
+        const frames: FrameRequestCallback[] = [];
+        window.requestAnimationFrame = (callback) => {
+          frames.push(callback);
+          return -frames.length;
+        };
+        window.releaseEditorFrames = async () => {
+          window.requestAnimationFrame = originalFrame;
+          for (const callback of frames) callback(performance.now());
+          await new Promise<void>((resolve) => originalFrame(() => resolve()));
+        };
+      },
+      true,
+    );
   });
   await openPack(page, pack(Array.from({ length: 50 }, (_, i) => card(`rename-${i}`))));
   await page.waitForFunction(() => window.importReadStarted);
-  await page.getByRole('button', { name: 'Add note', exact: true }).click();
-  const title = page.getByRole('textbox', { name: 'Note title' });
+  await page.getByRole("button", { name: "Add note", exact: true }).click();
+  const title = page.getByRole("textbox", { name: "Note title" });
   await title.focus();
-  await title.evaluate(input => { if (input instanceof HTMLInputElement) input.select(); });
+  await title.evaluate((input) => {
+    if (input instanceof HTMLInputElement) input.select();
+  });
   await page.evaluate(() => window.releaseEditorFrames!());
   await expect(title).toBeFocused();
-  await page.keyboard.insertText('Concurrent card');
-  await page.getByRole('button', { name: 'Done', exact: true }).click();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.keyboard.insertText("Concurrent card");
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   const before = await downloadPack(page);
   expect(before.notes).toHaveLength(1);
-  expect(before.notes[0].title).toBe('Concurrent card');
-  expect(before.notes[0].description ?? '').not.toContain('Concurrent card');
+  expect(before.notes[0].title).toBe("Concurrent card");
+  expect(before.notes[0].description ?? "").not.toContain("Concurrent card");
   await page.evaluate(() => window.releaseImportRead!());
-  await expect(page.locator('[data-note-id]')).toHaveCount(50);
-  await expect(page.getByText('opened 49 cards · 1 skipped at the limit', { exact: true })).toBeVisible();
-  expect((await downloadPack(page)).notes.find((note: BoardPackNote) => note.id === before.notes[0].id)).toEqual(before.notes[0]);
+  await expect(page.locator("[data-note-id]")).toHaveCount(50);
+  await expect(
+    page.getByText("opened 49 cards · 1 skipped at the limit", { exact: true }),
+  ).toBeVisible();
+  expect(
+    (await downloadPack(page)).notes.find((note: BoardPackNote) => note.id === before.notes[0].id),
+  ).toEqual(before.notes[0]);
   await page.reload();
-  await expect(page.locator('[data-note-id]')).toHaveCount(50);
-  expect((await downloadPack(page)).notes.find((note: BoardPackNote) => note.id === before.notes[0].id)).toEqual(before.notes[0]);
+  await expect(page.locator("[data-note-id]")).toHaveCount(50);
+  expect(
+    (await downloadPack(page)).notes.find((note: BoardPackNote) => note.id === before.notes[0].id),
+  ).toEqual(before.notes[0]);
 });
 
-test('overlapping imports do not duplicate cards', async ({ page }) => {
-  await page.goto('/');
+test("overlapping imports do not duplicate cards", async ({ page }) => {
+  await page.goto("/");
   await page.evaluate(() => {
     const original = File.prototype.text;
+    const barrier = new Promise<void>((resolve) => {
+      window.releaseImportRead = resolve;
+    });
     File.prototype.text = async function () {
-      await new Promise(resolve => setTimeout(resolve, 300));
-      return original.call(this);
+      const raw = await original.call(this);
+      window.importReadStarted = true;
+      await barrier;
+      File.prototype.text = original;
+      return raw;
     };
   });
   await openPack(page, pack());
+  await page.waitForFunction(() => window.importReadStarted);
   await openPack(page, pack());
-  await page.waitForTimeout(700);
-  await expect(page.locator('[data-note-id]')).toHaveCount(1);
+  await expect(page.locator("[data-note-id]")).toHaveCount(0);
+  await page.evaluate(() => window.releaseImportRead!());
+  await expect(page.getByText("opened 1 cards", { exact: true })).toBeVisible();
+  await expect(page.locator("[data-note-id]")).toHaveCount(1);
+  await page.reload();
+  await expect(page.locator("[data-note-id]")).toHaveCount(1);
 });
 
-test('media import rollback leaves no partial bytes and can be retried', async ({ page }) => {
-  await page.goto('/');
+test("media import rollback leaves no partial bytes and can be retried", async ({ page }) => {
+  await page.goto("/");
   await page.evaluate(() => {
     const put = IDBObjectStore.prototype.put;
     let count = 0;
     IDBObjectStore.prototype.put = function (...args) {
-      if (++count === 2) { IDBObjectStore.prototype.put = put; throw new DOMException('Fixture quota failure', 'QuotaExceededError'); }
+      if (++count === 2) {
+        IDBObjectStore.prototype.put = put;
+        throw new DOMException("Fixture quota failure", "QuotaExceededError");
+      }
       return put.apply(this, args);
     };
   });
-  const fixture = pack([0, 1].map(i => ({ ...card(`media-${i}`, { kind: 'image', mime: 'image/png' }), blob: { mime: 'image/png', dataUrl: `data:image/png;base64,${png}` } })));
+  const fixture = pack(
+    [0, 1].map((i) => ({
+      ...card(`media-${i}`, { kind: "image", mime: "image/png" }),
+      blob: { mime: "image/png", dataUrl: `data:image/png;base64,${png}` },
+    })),
+  );
   await openPack(page, fixture);
-  await expect(page.getByText('Fixture quota failure', { exact: true })).toBeVisible();
-  await expect(page.locator('[data-note-id]')).toHaveCount(0);
+  await expect(page.getByText("Fixture quota failure", { exact: true })).toBeVisible();
+  await expect(page.locator("[data-note-id]")).toHaveCount(0);
   const ids = await page.evaluate(async () => {
     return new Promise<IDBValidKey[]>((resolve, reject) => {
-      const open = indexedDB.open('nook-guest-blobs', 1);
+      const open = indexedDB.open("nook-guest-blobs", 1);
       open.onsuccess = () => {
         const db = open.result;
-        const request = db.transaction('blobs').objectStore('blobs').getAllKeys();
-        request.onsuccess = () => { resolve(request.result); db.close(); };
+        const request = db.transaction("blobs").objectStore("blobs").getAllKeys();
+        request.onsuccess = () => {
+          resolve(request.result);
+          db.close();
+        };
         request.onerror = () => reject(request.error);
       };
     });
   });
   expect(ids).toEqual([]);
   await openPack(page, fixture);
-  await expect(page.locator('[data-note-id]')).toHaveCount(2);
+  await expect(page.locator("[data-note-id]")).toHaveCount(2);
   await page.reload();
-  await expect(page.locator('[data-note-id]')).toHaveCount(2);
+  await expect(page.locator("[data-note-id]")).toHaveCount(2);
   const saved = await downloadPack(page);
-  expect(saved.notes.every((note: BoardPackNote) => note.blob?.dataUrl === `data:image/png;base64,${png}`)).toBe(true);
+  expect(
+    saved.notes.every(
+      (note: BoardPackNote) => note.blob?.dataUrl === `data:image/png;base64,${png}`,
+    ),
+  ).toBe(true);
 });
 
-test('leaving the canvas cancels a slow import before it creates cards', async ({ page }) => {
-  await page.goto('/');
+test("leaving the canvas cancels a slow import before it creates cards", async ({ page }) => {
+  await page.goto("/");
   await page.evaluate(() => {
     const original = File.prototype.text;
+    const barrier = new Promise<void>((resolve) => {
+      window.releaseImportRead = resolve;
+    });
     File.prototype.text = async function () {
-      await new Promise(resolve => setTimeout(resolve, 600));
-      return original.call(this);
+      const raw = await original.call(this);
+      window.importReadStarted = true;
+      await barrier;
+      File.prototype.text = original;
+      return raw;
     };
   });
   await openPack(page, pack());
-  await page.evaluate(() => { history.pushState({}, '', '/terms'); window.dispatchEvent(new PopStateEvent('popstate')); });
-  await expect(page.getByRole('heading', { name: 'Terms of Service' })).toBeVisible();
-  await page.waitForTimeout(800);
-  await page.goto('/');
-  await expect(page.locator('[data-note-id]')).toHaveCount(0);
+  await page.waitForFunction(() => window.importReadStarted);
+  await page.evaluate(() => {
+    history.pushState({}, "", "/terms");
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  });
+  await expect(page.getByRole("heading", { name: "Terms of Service" })).toBeVisible();
+  // Release only after unmount. Drain the read continuation before navigating.
+  await page.evaluate(async () => {
+    window.releaseImportRead!();
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+  });
+  await page.goto("/");
+  await expect(page.locator("[data-note-id]")).toHaveCount(0);
 });
 
-test('missing original media prevents a misleading successful board download', async ({ page }) => {
-  await page.goto('/');
-  await openPack(page, pack([card('missing', { kind: 'image', mime: 'image/png' })]));
-  await expect(page.locator('[data-note-id]')).toHaveCount(1);
+test("missing original media prevents a misleading successful board download", async ({ page }) => {
+  await page.goto("/");
+  await openPack(page, pack([card("missing", { kind: "image", mime: "image/png" })]));
+  await expect(page.locator("[data-note-id]")).toHaveCount(1);
   const downloads: string[] = [];
-  page.on('download', download => downloads.push(download.suggestedFilename()));
-  await page.getByRole('button', { name: 'download', exact: true }).click();
-  await expect(page.getByText('Original media is missing. This board cannot be exported safely.', { exact: true })).toBeVisible();
+  page.on("download", (download) => downloads.push(download.suggestedFilename()));
+  await page.getByRole("button", { name: "download", exact: true }).click();
+  await expect(
+    page.getByText("Original media is missing. This board cannot be exported safely.", {
+      exact: true,
+    }),
+  ).toBeVisible();
   expect(downloads).toEqual([]);
 });
