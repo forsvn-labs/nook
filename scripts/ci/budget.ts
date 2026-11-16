@@ -7,6 +7,12 @@ export function requireBelow(value: number, limit: number, label: string) {
   }
 }
 
+export function elapsedSetup(start: string | undefined, completed: string | undefined): number {
+  const elapsed = (Date.parse(completed ?? "") - Date.parse(start ?? "")) / 1000;
+  if (!Number.isFinite(elapsed) || elapsed < 0) throw new Error("Invalid setup timestamps");
+  return elapsed;
+}
+
 export async function runWithinBudget(limit: number, command: string[]): Promise<number> {
   if (!Number.isFinite(limit) || limit <= 0 || !command.length)
     throw new Error("Invalid command budget");
@@ -89,9 +95,14 @@ if (import.meta.main) {
     completed_at: now,
     steps: current[0]!.steps.filter((step) => step.completed_at && step.conclusion !== null),
   });
+  // GitHub can publish the current job's completed steps after this command runs.
+  // The gate records its own setup completion and counts from job start conservatively.
+  if (mode === "suite") {
+    measured.setup = elapsedSetup(current[0]!.started_at, process.env.NOOK_SETUP_COMPLETED_AT);
+  }
   requireBelow(measured.waiting, 10, `${task} waiting`);
   requireBelow(measured.setup, 30, `${task} setup (including browser image)`);
-  if (!measured.steps.some((step) => step.name.includes("setup-bun")))
+  if (mode !== "suite" && !measured.steps.some((step) => step.name.includes("setup-bun")))
     throw new Error("Setup timing is incomplete");
   if (mode === "finish") {
     const limit = taskLimits[task ?? ""];
@@ -103,6 +114,11 @@ if (import.meta.main) {
       const jobs = result.jobs.filter((job) => job.name === name);
       if (jobs.length !== 1 || jobs[0]!.conclusion !== "success")
         throw new Error(`${name} did not succeed`);
+      // Recheck finalized step data so delayed API updates cannot undercount work.
+      const finished = summarizeJob(jobs[0]!);
+      requireBelow(finished.waiting, 10, `${name} final waiting`);
+      requireBelow(finished.setup, 30, `${name} final setup`);
+      requireBelow(finished.running, taskLimits[name]!, `${name} final execution`);
     }
     requireBelow((Date.now() - Date.parse(run.created_at)) / 1000, 180, "Full-suite feedback");
   }

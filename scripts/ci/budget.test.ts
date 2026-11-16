@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { requireBelow, runWithinBudget } from "./budget";
+import { requireBelow, runWithinBudget, elapsedSetup } from "./budget";
 
 test("a budget is strict and missing measurements fail closed", () => {
   expect(() => requireBelow(4.99, 5, "lint")).not.toThrow();
@@ -16,4 +16,10 @@ test("a hung command is killed and fails without a retry", async () => {
   expect(await runWithinBudget(0.1, [process.execPath, "-e", "setInterval(() => {}, 1000)"])).toBe(
     124,
   );
+});
+
+test("gate setup uses its recorded completion, not delayed API step updates", () => {
+  expect(elapsedSetup("2026-11-16T05:27:03Z", "2026-11-16T05:27:09Z")).toBe(6);
+  expect(() => elapsedSetup(undefined, "2026-11-16T05:27:09Z")).toThrow();
+  expect(() => elapsedSetup("2026-11-16T05:27:09Z", "2026-11-16T05:27:03Z")).toThrow();
 });
