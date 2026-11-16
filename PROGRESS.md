@@ -6,8 +6,8 @@ The cross-browser media and title fixes, transactional card storage, editor
 recovery, and optional support link are live. The disposable backend now passes real local HTTP, auth-session, concurrency, and
 scheduler checks. Provider delivery/sign-in and the optional automatic build remain unverified. Evidence below retains its original dates.
 
-Next action: Measure native browser setup on the existing runners in draft
-PR #27. Keep every layer unmerged until the required merge queue is available. No application
+Next action: Keep the stack draft until the required merge queue is available.
+Native browser setup exceeded the budget; the pinned container is restored. No application
 release work remains. Physical-device testing is deferred.
 
 ## Shipped
@@ -36,8 +36,8 @@ release work remains. Physical-device testing is deferred.
   dependency caches, independent jobs, and strict budgets are prepared. The
   split workflow passes in 176 seconds in one run. The budget check correctly
   fails browser setup at 66 seconds and tests at the 60-second ceiling. No
-  end-to-end speed target is verified. A no-cost native browser setup experiment
-  is now prepared on the existing draft.
+  end-to-end speed target is verified. The no-cost native setup experiment
+  took 76 seconds and is rejected; the pinned container remains the draft baseline.
 
 ## Blocked
 
