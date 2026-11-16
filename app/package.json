@@ -11,9 +11,11 @@
     "dev:convex": "bunx convex dev",
     "start": "NODE_ENV=production bun src/index.tsx",
     "build": "bun run build.ts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "bun check",
+    "typecheck:local": "tsrs --noEmit -p tsconfig.json",
+    "typecheck:reference": "tsc --noEmit",
     "lint": "oxlint",
-    "check": "bun run typecheck && bun run lint && bun test --preload ./tools/preload-dom.mjs",
+    "verify": "bun run typecheck && bun run lint && bun test --preload ./tools/preload-dom.mjs",
     "deploy:convex": "bunx convex deploy",
     "test:e2e": "playwright test"
   },
@@ -64,10 +66,12 @@
     "@types/bun": "^1.3.11",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "bun": "1.4.3",
     "convex-test": "0.0.38",
     "fake-indexeddb": "^6.2.8",
     "happy-dom": "^20.14.3",
     "oxlint": "1.81.0",
+    "tsrs": "0.25.0-ts7.1.0-beta",
     "typescript": "5.9.3"
   }
 }

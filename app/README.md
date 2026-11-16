@@ -179,7 +179,7 @@ Brand v3 (current): warm-cream + warm-ink palette, Soft Yellow primary, Dusty Pi
 | `bun run deploy:convex` | Deploy Convex to production |
 | `bun test` | Run tests (`src/__tests__/`) |
 | `bun run typecheck` | Type-check without emitting files |
-| `bun run check` | Type-check, lint, then run unit/integration tests |
+| `bun run verify` | Type-check, lint, then run unit/integration tests |
 | `bun run test:e2e` | Run desktop/mobile fixture browser tests against a built `dist/` |
 | `node tools/measure-export.ts` | Measure 50-text-card export latency and IndexedDB opens |
 
@@ -190,7 +190,7 @@ Proprietary. Built by FORSVN.
 
 ## Regression checks
 
-From `app`, run `bun install --frozen-lockfile`, `bun run check`, `bun run build`,
+From `app`, run `bun install --frozen-lockfile`, `bun run verify`, `bun run build`,
 then `bun run test:e2e`. Local browser tests use installed Google Chrome. On CI,
 run `bunx playwright install --with-deps chromium firefox webkit` first. Tests launch a loopback
 static server and block external browser requests. They never log in or write to

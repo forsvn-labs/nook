@@ -10,7 +10,7 @@ bun run dev
 ```
 
 [app/README.md](app/README.md) has application setup and backend details.
-From `app/`, use `bun run check`, `bun run build`, and
+From `app/`, use `bun run verify`, `bun run build`, and
 `bun run test:e2e` for the fixture checks.
 
 - [VISION.md](VISION.md): users, outcomes, and boundaries.

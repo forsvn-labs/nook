@@ -63,7 +63,7 @@ Commands from `app/` (details in [app/README.md](app/README.md)):
 ```sh
 bun install --frozen-lockfile
 bun run dev
-bun run check
+bun run verify
 bun run build
 bun run test:e2e
 ```
