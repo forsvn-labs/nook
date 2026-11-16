@@ -16,6 +16,11 @@ function seconds(start?: string, end?: string): number {
   return value;
 }
 
+export function feedbackSeconds(created: string, jobs: { completed_at?: string }[]) {
+  if (!jobs.length || jobs.some((job) => !job.completed_at)) return null;
+  return Math.max(...jobs.map((job) => seconds(created, job.completed_at)));
+}
+
 export function summarizeJob(job: Job) {
   const waiting = seconds(job.created_at, job.started_at);
   const elapsed = seconds(job.started_at, job.completed_at);
@@ -129,6 +134,11 @@ if (import.meta.main) {
     unmeasurable,
     runnerSeconds: jobs.reduce((sum, job) => sum + job.runnerSeconds, 0),
     summary,
+    feedback: raw.map((item) => ({
+      run: item.run.id,
+      conclusion: item.run.conclusion,
+      seconds: feedbackSeconds(item.run.created_at, item.jobs),
+    })),
     jobs,
   };
   await Bun.write(resolve(out, "summary.json"), JSON.stringify(report, null, 2));

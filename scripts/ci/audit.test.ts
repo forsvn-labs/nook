@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { percentile, summarizeJob } from "./audit";
+import { percentile, summarizeJob, feedbackSeconds } from "./audit";
 
 test("nearest-rank percentiles do not interpolate a small sample", () => {
   expect(percentile([4, 1, 3, 2], 0.5)).toBe(2);
@@ -8,6 +8,11 @@ test("nearest-rank percentiles do not interpolate a small sample", () => {
 });
 
 const at = (seconds: number) => new Date(seconds * 1000).toISOString();
+test("feedback includes dispatch time and parallel jobs are not added together", () => {
+  expect(feedbackSeconds(at(0), [{ completed_at: at(20) }, { completed_at: at(35) }])).toBe(35);
+  expect(feedbackSeconds(at(0), [])).toBeNull();
+  expect(feedbackSeconds(at(0), [{ completed_at: at(20) }, {}])).toBeNull();
+});
 test("classifies every browser installation variant as setup and keeps unaccounted time", () => {
   const result = summarizeJob({
     id: 1,
