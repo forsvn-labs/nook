@@ -6,8 +6,8 @@ The cross-browser media and title fixes, transactional card storage, editor
 recovery, and optional support link are live. The disposable backend now passes real local HTTP, auth-session, concurrency, and
 scheduler checks. Provider delivery/sign-in and the optional automatic build remain unverified. Evidence below retains its original dates.
 
-Next action: Verify the split-job and budget PRs, then enable the required merge
-queue and Blacksmith after account access and billing are resolved. No application
+Next action: Resolve account access and billing for the required merge queue
+and Blacksmith, then measure browser setup and tests on eight-core runners. No application
 release work remains. Physical-device testing is deferred.
 
 ## Shipped
@@ -34,7 +34,9 @@ release work remains. Physical-device testing is deferred.
   Eight draft PRs separate measured CI changes. Browser setup is the largest
   delay. Native typechecking, parallel browser cases, a real pre-push hook, exact
   dependency caches, independent jobs, and strict budgets are prepared. The
-  budget check correctly fails slow setup. No end-to-end speed target is verified.
+  split workflow passes in 176 seconds in one run. The budget check correctly
+  fails browser setup at 66 seconds and tests at the 60-second ceiling. No
+  end-to-end speed target is verified.
 
 ## Blocked
 
