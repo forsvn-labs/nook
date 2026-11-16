@@ -1,10 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
+import { availableParallelism } from "node:os";
 
 export default defineConfig({
   testDir: "./e2e",
   testMatch: "**/*.e2e.ts",
-  fullyParallel: false,
-  workers: 1,
+  fullyParallel: true,
+  workers: Math.min(8, availableParallelism()),
   retries: 0,
   timeout: 30_000,
   reporter: [["list"], ["json", { outputFile: process.env.NOOK_TEST_REPORT ?? "/tmp/nook-review-20261022/browser-results.json" }]],
