@@ -45,3 +45,24 @@ test("missing timestamps and cancelled jobs cannot silently become zero-duration
     summarizeJob({ id: 2, name: "checks", conclusion: "cancelled", steps: [] }),
   ).toThrow();
 });
+
+test("native browser provisioning is setup, not test execution", () => {
+  const result = summarizeJob({
+    id: 3,
+    name: "browser",
+    conclusion: "success",
+    created_at: at(0),
+    started_at: at(2),
+    completed_at: at(30),
+    steps: [
+      {
+        name: "Install browser dependencies",
+        conclusion: "success",
+        started_at: at(3),
+        completed_at: at(23),
+      },
+    ],
+  });
+  expect(result.setup).toBe(20);
+  expect(result.running).toBe(0);
+});

@@ -31,7 +31,7 @@ export function summarizeJob(job: Job) {
     .map((step) => {
       const duration = seconds(step.started_at, step.completed_at);
       const isSetup =
-        /^(Set up job|Initialize containers|Pull browser image|Run actions\/checkout|Run oven-sh\/setup-bun|Run actions\/cache|Run bun install|Run bunx playwright install)/.test(
+        /^(Set up job|Initialize containers|Pull browser image|Install browser dependencies|Run actions\/checkout|Run oven-sh\/setup-bun|Run actions\/cache|Run bun install|Run bunx playwright install)/.test(
           step.name,
         );
       const isOverhead = /^(Post |Complete job|Stop containers|Run actions\/upload-artifact)/.test(

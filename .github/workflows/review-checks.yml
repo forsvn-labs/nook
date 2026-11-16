@@ -22,8 +22,6 @@ jobs:
     env:
       CI_TASK: ${{ matrix.task }}
       GH_TOKEN: ${{ github.token }}
-      # Match @playwright/test exactly. Includes browsers and their OS libraries.
-      PLAYWRIGHT_IMAGE: mcr.microsoft.com/playwright:v1.64.0-noble@sha256:06a9939e57531807f8d5fd76ce44b53165ffb7d7501d87ab10e285c20b1e971f
     timeout-minutes: 15
     defaults:
       run:
@@ -62,27 +60,16 @@ jobs:
         if: matrix.task == 'migration'
       - run: bun ../scripts/ci/budget.ts run 60 bun tools/run-local-backend.ts
         if: matrix.task == 'transport'
-      - name: Pull browser image
+      - name: Install browser dependencies
         if: matrix.task == 'browser'
-        run: docker pull "$PLAYWRIGHT_IMAGE"
+        # Same pinned Playwright engines; Chromium CI already uses headless shell.
+        run: bunx playwright install --with-deps --only-shell chromium firefox webkit
       - name: Run browser tests
         if: matrix.task == 'browser'
-        run: |
-          mkdir -p "${{ runner.temp }}/nook-e2e"
-          bun ../scripts/ci/budget.ts run 60 docker run --rm --init --ipc=host \
-            --name "nook-browser-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
-            -v "$PWD:/work" \
-            -v "$(command -v bun):/usr/local/bin/bun:ro" \
-            -v "${{ runner.temp }}/nook-e2e:/results" \
-            -w /work -e CI=true \
-            -e NOOK_TEST_REPORT=/results/results.json \
-            -e NOOK_TEST_OUTPUT=/results/artifacts \
-            "$PLAYWRIGHT_IMAGE" bun run test:e2e
-      - name: Remove this job's browser container
-        if: always() && matrix.task == 'browser'
-        run: |
-          name="nook-browser-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          if docker container inspect "$name" >/dev/null 2>&1; then docker rm -f "$name"; fi
+        env:
+          NOOK_TEST_REPORT: ${{ runner.temp }}/nook-e2e/results.json
+          NOOK_TEST_OUTPUT: ${{ runner.temp }}/nook-e2e/artifacts
+        run: bun ../scripts/ci/budget.ts run 60 bun run test:e2e
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always() && matrix.task == 'browser'
         with:
