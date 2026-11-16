@@ -22,7 +22,7 @@ export function summarizeJob(job: Job) {
   let setup = 0, running = 0;
   const steps = job.steps.filter(s => s.conclusion !== "skipped").map(step => {
     const duration = seconds(step.started_at, step.completed_at);
-    const isSetup = /^(Set up job|Initialize containers|Run actions\/checkout|Run oven-sh\/setup-bun|Run actions\/cache|Run bun install|Run bunx playwright install)/.test(step.name);
+    const isSetup = /^(Set up job|Initialize containers|Pull browser image|Run actions\/checkout|Run oven-sh\/setup-bun|Run actions\/cache|Run bun install|Run bunx playwright install)/.test(step.name);
     const isOverhead = /^(Post |Complete job|Stop containers|Run actions\/upload-artifact)/.test(step.name);
     if (isSetup) setup += duration;
     else if (!isOverhead) running += duration;
