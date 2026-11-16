@@ -43,7 +43,7 @@ export async function runWithinBudget(limit: number, command: string[]): Promise
 }
 
 type Job = Parameters<typeof summarizeJob>[0];
-const taskLimits: Record<string, number> = {
+const taskLimits = {
   lint: 5,
   typecheck: 5,
   build: 30,
@@ -51,7 +51,7 @@ const taskLimits: Record<string, number> = {
   migration: 60,
   transport: 60,
   browser: 60,
-};
+} satisfies Record<string, number>;
 
 async function readApi<T>(path: string): Promise<T> {
   const token = process.env.GH_TOKEN;
