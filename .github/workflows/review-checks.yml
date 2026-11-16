@@ -10,6 +10,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
+  actions: read
 jobs:
   checks:
     name: ${{ matrix.task }}
@@ -19,6 +20,8 @@ jobs:
         task: [lint, typecheck, build, unit, migration, transport, browser]
     runs-on: ubuntu-24.04
     env:
+      CI_TASK: ${{ matrix.task }}
+      GH_TOKEN: ${{ github.token }}
       # Match @playwright/test exactly. Includes browsers and their OS libraries.
       PLAYWRIGHT_IMAGE: mcr.microsoft.com/playwright:v1.64.0-noble@sha256:06a9939e57531807f8d5fd76ce44b53165ffb7d7501d87ab10e285c20b1e971f
     timeout-minutes: 15
@@ -41,20 +44,20 @@ jobs:
       - run: bun install --frozen-lockfile
       - name: Record dependency cache result
         run: echo "node_modules exact cache hit=${{ steps.dependencies.outputs.cache-hit }}" >> "$GITHUB_STEP_SUMMARY"
-      - run: bun run lint
+      - run: bun ../scripts/ci/budget.ts run 5 bun run lint
         if: matrix.task == 'lint'
-      - run: bun run typecheck && bun check -p ../scripts/tsconfig.json
+      - run: bun ../scripts/ci/budget.ts run 5 bun run typecheck && bun ../scripts/ci/budget.ts run 5 bun check -p ../scripts/tsconfig.json
         if: matrix.task == 'typecheck'
-      - run: bun run build
+      - run: bun ../scripts/ci/budget.ts run 30 bun run build
         if: matrix.task == 'build' || matrix.task == 'browser'
-      - run: bun test src/__tests__ --randomize --seed "$GITHUB_RUN_ID"
+      - run: bun ../scripts/ci/budget.ts run 60 bun test src/__tests__ --randomize --seed "$GITHUB_RUN_ID"
         if: matrix.task == 'unit'
-      - run: bun test scripts/ci --randomize --seed "$GITHUB_RUN_ID"
+      - run: bun scripts/ci/budget.ts run 60 bun test scripts/ci --randomize --seed "$GITHUB_RUN_ID"
         working-directory: .
         if: matrix.task == 'unit'
-      - run: bun test fixtures/convex.test.ts --randomize --seed "$GITHUB_RUN_ID"
+      - run: bun ../scripts/ci/budget.ts run 60 bun test fixtures/convex.test.ts --randomize --seed "$GITHUB_RUN_ID"
         if: matrix.task == 'migration'
-      - run: bun tools/run-local-backend.ts
+      - run: bun ../scripts/ci/budget.ts run 60 bun tools/run-local-backend.ts
         if: matrix.task == 'transport'
       - name: Pull browser image
         if: matrix.task == 'browser'
@@ -63,7 +66,8 @@ jobs:
         if: matrix.task == 'browser'
         run: |
           mkdir -p "${{ runner.temp }}/nook-e2e"
-          docker run --rm --init --ipc=host \
+          bun ../scripts/ci/budget.ts run 60 docker run --rm --init --ipc=host \
+            --name "nook-browser-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
             -v "$PWD:/work" \
             -v "$(command -v bun):/usr/local/bin/bun:ro" \
             -v "${{ runner.temp }}/nook-e2e:/results" \
@@ -71,19 +75,40 @@ jobs:
             -e NOOK_TEST_REPORT=/results/results.json \
             -e NOOK_TEST_OUTPUT=/results/artifacts \
             "$PLAYWRIGHT_IMAGE" bun run test:e2e
+      - name: Remove this job's browser container
+        if: always() && matrix.task == 'browser'
+        run: |
+          name="nook-browser-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          if docker container inspect "$name" >/dev/null 2>&1; then docker rm -f "$name"; fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always() && matrix.task == 'browser'
         with:
           name: nook-guest-regression-results
           path: ${{ runner.temp }}/nook-e2e
           if-no-files-found: ignore
+      - name: Enforce job budgets
+        if: always()
+        run: bun ../scripts/ci/budget.ts finish
   full-suite:
     if: always()
     needs: checks
     runs-on: ubuntu-24.04
     timeout-minutes: 1
+    env:
+      CI_TASK: full-suite
+      GH_TOKEN: ${{ github.token }}
     steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          filter: blob:none
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.3
       - name: Require every check
         env:
           CHECKS_RESULT: ${{ needs.checks.result }}
         run: test "$CHECKS_RESULT" = success
+      - name: Enforce feedback budget
+        if: always()
+        run: bun scripts/ci/budget.ts suite
