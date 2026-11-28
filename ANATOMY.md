@@ -10,7 +10,69 @@ Repository: [forsvn-labs/nook](https://github.com/forsvn-labs/nook).
 - **Optional backend:** Convex provides account data, sync and media storage; Better Auth handles sessions. The source backend and disposable provider tests do not establish live account support. [Backend guide](app/convex/README.md).
 - **Delivery and checks:** Cloudflare Workers serve the built static guest app. Bun tests, TypeScript/Oxlint and Playwright verify fixtures; GitHub Actions runs [review checks](.github/workflows/review-checks.yml). [Build and setup](app/README.md).
 
+### Build and release evidence
+
+- Guest mode is recorded live and keeps its own data in browser IndexedDB. Convex tests run against disposable infrastructure; the account synchronization and real email/OAuth delivery are not verified live. [PROGRESS.md](PROGRESS.md) records those boundaries.
+- Run `bun install --frozen-lockfile` and check/build/test from `app/`. The [review workflow](.github/workflows/review-checks.yml) is distinct from the still-unverified automatic publication path. [Worker settings](app/wrangler.jsonc) · [Optional backend guide](app/convex/README.md).
+
+### Direct dependencies
+
+Declared specs are manifest constraints, not installed versions. Locked versions come from the cited checked-in lockfile, not a live deployed host. “Not verified” means no single corresponding resolution could be established from that source. Transitive dependencies remain in the lockfiles.
+
+#### Web app and optional account backend
+
+Evidence: [app/package.json](app/package.json) and [app/bun.lock](app/bun.lock).
+
+| Direct dependency | Declared spec | Locked version | Role |
+| --- | --- | --- | --- |
+| `@convex-dev/better-auth` | `^0.11.2` | `0.11.2` | Runtime · Convex session adapter |
+| `@radix-ui/react-context-menu` | `^2.3.7` | `2.3.7` | Runtime · accessible UI primitive |
+| `@radix-ui/react-dialog` | `^1.1.23` | `1.1.23` | Runtime · accessible UI primitive |
+| `@radix-ui/react-dropdown-menu` | `^2.1.16` | `2.1.16` | Runtime · accessible UI primitive |
+| `@radix-ui/react-menubar` | `^1.1.24` | `1.1.24` | Runtime · accessible UI primitive |
+| `@radix-ui/react-popover` | `^1.1.23` | `1.1.23` | Runtime · accessible UI primitive |
+| `@radix-ui/react-scroll-area` | `^1.2.18` | `1.2.18` | Runtime · accessible UI primitive |
+| `@radix-ui/react-separator` | `^1.1.15` | `1.1.15` | Runtime · accessible UI primitive |
+| `@radix-ui/react-slot` | `^1.1.2` | `1.2.4` | Runtime · accessible UI primitive |
+| `@radix-ui/react-tabs` | `^1.1.21` | `1.1.21` | Runtime · accessible UI primitive |
+| `@radix-ui/react-tooltip` | `^1.2.16` | `1.2.16` | Runtime · accessible UI primitive |
+| `@tabler/icons-react` | `^3.26.0` | `3.40.0` | Runtime · UI icons |
+| `@tiptap/extension-placeholder` | `^3.20.4` | `3.20.4` | Runtime · rich-text editing extension/runtime |
+| `@tiptap/extension-task-item` | `^3.21.0` | `3.21.0` | Runtime · rich-text editing extension/runtime |
+| `@tiptap/extension-task-list` | `^3.21.0` | `3.21.0` | Runtime · rich-text editing extension/runtime |
+| `@tiptap/extension-typography` | `^3.20.4` | `3.20.4` | Runtime · rich-text editing extension/runtime |
+| `@tiptap/pm` | `^3.20.4` | `3.20.4` | Runtime · rich-text editing extension/runtime |
+| `@tiptap/react` | `^3.20.4` | `3.20.4` | Runtime · rich-text editing extension/runtime |
+| `@tiptap/starter-kit` | `^3.20.4` | `3.20.4` | Runtime · rich-text editing extension/runtime |
+| `better-auth` | `^1.5.0` | `1.5.5` | Runtime · optional account session and authentication |
+| `bun-plugin-tailwind` | `^0.1.2` | `0.1.2` | Runtime · Bun Tailwind compilation |
+| `class-variance-authority` | `^0.7.1` | `0.7.1` | Runtime · component style variants |
+| `clsx` | `^2.1.1` | `2.1.1` | Runtime · conditional CSS class construction |
+| `cmdk` | `^1.1.1` | `1.1.1` | Runtime · command palette interactions |
+| `convex` | `^1.33.1` | `1.33.1` | Runtime · optional hosted persistence, sync and server functions |
+| `motion` | `^13.2.0` | `13.2.0` | Runtime · UI animation |
+| `react` | `^19` | `19.2.4` | Runtime · component UI runtime |
+| `react-dom` | `^19` | `19.2.4` | Runtime · React DOM rendering and hydration |
+| `sonner` | `^2.0.8` | `2.0.8` | Runtime · toast feedback |
+| `tailwind-merge` | `^3.4.0` | `3.5.0` | Runtime · CSS utilities or class composition |
+| `tailwindcss` | `^4.2.2` | `4.2.2` | Runtime · CSS utilities or class composition |
+| `tw-animate-css` | `^1.4.0` | `1.4.0` | Runtime · animation utility classes |
+| `zustand` | `^5.0.12` | `5.0.12` | Runtime · client state stores |
+| `@axe-core/playwright` | `4.11.1` | `4.11.1` | Development · real browser automation and regressions |
+| `@oxlint/plugins` | `1.81.0` | `1.81.0` | Development · lint rule integration |
+| `@playwright/test` | `1.64.0` | `1.64.0` | Development · real browser automation and regressions |
+| `@types/bun` | `^1.3.11` | `1.3.11` | Development · development type declarations |
+| `@types/react` | `^19` | `19.2.14` | Development · development type declarations |
+| `@types/react-dom` | `^19` | `19.2.3` | Development · development type declarations |
+| `convex-test` | `0.0.38` | `0.0.38` | Development · disposable Convex tests |
+| `fake-indexeddb` | `^6.2.8` | `6.2.8` | Development · browser storage emulation in tests |
+| `happy-dom` | `^20.14.3` | `20.14.3` | Development · browser-like test DOM |
+| `oxlint` | `1.81.0` | `1.81.0` | Development · source linting |
+| `typescript` | `5.9.3` | `5.9.3` | Development · type checking and TypeScript tooling |
+
 ## At a glance
+
+The root [favicon.png](favicon.png) is the repository icon; it is not an app entry point.
 
 ```text
 app/src/index.tsx           Bun development HTTP entry
