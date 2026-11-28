@@ -15,7 +15,9 @@ From `app/`, use `bun run check`, `bun run build`, and
 
 - [VISION.md](VISION.md): users, outcomes, and boundaries.
 - [BRAIN.md](BRAIN.md): where knowledge lives and how to save it.
-- [STRUCTURE.md](STRUCTURE.md): code and knowledge map.
+- [ANATOMY.md](ANATOMY.md): code and knowledge map.
 - [PROGRESS.md](PROGRESS.md): live state, blockers, and next steps.
 
 [CHANGELOG.md](CHANGELOG.md) records verified delivery.
+
+Design guidance: [DESIGN.md](DESIGN.md). Verified delivery: [CHANGELOG.md](CHANGELOG.md).

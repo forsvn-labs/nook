@@ -30,7 +30,7 @@ Project key: `forsvn/nook`.
 - Keep rich knowledge and originals in Drive. Keep code, required build
   assets, fixture source, and code-dependent records in Git.
 - Keep one editable original for each item. Update it before creating another.
-- Application data keeps its existing store, mapped in [STRUCTURE.md](STRUCTURE.md).
+- Application data keeps its existing store, mapped in [ANATOMY.md](ANATOMY.md).
 
 ## Key decisions
 
@@ -54,7 +54,7 @@ Project key: `forsvn/nook`.
 ## Access problems
 
 - Moved: search by title in the same knowledge home, then fix the link here
-  or in STRUCTURE.
+  or in ANATOMY.
 - No access: report it. Do not switch accounts, providers, sharing,
   credentials, permissions, or settings. Continue independent work.
 
@@ -64,3 +64,13 @@ Project key: `forsvn/nook`.
   is a retained link in `docs/context/discussion.md`, whose evidence review
   is dated 2026-10-05. Current access and content are unverified. Hung decides
   whether to use it. PROGRESS remains the current work record.
+
+## Project records
+
+- [BRAIN.md](BRAIN.md): knowledge map and access
+- [VISION.md](VISION.md): direction and boundaries
+- [PROGRESS.md](PROGRESS.md): current state and next steps
+- [ANATOMY.md](ANATOMY.md): architecture and technology stack
+- [DESIGN.md](DESIGN.md): visual standards
+- [README.md](README.md): introduction and setup
+- [CHANGELOG.md](CHANGELOG.md): verified delivery history
