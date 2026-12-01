@@ -1,5 +1,12 @@
 # Nook changelog
 
+## 2026-12-01 — Faster guest board startup
+
+The guest board now requests its 15 required scripts alongside its entry script.
+In a cold mobile simulation, the first pasted card appeared 142 ms sooner. Both
+public hosts fetched each script once and restored the pasted card after reload.
+[PR #31](https://github.com/forsvn-labs/nook/pull/31) · [Benchmark and release checks](docs/reviews/2026-12-01-guest-startup.md#release).
+
 ## 2026-11-11 — Cross-browser media and title editing
 
 - Media storage preserves bytes and MIME types in WebKit while retaining legacy files.

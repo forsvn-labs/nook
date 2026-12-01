@@ -13,7 +13,7 @@ in a local mobile simulation. The experiment set a 100 ms target before testing.
 
 ## What changed
 
-The live homepage on December 1 referenced a single JavaScript entry. Its
+Before the December 1 release, the live homepage referenced a single JavaScript entry. Its
 185,623 bytes matched the release file. The browser had to read that file to
 discover 15 static imports. The build now lists those imports in the HTML so
 the browser can fetch them with the entry. The editor and other optional
@@ -71,3 +71,93 @@ were skipped.
 On the Mac, Firefox exited with `Could not find profile folder` before it opened
 Nook. The same 12 cases passed on Linux with
 `CI=true bun run test:e2e --project=firefox`.
+
+## Release
+
+The guest regression suite passed on `4ed8373`, with 103 browser tests passing
+and nine existing skips on Linux. GitHub merged the change as `89d80d6`.
+The optional Cloudflare automatic build failed. Hung approved manual deployment
+after the board suite passed. [PR #31](https://github.com/forsvn-labs/nook/pull/31) · [Linux job](https://github.com/forsvn-labs/nook/actions/runs/46675456093/job/142741924974).
+
+Bun 1.3.11 rebuilt the merged source in guest mode. All 57 files matched the
+benchmarked build byte for byte. Wrangler 4.160.0 uploaded one changed asset,
+`/index.html`. At 15:32 UTC on December 1, Worker version
+`4acb0b9e-e91e-4888-9264-489c692ed891` received 100% of traffic in deployment
+`edcf3d21-e6c0-4ca0-ae3f-c102e531426d`. The previous production version was
+`191f0b31-ac86-4492-9680-4b86159df0b3`.
+
+On each public host, both `/` and `/home` served the entry script and all 15
+preload links from the merged build. In a fresh Chrome mobile-emulation context,
+the board made 16 distinct script requests, reported zero page errors, and
+restored exactly one card with the pasted text after reload.
+[Primary host](https://nook.forsvn.com/) · [Workers host](https://nook.levinhhungg.workers.dev/).
+
+<details>
+<summary>Repeat the live check</summary>
+
+Run in Bash with `agent-browser` and Python 3. The check uses a fresh browser
+profile and removes it on exit.
+
+```bash
+(
+  set -eu
+  profile=$(mktemp -d)
+  session="nook-startup-$$-$(date +%s)"
+  ab() { agent-browser --session "$session" "$@"; }
+  trap 'ab close >/dev/null 2>&1 || true; rm -rf "$profile"' EXIT
+  ab --profile "$profile" open about:blank >/dev/null
+  for host in nook.forsvn.com nook.levinhhungg.workers.dev; do
+    ab open "https://$host"
+    ab wait '[aria-label="Cards canvas"]'
+    ab eval --stdin <<'JS'
+(async () => {
+  function files(doc) {
+    const entry = doc.querySelector('script[type="module"][src]').getAttribute('src');
+    const hints = Array.from(doc.querySelectorAll('link[rel="modulepreload"]'), link => link.getAttribute('href'));
+    return [entry, ...hints].sort();
+  }
+
+  const expected = files(document);
+  const requests = performance.getEntriesByType('resource')
+    .map(entry => new URL(entry.name))
+    .filter(url => url.origin === location.origin && /^\/chunk-.*\.js$/.test(url.pathname))
+    .map(url => url.pathname).sort();
+  if (expected.length !== 16 || new Set(expected).size !== 16 ||
+      JSON.stringify(requests) !== JSON.stringify(expected)) throw Error('Unexpected script requests');
+
+  const response = await fetch('/home');
+  const home = new DOMParser().parseFromString(await response.text(), 'text/html');
+  if (response.status !== 200 || JSON.stringify(files(home)) !== JSON.stringify(expected)) throw Error('Unexpected /home scripts');
+
+  if (document.querySelector('[data-note-id]')) throw Error('Expected an empty guest board');
+  const data = new DataTransfer();
+  data.setData('text/plain', 'Nook release paste check');
+  const event = new ClipboardEvent('paste', {clipboardData: data, bubbles: true, cancelable: true});
+  if (document.querySelector('[aria-label="Cards canvas"]').dispatchEvent(event)) throw Error('Paste was not handled');
+  return '15 preloads, 16 distinct script requests';
+})()
+JS
+    ab wait --text 'Nook release paste check'
+    ab reload
+    ab wait --text 'Nook release paste check'
+    ab eval --stdin <<'JS'
+(() => {
+  const cards = document.querySelectorAll('[data-note-id]');
+  if (cards.length !== 1 || !cards[0].textContent.includes('Nook release paste check')) throw Error('Card recovery failed');
+  return '1 pasted card recovered';
+})()
+JS
+    ab errors --json | python3 -c 'import json, sys; assert json.load(sys.stdin)["data"]["errors"] == []; print("0 page errors")'
+  done
+)
+```
+
+Both hosts produced the following result.
+
+```text
+15 preloads, 16 distinct script requests
+1 pasted card recovered
+0 page errors
+```
+
+</details>
