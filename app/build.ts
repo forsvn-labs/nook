@@ -126,9 +126,7 @@ if (jsEntries.length !== 1) {
     process.exit(1);
   }
   const currentSrc = match[2];
-  const pinned = currentSrc === entrySrc ? html : html.replace(scriptRe, `$1${entrySrc}$3`);
-  if (pinned !== html) {
-    await Bun.write(htmlPath, pinned);
+  if (currentSrc !== entrySrc) {
     console.log(`🔗 index.html module entry ${currentSrc} → ${entrySrc}`);
   } else {
     console.log(`🔗 index.html module entry already ${entrySrc}`);
@@ -138,6 +136,16 @@ if (jsEntries.length !== 1) {
     console.error(`JS entry ${entrySrc} does not look like the app bootstrap`);
     process.exit(1);
   }
+
+  // Start the entry's static imports with the HTML. Leave editor and route imports on demand.
+  const chunks = new Set(result.outputs.filter(file => file.kind === "chunk" && file.path.endsWith(".js"))
+    .map(file => `/${path.basename(file.path)}`));
+  const imports = new Bun.Transpiler({ loader: "js" }).scanImports(entryJs);
+  const required = new Set(imports.filter(item => item.kind === "import-statement" && chunks.has(item.path))
+    .map(item => item.path));
+  const hints = [...required].map(href => `<link rel="modulepreload" crossorigin href="${href}">`).join("");
+  const script = match[0].replace(currentSrc, entrySrc);
+  await Bun.write(htmlPath, html.replace(match[0], script + hints));
 }
 
 // Copy public/ assets (videos, images, etc.) that aren't ESM-imported
