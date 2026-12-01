@@ -58,6 +58,16 @@ measurement.
 Run `bun run check` and `bun run test:e2e` from `app/` after building. The
 new build test found zero of the 15 required hints in the original HTML.
 The candidate passed type checking, linting and all 258 unit and integration
-tests. The pull request's `guest-regressions` check runs the browser suite on
-Linux. On the local Mac, Firefox exited with `Could not find profile folder`
-before it could open Nook.
+tests. Across the browser suite, 103 cases passed and nine existing cases
+were skipped.
+
+| Browser project | Passed | Where it ran |
+| --- | ---: | --- |
+| Desktop Chrome | 43 | Mac |
+| Mobile Chrome | 36 | Mac, Pixel 7 emulation |
+| WebKit | 12 | Mac |
+| Firefox | 12 | Disposable local Linux VM, Playwright 1.64.0 Noble image |
+
+On the Mac, Firefox exited with `Could not find profile folder` before it opened
+Nook. The same 12 cases passed on Linux with
+`CI=true bun run test:e2e --project=firefox`.
