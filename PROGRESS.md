@@ -6,7 +6,7 @@ The cross-browser media and title fixes, transactional card storage, editor
 recovery, and optional support link are live. The disposable backend now passes real local HTTP, auth-session, concurrency, and
 scheduler checks. Provider delivery/sign-in and the optional automatic build remain unverified. Evidence below retains its original dates.
 
-Next action: Review the guest startup change. Real email/OAuth and automatic-build
+Next action: Release guest startup manually after the board checks pass. Real email/OAuth and automatic-build
 diagnosis still need authorized provider access. Physical-device testing is deferred.
 
 ## Shipped
@@ -29,7 +29,7 @@ diagnosis still need authorized provider access. Physical-device testing is defe
 
 ## In progress
 
-- **Guest startup** — The first pasted card appeared 142 ms sooner in a local mobile simulation. Release is pending.
+- **Guest startup** — The first pasted card appeared 142 ms sooner in a local mobile simulation. Hung approved a manual release once the board checks pass.
 
 ## Blocked
 
@@ -49,7 +49,7 @@ diagnosis still need authorized provider access. Physical-device testing is defe
 
 | Item | Evidence |
 | --- | --- |
-| Guest startup | [Paired timings, test conditions and rerun command](docs/reviews/2026-12-01-guest-startup.md) |
+| Guest startup | [PR #31](https://github.com/forsvn-labs/nook/pull/31) · [Paired timings, board tests and rerun commands](docs/reviews/2026-12-01-guest-startup.md) |
 | Card recovery and voluntary support | [PR #16](https://github.com/forsvn-labs/nook/pull/16); [Evidence and rollout](docs/reviews/2026-11-11-storage-closure.md); 254 tests, typecheck/lint/build, 75 browser cases and 9 skips passed before release; merge `34ff748`; Worker `f6aba290-64f5-4e43-9d85-bc61b14bbe1e` at 100%; [live evidence](docs/reviews/2026-11-11-storage-closure.md#release) |
 | Cross-browser media and title editing | [PR #18](https://github.com/forsvn-labs/nook/pull/18); 257 tests, types, lint, and build pass; 91 local browser passes, 9 existing skips. A controlled frame regression proves and fixes title input redirected into the body; immediate export, import, and reload preserve the edited card in 50/50 WebKit repeats. Linux CI: 257 unit tests / 553 assertions and 103 browser passes, 9 skips. Merged `0932e83`; Worker `191f0b31-ac86-4492-9680-4b86159df0b3` at 100%; 8 live media/title cases pass across both hosts in Chrome/WebKit; [evidence and recovery](docs/reviews/2026-11-11-storage-closure.md#linux-ci-media-compatibility-correction-pr-18) |
 | Local backend verification | `bun test fixtures/convex.test.ts` remains handler proof; `bun tools/run-local-backend.ts` now proves disposable real backend transport; [evidence](docs/reviews/2026-11-11-storage-closure.md#local-transport-and-browser-follow-up) |
