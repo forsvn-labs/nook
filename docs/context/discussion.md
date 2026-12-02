@@ -4,7 +4,7 @@ This is retained discussion evidence. Its original dates and disclosure scope st
 
 Original source: [forsvn-brain/nook/index.md](https://github.com/forsvn-labs/forsvn-brain/blob/9739613f6de1fedc154e3fd9307b1355e53e3dc9/nook/index.md).
 
-Current owner: [STRUCTURE.md](../../STRUCTURE.md) and [ROADMAP.md](../../ROADMAP.md).
+Current owner: [ANATOMY.md](../../ANATOMY.md) and [PROGRESS.md](../../PROGRESS.md).
 
 # Nook
 
