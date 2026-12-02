@@ -1,7 +1,7 @@
 # nook-ops
 
 Per-product business operations and marketing home for **Nook**. Live hostname is
-`nook.forsvn.com`; current deployment truth lives in `../ROADMAP.md`.
+`nook.forsvn.com`; current deployment state lives in `../PROGRESS.md`.
 
 | Path | What |
 |---|---|
