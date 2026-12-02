@@ -4,9 +4,9 @@ A Bun and React single-page app, served as static files by a Cloudflare Worker. 
 
 ## Stack
 
-- App: Bun 1.3, React 19, TypeScript, Tailwind CSS 4, Radix, Tiptap 3, Zustand. Manifest: `app/package.json`.
+- App: Bun 1.3, React 19, TypeScript 5, Tailwind CSS 4, Radix 1, Tiptap 3, Zustand 5. Manifest: `app/package.json`.
 - Guest data: IndexedDB holds cards and media bytes. A synchronous journal recovers the latest editor input after a reload.
-- Optional backend: Convex for accounts, sync, and media; Better Auth for magic-link and Google sessions; Resend for email. See `app/convex/README.md`.
+- Optional backend: Convex 1 for accounts, sync, and media; Better Auth 1 for magic-link and Google sessions; Resend for email. See `app/convex/README.md`.
 - Hosting: Cloudflare Workers Static Assets, Worker `nook`, assets-only (`app/wrangler.jsonc`). The Vercel project stays as a rollback.
 - Checks: Bun tests, `tsc`, Oxlint, and Playwright in Chromium, Firefox, and WebKit. CI: `.github/workflows/review-checks.yml`.
 
@@ -27,10 +27,17 @@ A Bun and React single-page app, served as static files by a Cloudflare Worker. 
 
 ## How it connects
 
-1. Paste or drop goes through `lib/ingest` and becomes a typed card.
-2. Guest actions write cards to IndexedDB in one transaction and refresh other tabs.
-3. Board download packs card JSON and original media into one portable file.
-4. With `BUN_PUBLIC_CONVEX_URL` set at build time, the app uses Convex and Better Auth instead. Production builds leave it unset.
+```mermaid
+flowchart LR
+  Input["Paste or drop"] --> Ingest["Typed card<br>src/lib/ingest/"]
+  Ingest --> Store["Board state<br>src/lib/guest-store.ts"]
+  Store --> IDB[("IndexedDB: cards, media bytes<br>src/lib/guest-database.ts")]
+  Store --> Pack["Board download<br>src/lib/board-pack.ts"]
+  Store -. "BUN_PUBLIC_CONVEX_URL set" .-> Convex[("Convex + Better Auth<br>app/convex/")]
+```
+
+Guest writes go to IndexedDB in one transaction and refresh other tabs. Production builds
+leave `BUN_PUBLIC_CONVEX_URL` unset, so the Convex path is off.
 
 ## Run
 
