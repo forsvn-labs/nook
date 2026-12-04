@@ -10,8 +10,7 @@ Email clients do not load the self-hosted web fonts.
 **Templates ready:** `magicLink`.
 **Not wired:** the actual `sendEmail()` call.
 
-Pick a provider (Resend is the default in `../../../brand/BRAND.md`
-§Digital Touchpoints — Email), add the env var, and write a thin
+Pick a provider, add the env var, and write a thin
 `convex/mail/send.ts` that imports `renderMagicLink()` and posts to the provider.
 
 Better Auth's magic-link plugin is not currently wired (auth.ts only has

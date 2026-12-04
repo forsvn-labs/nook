@@ -20,7 +20,6 @@ A Bun and React single-page app, served as static files by a Cloudflare Worker. 
 - `app/convex/`: optional backend. Read `schema.ts` and its README first.
 - `app/e2e/`, `app/src/__tests__/`, `app/fixtures/`: browser, unit, and backend fixtures.
 - `app/tools/`: startup, export, and import measurements; the disposable backend runner.
-- `brand/`: brand sources. Read `brand/BRAND.md` and `brand/DESIGN.md` before visual work.
 - `ops/`: marketing and operations work.
 - `docs/reviews/`: dated release evidence and measurements.
 - `docs/state-machines.md`: capture, geometry, and delete/undo lifecycles.
@@ -51,7 +50,8 @@ From `app/`:
 
 ## Sources
 
-- Drive folder [HQ/FORSVN/nook](https://drive.google.com/drive/folders/1KEGgHtHbaWc852PsJwTwkUkuRhUfSgf4): research, design originals, exports, and review captures. Start at `OPEN THIS.md`. Access: Hung's personal Google account.
+- Drive folder [HQ/FORSVN/nook](https://drive.google.com/drive/folders/1KEGgHtHbaWc852PsJwTwkUkuRhUfSgf4): research, exports, review captures, and older design originals. Start at `OPEN THIS.md`. Access: Hung's personal Google account.
+- Doop canvas [Nook](https://doop.design/c/qIBxSW5sOx) (Executor `executor-forsvn`, app `doop-design`): brand and marketing designs. Tokens and judgment live in [DESIGN.md](DESIGN.md) and [TASTE.md](TASTE.md).
 - Hosts: [nook.forsvn.com](https://nook.forsvn.com) and [nook.levinhhungg.workers.dev](https://nook.levinhhungg.workers.dev). Access: the Cloudflare account that owns Worker `nook`.
 - Cloudflare API token: vault credential. It allows deploy and DNS read only.
 - Drive path lookup: `python3 drive_projects.py forsvn/nook` in the private `hungv47/tools` repo.

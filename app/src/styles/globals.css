@@ -3,7 +3,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Nook brand tokens — source of truth: ../../brand/DESIGN.md §2. */
+/* Nook brand tokens. Mirrored in ../../../DESIGN.md; keep both in step. */
 
 :root {
   /* Warm Ink Neutral Scale (hue 60) */

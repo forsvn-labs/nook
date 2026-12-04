@@ -17,6 +17,7 @@ Next action: The authorized owners run real sign-in checks and diagnose the opti
 
 ## Shipped
 
+- 2026-12-04: Design home: DESIGN.md tokens, TASTE.md (from `brand/BRAND.md` and `brand/DESIGN.md`), designs on the Doop canvas.
 - 2026-12-01: The guest board starts faster. The first pasted card appears 142 ms sooner in a cold mobile test. [PR #31](https://github.com/forsvn-labs/nook/pull/31)
 - 2026-11-11: Media bytes and file types survive import, reload, and export in WebKit. Selecting the title keeps typing there. [PR #18](https://github.com/forsvn-labs/nook/pull/18)
 - 2026-11-11: A disposable local Convex backend passes real magic-link, session, concurrency, upload, and scheduler checks. [PR #18](https://github.com/forsvn-labs/nook/pull/18)
