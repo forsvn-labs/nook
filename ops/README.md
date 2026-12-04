@@ -5,7 +5,7 @@ Per-product business operations and marketing home for **Nook**. Live hostname i
 
 | Path | What |
 |---|---|
-| [`brand/`](../brand/) | Brand vault — `BRAND.md`, `DESIGN.md`, logos, fonts. Single source of truth for Nook identity. |
+| [`DESIGN.md`](../DESIGN.md), [`TASTE.md`](../TASTE.md) | Design tokens and judgment. Designs live on the Doop canvas "Nook". |
 
 ## Wiring
 
