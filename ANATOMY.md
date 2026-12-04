@@ -50,7 +50,7 @@ From `app/`:
 
 ## Sources
 
-- Drive folder [HQ/FORSVN/nook](https://drive.google.com/drive/folders/1KEGgHtHbaWc852PsJwTwkUkuRhUfSgf4): research, exports, review captures, and older design originals. Start at `OPEN THIS.md`. Access: Hung's personal Google account.
+- Drive folder [HQ/FORSVN/nook](https://drive.google.com/drive/folders/1KEGgHtHbaWc852PsJwTwkUkuRhUfSgf4): empty since the 2026-12-02 cleanup; the key stays for new originals. Access: Hung's personal Google account.
 - Doop canvas [Nook](https://doop.design/c/qIBxSW5sOx) (Executor `executor-forsvn`, app `doop-design`): brand and marketing designs. Tokens and judgment live in [DESIGN.md](DESIGN.md) and [TASTE.md](TASTE.md).
 - Hosts: [nook.forsvn.com](https://nook.forsvn.com) and [nook.levinhhungg.workers.dev](https://nook.levinhhungg.workers.dev). Access: the Cloudflare account that owns Worker `nook`.
 - Cloudflare API token: vault credential. It allows deploy and DNS read only.
