@@ -49,14 +49,17 @@ export async function runWithinBudget(limit: number, command: string[]): Promise
 }
 
 type Job = Parameters<typeof summarizeJob>[0];
-const taskLimits = {
+export const taskLimits = {
   lint: 5,
   typecheck: 5,
   build: 30,
   unit: 60,
   migration: 60,
   transport: 60,
-  browser: 60,
+  "browser-desktop": 60,
+  "browser-mobile": 60,
+  "browser-firefox": 60,
+  "browser-webkit": 60,
 } satisfies Record<string, number>;
 
 async function readApi<T>(path: string): Promise<T> {

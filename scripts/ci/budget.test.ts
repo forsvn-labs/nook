@@ -1,5 +1,7 @@
 import { expect, test } from "bun:test";
-import { requireBelow, runWithinBudget, elapsedSetup } from "./budget";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { requireBelow, runWithinBudget, elapsedSetup, taskLimits } from "./budget";
 
 test("a budget is strict and missing measurements fail closed", () => {
   expect(() => requireBelow(4.99, 5, "lint")).not.toThrow();
@@ -22,4 +24,21 @@ test("gate setup uses its recorded completion, not delayed API step updates", ()
   expect(elapsedSetup("2026-11-16T05:27:03Z", "2026-11-16T05:27:09Z")).toBe(6);
   expect(() => elapsedSetup(undefined, "2026-11-16T05:27:09Z")).toThrow();
   expect(() => elapsedSetup("2026-11-16T05:27:09Z", "2026-11-16T05:27:03Z")).toThrow();
+});
+
+test("full-suite task budgets require every Playwright project", () => {
+  const config = readFileSync(resolve(import.meta.dir, "../../app/playwright.config.ts"), "utf8");
+  const projectsBlock = config.slice(config.indexOf("projects:"), config.indexOf("webServer:"));
+  const projects = [...projectsBlock.matchAll(/name:\s*"([^"]+)"/g)].map((match) => match[1]!);
+  expect(projects.length).toBeGreaterThanOrEqual(4);
+  for (const project of projects) {
+    expect(taskLimits).toHaveProperty(`browser-${project}`);
+  }
+  const workflow = readFileSync(
+    resolve(import.meta.dir, "../../.github/workflows/review-checks.yml"),
+    "utf8",
+  );
+  for (const task of Object.keys(taskLimits)) {
+    expect(workflow).toContain(task);
+  }
 });
