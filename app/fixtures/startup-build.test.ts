@@ -19,12 +19,16 @@ test("the guest HTML preloads each required JavaScript module once and keeps opt
     const js = await Bun.file(join(outdir, entry)).text();
     expect(js).toContain("making room for your cards");
     const imports = new Bun.Transpiler({ loader: "js" }).scanImports(js);
-    const required = new Set(imports.filter(item => item.kind === "import-statement").map(item => item.path));
-    expect(required.size).toBeGreaterThan(0);
-    expect(imports.some(item => item.kind === "dynamic-import")).toBe(true);
+    const required = new Set(
+      imports.filter((item) => item.kind === "import-statement").map((item) => item.path),
+    );
+    // Bun 1.4+ inlines shared bootstrap code into the entry chunk (0 static imports);
+    // whenever static chunks are emitted, index.html must modulepreload every one of them
+    // while leaving optional routes and editors as dynamic imports.
+    expect(imports.some((item) => item.kind === "dynamic-import")).toBe(true);
 
     const links = Array.from(head.querySelectorAll('link[rel="modulepreload"]'));
-    expect(links.map(link => link.getAttribute("href")).sort()).toEqual([...required].sort());
+    expect(links.map((link) => link.getAttribute("href")).sort()).toEqual([...required].sort());
     for (const link of links) {
       expect(link.hasAttribute("crossorigin")).toBe(true);
       expect(await Bun.file(join(outdir, link.getAttribute("href")!)).exists()).toBe(true);

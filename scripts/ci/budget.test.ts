@@ -1,0 +1,51 @@
+import { expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { requireBelow, runWithinBudget, elapsedSetup, setupLimitFor, taskLimits } from "./budget";
+
+test("a budget is strict and missing measurements fail closed", () => {
+  expect(() => requireBelow(4.99, 5, "lint")).not.toThrow();
+  expect(() => requireBelow(5, 5, "lint")).toThrow();
+  expect(() => requireBelow(NaN, 5, "lint")).toThrow();
+  expect(() => requireBelow(-1, 5, "lint")).toThrow();
+});
+
+test("a fast failing command never becomes a passing timing result", async () => {
+  expect(await runWithinBudget(3, [process.execPath, "-e", "process.exit(42)"])).toBe(42);
+});
+
+test("a hung command is killed and fails without a retry", async () => {
+  expect(await runWithinBudget(0.1, [process.execPath, "-e", "setInterval(() => {}, 1000)"])).toBe(
+    124,
+  );
+});
+
+test("gate setup uses its recorded completion, not delayed API step updates", () => {
+  expect(elapsedSetup("2026-11-16T05:27:03Z", "2026-11-16T05:27:09Z")).toBe(6);
+  expect(() => elapsedSetup(undefined, "2026-11-16T05:27:09Z")).toThrow();
+  expect(() => elapsedSetup("2026-11-16T05:27:09Z", "2026-11-16T05:27:03Z")).toThrow();
+});
+
+test("full-suite task budgets require every Playwright project", () => {
+  const config = readFileSync(resolve(import.meta.dir, "../../app/playwright.config.ts"), "utf8");
+  const projectsBlock = config.slice(config.indexOf("projects:"), config.indexOf("webServer:"));
+  const projects = [...projectsBlock.matchAll(/name:\s*"([^"]+)"/g)].map((match) => match[1]!);
+  expect(projects.length).toBeGreaterThanOrEqual(4);
+  for (const project of projects) {
+    expect(taskLimits).toHaveProperty(`browser-${project}`);
+  }
+  const workflow = readFileSync(
+    resolve(import.meta.dir, "../../.github/workflows/review-checks.yml"),
+    "utf8",
+  );
+  for (const task of Object.keys(taskLimits)) {
+    expect(workflow).toContain(task);
+  }
+});
+
+test("setup budget stays under 30s for native jobs and allows 55s only for browser-webkit", () => {
+  for (const task of Object.keys(taskLimits)) {
+    expect(setupLimitFor(task)).toBe(task === "browser-webkit" ? 55 : 30);
+  }
+  expect(setupLimitFor("full-suite")).toBe(30);
+});
