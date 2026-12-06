@@ -15,6 +15,7 @@ import {
 } from '@/lib/note-editor-policy';
 import { FLAT_BUTTON_CHROME, MUTED_BUTTON_CHROME } from './editor-surfaces';
 import { RichTextEditor } from './RichTextEditor';
+import { editorHtml, editorText, liveEditor } from './editor-content';
 import { NoteColorMenu } from './NoteColorPicker';
 import { Button } from '@/components/ui/button';
 import { useDebounceTimer } from '@/hooks/use-debounce-timer';
@@ -168,7 +169,7 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
     titleAutoSaveTimer.clear();
 
     const draftDescription = (
-      editorInstanceRef.current?.getHTML() ?? modalDescriptionRef.current
+      editorHtml(editorInstanceRef.current) ?? modalDescriptionRef.current
     );
     const plan = planNoteSave({
       savedTitle: lastSavedRef.current.title,
@@ -204,7 +205,7 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
       savedTitle: lastSavedRef.current.title,
       savedDescription: lastSavedRef.current.description,
       draftTitle: modalTitle,
-      draftDescription: sanitizeHtml(editorInstanceRef.current?.getHTML() ?? modalDescriptionRef.current),
+      draftDescription: sanitizeHtml(editorHtml(editorInstanceRef.current) ?? modalDescriptionRef.current),
     });
     if (plan.hasChanges) void updateNote(note._id, plan.updates).catch(error => {
       handleMutationError(error instanceof Error ? error : { message: "This note didn't save." });
@@ -237,7 +238,7 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
       if (modalPanelRef.current?.contains(document.activeElement)) return;
       if (!modalTitle.trim()) {
         modalTitleInputRef.current?.focus();
-      } else if (!editorInstanceRef.current?.commands.focus('start')) {
+      } else if (!liveEditor(editorInstanceRef.current)?.commands.focus('start')) {
         modalPanelRef.current?.focus({ preventScroll: true });
       }
     });
@@ -293,13 +294,13 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
     setAutoSaveStatus('saving');
 
     statsTimer.set(() => {
-      const text = editorInstanceRef.current?.getText()?.trim() || '';
+      const text = editorText(editorInstanceRef.current)?.trim() || '';
       setDebouncedCharCount(text.length);
       setDebouncedWordCount(text ? text.split(/\s+/).length : 0);
     }, 500);
 
     const saveDescription = () => {
-      const html = sanitizeHtml(editorInstanceRef.current?.getHTML() ?? modalDescriptionRef.current);
+      const html = sanitizeHtml(editorHtml(editorInstanceRef.current) ?? modalDescriptionRef.current);
       modalDescriptionRef.current = html;
       if (html !== lastSavedRef.current.description) {
         void persistUpdates({ description: html });
@@ -332,18 +333,18 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
   }, []);
 
   const handleCopy = useCallback(() => {
-    const text = editorInstanceRef.current?.getText() || stripHtml(modalDescriptionRef.current);
+    const text = editorText(editorInstanceRef.current) || stripHtml(modalDescriptionRef.current);
     copyText(text);
   }, [copyText]);
 
   const handleCopyMarkdown = useCallback(() => {
-    const html = editorInstanceRef.current?.getHTML() ?? modalDescriptionRef.current;
+    const html = editorHtml(editorInstanceRef.current) ?? modalDescriptionRef.current;
     const md = htmlToMarkdown(html);
     copyMarkdown(md);
   }, [copyMarkdown]);
 
   const handleSaveFile = useCallback(() => {
-    const html = editorInstanceRef.current?.getHTML() ?? modalDescriptionRef.current;
+    const html = editorHtml(editorInstanceRef.current) ?? modalDescriptionRef.current;
     const ok = saveCardToFile({
       ...note,
       title: modalTitle,
@@ -360,7 +361,7 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
   }, [note._id, updateNote]);
 
   const returnCaretToEditor = useCallback(() => {
-    editorInstanceRef.current?.commands.focus();
+    liveEditor(editorInstanceRef.current)?.commands.focus();
   }, []);
 
   const handleTrash = useCallback(async () => {
@@ -407,7 +408,7 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
                     e.preventDefault();
-                    editorInstanceRef.current?.commands.focus();
+                    liveEditor(editorInstanceRef.current)?.commands.focus();
                   }
                 }}
               />

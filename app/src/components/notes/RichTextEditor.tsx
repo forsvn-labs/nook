@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { EditorContent, useEditor, type Editor } from '@tiptap/react';
+import { editorHtml, liveEditor } from './editor-content';
 import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
 import Typography from '@tiptap/extension-typography';
@@ -231,7 +232,8 @@ export function RichTextEditor({
     ],
     content,
     editorProps: {
-      attributes: { class: 'prose-editor' },
+      // Tiptap 3.3x gives the editable area role="textbox", which needs a name.
+      attributes: { class: 'prose-editor', 'aria-label': 'Note text', 'aria-multiline': 'true' },
       handleKeyDown: (_view, event) => {
         if ((event.metaKey || event.ctrlKey) && event.key === 'k') {
           event.preventDefault();
@@ -249,12 +251,13 @@ export function RichTextEditor({
   }, [editor, editorRef]);
 
   useEffect(() => {
-    if (editor && content !== editor.getHTML()) editor.commands.setContent(content);
+    const live = liveEditor(editor);
+    if (live && content !== editorHtml(live)) live.commands.setContent(content);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [content]);
 
   const restoreCaret = useCallback(() => {
-    editor?.commands.focus();
+    liveEditor(editor)?.commands.focus();
   }, [editor]);
 
   const handleLinkSubmit = useCallback((url: string) => {
@@ -269,7 +272,7 @@ export function RichTextEditor({
 
   const handleLinkCancel = useCallback(() => {
     setShowLinkPopover(false);
-    editor?.commands.focus();
+    liveEditor(editor)?.commands.focus();
   }, [editor]);
 
   if (!editor) return null;

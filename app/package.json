@@ -75,6 +75,8 @@
   },
   "overrides": {
     "defu": "^6.1.7",
+    "prosemirror-model": "^1.25.13",
+    "prosemirror-transform": "^1.12.8",
     "prosemirror-view": "^1.44.1",
     "ws": "^8.23.1"
   },
