@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+repo=$(git rev-parse --show-toplevel)
+exec bun "$repo/scripts/ci/pre-push.ts" "$@"

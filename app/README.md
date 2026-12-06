@@ -17,24 +17,25 @@ the project `PROGRESS.md` for current host truth.
 - **Light + Dark themes**.
 
 What you **don't** get on web (intentional):
+
 - Paid tiers. The v1 Plus / Pro plans were retired. There is no upgrade path on web.
 - Goals / OKRs / note-to-note connections. Those left the codebase with the paid-tier retirement.
 - A desktop offline workspace. The guest canvas keeps cards in browser storage and can download/open portable `.nook.json` boards.
 
 ## Tech stack
 
-| Layer | Technology |
-|---|---|
-| Runtime | [Bun](https://bun.sh) — server, bundler, test runner |
-| Frontend | React 19, TypeScript, Tailwind CSS v4 |
-| Backend | [Convex](https://www.convex.dev/) — real-time database + serverless functions |
-| Auth | [Better Auth](https://www.better-auth.com/) via `@convex-dev/better-auth` (magic-link + Google OAuth) |
-| Email | [Resend](https://resend.com/) (magic-link auth — see `convex/mail/`) |
-| Editor | [Tiptap](https://tiptap.dev/) 3 |
-| State | [Zustand](https://zustand-demo.pmnd.rs/) 5 |
-| UI | shadcn/ui (Radix primitives) + [Tabler Icons](https://tabler.io/icons) |
-| Fonts | **Fraunces** (display, Medium 500), **Be Vietnam Pro** (body), **Source Code Pro** (code) — self-hosted in `src/fonts/`, full Vietnamese diacritic coverage |
-| Hosting | [Cloudflare Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/) (live) + Convex backend; Vercel project kept as rollback (`vercel.json` intact) |
+| Layer    | Technology                                                                                                                                                                   |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Runtime  | [Bun](https://bun.sh) — server, bundler, test runner                                                                                                                         |
+| Frontend | React 19, TypeScript, Tailwind CSS v4                                                                                                                                        |
+| Backend  | [Convex](https://www.convex.dev/) — real-time database + serverless functions                                                                                                |
+| Auth     | [Better Auth](https://www.better-auth.com/) via `@convex-dev/better-auth` (magic-link + Google OAuth)                                                                        |
+| Email    | [Resend](https://resend.com/) (magic-link auth — see `convex/mail/`)                                                                                                         |
+| Editor   | [Tiptap](https://tiptap.dev/) 3                                                                                                                                              |
+| State    | [Zustand](https://zustand-demo.pmnd.rs/) 5                                                                                                                                   |
+| UI       | shadcn/ui (Radix primitives) + [Tabler Icons](https://tabler.io/icons)                                                                                                       |
+| Fonts    | **Fraunces** (display, Medium 500), **Be Vietnam Pro** (body), **Source Code Pro** (code) — self-hosted in `src/fonts/`, full Vietnamese diacritic coverage                  |
+| Hosting  | [Cloudflare Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/) (live) + Convex backend; Vercel project kept as rollback (`vercel.json` intact) |
 
 ## Layout
 
@@ -143,23 +144,23 @@ routes/domains (deploy + DNS read only), so domain changes need the dashboard.
 
 ### `.env.local`
 
-| Variable | Description |
-|---|---|
-| `BUN_PUBLIC_CONVEX_URL` | Convex deployment URL (frontend) |
-| `CONVEX_URL` | Convex CLI URL |
-| `CONVEX_SITE_URL` | Better Auth base (`.convex.site`, not `.convex.cloud`) |
-| `CONVEX_DEPLOYMENT` | `dev:project` or `prod:project` |
-| `PORT` | Server port (default: 3002; portless pins this via appPort) |
+| Variable                | Description                                                 |
+| ----------------------- | ----------------------------------------------------------- |
+| `BUN_PUBLIC_CONVEX_URL` | Convex deployment URL (frontend)                            |
+| `CONVEX_URL`            | Convex CLI URL                                              |
+| `CONVEX_SITE_URL`       | Better Auth base (`.convex.site`, not `.convex.cloud`)      |
+| `CONVEX_DEPLOYMENT`     | `dev:project` or `prod:project`                             |
+| `PORT`                  | Server port (default: 3002; portless pins this via appPort) |
 
 ### Convex Dashboard (server-side secrets)
 
-| Variable | Required | Description |
-|---|---|---|
-| `BETTER_AUTH_SECRET` | Yes | Session signing |
-| `RESEND_API_KEY` | Yes | Magic-link auth |
-| `GOOGLE_CLIENT_ID` / `_SECRET` | No | Google OAuth |
-| `ALLOWED_ORIGINS` | Prod | CORS whitelist |
-| `FRONTEND_URL` | Prod | Canonical URL for cross-domain auth |
+| Variable                       | Required | Description                         |
+| ------------------------------ | -------- | ----------------------------------- |
+| `BETTER_AUTH_SECRET`           | Yes      | Session signing                     |
+| `RESEND_API_KEY`               | Yes      | Magic-link auth                     |
+| `GOOGLE_CLIENT_ID` / `_SECRET` | No       | Google OAuth                        |
+| `ALLOWED_ORIGINS`              | Prod     | CORS whitelist                      |
+| `FRONTEND_URL`                 | Prod     | Canonical URL for cross-domain auth |
 
 ## Brand
 
@@ -169,28 +170,30 @@ Brand v3 (current): warm-cream + warm-ink palette, Soft Yellow primary, Dusty Pi
 
 ## Scripts
 
-| Command | Description |
-|---|---|
-| `bun install` | Install dependencies |
-| `bun run dev` | Frontend dev server through portless at `https://nook-web.localhost` |
-| `bun run dev:convex` | Convex dev server |
-| `bun run build` | Production build → `dist/` |
-| `bun run start` | Production server |
-| `bun run deploy:convex` | Deploy Convex to production |
-| `bun test` | Run tests (`src/__tests__/`) |
-| `bun run typecheck` | Type-check without emitting files |
-| `bun run check` | Type-check, lint, then run unit/integration tests |
-| `bun run test:e2e` | Run desktop/mobile fixture browser tests against a built `dist/` |
-| `node tools/measure-export.ts` | Measure 50-text-card export latency and IndexedDB opens |
+| Command                        | Description                                                          |
+| ------------------------------ | -------------------------------------------------------------------- |
+| `bun install`                  | Install dependencies                                                 |
+| `bun run dev`                  | Frontend dev server through portless at `https://nook-web.localhost` |
+| `bun run dev:convex`           | Convex dev server                                                    |
+| `bun run build`                | Production build → `dist/`                                           |
+| `bun run start`                | Production server                                                    |
+| `bun run deploy:convex`        | Deploy Convex to production                                          |
+| `bun test`                     | Run tests (`src/__tests__/`)                                         |
+| `bun run typecheck`            | Type-check without emitting files                                    |
+| `bun run typecheck:local`      | Full local typecheck with pinned tsrs                                |
+| `bun run format:check`         | Check formatting with oxfmt                                          |
+| `bun run hooks:install`        | Enable changed-file format/lint and full consumer types before push  |
+| `bun run verify`               | Type-check, lint, then run unit/integration tests                    |
+| `bun run test:e2e`             | Run desktop/mobile fixture browser tests against a built `dist/`     |
+| `node tools/measure-export.ts` | Measure 50-text-card export latency and IndexedDB opens              |
 
 ## License
 
 Proprietary. Built by FORSVN.
 
-
 ## Regression checks
 
-From `app`, run `bun install --frozen-lockfile`, `bun run check`, `bun run build`,
+From `app`, run `bun install --frozen-lockfile`, `bun run verify`, `bun run build`,
 then `bun run test:e2e`. Local browser tests use installed Google Chrome. On CI,
 run `bunx playwright install --with-deps chromium firefox webkit` first. Tests launch a loopback
 static server and block external browser requests. They never log in or write to
@@ -223,7 +226,6 @@ not covered by renderer-crash tests. Download important boards as a portable cop
 
 See [the review record](../docs/reviews/2026-10-22.md) for exact coverage, measured
 performance, known backend gaps, and the review branch's delivery state.
-
 
 ## Disposable signed-in fixture
 
