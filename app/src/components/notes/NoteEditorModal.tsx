@@ -1,36 +1,48 @@
-import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
-import { createPortal } from 'react-dom';
-import type { NoteData, NoteUpdates } from '@/lib/note-context';
-import { useNoteContext } from '@/lib/note-context';
+import React, { useState, useRef, useEffect, useCallback, useMemo } from "react";
+import { createPortal } from "react-dom";
+import type { NoteData, NoteUpdates } from "@/lib/note-context";
+import { useNoteContext } from "@/lib/note-context";
 import {
-  IconCheck, IconX, IconCopy, IconArrowsMaximize, IconArrowsMinimize,
-  IconMarkdown, IconTrash, IconDownload,
-} from '@tabler/icons-react';
-import { cn, stripHtml, htmlToMarkdown } from '@/lib/utils';
+  IconCheck,
+  IconX,
+  IconCopy,
+  IconArrowsMaximize,
+  IconArrowsMinimize,
+  IconMarkdown,
+  IconTrash,
+  IconDownload,
+} from "@tabler/icons-react";
+import { cn, stripHtml, htmlToMarkdown } from "@/lib/utils";
 import {
   EDITOR_FOCUSABLE_SELECTOR,
   FLOATING_SURFACE_SELECTOR,
   planNoteSave,
   resolveDismissal,
-} from '@/lib/note-editor-policy';
-import { FLAT_BUTTON_CHROME, MUTED_BUTTON_CHROME } from './editor-surfaces';
-import { RichTextEditor } from './RichTextEditor';
-import { editorHtml, editorText, liveEditor } from './editor-content';
-import { NoteColorMenu } from './NoteColorPicker';
-import { Button } from '@/components/ui/button';
-import { useDebounceTimer } from '@/hooks/use-debounce-timer';
-import { useCopyFeedback } from '@/hooks/use-copy-feedback';
-import { sanitizeHtml } from '@/lib/ingest/html';
-import { handleMutationError } from '@/lib/mutation-error';
-import { saveCardToFile } from '@/lib/card-export';
+} from "@/lib/note-editor-policy";
+import { FLAT_BUTTON_CHROME, MUTED_BUTTON_CHROME } from "./editor-surfaces";
+import { RichTextEditor } from "./RichTextEditor";
+import { editorHtml, editorText, liveEditor } from "./editor-content";
+import { NoteColorMenu } from "./NoteColorPicker";
+import { Button } from "@/components/ui/button";
+import { useDebounceTimer } from "@/hooks/use-debounce-timer";
+import { useCopyFeedback } from "@/hooks/use-copy-feedback";
+import { sanitizeHtml } from "@/lib/ingest/html";
+import { handleMutationError } from "@/lib/mutation-error";
+import { saveCardToFile } from "@/lib/card-export";
 import { flushStorageWrites } from "@/lib/pending-storage";
 import { GUEST_BOARD_ID } from "@/lib/guest-store";
-import { addToast } from '@/lib/toast-store';
-import type { Editor } from '@tiptap/react';
-import type { NoteColor } from '@/lib/constants';
-import { parseNoteColor } from '@/lib/constants';
+import { addToast } from "@/lib/toast-store";
+import type { Editor } from "@tiptap/react";
+import type { NoteColor } from "@/lib/constants";
+import { parseNoteColor } from "@/lib/constants";
 
-function CopyButton({ copied, onClick, icon, label, title }: {
+function CopyButton({
+  copied,
+  onClick,
+  icon,
+  label,
+  title,
+}: {
   copied: boolean;
   onClick: () => void;
   icon: React.ReactNode;
@@ -43,21 +55,17 @@ function CopyButton({ copied, onClick, icon, label, title }: {
       variant="ghost"
       size="default"
       className={cn(
-        'h-11 px-3 text-sm',
+        "h-11 px-3 text-sm",
         FLAT_BUTTON_CHROME,
         MUTED_BUTTON_CHROME,
-        copied && 'text-[var(--green-700)] hover:text-[var(--green-700)]',
+        copied && "text-[var(--green-700)] hover:text-[var(--green-700)]",
       )}
       onClick={onClick}
       title={title}
       aria-label={title}
     >
-      {copied ? (
-        <IconCheck className="h-4 w-4 text-[var(--green-700)]" aria-hidden />
-      ) : (
-        icon
-      )}
-      <span className="hidden sm:inline">{copied ? 'Copied' : label}</span>
+      {copied ? <IconCheck className="h-4 w-4 text-[var(--green-700)]" aria-hidden /> : icon}
+      <span className="hidden sm:inline">{copied ? "Copied" : label}</span>
     </Button>
   );
 }
@@ -68,22 +76,26 @@ interface NoteEditorModalProps {
   onClose: () => void;
 }
 
-type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
+type SaveStatus = "idle" | "saving" | "saved" | "error";
 
-const STATUS_LABEL: Record<Exclude<SaveStatus, 'idle'>, string> = {
-  saving: 'Saving…',
-  saved: 'Saved',
-  error: 'Not saved — try again',
+const STATUS_LABEL: Record<Exclude<SaveStatus, "idle">, string> = {
+  saving: "Saving…",
+  saved: "Saved",
+  error: "Not saved — try again",
 };
 
 export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps) {
-  const { actions: { updateNote, trashNote } } = useNoteContext();
+  const {
+    actions: { updateNote, trashNote },
+  } = useNoteContext();
 
   const [modalTitle, setModalTitle] = useState(note.title);
-  const modalDescriptionRef = useRef(note.description || '');
-  const [modalDescriptionForEditor, setModalDescriptionForEditor] = useState(note.description || '');
+  const modalDescriptionRef = useRef(note.description || "");
+  const [modalDescriptionForEditor, setModalDescriptionForEditor] = useState(
+    note.description || "",
+  );
   const [isExpanded, setIsExpanded] = useState(false);
-  const [autoSaveStatus, setAutoSaveStatus] = useState<SaveStatus>('idle');
+  const [autoSaveStatus, setAutoSaveStatus] = useState<SaveStatus>("idle");
   const [debouncedWordCount, setDebouncedWordCount] = useState(0);
   const [debouncedCharCount, setDebouncedCharCount] = useState(0);
 
@@ -94,7 +106,7 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
   const prevOpenRef = useRef(false);
   const saveInFlightRef = useRef(false);
   const pendingCloseRef = useRef(false);
-  const lastSavedRef = useRef({ title: note.title, description: note.description || '' });
+  const lastSavedRef = useRef({ title: note.title, description: note.description || "" });
   const requestCloseRef = useRef<(() => Promise<void>) | null>(null);
 
   const autoSaveTimer = useDebounceTimer();
@@ -109,11 +121,12 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
 
   const creationDate = useMemo(() => {
     const d = new Date(note._creationTime);
-    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   }, [note._creationTime]);
 
   const saveShortcut = useMemo(
-    () => (typeof navigator !== 'undefined' && navigator.platform.includes('Mac') ? '⌘S' : 'Ctrl S'),
+    () =>
+      typeof navigator !== "undefined" && navigator.platform.includes("Mac") ? "⌘S" : "Ctrl S",
     [],
   );
 
@@ -123,16 +136,16 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
     prevOpenRef.current = isOpen;
     if (justOpened) {
       setModalTitle(note.title);
-      const clean = sanitizeHtml(note.description || '');
+      const clean = sanitizeHtml(note.description || "");
       modalDescriptionRef.current = clean;
       setModalDescriptionForEditor(clean);
       setIsExpanded(false);
-      setAutoSaveStatus('idle');
+      setAutoSaveStatus("idle");
       setLocalColor(parseNoteColor(note.color));
       lastSavedRef.current = { title: note.title, description: clean };
       pendingCloseRef.current = false;
       saveInFlightRef.current = false;
-      const text = note.description ? stripHtml(note.description) : '';
+      const text = note.description ? stripHtml(note.description) : "";
       setDebouncedCharCount(text.length);
       setDebouncedWordCount(text ? text.split(/\s+/).length : 0);
     }
@@ -140,37 +153,42 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
     // when the modal reopens after an external color change.
   }, [isOpen, note.title, note.description, note.color]);
 
-  const persistUpdates = useCallback(async (updates: NoteUpdates): Promise<boolean> => {
-    if (Object.keys(updates).length === 0) return true;
-    saveInFlightRef.current = true;
-    setAutoSaveStatus('saving');
-    try {
-      await updateNote(note._id, updates);
-      if (updates.title !== undefined) lastSavedRef.current.title = updates.title;
-      if (updates.description !== undefined) lastSavedRef.current.description = updates.description;
-      setAutoSaveStatus('saved');
-      autoSaveStatusTimer.set(() => setAutoSaveStatus('idle'), 3000);
-      return true;
-    } catch (error) {
-      setAutoSaveStatus('error');
-      handleMutationError(error instanceof Error ? error : { message: "This note didn't save." }, "This note didn't save. Your draft is still open — try again.");
-      return false;
-    } finally {
-      saveInFlightRef.current = false;
-      if (pendingCloseRef.current && !saveInFlightRef.current) {
-        pendingCloseRef.current = false;
-        void requestCloseRef.current?.();
+  const persistUpdates = useCallback(
+    async (updates: NoteUpdates): Promise<boolean> => {
+      if (Object.keys(updates).length === 0) return true;
+      saveInFlightRef.current = true;
+      setAutoSaveStatus("saving");
+      try {
+        await updateNote(note._id, updates);
+        if (updates.title !== undefined) lastSavedRef.current.title = updates.title;
+        if (updates.description !== undefined)
+          lastSavedRef.current.description = updates.description;
+        setAutoSaveStatus("saved");
+        autoSaveStatusTimer.set(() => setAutoSaveStatus("idle"), 3000);
+        return true;
+      } catch (error) {
+        setAutoSaveStatus("error");
+        handleMutationError(
+          error instanceof Error ? error : { message: "This note didn't save." },
+          "This note didn't save. Your draft is still open — try again.",
+        );
+        return false;
+      } finally {
+        saveInFlightRef.current = false;
+        if (pendingCloseRef.current && !saveInFlightRef.current) {
+          pendingCloseRef.current = false;
+          void requestCloseRef.current?.();
+        }
       }
-    }
-  }, [note._id, updateNote, autoSaveStatusTimer]);
+    },
+    [note._id, updateNote, autoSaveStatusTimer],
+  );
 
   const requestClose = useCallback(async () => {
     autoSaveTimer.clear();
     titleAutoSaveTimer.clear();
 
-    const draftDescription = (
-      editorHtml(editorInstanceRef.current) ?? modalDescriptionRef.current
-    );
+    const draftDescription = editorHtml(editorInstanceRef.current) ?? modalDescriptionRef.current;
     const plan = planNoteSave({
       savedTitle: lastSavedRef.current.title,
       savedDescription: lastSavedRef.current.description,
@@ -182,11 +200,11 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
       hasPendingChanges: plan.hasChanges,
     });
 
-    if (decision === 'queue-after-save') {
+    if (decision === "queue-after-save") {
       pendingCloseRef.current = true;
       return;
     }
-    if (decision === 'close-now') {
+    if (decision === "close-now") {
       onClose();
       return;
     }
@@ -205,32 +223,38 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
       savedTitle: lastSavedRef.current.title,
       savedDescription: lastSavedRef.current.description,
       draftTitle: modalTitle,
-      draftDescription: sanitizeHtml(editorHtml(editorInstanceRef.current) ?? modalDescriptionRef.current),
+      draftDescription: sanitizeHtml(
+        editorHtml(editorInstanceRef.current) ?? modalDescriptionRef.current,
+      ),
     });
-    if (plan.hasChanges) void updateNote(note._id, plan.updates).catch(error => {
-      handleMutationError(error instanceof Error ? error : { message: "This note didn't save." });
-    });
+    if (plan.hasChanges)
+      void updateNote(note._id, plan.updates).catch((error) => {
+        handleMutationError(error instanceof Error ? error : { message: "This note didn't save." });
+      });
     flushStorageWrites();
   };
   useEffect(() => {
     if (note.boardId !== GUEST_BOARD_ID) return;
     const save = () => flushGuestDraftRef.current();
-    const onVisibility = () => { if (document.visibilityState === 'hidden') save(); };
-    window.addEventListener('pagehide', save);
-    document.addEventListener('visibilitychange', onVisibility);
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") save();
+    };
+    window.addEventListener("pagehide", save);
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
       save();
-      window.removeEventListener('pagehide', save);
-      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener("pagehide", save);
+      document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [note._id, note.boardId]);
 
   useEffect(() => {
     if (!isOpen) return;
 
-    returnFocusToRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    returnFocusToRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    document.body.style.overflow = "hidden";
 
     const focusFrame = requestAnimationFrame(() => {
       // Opening work can run after the user has already selected a field.
@@ -238,17 +262,20 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
       if (modalPanelRef.current?.contains(document.activeElement)) return;
       if (!modalTitle.trim()) {
         modalTitleInputRef.current?.focus();
-      } else if (!liveEditor(editorInstanceRef.current)?.commands.focus('start')) {
+      } else if (!liveEditor(editorInstanceRef.current)?.commands.focus("start")) {
         modalPanelRef.current?.focus({ preventScroll: true });
       }
     });
 
     const trapFocus = (event: KeyboardEvent) => {
-      if (event.key !== 'Tab' || !modalPanelRef.current) return;
-      if (event.target instanceof Element && event.target.closest(FLOATING_SURFACE_SELECTOR)) return;
+      if (event.key !== "Tab" || !modalPanelRef.current) return;
+      if (event.target instanceof Element && event.target.closest(FLOATING_SURFACE_SELECTOR))
+        return;
       const focusables = Array.from(
         modalPanelRef.current.querySelectorAll<HTMLElement>(EDITOR_FOCUSABLE_SELECTOR),
-      ).filter((element) => !element.hasAttribute('disabled') && element.getClientRects().length > 0);
+      ).filter(
+        (element) => !element.hasAttribute("disabled") && element.getClientRects().length > 0,
+      );
       if (focusables.length === 0) {
         event.preventDefault();
         modalPanelRef.current.focus({ preventScroll: true });
@@ -270,18 +297,18 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
     };
 
     const handleSaveShortcut = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s") {
         event.preventDefault();
         void requestCloseRef.current?.();
       }
     };
 
-    document.addEventListener('keydown', trapFocus);
-    document.addEventListener('keydown', handleSaveShortcut);
+    document.addEventListener("keydown", trapFocus);
+    document.addEventListener("keydown", handleSaveShortcut);
     return () => {
       cancelAnimationFrame(focusFrame);
-      document.removeEventListener('keydown', trapFocus);
-      document.removeEventListener('keydown', handleSaveShortcut);
+      document.removeEventListener("keydown", trapFocus);
+      document.removeEventListener("keydown", handleSaveShortcut);
       document.body.style.overflow = previousOverflow;
       const target = returnFocusToRef.current;
       if (target && document.contains(target)) target.focus({ preventScroll: true });
@@ -291,42 +318,47 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
   }, [isOpen]);
 
   const handleDescChange = useCallback(() => {
-    setAutoSaveStatus('saving');
+    setAutoSaveStatus("saving");
 
     statsTimer.set(() => {
-      const text = editorText(editorInstanceRef.current)?.trim() || '';
+      const text = editorText(editorInstanceRef.current)?.trim() || "";
       setDebouncedCharCount(text.length);
       setDebouncedWordCount(text ? text.split(/\s+/).length : 0);
     }, 500);
 
     const saveDescription = () => {
-      const html = sanitizeHtml(editorHtml(editorInstanceRef.current) ?? modalDescriptionRef.current);
+      const html = sanitizeHtml(
+        editorHtml(editorInstanceRef.current) ?? modalDescriptionRef.current,
+      );
       modalDescriptionRef.current = html;
       if (html !== lastSavedRef.current.description) {
         void persistUpdates({ description: html });
       } else {
-        setAutoSaveStatus('idle');
+        setAutoSaveStatus("idle");
       }
     };
     if (note.boardId === GUEST_BOARD_ID) saveDescription();
     else autoSaveTimer.set(saveDescription, 3000);
   }, [persistUpdates, autoSaveTimer, statsTimer, note.boardId]);
 
-  const handleTitleChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = e.target.value;
-    setModalTitle(val);
-    const saveTitle = () => {
-      const trimmed = val.trim();
-      if (trimmed && trimmed !== lastSavedRef.current.title) {
-        void persistUpdates({ title: trimmed });
-      }
-    };
-    if (note.boardId === GUEST_BOARD_ID) saveTitle();
-    else titleAutoSaveTimer.set(saveTitle, 3000);
-  }, [persistUpdates, titleAutoSaveTimer, note.boardId]);
+  const handleTitleChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const val = e.target.value;
+      setModalTitle(val);
+      const saveTitle = () => {
+        const trimmed = val.trim();
+        if (trimmed && trimmed !== lastSavedRef.current.title) {
+          void persistUpdates({ title: trimmed });
+        }
+      };
+      if (note.boardId === GUEST_BOARD_ID) saveTitle();
+      else titleAutoSaveTimer.set(saveTitle, 3000);
+    },
+    [persistUpdates, titleAutoSaveTimer, note.boardId],
+  );
 
   const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
-    if (e.key === 'Escape') {
+    if (e.key === "Escape") {
       e.preventDefault();
       void requestCloseRef.current?.();
     }
@@ -345,20 +377,30 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
 
   const handleSaveFile = useCallback(() => {
     const html = editorHtml(editorInstanceRef.current) ?? modalDescriptionRef.current;
-    const ok = saveCardToFile({
-      ...note,
-      title: modalTitle,
-      description: html,
-      kind: 'note',
-    }, null);
-    if (ok) addToast({ title: 'saved', variant: 'success' });
-    else addToast({ title: "couldn't save just now", variant: 'warning' });
+    const ok = saveCardToFile(
+      {
+        ...note,
+        title: modalTitle,
+        description: html,
+        kind: "note",
+      },
+      null,
+    );
+    if (ok) addToast({ title: "saved", variant: "success" });
+    else addToast({ title: "couldn't save just now", variant: "warning" });
   }, [modalTitle, note]);
 
-  const handleColorChange = useCallback((color: NoteColor) => {
-    setLocalColor(color);
-    void updateNote(note._id, { color }).catch((error) => handleMutationError(error instanceof Error ? error : { message: "Couldn't recolor that note." }));
-  }, [note._id, updateNote]);
+  const handleColorChange = useCallback(
+    (color: NoteColor) => {
+      setLocalColor(color);
+      void updateNote(note._id, { color }).catch((error) =>
+        handleMutationError(
+          error instanceof Error ? error : { message: "Couldn't recolor that note." },
+        ),
+      );
+    },
+    [note._id, updateNote],
+  );
 
   const returnCaretToEditor = useCallback(() => {
     liveEditor(editorInstanceRef.current)?.commands.focus();
@@ -369,7 +411,10 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
       await trashNote(note._id);
       onClose();
     } catch (error) {
-      handleMutationError(error instanceof Error ? error : { message: "Couldn't delete that note." }, "We couldn't delete that note. Try again.");
+      handleMutationError(
+        error instanceof Error ? error : { message: "Couldn't delete that note." },
+        "We couldn't delete that note. Try again.",
+      );
     }
   }, [note._id, trashNote, onClose]);
 
@@ -387,9 +432,9 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
         aria-labelledby="note-editor-heading"
         tabIndex={-1}
         className={cn(
-          'modal-panel flex h-dvh w-full flex-col overflow-hidden overscroll-contain bg-card shadow-xl transition-[width,height,max-width] duration-200',
-          'border-0 sm:h-[min(720px,calc(100dvh-3rem))] sm:rounded-[var(--radius-xl)] sm:border-2 sm:border-border',
-          isExpanded ? 'sm:h-[calc(100dvh-3rem)] sm:max-w-6xl' : 'sm:max-w-[880px]',
+          "modal-panel flex h-dvh w-full flex-col overflow-hidden overscroll-contain bg-card shadow-xl transition-[width,height,max-width] duration-200",
+          "border-0 sm:h-[min(720px,calc(100dvh-3rem))] sm:rounded-[var(--radius-xl)] sm:border-2 sm:border-border",
+          isExpanded ? "sm:h-[calc(100dvh-3rem)] sm:max-w-6xl" : "sm:max-w-[880px]",
         )}
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}
@@ -406,7 +451,7 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
                 placeholder="Untitled note"
                 aria-label="Note title"
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
+                  if (e.key === "Enter") {
                     e.preventDefault();
                     liveEditor(editorInstanceRef.current)?.commands.focus();
                   }
@@ -415,13 +460,13 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
               <div className="mt-1 flex min-h-4 items-center gap-2 text-xs text-muted-foreground">
                 <span>{creationDate}</span>
                 <span aria-live="polite" role="status" className="flex min-h-4 items-center gap-1">
-                  {autoSaveStatus !== 'idle' && (
+                  {autoSaveStatus !== "idle" && (
                     <>
                       <span className="h-3 w-[1.5px] bg-border" aria-hidden />
-                      {autoSaveStatus === 'saved' && (
+                      {autoSaveStatus === "saved" && (
                         <IconCheck className="h-3.5 w-3.5 text-[var(--green-700)]" aria-hidden />
                       )}
-                      <span className={autoSaveStatus === 'error' ? 'text-destructive' : undefined}>
+                      <span className={autoSaveStatus === "error" ? "text-destructive" : undefined}>
                         {STATUS_LABEL[autoSaveStatus]}
                       </span>
                     </>
@@ -430,23 +475,35 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
               </div>
             </div>
 
-            <NoteColorMenu currentColor={localColor} onChange={handleColorChange} onClosed={returnCaretToEditor} />
+            <NoteColorMenu
+              currentColor={localColor}
+              onChange={handleColorChange}
+              onClosed={returnCaretToEditor}
+            />
             <Button
               type="button"
               variant="ghost"
               size="icon"
-              className={cn('hidden shrink-0 sm:inline-flex', FLAT_BUTTON_CHROME, MUTED_BUTTON_CHROME)}
+              className={cn(
+                "hidden shrink-0 sm:inline-flex",
+                FLAT_BUTTON_CHROME,
+                MUTED_BUTTON_CHROME,
+              )}
               onClick={() => setIsExpanded((prev) => !prev)}
-              aria-label={isExpanded ? 'Collapse writing area' : 'Expand writing area'}
-              title={isExpanded ? 'Collapse writing area' : 'Expand writing area'}
+              aria-label={isExpanded ? "Collapse writing area" : "Expand writing area"}
+              title={isExpanded ? "Collapse writing area" : "Expand writing area"}
             >
-              {isExpanded ? <IconArrowsMinimize className="h-5 w-5" /> : <IconArrowsMaximize className="h-5 w-5" />}
+              {isExpanded ? (
+                <IconArrowsMinimize className="h-5 w-5" />
+              ) : (
+                <IconArrowsMaximize className="h-5 w-5" />
+              )}
             </Button>
             <Button
               type="button"
               variant="ghost"
               size="icon"
-              className={cn('shrink-0', FLAT_BUTTON_CHROME, MUTED_BUTTON_CHROME)}
+              className={cn("shrink-0", FLAT_BUTTON_CHROME, MUTED_BUTTON_CHROME)}
               onClick={() => void requestClose()}
               aria-label="Save and close note"
             >
@@ -454,7 +511,9 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
             </Button>
           </div>
         </header>
-        <h2 id="note-editor-heading" className="sr-only">Edit note</h2>
+        <h2 id="note-editor-heading" className="sr-only">
+          Edit note
+        </h2>
 
         <div className="min-h-0 flex-1">
           <RichTextEditor
@@ -471,7 +530,10 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
               type="button"
               variant="ghost"
               size="default"
-              className={cn('h-11 px-3 text-sm text-destructive hover:bg-muted hover:text-destructive', FLAT_BUTTON_CHROME)}
+              className={cn(
+                "h-11 px-3 text-sm text-destructive hover:bg-muted hover:text-destructive",
+                FLAT_BUTTON_CHROME,
+              )}
               onClick={() => void handleTrash()}
               title="Move to trash"
               aria-label="Move note to trash"
@@ -506,7 +568,7 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
               type="button"
               variant="ghost"
               size="default"
-              className={cn('h-11 px-3 text-sm', FLAT_BUTTON_CHROME, MUTED_BUTTON_CHROME)}
+              className={cn("h-11 px-3 text-sm", FLAT_BUTTON_CHROME, MUTED_BUTTON_CHROME)}
               onClick={handleSaveFile}
               title="Save as a markdown file"
               aria-label="Save as a markdown file"
@@ -523,7 +585,7 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
               size="default"
               className="h-11 px-5 text-sm"
             >
-              {autoSaveStatus === 'saving' ? 'Saving…' : 'Done'}
+              {autoSaveStatus === "saving" ? "Saving…" : "Done"}
             </Button>
           </div>
         </footer>

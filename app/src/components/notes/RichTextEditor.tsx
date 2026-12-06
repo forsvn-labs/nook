@@ -1,11 +1,11 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { EditorContent, useEditor, type Editor } from '@tiptap/react';
-import { editorHtml, liveEditor } from './editor-content';
-import StarterKit from '@tiptap/starter-kit';
-import Placeholder from '@tiptap/extension-placeholder';
-import Typography from '@tiptap/extension-typography';
-import TaskList from '@tiptap/extension-task-list';
-import TaskItem from '@tiptap/extension-task-item';
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { EditorContent, useEditor, type Editor } from "@tiptap/react";
+import { editorHtml, liveEditor } from "./editor-content";
+import StarterKit from "@tiptap/starter-kit";
+import Placeholder from "@tiptap/extension-placeholder";
+import Typography from "@tiptap/extension-typography";
+import TaskList from "@tiptap/extension-task-list";
+import TaskItem from "@tiptap/extension-task-item";
 import {
   IconArrowBackUp,
   IconArrowForwardUp,
@@ -24,9 +24,9 @@ import {
   IconStrikethrough,
   IconUnderline,
   IconX,
-} from '@tabler/icons-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+} from "@tabler/icons-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -35,9 +35,9 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { cn } from '@/lib/utils';
-import { validateLinkUrl } from '@/lib/note-editor-policy';
+} from "@/components/ui/dropdown-menu";
+import { cn } from "@/lib/utils";
+import { validateLinkUrl } from "@/lib/note-editor-policy";
 import {
   EDITOR_ICON_PROPS,
   FLAT_BUTTON_CHROME,
@@ -46,7 +46,7 @@ import {
   MoreFormattingMark,
   MUTED_BUTTON_CHROME,
   floatingSurfaceProps,
-} from './editor-surfaces';
+} from "./editor-surfaces";
 
 interface RichTextEditorProps {
   content: string;
@@ -64,20 +64,20 @@ interface PrimaryMarkConfig {
 
 const PRIMARY_MARKS: PrimaryMarkConfig[] = [
   {
-    mark: 'bold',
-    title: 'Bold',
+    mark: "bold",
+    title: "Bold",
     Icon: IconBold,
     toggle: (editor) => editor.chain().focus().toggleBold().run(),
   },
   {
-    mark: 'italic',
-    title: 'Italic',
+    mark: "italic",
+    title: "Italic",
     Icon: IconItalic,
     toggle: (editor) => editor.chain().focus().toggleItalic().run(),
   },
   {
-    mark: 'underline',
-    title: 'Underline',
+    mark: "underline",
+    title: "Underline",
     Icon: IconUnderline,
     toggle: (editor) => editor.chain().focus().toggleUnderline().run(),
   },
@@ -104,7 +104,7 @@ function ToolbarButton({
       variant="ghost"
       size="icon"
       className={cn(
-        'editor-toolbar-button h-11 w-11 shrink-0',
+        "editor-toolbar-button h-11 w-11 shrink-0",
         FLAT_BUTTON_CHROME,
         MUTED_BUTTON_CHROME,
         active && MENU_TRIGGER_ACTIVE,
@@ -121,7 +121,7 @@ function ToolbarButton({
   );
 }
 
-const LINK_ERROR_ID = 'link-url-error';
+const LINK_ERROR_ID = "link-url-error";
 
 function LinkPopover({
   initialUrl,
@@ -143,23 +143,23 @@ function LinkPopover({
 
   const submit = () => {
     const result = validateLinkUrl(url);
-    if (result.status === 'valid') {
+    if (result.status === "valid") {
       onSubmit(result.url);
       return;
     }
-    if (result.reason === 'empty') {
-      onSubmit('');
+    if (result.reason === "empty") {
+      onSubmit("");
       return;
     }
-    setError('Use a link that starts with http:// or https://');
+    setError("Use a link that starts with http:// or https://");
   };
 
   return (
     <div
       className={cn(
-        'absolute left-0 top-full mt-2 flex flex-wrap items-center gap-2',
+        "absolute left-0 top-full mt-2 flex flex-wrap items-center gap-2",
         FLOATING_SURFACE_CLASS,
-        'bg-popover p-2',
+        "bg-popover p-2",
       )}
       {...floatingSurfaceProps}
       onClick={(event) => event.stopPropagation()}
@@ -173,11 +173,11 @@ function LinkPopover({
           setError(null);
         }}
         onKeyDown={(event) => {
-          if (event.key === 'Enter') {
+          if (event.key === "Enter") {
             event.preventDefault();
             submit();
           }
-          if (event.key === 'Escape') {
+          if (event.key === "Escape") {
             event.preventDefault();
             event.stopPropagation();
             onCancel();
@@ -204,12 +204,7 @@ function LinkPopover({
   );
 }
 
-export function RichTextEditor({
-  content,
-  placeholder,
-  onUpdate,
-  editorRef,
-}: RichTextEditorProps) {
+export function RichTextEditor({ content, placeholder, onUpdate, editorRef }: RichTextEditorProps) {
   const [showLinkPopover, setShowLinkPopover] = useState(false);
   const onUpdateRef = useRef(onUpdate);
 
@@ -222,10 +217,10 @@ export function RichTextEditor({
         orderedList: { keepMarks: true },
         link: {
           openOnClick: false,
-          HTMLAttributes: { class: 'editor-link' },
+          HTMLAttributes: { class: "editor-link" },
         },
       }),
-      Placeholder.configure({ placeholder: placeholder || 'Write something…' }),
+      Placeholder.configure({ placeholder: placeholder || "Write something…" }),
       Typography,
       TaskList,
       TaskItem.configure({ nested: true }),
@@ -233,9 +228,9 @@ export function RichTextEditor({
     content,
     editorProps: {
       // Tiptap 3.3x gives the editable area role="textbox", which needs a name.
-      attributes: { class: 'prose-editor', 'aria-label': 'Note text', 'aria-multiline': 'true' },
+      attributes: { class: "prose-editor", "aria-label": "Note text", "aria-multiline": "true" },
       handleKeyDown: (_view, event) => {
-        if ((event.metaKey || event.ctrlKey) && event.key === 'k') {
+        if ((event.metaKey || event.ctrlKey) && event.key === "k") {
           event.preventDefault();
           setShowLinkPopover(true);
           return true;
@@ -260,15 +255,18 @@ export function RichTextEditor({
     liveEditor(editor)?.commands.focus();
   }, [editor]);
 
-  const handleLinkSubmit = useCallback((url: string) => {
-    if (!editor) return;
-    setShowLinkPopover(false);
-    if (!url) {
-      editor.chain().focus().extendMarkRange('link').unsetLink().run();
-      return;
-    }
-    editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run();
-  }, [editor]);
+  const handleLinkSubmit = useCallback(
+    (url: string) => {
+      if (!editor) return;
+      setShowLinkPopover(false);
+      if (!url) {
+        editor.chain().focus().extendMarkRange("link").unsetLink().run();
+        return;
+      }
+      editor.chain().focus().extendMarkRange("link").setLink({ href: url }).run();
+    },
+    [editor],
+  );
 
   const handleLinkCancel = useCallback(() => {
     setShowLinkPopover(false);
@@ -277,10 +275,13 @@ export function RichTextEditor({
 
   if (!editor) return null;
 
-  const headingLabel = editor.isActive('heading', { level: 1 }) ? 'H1'
-    : editor.isActive('heading', { level: 2 }) ? 'H2'
-      : editor.isActive('heading', { level: 3 }) ? 'H3'
-        : 'Aa';
+  const headingLabel = editor.isActive("heading", { level: 1 })
+    ? "H1"
+    : editor.isActive("heading", { level: 2 })
+      ? "H2"
+      : editor.isActive("heading", { level: 3 })
+        ? "H3"
+        : "Aa";
 
   return (
     <div className="rich-text-editor flex h-full min-h-0 flex-col overflow-hidden bg-card">
@@ -295,10 +296,10 @@ export function RichTextEditor({
               type="button"
               variant="ghost"
               className={cn(
-                'h-11 shrink-0 gap-1.5 px-3 text-sm',
+                "h-11 shrink-0 gap-1.5 px-3 text-sm",
                 FLAT_BUTTON_CHROME,
                 MUTED_BUTTON_CHROME,
-                editor.isActive('heading') && MENU_TRIGGER_ACTIVE,
+                editor.isActive("heading") && MENU_TRIGGER_ACTIVE,
               )}
               aria-label="Text style"
               title="Text style"
@@ -317,28 +318,39 @@ export function RichTextEditor({
             }}
             onClick={(event) => event.stopPropagation()}
           >
-            <DropdownMenuLabel className="text-xs font-medium text-muted-foreground">Text style</DropdownMenuLabel>
+            <DropdownMenuLabel className="text-xs font-medium text-muted-foreground">
+              Text style
+            </DropdownMenuLabel>
             <DropdownMenuItem
               onSelect={() => editor.chain().setParagraph().run()}
-              className={cn('min-h-11', !editor.isActive('heading') && 'bg-muted')}
+              className={cn("min-h-11", !editor.isActive("heading") && "bg-muted")}
             >
               Normal text
             </DropdownMenuItem>
             <DropdownMenuItem
               onSelect={() => editor.chain().toggleHeading({ level: 1 }).run()}
-              className={cn('min-h-11 font-[family-name:var(--font-display)] text-lg', editor.isActive('heading', { level: 1 }) && 'bg-muted')}
+              className={cn(
+                "min-h-11 font-[family-name:var(--font-display)] text-lg",
+                editor.isActive("heading", { level: 1 }) && "bg-muted",
+              )}
             >
               Heading 1
             </DropdownMenuItem>
             <DropdownMenuItem
               onSelect={() => editor.chain().toggleHeading({ level: 2 }).run()}
-              className={cn('min-h-11 font-[family-name:var(--font-display)] text-base', editor.isActive('heading', { level: 2 }) && 'bg-muted')}
+              className={cn(
+                "min-h-11 font-[family-name:var(--font-display)] text-base",
+                editor.isActive("heading", { level: 2 }) && "bg-muted",
+              )}
             >
               Heading 2
             </DropdownMenuItem>
             <DropdownMenuItem
               onSelect={() => editor.chain().toggleHeading({ level: 3 }).run()}
-              className={cn('min-h-11 font-medium', editor.isActive('heading', { level: 3 }) && 'bg-muted')}
+              className={cn(
+                "min-h-11 font-medium",
+                editor.isActive("heading", { level: 3 }) && "bg-muted",
+              )}
             >
               Heading 3
             </DropdownMenuItem>
@@ -360,18 +372,22 @@ export function RichTextEditor({
 
         <div className="relative shrink-0">
           <ToolbarButton
-            label={editor.isActive('link') ? 'Remove link' : 'Add link'}
-            active={editor.isActive('link') || showLinkPopover}
+            label={editor.isActive("link") ? "Remove link" : "Add link"}
+            active={editor.isActive("link") || showLinkPopover}
             onClick={() => {
-              if (editor.isActive('link')) editor.chain().focus().unsetLink().run();
+              if (editor.isActive("link")) editor.chain().focus().unsetLink().run();
               else setShowLinkPopover(true);
             }}
           >
-            {editor.isActive('link') ? <IconLinkOff {...EDITOR_ICON_PROPS} /> : <IconLink {...EDITOR_ICON_PROPS} />}
+            {editor.isActive("link") ? (
+              <IconLinkOff {...EDITOR_ICON_PROPS} />
+            ) : (
+              <IconLink {...EDITOR_ICON_PROPS} />
+            )}
           </ToolbarButton>
           {showLinkPopover && (
             <LinkPopover
-              initialUrl={editor.getAttributes('link').href || ''}
+              initialUrl={editor.getAttributes("link").href || ""}
               onSubmit={handleLinkSubmit}
               onCancel={handleLinkCancel}
             />
@@ -382,14 +398,14 @@ export function RichTextEditor({
 
         <ToolbarButton
           label="Bullet list"
-          active={editor.isActive('bulletList')}
+          active={editor.isActive("bulletList")}
           onClick={() => editor.chain().focus().toggleBulletList().run()}
         >
           <IconList {...EDITOR_ICON_PROPS} />
         </ToolbarButton>
         <ToolbarButton
           label="Checklist"
-          active={editor.isActive('taskList')}
+          active={editor.isActive("taskList")}
           onClick={() => editor.chain().focus().toggleTaskList().run()}
         >
           <IconListCheck {...EDITOR_ICON_PROPS} />
@@ -402,7 +418,7 @@ export function RichTextEditor({
               variant="ghost"
               size="icon"
               className={cn(
-                'editor-toolbar-button h-11 w-11 shrink-0',
+                "editor-toolbar-button h-11 w-11 shrink-0",
                 FLAT_BUTTON_CHROME,
                 MUTED_BUTTON_CHROME,
               )}
@@ -422,9 +438,11 @@ export function RichTextEditor({
             }}
             onClick={(event) => event.stopPropagation()}
           >
-            <DropdownMenuLabel className="text-xs font-medium text-muted-foreground">More formatting</DropdownMenuLabel>
+            <DropdownMenuLabel className="text-xs font-medium text-muted-foreground">
+              More formatting
+            </DropdownMenuLabel>
             <DropdownMenuCheckboxItem
-              checked={editor.isActive('strike')}
+              checked={editor.isActive("strike")}
               onCheckedChange={() => editor.chain().toggleStrike().run()}
               onSelect={(event) => event.preventDefault()}
               className="min-h-11"
@@ -435,7 +453,7 @@ export function RichTextEditor({
               </span>
             </DropdownMenuCheckboxItem>
             <DropdownMenuCheckboxItem
-              checked={editor.isActive('code')}
+              checked={editor.isActive("code")}
               onCheckedChange={() => editor.chain().toggleCode().run()}
               onSelect={(event) => event.preventDefault()}
               className="min-h-11"
@@ -446,7 +464,7 @@ export function RichTextEditor({
               </span>
             </DropdownMenuCheckboxItem>
             <DropdownMenuCheckboxItem
-              checked={editor.isActive('orderedList')}
+              checked={editor.isActive("orderedList")}
               onCheckedChange={() => editor.chain().toggleOrderedList().run()}
               onSelect={(event) => event.preventDefault()}
               className="min-h-11"
@@ -457,7 +475,7 @@ export function RichTextEditor({
               </span>
             </DropdownMenuCheckboxItem>
             <DropdownMenuCheckboxItem
-              checked={editor.isActive('blockquote')}
+              checked={editor.isActive("blockquote")}
               onCheckedChange={() => editor.chain().toggleBlockquote().run()}
               onSelect={(event) => event.preventDefault()}
               className="min-h-11"
@@ -482,10 +500,18 @@ export function RichTextEditor({
 
         <span className="ml-auto h-6 w-[1.5px] shrink-0 bg-border" aria-hidden />
 
-        <ToolbarButton label="Undo" disabled={!editor.can().undo()} onClick={() => editor.chain().focus().undo().run()}>
+        <ToolbarButton
+          label="Undo"
+          disabled={!editor.can().undo()}
+          onClick={() => editor.chain().focus().undo().run()}
+        >
           <IconArrowBackUp {...EDITOR_ICON_PROPS} />
         </ToolbarButton>
-        <ToolbarButton label="Redo" disabled={!editor.can().redo()} onClick={() => editor.chain().focus().redo().run()}>
+        <ToolbarButton
+          label="Redo"
+          disabled={!editor.can().redo()}
+          onClick={() => editor.chain().focus().redo().run()}
+        >
           <IconArrowForwardUp {...EDITOR_ICON_PROPS} />
         </ToolbarButton>
       </div>
