@@ -14,7 +14,7 @@ try {
  await cp(resolve(app,'fixtures/local-backend/fixture.ts.txt'),resolve(root,'convex/fixture.ts'));
  // Fail if either port belongs to another process. Do not stop someone else's server.
  for(const port of [3230,3231,3232]) { const probe=Bun.listen({hostname:'127.0.0.1',port,socket:{data(){}}});probe.stop(true); }
- backend=Bun.spawn(['bun',cli,'dev','--local','--local-cloud-port','3230','--local-site-port','3231','--typecheck','disable','--codegen','disable','--tail-logs','disable'],{cwd:root,env,stdout:'pipe',stderr:'pipe'});
+ backend=Bun.spawn(['bun',cli,'dev','--local-cloud-port','3230','--local-site-port','3231','--typecheck','disable','--codegen','disable','--tail-logs','disable'],{cwd:root,env,stdout:'pipe',stderr:'pipe'});
  let ready=false,diagnostic='';
  const consume=async(stream:ReadableStream<Uint8Array>)=>{for await(const bytes of stream){const text=new TextDecoder().decode(bytes);diagnostic=(diagnostic+text).slice(-8000);if(diagnostic.includes('Convex functions ready'))ready=true;}};
  void consume(backend.stdout);void consume(backend.stderr);

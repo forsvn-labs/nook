@@ -29,7 +29,8 @@ export function UserMenu() {
   const initial = (name[0] ?? "?").toUpperCase();
 
   const performSignOut = async () => {
-    await signOut();
+    // better-auth 1.7 types the all-optional body as required; runtime treats {} and no argument the same.
+    await signOut({});
     navigate("/");
   };
 

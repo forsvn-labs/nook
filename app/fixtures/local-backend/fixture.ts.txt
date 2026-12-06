@@ -4,7 +4,8 @@ import { components } from './_generated/api';
 import { v } from 'convex/values';
 export const verification = internalQuery({args:{email:v.string()},handler:async(ctx,{email})=>{
  const result=await ctx.runQuery(components.betterAuth.adapter.findMany,{model:'verification',paginationOpts:{numItems:100,cursor:null}});
- return result.page.find(row=>{try{return JSON.parse(row.value).email===email;}catch{return false;}})?.identifier;
+ // better-auth 1.7 stores the identifier as `magic-link:<token>`; the emailed link carries only the token.
+ return result.page.find(row=>{try{return JSON.parse(row.value).email===email;}catch{return false;}})?.identifier.replace(/^magic-link:/,'');
 }});
 export const schedule = internalMutation({args:{id:v.id('notes'),fail:v.boolean()},handler:async(ctx,{id,fail})=>{
  const job=await ctx.scheduler.runAfter(0,'fixture:finish' as any,{id});
