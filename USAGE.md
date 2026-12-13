@@ -38,8 +38,8 @@ Download the board as a `.nook.json` file, with original media. Open the file in
 
 ### Themes
 
-Select the palette beside **Search**. Choose **Squishy Toy Box**, **Night Pond**,
-or **Follow system**. The choice applies to this board in this browser. It
+Select the palette beside **Search**. Choose a board theme or **Follow system**.
+The choice applies to this board in this browser. It
 does not move or edit cards. Sound is off until you turn it on for this tab.
 Opening a file with a theme on an empty board restores its look. Adding cards
 to a board that already has cards keeps its current theme.
