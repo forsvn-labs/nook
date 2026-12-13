@@ -62,11 +62,12 @@ export const taskLimits = {
   "browser-model": 60,
   "browser-firefox": 60,
   "browser-webkit": 60,
+  "browser-webkit-2": 60,
 } satisfies Record<string, number>;
 
 export function setupLimitFor(task: string | undefined): number {
   // 25s cold Docker pull on GitHub-hosted runners; tighten to 30s once moved to Blacksmith/warm Docker cache
-  return task === "browser-webkit" ? 55 : 30;
+  return task === "browser-webkit" || task === "browser-webkit-2" ? 55 : 30;
 }
 
 async function readApi<T>(path: string): Promise<T> {

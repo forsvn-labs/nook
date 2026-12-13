@@ -51,9 +51,13 @@ test("the canvas model has its own bounded Chromium job", () => {
   expect(taskLimits).toHaveProperty("browser-model", 60);
 });
 
-test("setup budget stays under 30s for native jobs and allows 55s only for browser-webkit", () => {
+test("both WebKit shards are required and share the Docker setup budget", () => {
+  expect(taskLimits).toHaveProperty("browser-webkit", 60);
+  expect(taskLimits).toHaveProperty("browser-webkit-2", 60);
   for (const task of Object.keys(taskLimits)) {
-    expect(setupLimitFor(task)).toBe(task === "browser-webkit" ? 55 : 30);
+    expect(setupLimitFor(task)).toBe(
+      ["browser-webkit", "browser-webkit-2"].includes(task) ? 55 : 30,
+    );
   }
   expect(setupLimitFor("full-suite")).toBe(30);
 });
