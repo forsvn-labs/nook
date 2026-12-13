@@ -1,0 +1,38 @@
+[data-theme="squishy-toy-box"] {
+  .canvas-grid, .theme-sample {
+    background:
+      radial-gradient(circle, #9a86be40 1.3px, transparent 1.9px) 0 0/30px 30px,
+      radial-gradient(circle, #fffd 1.6px, transparent 2px) 0 1px/30px 30px,
+      radial-gradient(circle at 30% 10%, #f8f6ff, transparent 72%),
+      linear-gradient(155deg, #edeafa, #e0daf3);
+  }
+  .canvas-grid, .theme-key, .theme-brand { font-weight: 800; }
+  .theme-key, .sticky-note, .canvas-card-face, .dialog-panel, .canvas-drop-panel {
+    background-image: linear-gradient(165deg,#ffffff4f,transparent 60%);
+    border: none;
+    box-shadow: var(--shadow-sticky);
+  }
+  .theme-action { --edge: #d55324; --shade: #e3521782; }
+  [data-item="checklist"], [data-item="voice"] { --edge: #57b299; --shade: #1c98745c; }
+  [data-item="voice"] .canvas-card-face { background-color: var(--note-bg-green); }
+  [data-item="song"] .canvas-card-face { background-color: var(--note-bg-pink); }
+  [data-item="song"] { --edge:#d76f99; --shade:#dd4a8c52; }
+  [data-item="short"] { --edge:#d69c3d; --shade:#ed9e2a6b; }
+  [data-item="short"] .sticky-note { background-color: var(--note-bg-yellow); }
+  [data-item="video"] .canvas-card-face, [data-item="image"] .canvas-card-face,
+  [data-item="gif"] .canvas-card-face { padding: 9px; }
+  .canvas-card-face > button { border-radius: calc(var(--radius) - 8px); overflow: hidden; }
+  .canvas-drop-panel { outline: 4px dashed var(--primary); outline-offset: 12px; }
+  .theme-brand strong { text-shadow: 0 1px #826992, 0 2px 2px #54316b38; }
+}
+.nub {
+  display: inline-block; position: relative; flex: none; width: 1em; height: .91em;
+  background: radial-gradient(ellipse at 31% 20%,#ffd383,#ffae4d 30%,#ff8035 69%,#f55e28);
+  border-radius: 47% 47% 27% 27% / 57% 57% 30% 30%;
+  box-shadow: inset .017em .024em .035em #fff6b6aa, inset -.04em -.062em .072em #df391ec9,
+    inset .022em -.02em .035em #ffce72, .003em .03em .01em #d95026, 0 .062em .047em #75312d45, .02em .115em .115em -.04em #63365763;
+  &::before { content:""; position:absolute; width:19%; height:8%; left:15%; top:15%; background:#fff9; border-radius:100%; transform:rotate(-42deg); }
+  i,b { position:absolute; top:36%; left:26%; width:11%; height:19%; border-radius:100%; background: #352347; }
+  b { left:63%; }
+  u { position:absolute; left:39%; top:54%; width:22%; height:15%; background:#352347; border-radius:10% 10% 80% 80%; }
+}

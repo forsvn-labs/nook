@@ -15,6 +15,7 @@ import {
 import { addToast } from "@/lib/toast-store";
 import { deleteGuestBlob } from "@/lib/guest-blobs";
 import { useGuestStore } from "@/lib/guest-store";
+import { readChoice, saveChoice } from "@/themes/preferences";
 import { forgetPreviewUrl, rememberPreviewUrl } from "@/lib/ingest/preview";
 
 export function useBoardPack({
@@ -48,6 +49,7 @@ export function useBoardPack({
     try {
       const pack = await buildBoardPack({
         name: boardName,
+        themeId: readChoice(boardId),
         notes,
         groups: useGroupStore.getState().groups,
         viewport: getLiveViewport(),
@@ -139,6 +141,7 @@ export function useBoardPack({
       useGroupStore.getState().replaceGroups([...current, ...imported.groups]);
       if (existing.length === 0) {
         useCanvasStore.getState().setCanvas(imported.viewport);
+        if (pack.board.themeId) saveChoice(boardId, pack.board.themeId);
       }
       addToast({
         title: imported.skipped > 0

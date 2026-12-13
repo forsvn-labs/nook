@@ -1,8 +1,16 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useLayoutEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useRoute } from './router';
+import { useUIStore } from './store';
+import { resolveTheme } from '@/themes';
+import { variables, type BoardTheme } from '@/themes/contract';
+import { readChoice, saveChoice, subscribeChoice } from '@/themes/preferences';
 
 type Theme = 'light' | 'dark';
 
 interface ThemeContextType {
+  board: BoardTheme;
+  choice?: string;
+  choose: (id?: string) => void;
   theme: Theme;
   toggleTheme: () => void;
   setTheme: (theme: Theme) => void;
@@ -20,24 +28,53 @@ export function readInitialTheme(): Theme {
   return 'light';
 }
 
-export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>(readInitialTheme);
+function systemDark() { return window.matchMedia('(prefers-color-scheme: dark)').matches; }
+function subscribeSystem(notify: () => void) {
+  const query = window.matchMedia('(prefers-color-scheme: dark)');
+  query.addEventListener('change', notify);
+  return () => query.removeEventListener('change', notify);
+}
 
-  useEffect(() => {
+export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  const { path } = useRoute();
+  const current = useUIStore(state => state.currentBoardId);
+  const boardId = path === '/' ? current : null;
+  const dark = useSyncExternalStore(subscribeSystem, systemDark);
+  const choice = useSyncExternalStore(subscribeChoice, () => boardId ? readChoice(boardId) : undefined);
+  const board = resolveTheme(choice, dark);
+  const [siteMode, setSiteMode] = useState<Theme>(readInitialTheme);
+  const theme = boardId ? board.mode : siteMode;
+  const choose = useCallback((id?: string) => {
+    if (boardId) saveChoice(boardId, id);
+  }, [boardId]);
+
+  useLayoutEffect(() => {
     const root = window.document.documentElement;
     root.classList.remove('light', 'dark', 'nature');
     root.classList.add(theme);
     root.style.colorScheme = theme;
     const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
     if (colorSchemeMeta) colorSchemeMeta.setAttribute('content', theme);
-    try { localStorage.setItem('theme', theme); } catch { /* ignore */ }
-  }, [theme]);
+    if (!boardId) return;
+    root.dataset.theme = board.id;
+    root.dataset.landing = board.motion.landing;
+    const tokens = variables(board);
+    for (const [key, value] of Object.entries(tokens)) root.style.setProperty(key, value);
+    return () => {
+      delete root.dataset.theme;
+      delete root.dataset.landing;
+      for (const key of Object.keys(tokens)) root.style.removeProperty(key);
+    };
+  }, [boardId, board, theme]);
 
-  const toggleTheme = useCallback(() => {
-    setTheme(prev => (prev === 'light' ? 'dark' : 'light'));
-  }, []);
+  const setTheme = useCallback((mode: Theme) => {
+    if (boardId) return choose(resolveTheme(undefined, mode === 'dark').id);
+    setSiteMode(mode);
+    try { localStorage.setItem('theme', mode); } catch { /* restricted browser */ }
+  }, [boardId, choose]);
+  const toggleTheme = useCallback(() => setTheme(theme === 'light' ? 'dark' : 'light'), [theme, setTheme]);
 
-  const value = useMemo(() => ({ theme, toggleTheme, setTheme }), [theme, toggleTheme]);
+  const value = useMemo(() => ({ board, choice, choose, theme, toggleTheme, setTheme }), [board, choice, choose, theme, toggleTheme, setTheme]);
 
   return (
     <ThemeContext.Provider value={value}>

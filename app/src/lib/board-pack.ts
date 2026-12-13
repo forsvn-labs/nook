@@ -37,7 +37,7 @@ export interface BoardPack {
   format: typeof BOARD_PACK_FORMAT;
   version: number;
   exportedAt: string;
-  board: { name: string };
+  board: { name: string; themeId?: string };
   viewport: CanvasViewport;
   groups: CanvasGroup[];
   notes: BoardPackNote[];
@@ -92,6 +92,7 @@ export function isBoardPack(value: unknown): value is BoardPack {
   if (raw.format !== BOARD_PACK_FORMAT || raw.version !== BOARD_PACK_VERSION) return false;
   if (!isString(raw.exportedAt)) return false;
   if (!raw.board || !isString(raw.board.name)) return false;
+  if (raw.board.themeId !== undefined && !isString(raw.board.themeId)) return false;
   if (!Array.isArray(raw.notes) || !Array.isArray(raw.groups)) return false;
   const viewport = raw.viewport;
   if (!viewport || !Number.isFinite(viewport.panX) || !Number.isFinite(viewport.panY)
@@ -175,6 +176,7 @@ function dataUrlToBlob(dataUrl: string, mime: string): Blob | null {
 
 export async function buildBoardPack(input: {
   name: string;
+  themeId?: string;
   notes: NoteData[];
   groups: CanvasGroup[];
   viewport: CanvasViewport;
@@ -216,7 +218,7 @@ export async function buildBoardPack(input: {
     format: BOARD_PACK_FORMAT,
     version: BOARD_PACK_VERSION,
     exportedAt: new Date().toISOString(),
-    board: { name: input.name.trim() || "Nook" },
+    board: { name: input.name.trim() || "Nook", ...(input.themeId && { themeId: input.themeId }) },
     viewport: input.viewport,
     groups: input.groups,
     notes,

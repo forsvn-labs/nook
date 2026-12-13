@@ -70,18 +70,18 @@ function AppRoutes() {
 
 function AppShell({ children }: { children: ReactNode }) {
   return (
-    <ThemeProvider>
+    <RouterProvider>
+      <ThemeProvider>
       <TooltipProvider delayDuration={200} skipDelayDuration={300}>
         <Toaster />
         <ErrorBoundary>
-          <RouterProvider>
             <Suspense fallback={<LoadingScreen />}>
               {children}
             </Suspense>
-          </RouterProvider>
         </ErrorBoundary>
       </TooltipProvider>
-    </ThemeProvider>
+      </ThemeProvider>
+    </RouterProvider>
   );
 }
 
