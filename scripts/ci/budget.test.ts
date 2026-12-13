@@ -52,7 +52,7 @@ test("the canvas model has its own bounded Chromium job", () => {
   expect(taskLimits).toHaveProperty("browser-model-pins", 60);
 });
 
-test("both WebKit shards are required and share the Docker setup budget", () => {
+test("both WebKit shards are required and share the Linux dependency setup budget", () => {
   expect(taskLimits).toHaveProperty("browser-webkit", 60);
   expect(taskLimits).toHaveProperty("browser-webkit-2", 60);
   for (const task of Object.keys(taskLimits)) {

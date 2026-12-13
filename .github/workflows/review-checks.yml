@@ -38,27 +38,11 @@ jobs:
     env:
       CI_TASK: ${{ matrix.task }}
       GH_TOKEN: ${{ github.token }}
-      # Match @playwright/test exactly. Includes browsers and their OS libraries.
-      PLAYWRIGHT_IMAGE: mcr.microsoft.com/playwright:v1.64.0-noble@sha256:06a9939e57531807f8d5fd76ce44b53165ffb7d7501d87ab10e285c20b1e971f
     timeout-minutes: 15
     defaults:
       run:
         working-directory: app
     steps:
-      # Overlap the cold image pull with checkout and dependency setup. Both
-      # steps count as setup; the build starts only after a successful pull.
-      - name: Pull browser image (start)
-        if: startsWith(matrix.task, 'browser-webkit')
-        working-directory: .
-        run: |
-          mkfifo "$RUNNER_TEMP/webkit-result"
-          (
-            if docker pull "$PLAYWRIGHT_IMAGE"; then
-              echo success > "$RUNNER_TEMP/webkit-result"
-            else
-              echo failure > "$RUNNER_TEMP/webkit-result"
-            fi
-          ) > "$RUNNER_TEMP/webkit-pull.log" 2>&1 < /dev/null &
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           filter: blob:none
@@ -72,12 +56,6 @@ jobs:
           path: app/node_modules
           key: modules-${{ runner.os }}-${{ runner.arch }}-bun-1.4.3-${{ hashFiles('app/bun.lock', 'app/package.json') }}
       - run: bun install --frozen-lockfile
-      - name: Pull browser image (finish)
-        if: startsWith(matrix.task, 'browser-webkit')
-        run: |
-          result=$(timeout 55 cat "$RUNNER_TEMP/webkit-result")
-          cat "$RUNNER_TEMP/webkit-pull.log"
-          test "$result" = success
       - name: Record dependency cache result
         run: echo "node_modules exact cache hit=${{ steps.dependencies.outputs.cache-hit }}" >> "$GITHUB_STEP_SUMMARY"
       - name: Set random seed
@@ -116,6 +94,14 @@ jobs:
       - name: Install browser dependencies
         if: matrix.task == 'browser-firefox' && steps.playwright-firefox.outputs.cache-hit != 'true'
         run: bunx playwright install firefox
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        if: startsWith(matrix.task, 'browser-webkit')
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-webkit-${{ runner.os }}-${{ runner.arch }}-1.64.0
+      - name: Install browser dependencies
+        if: startsWith(matrix.task, 'browser-webkit')
+        run: bunx playwright install --with-deps webkit
       - name: Run Tear canvas model
         if: matrix.task == 'browser-model'
         run: bun ../scripts/ci/budget.ts run 60 bun run test:model
@@ -123,7 +109,7 @@ jobs:
         if: matrix.task == 'browser-model-pins'
         run: bun ../scripts/ci/budget.ts run 60 bun tools/replay-model.ts
       - name: Run browser tests
-        if: startsWith(matrix.task, 'browser-') && !startsWith(matrix.task, 'browser-webkit') && !startsWith(matrix.task, 'browser-model')
+        if: startsWith(matrix.task, 'browser-') && !startsWith(matrix.task, 'browser-model')
         env:
           NOOK_TEST_REPORT: ${{ runner.temp }}/nook-e2e/results.json
           NOOK_TEST_OUTPUT: ${{ runner.temp }}/nook-e2e/artifacts
@@ -135,30 +121,12 @@ jobs:
           case "$project" in
             themes) args=(--project=desktop --project=mobile --grep "$themes") ;;
             desktop|mobile) args=(--project="$project" --grep-invert "$themes") ;;
+            webkit) args=(--project=webkit --shard=1/2) ;;
+            # The two 50-card import races saturate a 2-core WebKit runner together.
+            webkit-2) args=(--project=webkit --shard=2/2 --workers=1) ;;
             *) args=(--project="$project") ;;
           esac
           bun ../scripts/ci/budget.ts run 60 bun run test:e2e -- "${args[@]}"
-      - name: Run browser tests
-        if: startsWith(matrix.task, 'browser-webkit')
-        run: |
-          mkdir -p "${{ runner.temp }}/nook-e2e"
-          args=(--shard=1/2)
-          # The two 50-card import races saturate a 2-core WebKit runner together.
-          if [[ "$CI_TASK" == browser-webkit-2 ]]; then args=(--shard=2/2 --workers=1); fi
-          bun ../scripts/ci/budget.ts run 60 docker run --rm --init --ipc=host \
-            --name "nook-$CI_TASK-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
-            -v "$PWD:/work" \
-            -v "$(command -v bun):/usr/local/bin/bun:ro" \
-            -v "${{ runner.temp }}/nook-e2e:/results" \
-            -w /work -e CI=true \
-            -e NOOK_TEST_REPORT=/results/results.json \
-            -e NOOK_TEST_OUTPUT=/results/artifacts \
-            "$PLAYWRIGHT_IMAGE" bun run test:e2e -- --project=webkit "${args[@]}"
-      - name: Remove this job's browser container
-        if: always() && startsWith(matrix.task, 'browser-webkit')
-        run: |
-          name="nook-$CI_TASK-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          if docker container inspect "$name" >/dev/null 2>&1; then docker rm -f "$name"; fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always() && startsWith(matrix.task, 'browser-')
         with:
