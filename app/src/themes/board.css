@@ -602,13 +602,13 @@ html[data-theme] .canvas-container[data-low-zoom] .canvas-card-shell *::after {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  [data-landing] :is(.note-pop-in, .landed > div) {
+  [data-landing] .note-pop-in {
     animation: settle var(--land-time) ease-out;
   }
-  [data-landing="bounce"] :is(.note-pop-in, .landed > div) {
+  [data-landing="bounce"] .note-pop-in {
     animation: toy-land var(--land-time) ease-out;
   }
-  [data-landing="ripple"] :is(.note-pop-in, .landed > div)::after {
+  [data-landing="ripple"] .note-pop-in::after {
     content: "";
     position: absolute;
     inset: 0;

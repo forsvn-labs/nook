@@ -36,9 +36,6 @@ interface StickyNoteProps {
   onOpenNote?: () => void;
 }
 
-// Notes created within this window get the pop-in animation; older notes render instantly
-const POP_IN_AGE_MS = 500;
-
 export const StickyNote = React.memo(
   function StickyNote({
     note,
@@ -60,8 +57,6 @@ export const StickyNote = React.memo(
     const contentRef = useRef<HTMLDivElement>(null);
     const titleRef = useRef<HTMLHeadingElement>(null);
     const previewRef = useRef<HTMLDivElement>(null);
-
-    const showPopIn = useRef(Date.now() - note._creationTime < POP_IN_AGE_MS).current;
 
     const wasDraggingRef = useRef(false);
     const clickGuardRef = useRef(false);
@@ -168,7 +163,7 @@ export const StickyNote = React.memo(
     );
 
     // Hot path — per-note per-frame during drag/pan. Template literals avoid cn() overhead.
-    const wrapperClassName = `${showPopIn ? "note-pop-in " : ""}group note-shell touch-none h-full outline-none${isHidden ? " invisible pointer-events-none" : ""}`;
+    const wrapperClassName = `group note-shell touch-none h-full outline-none${isHidden ? " invisible pointer-events-none" : ""}`;
     const cardClassName = `group sticky-note bg-[var(--surface-note)] border-[1.5px] border-[var(--note-border)] cursor-grab active:cursor-grabbing h-full overflow-hidden flex flex-col${isDragging ? " sticky-note-dragging" : ""}${isSelected && !isDragging ? " sticky-note-selected" : ""}`;
 
     const cardStyle = useMemo((): CSSProperties => {

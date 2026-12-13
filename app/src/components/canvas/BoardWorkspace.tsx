@@ -104,6 +104,18 @@ interface NoteContainerProps {
   isGuest: boolean;
 }
 
+// A landing belongs to one placement, not to the lifetime of a mounted card.
+// Animate the inner layer so the shell keeps its saved translate3d coordinates.
+function landCard(shell: Element | null | undefined) {
+  const layer = shell?.firstElementChild;
+  if (!layer || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  layer.classList.add("note-pop-in");
+  const clear = () => layer.classList.remove("note-pop-in");
+  const landing = layer.getAnimations().find((animation) => animation instanceof CSSAnimation);
+  if (landing) void landing.finished.then(clear, clear);
+  else clear();
+}
+
 const NoteContainer = React.memo(
   function NoteContainer({
     note,
@@ -122,6 +134,9 @@ const NoteContainer = React.memo(
     const isSelected = useUIStore((s) => s.selectedNoteIds.has(note._id));
     const shell = useRef<HTMLDivElement>(null);
     const [near, setNear] = useState(false);
+    useLayoutEffect(() => {
+      if (Date.now() - note._creationTime < 500) landCard(shell.current);
+    }, [note._creationTime]);
     useLayoutEffect(() => {
       const element = shell.current;
       if (!defer || !element) return;
@@ -441,10 +456,7 @@ export default function BoardWorkspace({
         const card = canvasContainerRef.current?.querySelector(
           `[data-note-id="${CSS.escape(noteId)}"]`,
         );
-        card?.classList.add("landed");
-        card?.addEventListener("animationend", () => card.classList.remove("landed"), {
-          once: true,
-        });
+        landCard(card);
         const currentNotes = notesRef.current;
         const note = currentNotes.find((n) => n._id === noteId);
         if (!note) return;

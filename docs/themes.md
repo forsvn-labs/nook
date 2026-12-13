@@ -10,7 +10,8 @@ shared implementation is in `app/src/themes/`.
    needed. Use [Night Pond](../app/src/themes/night-pond/index.tsx) as an example.
 2. Export one `default` object that `satisfies BoardTheme` from
    [contract.ts](../app/src/themes/contract.ts). Use a permanent lowercase,
-   hyphenated `id`, a human `name` and `mode: "light" | "dark"`.
+   hyphenated `id` equal to the folder name, a human `name` and
+   `mode: "light" | "dark"`. The browser tests discover each theme by folder.
 3. Add one line to [registry.ts](../app/src/themes/registry.ts):
 
    ```ts
@@ -46,7 +47,7 @@ its OFL and a relative `@font-face` URL. No remote fonts or artwork.
 
 ## Persistence and limits
 
-An unpinned board follows the system: Squishy Toy Box by day, Night Pond in
+An unpinned board follows the system: Squishy Toy Box in light mode, Night Pond in
 dark mode. The browser key `nook.theme.<boardId>` holds an explicit choice.
 Unknown IDs use the system pair. Version 1 exports may include `board.themeId`.
 Importing into an empty board adopts an included ID after card commit. Appending
@@ -68,13 +69,15 @@ bun run typecheck
 bun run lint
 bun test src/__tests__/board-themes.test.ts
 bun run build
-NOOK_TEST_OUTPUT=/tmp/nook-themes-e2e/run bun run test:e2e -- e2e/themes.e2e.ts --project=desktop --project=mobile
+CI=true NOOK_TEST_OUTPUT=/tmp/nook-themes-e2e/run bun run test:e2e -- e2e/themes.e2e.ts --project=desktop --project=mobile --workers=2
 ```
 
 Check all 14 previews at 1440 and 390 px, empty, drop, open, picker, mobile
 add, system changes and reload. Exported content and positions must match.
 Text must reach 4.5:1. Chrome checks Vietnamese glyphs against the actual
-bundled families. Reduced motion suppresses bounce, wobble and ripple.
+bundled families. Reduced motion suppresses bounce, wobble and ripple. Turning
+motion back on must not replay old drops. The desktop drag test captures the
+bounce and ripple 100 ms after release.
 Below 55% zoom, remove shadows, glows and filters. The 200-card fixture seeds
 legacy browser data directly to check deferred rendering beyond the normal
 50-card capacity. Keep browser artifacts out of Git.

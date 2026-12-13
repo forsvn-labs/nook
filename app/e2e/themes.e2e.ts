@@ -187,6 +187,70 @@ for (const { name: id } of readdirSync("src/themes", { withFileTypes: true }).fi
   });
 }
 
+test("only new drops animate after reduced motion is turned off", async ({
+  page,
+  isMobile,
+}, info) => {
+  test.skip(isMobile, "desktop pointer drag");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const board = themeBoard();
+  await page
+    .getByLabel("Open a Nook file", { exact: true })
+    .first()
+    .setInputFiles({
+      name: "drag.nook.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(
+        JSON.stringify({ ...board, notes: board.notes.filter((n) => n.id === "short") }),
+      ),
+    });
+  const card = page.locator(".canvas-card-shell");
+  await expect(card).toBeVisible();
+  const drag = async () => {
+    const box = (await card.boundingBox())!;
+    await page.mouse.move(box.x + 60, box.y + 70);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 280, box.y + 70, { steps: 4 });
+    await expect(card).toHaveClass(/is-live-dragging/);
+    await page.mouse.up();
+    await expect(card).not.toHaveClass(/is-live-dragging/);
+  };
+  // Freeze landing frames for inspection without racing a 320 ms animation.
+  await page.addStyleTag({
+    content:
+      ".canvas-card-shell *, .canvas-card-shell *::after { animation-play-state: paused !important }",
+  });
+  const frames = () =>
+    card.evaluate((el) =>
+      el
+        .getAnimations({ subtree: true })
+        .filter((a) => a instanceof CSSAnimation)
+        .map((a) => a.animationName),
+    );
+  await drag();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  expect(await frames()).toEqual([]);
+  for (const [colorScheme, landing] of [
+    ["light", "toy-land"],
+    ["dark", "pond-ring"],
+  ] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expect(page.locator("html")).toHaveClass(new RegExp(colorScheme));
+    await drag();
+    expect(await frames()).toContain(landing);
+    await card.evaluate((el) =>
+      el.getAnimations({ subtree: true }).forEach((a) => {
+        if (a instanceof CSSAnimation) a.currentTime = 100;
+      }),
+    );
+    await page.mouse.move(10, 10);
+    await page.screenshot({ path: info.outputPath(`1440-${landing}.png`) });
+    await card.evaluate((el) => el.getAnimations({ subtree: true }).forEach((a) => a.finish()));
+    await expect.poll(frames).toEqual([]);
+  }
+});
+
 test("200-item board skips distant previews and drops effects at low zoom", async ({
   page,
   isMobile,

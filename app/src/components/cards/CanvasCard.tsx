@@ -91,7 +91,6 @@ function TypedCard({
 }: CanvasCardProps & { kind: Exclude<ReturnType<typeof noteKind>, "note"> }) {
   const jitter = noteJitterDegrees(note._id);
   const item = itemType(note);
-  const showPop = Date.now() - note._creationTime < 500;
   const clickGuard = useRef(false);
   useEffect(() => {
     if (isDragging) clickGuard.current = true;
@@ -115,7 +114,7 @@ function TypedCard({
 
   return (
     <div
-      className={cn("group relative h-full outline-none", showPop && "note-pop-in")}
+      className="group relative h-full outline-none"
       data-item={item}
       tabIndex={0}
       onClick={handleClick}
