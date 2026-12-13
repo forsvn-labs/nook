@@ -178,13 +178,16 @@ async function perform(page: Page, a: Action) {
       await page.getByRole("button", { name: "undo", exact: true }).first().dispatchEvent("click");
       break;
     case "twoTabs": {
-      // Two independent editors share the real origin, IndexedDB and BroadcastChannel.
+      // Tear scopes BroadcastChannel to an opener and its popups. Open after
+      // any reload so both tabs use the current document's channel registry.
+      const id = await page.locator("[data-note-id]").nth(1).getAttribute("data-note-id");
       const popup = page.waitForEvent("popup");
       await page.evaluate(() => {
         window.open(location.href, "_blank");
       });
       const peer = await popup;
       await ready(peer);
+      await peer.locator(`[data-note-id="${id}"]`).waitFor(attached);
       await Promise.all([openEditor(page, 0), openEditor(peer, 1)]);
       break;
     }
@@ -192,7 +195,9 @@ async function perform(page: Page, a: Action) {
       const peer = page.context().pages()[1];
       try {
         await Promise.all(
-          [page, peer].map((p, i) => p.getByLabel("Note title").fill(`${a.text} ${i}`)),
+          [page, peer].map((p, i) =>
+            p.getByLabel("Note title").fill(`${a.text} ${i}`, { force: true }),
+          ),
         );
         await Promise.all([save(page), save(peer)]);
         await page.getByText(`${a.text} 1`, { exact: true }).first().waitFor(attached);
@@ -289,6 +294,7 @@ export default test<Step, State, { canvas: typeof canvas }>({
     // Advance the virtual clock only for the tear animation and lazy editor.
     if (a.kind === "delete") w.env.advance(200);
     if (a.kind === "edit") w.env.advance(350);
+    if (a.kind === "twoTabs") w.env.advance(1);
   },
   reply(w, _sent, reply) {
     const a = w.state.action!;
