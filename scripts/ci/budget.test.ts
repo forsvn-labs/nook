@@ -43,8 +43,18 @@ test("full-suite task budgets require every Playwright project", () => {
   }
 });
 
-test("the full-suite gate also requires the shared desktop and phone theme run", () => {
-  expect(taskLimits).toHaveProperty("browser-themes", 75);
+const themeShards = ["browser-themes", "browser-themes-2", "browser-themes-3", "browser-themes-4"];
+
+test("the full-suite gate requires every desktop and phone theme shard", () => {
+  // Each theme adds about 27 s of Chromium work, so one job exceeded 60 s at 4 themes.
+  for (const task of themeShards) expect(taskLimits).toHaveProperty(task, 75);
+  const workflow = readFileSync(
+    resolve(import.meta.dir, "../../.github/workflows/review-checks.yml"),
+    "utf8",
+  );
+  expect(workflow).toContain('--shard="${shard}/' + themeShards.length + '"');
+  const matrix = workflow.match(/task:\s*\[([^\]]+)\]/)?.[1]?.split(",").map((t) => t.trim()).filter(Boolean);
+  expect(matrix?.sort()).toEqual(Object.keys(taskLimits).sort());
 });
 
 test("the canvas model has its own bounded Chromium job", () => {
