@@ -118,12 +118,14 @@ jobs:
           project="${CI_TASK#browser-}"
           # Keep both Chromium viewports in the theme job, including all visual artifacts.
           themes='themes\.e2e\.ts'
+          # Keep the two 50-card import races on different runners. Playwright's
+          # contiguous shards put both in the same job (59.5s before build).
+          webkit_first='barrier|snapshots|rapid title|quota|overlapping|missing original'
           case "$project" in
             themes) args=(--project=desktop --project=mobile --grep "$themes") ;;
             desktop|mobile) args=(--project="$project" --grep-invert "$themes") ;;
-            webkit) args=(--project=webkit --shard=1/2) ;;
-            # The two 50-card import races saturate a 2-core WebKit runner together.
-            webkit-2) args=(--project=webkit --shard=2/2 --workers=1) ;;
+            webkit) args=(--project=webkit --grep "$webkit_first") ;;
+            webkit-2) args=(--project=webkit --grep-invert "$webkit_first") ;;
             *) args=(--project="$project") ;;
           esac
           bun ../scripts/ci/budget.ts run 60 bun run test:e2e -- "${args[@]}"
