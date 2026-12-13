@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 250" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="salon-sky" x2="0" y2="1">
+      <stop stop-color="#76afbf" />
+      <stop offset=".45" stop-color="#ffdfb6" />
+      <stop offset="1" stop-color="#fa855b" />
+    </linearGradient>
+    <linearGradient id="salon-sea" x2=".2" y2="1">
+      <stop stop-color="#65949b" />
+      <stop offset=".65" stop-color="#17688a" />
+      <stop offset="1" stop-color="#123956" />
+    </linearGradient>
+    <g id="salon-boat">
+      <path fill="#fff8de" d="M0 0v32h-17zm3 12v20h10Z" />
+      <path fill="#2a293b" d="M-20 34h35l-4 5h-27Z" />
+    </g>
+  </defs>
+  <path fill="url(#salon-sky)" d="M0 0h420v250H0z" />
+  <circle cx="293" cy="80" r="34" fill="#fff5c5" />
+  <path
+    fill="#ffe3ca"
+    d="M54 48q28-11 43-6 18-13 36 1l39 6Zm193 8 31-5 26 2q19-8 31-2l28 6Z"
+  />
+  <path
+    fill="#b99b9e"
+    d="M0 129 99 77 140 96 210 71 255 108 307 95 358 116 420 91V140H0Z"
+  />
+  <path fill="#667793" d="M0 60 87 84 158 114 245 130 280 128 352 99 420 80V155H0Z" />
+  <path fill="url(#salon-sea)" d="M0 124h420v126H0z" />
+  <path
+    fill="#fcd7a1"
+    d="M236 125h88l-33 3 40 3-64 1 26 4-45 2 38-6-15-4zm13 24 42-6 16 4-35 1-7 4-26 1zm-27 16 53-7-8 5 20 1-54 7 13-5z"
+  />
+  <path fill="#304f5b" d="m0 86 77 14 82 38-159 24zm420 10-52 18-37 31 89 9Z" />
+  <use href="#salon-boat" x="310" y="136" />
+  <use href="#salon-boat" transform="translate(161 145) scale(.5)" />
+  <path
+    stroke="#213748"
+    stroke-width="1.7"
+    fill="none"
+    d="M202 40q8-2 12 5 3-9 12-10m8-10q5-2 8 3 0-6 8-7m-84 39q6-1 10 4 1-6 8-6"
+  />
+  <path
+    stroke="#c3d5be"
+    opacity=".8"
+    fill="none"
+    d="M92 169h62m113 9h58m-30 3h29m-95 8h39m-102-38h25m-20 35h23m119-27h38m-25 11h52"
+  />
+  <path fill="#ef9d69" d="M0 95h56v65h43v90H0z" />
+  <path fill="#fff0cd" d="M0 128h43v93H0zm91 52h72v70H91zm241 27h88v43h-88z" />
+  <path fill="#ae4634" d="m59 196 53-32 60 32zm240 26 75-33 46 12v21zM0 106l69 27H0Z" />
+  <path
+    fill="#21404b"
+    d="M12 145h13v28H12zm108 59h12v23h-12zm22 0h12v22h-12zm210 24h15v20h-15z"
+  />
+  <path
+    fill="#172f2b"
+    d="M0 0h110Q58 22 28 16q13 12-1 49L0 83Zm42 250Q19 174 74 38q20 88 1 153 3-78 31-89 7 33-15 95l31 53Z M391 250q-55-67-3-181 17 57 3 98l29-53v136Z"
+  />
+  <path
+    stroke="#375842"
+    stroke-width="4"
+    fill="none"
+    d="m63 85-13 49 11-13-13 48m336-59-10 26 10-8-8 30"
+  />
+  <path
+    fill="#222526"
+    d="M0 234h420v16H0zm191 0q2-38 25-43l-2-24 14 10 19-1 11-13-1 23q14 6 13 48Z"
+  />
+  <path
+    fill="none"
+    stroke="#222526"
+    stroke-width="9"
+    d="M258 230q38 8 44-11c5-18-27-14-15-26"
+  />
+</svg>
