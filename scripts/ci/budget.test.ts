@@ -76,3 +76,13 @@ test("both WebKit shards are required and share the Linux dependency setup budge
   }
   expect(setupLimitFor("full-suite")).toBe(30);
 });
+
+test("lint has room for slow shared runners", () => {
+  // Lint takes 1.2-3.2 s, but busy runners hit exactly 5 s three times on 2026-12-13.
+  expect(taskLimits).toHaveProperty("lint", 10);
+  const workflow = readFileSync(
+    resolve(import.meta.dir, "../../.github/workflows/review-checks.yml"),
+    "utf8",
+  );
+  expect(workflow).toContain("budget.ts run 10 bun run lint");
+});
