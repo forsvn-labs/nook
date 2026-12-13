@@ -40,7 +40,9 @@ jobs:
             browser-webkit-2,
             browser-webkit-3,
           ]
-    runs-on: ubuntu-24.04
+    # Linux WebKit paints in software: 50 shadowed cards took about 7 s per
+    # frame on 2 CPUs. macOS WebKit paints on the GPU, like Safari.
+    runs-on: ${{ startsWith(matrix.task, 'browser-webkit') && 'macos-15' || 'ubuntu-24.04' }}
     env:
       CI_TASK: ${{ matrix.task }}
       GH_TOKEN: ${{ github.token }}
