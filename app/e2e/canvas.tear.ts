@@ -1,5 +1,6 @@
-import { browser, type BrowserContext, type Page } from "@anomaly/tear-browser";
-import { assert, choice, expect, test, type Choice, type SnapshotsOf } from "@anomaly/tear/mbt";
+import { chromium, type Page } from "@playwright/test";
+import { assert, choice, expect, host, test, type Choice } from "@anomaly/tear/mbt";
+import { resolve, sep } from "node:path";
 import type { NoteData } from "../src/lib/note-context";
 
 type Action = {
@@ -37,8 +38,7 @@ const ready = async (page: Page) => {
   await page.waitForSelector("html[data-theme] .canvas-grid", attached);
 };
 
-// Queue a readonly transaction behind guest writes. Run it in act, because
-// Tear pauses IndexedDB in observe. Never flush or update the app's store.
+// Queue a readonly transaction behind guest writes. Never flush the app's store.
 function committed(page: Page) {
   return page.evaluate(
     () =>
@@ -50,42 +50,45 @@ function committed(page: Page) {
           const db = open.result;
           const tx = db.transaction("state", "readonly");
           const read = tx.objectStore("state").get("notes");
+          // Tear stores prior snapshots as JSON. Compare the same wire shape
+          // on both sides: missing optional keys differ from empty strings.
           tx.oncomplete = () =>
-            read.result ? resolve(read.result.notes) : reject(new Error("Guest state missing"));
+            read.result
+              ? resolve(JSON.parse(JSON.stringify(read.result.notes)))
+              : reject(new Error("Guest state missing"));
           tx.onabort = () => reject(tx.error);
           db.close();
         };
       }),
   );
 }
-async function observe(page: Page, _ctx: BrowserContext, app: { notes: NoteData[] }) {
-  return page.evaluate((notes) => {
-    const visible = Array.from(document.querySelectorAll<HTMLElement>("[data-note-id]"), (el) => {
-      const matrix = new DOMMatrix(el.style.transform);
+async function observe({ page }: App) {
+  return page.evaluate(
+    (notes) => {
+      const visible = Array.from(document.querySelectorAll<HTMLElement>("[data-note-id]"), (el) => {
+        const matrix = new DOMMatrix(el.style.transform);
+        return {
+          id: el.dataset.noteId,
+          title: el.querySelector("h3")?.textContent,
+          x: matrix.m41,
+          y: matrix.m42,
+          width: parseFloat(el.style.width),
+          height: parseFloat(el.style.height),
+        };
+      });
       return {
-        id: el.dataset.noteId,
-        title: el.querySelector("h3")?.textContent,
-        x: matrix.m41,
-        y: matrix.m42,
-        width: parseFloat(el.style.width),
-        height: parseFloat(el.style.height),
+        notes: notes.filter((n) => !n.trashed).sort((a, b) => a.zIndex - b.zIndex),
+        maxZ: Math.max(0, ...notes.map((n) => n.zIndex)),
+        visible,
+        theme: document.documentElement.dataset.theme,
+        reduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
+        editor: document.querySelector(".tiptap")?.innerHTML ?? null,
       };
-    });
-    return {
-      notes: notes.filter((n) => !n.trashed).sort((a, b) => a.zIndex - b.zIndex),
-      maxZ: Math.max(0, ...notes.map((n) => n.zIndex)),
-      visible,
-      theme: document.documentElement.dataset.theme,
-      reduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
-      editor: document.querySelector(".tiptap")?.innerHTML ?? null,
-    };
-  }, app.notes);
+    },
+    await committed(page),
+  );
 }
 type Snapshot = Awaited<ReturnType<typeof observe>>;
-function snapshot(value: SnapshotsOf<{ canvas: typeof canvas }>) {
-  // SAFETY: this is the JSON result of observe from the sole browser host.
-  return value.canvas as Snapshot;
-}
 
 async function openEditor(page: Page, index: number) {
   await page.locator(".note-shell").nth(index).press("Enter");
@@ -95,20 +98,49 @@ async function save(page: Page) {
   await page.locator(".tiptap").waitFor({ state: "detached", timeout: 2500 });
 }
 
-const canvas = browser<{ notes: NoteData[] }, Action, Snapshot>({
-  dir: new URL("../dist/", import.meta.url),
-  viewport: { width: 800, height: 600 },
-  async start(page) {
+// Use a Tear local host so each tab has a native clock and BroadcastChannel.
+// The virtual Chromium host holds the second tab's editor timers during act.
+const root = resolve(import.meta.dir, "../dist");
+async function open() {
+  const server = Bun.serve({
+    hostname: "127.0.0.1",
+    port: 0,
+    fetch(req) {
+      const pathname = decodeURIComponent(new URL(req.url).pathname);
+      const file = resolve(root, pathname === "/" ? "index.html" : `.${pathname}`);
+      if (!file.startsWith(root + sep)) return new Response(null, { status: 403 });
+      return new Response(Bun.file(file));
+    },
+  });
+  const browser = await chromium.launch().catch((error) => {
+    server.stop(true);
+    throw error;
+  });
+  const close = async () => {
+    try {
+      await browser.close();
+    } finally {
+      await server.stop(true);
+    }
+  };
+  try {
+    const context = await browser.newContext({ viewport: { width: 800, height: 600 } });
+    const page = await context.newPage();
     page.context().setDefaultTimeout(2500);
+    await page.goto(server.url.href);
     await ready(page);
-    return { notes: await committed(page) };
-  },
+    return { page, close };
+  } catch (error) {
+    await close();
+    throw error;
+  }
+}
+type App = Awaited<ReturnType<typeof open>>;
+const canvas = host<App, Action, Awaited<ReturnType<typeof perform>>, Snapshot>({
+  open,
   observe,
-  async act(page, a, _ctx, app) {
-    const result = await perform(page, a);
-    app.notes = await committed(page);
-    return result;
-  },
+  act: ({ page }, a) => perform(page, a),
+  close: (app) => app.close(),
 });
 async function perform(page: Page, a: Action) {
   const tile = page.locator("[data-note-id]").nth(a.index);
@@ -168,9 +200,26 @@ async function perform(page: Page, a: Action) {
         }
       }, a.kind);
       break;
-    case "delete":
-      await tile.locator(".note-shell").press("Delete");
+    case "delete": {
+      // An older toast may still offer Undo while the next card animates.
+      // Only a new action button signals that this delete has committed.
+      const old = await page.evaluateHandle(
+        () => new Set(document.querySelectorAll("[data-sonner-toast] [data-action]")),
+      );
+      try {
+        await tile.locator(".note-shell").press("Delete");
+        await page.waitForFunction(
+          (previous) =>
+            Array.from(document.querySelectorAll("[data-sonner-toast] [data-action]")).some(
+              (button) => !previous.has(button) && button.textContent === "undo",
+            ),
+          old,
+        );
+      } finally {
+        await old.dispose();
+      }
       break;
+    }
     case "confirm":
       await page.getByRole("button", { name: "undo", exact: true }).first().waitFor(attached);
       break;
@@ -178,30 +227,37 @@ async function perform(page: Page, a: Action) {
       await page.getByRole("button", { name: "undo", exact: true }).first().dispatchEvent("click");
       break;
     case "twoTabs": {
-      // Tear scopes BroadcastChannel to an opener and its popups. Open after
-      // any reload so both tabs use the current document's channel registry.
       const id = await page.locator("[data-note-id]").nth(1).getAttribute("data-note-id");
-      const popup = page.waitForEvent("popup");
-      await page.evaluate(() => {
-        window.open(location.href, "_blank");
-      });
-      const peer = await popup;
+      const peer = await page.context().newPage();
+      await peer.goto(page.url());
       await ready(peer);
       await peer.locator(`[data-note-id="${id}"]`).waitFor(attached);
       await Promise.all([openEditor(page, 0), openEditor(peer, 1)]);
+      await Promise.all([page, peer].map((p) => p.locator(".tiptap").waitFor(attached)));
       break;
     }
     case "writeBoth": {
       const peer = page.context().pages()[1];
       try {
         await Promise.all(
-          [page, peer].map((p, i) =>
-            p.getByLabel("Note title").fill(`${a.text} ${i}`, { force: true }),
-          ),
+          [page, peer].map((p, i) => p.getByLabel("Note title").fill(`${a.text} ${i}`)),
         );
         await Promise.all([save(page), save(peer)]);
-        await page.getByText(`${a.text} 1`, { exact: true }).first().waitFor(attached);
-        await peer.getByText(`${a.text} 0`, { exact: true }).first().waitFor(attached);
+        await Promise.all(
+          [page, peer].map((p, i) =>
+            p
+              .getByText(`${a.text} ${1 - i}`, { exact: true })
+              .first()
+              .waitFor(attached),
+          ),
+        );
+      } catch (error) {
+        const views = await Promise.all(
+          [page, peer].map((p) => p.locator("[data-note-id] h3").allTextContents()),
+        );
+        throw new Error(
+          `${error}; views ${JSON.stringify(views)}; stored ${JSON.stringify((await committed(page)).map((n) => [n.title, n.description]))}`,
+        );
       } finally {
         await peer.close();
       }
@@ -235,10 +291,9 @@ export default test<Step, State, { canvas: typeof canvas }>({
   id: "canvas",
   hosts: { canvas },
   maxSteps: 18,
-  horizonMs: 0,
   state: () => ({ seen: [] }),
   choices(w) {
-    const s = snapshot(w.snapshots);
+    const s = w.snapshots.canvas;
     const { seen } = w.state;
     // Sample without replacement until every operation has run. Longer local
     // explorations then keep sampling with replacement, including repeated undo.
@@ -285,16 +340,12 @@ export default test<Step, State, { canvas: typeof canvas }>({
     state.seen.push(a.kind);
     w.emit("action", a.kind);
     state.action = a;
-    state.before = snapshot(w.snapshots);
+    state.before = w.snapshots.canvas;
     if (a.kind === "delete") state.deleted = state.before.notes;
     else if (a.kind !== "confirm" && a.kind !== "restore") delete state.deleted;
     if (a.kind === "undo" || a.kind === "redo") state.draft!.undone = a.kind === "undo";
     if (a.kind === "save") delete state.draft;
     w.hosts.canvas.send(a);
-    // Advance the virtual clock only for the tear animation and lazy editor.
-    if (a.kind === "delete") w.env.advance(200);
-    if (a.kind === "edit") w.env.advance(350);
-    if (a.kind === "twoTabs") w.env.advance(1);
   },
   reply(w, _sent, reply) {
     const a = w.state.action!;
@@ -309,12 +360,11 @@ export default test<Step, State, { canvas: typeof canvas }>({
     }
   },
   check(w) {
-    const { notes, visible, theme, reduced, editor } = snapshot(w.snapshots);
+    const { notes, visible, theme, reduced, editor } = w.snapshots.canvas;
     const { action: a, before, draft, deleted } = w.state;
     if (w.state.seen.length === 18)
       assert(new Set(w.state.seen).size === 17 && a?.kind === "reload", "complete action coverage");
     expect(new Set(notes.map((n) => n._id)).size, "unique cards").toEqual(notes.length);
-    if (a?.kind === "delete") return;
     expect(visible, "view matches storage").toEqual(
       notes.map(({ _id: id, title, x, y, width, height }) => ({ id, title, x, y, width, height })),
     );
@@ -334,7 +384,7 @@ export default test<Step, State, { canvas: typeof canvas }>({
       expect(notes.at(-1)?.description, "pasted paragraph").toEqual(`<p>${a.text}</p>`);
       return;
     }
-    if (a.kind === "confirm") {
+    if (a.kind === "confirm" || a.kind === "delete") {
       expect(notes, "only target deleted").toEqual(deleted.filter((_, i) => i !== a.index));
       return;
     }

@@ -94,20 +94,21 @@ larger files in batches of 50, with fresh IDs. Each theme also runs all
 declared text/surface pairs as explicit examples.
 
 The `browser-model` job runs two 18-step trials with seed `20261213` in
-Chromium. Each guest board has its own browser context. Actions run in
+Chromium. A Tear local host opens a fresh Playwright context for each
+trial, with native browser clocks and BroadcastChannel. Actions run in
 random order subject to prerequisites. Each trial covers every action
 and ends with a reload. The model compares rendered geometry with
 IndexedDB and checks the exact changes allowed after each operation. Two
 tabs edit different cards on the same origin. Undo and redo apply to rich
 text; the canvas offers an undo for deletion. To explore longer sequences,
-run `bunx tear test e2e/canvas.system.ts --seed 37 --runs 4 --max-steps 32 --jobs 1`.
+run `bunx tear test e2e/canvas.tear.ts --seed 37 --runs 4 --max-steps 32 --jobs 1`.
 
 The `browser-model-pins` job replays every saved token and rejects stale
 cases. CI prints the first failing browser token. Shrink it locally with
-`bunx tear test e2e/canvas.system.ts --shrink TOKEN` so the 60-second job
+`bunx tear test e2e/canvas.tear.ts --shrink TOKEN` so the 60-second job
 budget cannot cut off the failure report. Replay a saved browser case with
-`bunx tear test e2e/canvas.system.ts --replay TOKEN` using
+`bunx tear test e2e/canvas.tear.ts --replay TOKEN` using
 [tear.pins.json](../app/tear.pins.json). For properties, use
 `PBT_REPLAY=TOKEN bun test src/__tests__/FILE.test.ts -t 'NAME$'`.
 Keep the token beside the minimal `.example` and pin new browser failures
-with `bunx tear pin e2e/canvas.system.ts TOKEN --id NAME --runner bun`.
+with `bunx tear pin e2e/canvas.tear.ts TOKEN --id NAME --runner bun`.

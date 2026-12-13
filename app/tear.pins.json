@@ -6,14 +6,26 @@
     {
       "id": "reload-then-paste",
       "kind": "property",
-      "file": "e2e/canvas.system.ts",
+      "file": "e2e/canvas.tear.ts",
       "token": "tpbt1_VFBCVAEBAAAAAAE1KV0CAAECAAAAAAAAAgAAAADbq6RP"
     },
     {
       "id": "title-edit-retains-body-spacing",
       "kind": "property",
-      "file": "e2e/canvas.system.ts",
+      "file": "e2e/canvas.tear.ts",
       "token": "tpbt1_VFBCVAEDAAAAAAAAACURAAECAAAAAAAAAgAAAAAAAQcAAAAAAAQGAAAAAAAAAQAAAAAAAAEAAAAAAAAFAAAAAAACCAAAAAAAAgYAAAAAAAAEAAAAAAABAwAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAg19xR"
+    },
+    {
+      "id": "consecutive-deletes-wait-for-current-undo",
+      "kind": "property",
+      "file": "e2e/canvas.tear.ts",
+      "token": "tpbt1_VFBCVAEBiNRhpJvmebQXAAECAAAAAAAAAgAAAAAAAQcAAAAAAAAGAAAAAAAFCgAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAcIAAAAAAAAAQAAAAAAAAEAAAAAAAEGAAAAAAAAAQAAAAAABAUAAAAAAAADAAAAAAAAAgAAAAAAAAEAAAAAAAQOAAAAAAAIDgAAAAAAAAEAAAAAAAgKAAAAAAAAAQAAAACaIyaC"
+    },
+    {
+      "id": "concurrent-title-input-stays-in-title",
+      "kind": "property",
+      "file": "e2e/canvas.tear.ts",
+      "token": "tpbt1_VFBCVAEDqjRmpJ31cu0OAAECAAAAAAABAgAAAAAAAQcAAAAAAAAGAAAAAAAJCgAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAcIAAAAAAAAAQAAAAAAAAEAAAAAAAEGAAAAAAAAAQAAAAD-ciq_"
     }
   ]
 }

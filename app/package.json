@@ -21,7 +21,7 @@
     "verify": "bun run typecheck && bun run lint && bun test --preload ./tools/preload-dom.mjs",
     "deploy:convex": "bunx convex deploy",
     "test:e2e": "playwright test",
-    "test:model": "tear test e2e/canvas.system.ts --seed 20261213 --runs 2 --jobs 1 --no-shrink"
+    "test:model": "tear test e2e/canvas.tear.ts --seed 20261213 --runs 2 --jobs 1 --no-shrink"
   },
   "dependencies": {
     "@convex-dev/better-auth": "^0.13.1",
@@ -61,7 +61,6 @@
   },
   "devDependencies": {
     "@anomaly/tear": "^0.3.1",
-    "@anomaly/tear-browser": "^0.3.1",
     "@axe-core/playwright": "4.11.1",
     "@oxlint/plugins": "1.81.0",
     "@playwright/test": "1.64.0",
@@ -79,7 +78,6 @@
   },
   "overrides": {
     "defu": "^6.1.7",
-    "playwright-core": "1.64.0",
     "prosemirror-model": "^1.25.13",
     "prosemirror-transform": "^1.12.8",
     "prosemirror-view": "^1.44.1",
