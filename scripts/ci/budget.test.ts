@@ -43,6 +43,10 @@ test("full-suite task budgets require every Playwright project", () => {
   }
 });
 
+test("the full-suite gate also requires the shared desktop and phone theme run", () => {
+  expect(taskLimits).toHaveProperty("browser-themes", 60);
+});
+
 test("setup budget stays under 30s for native jobs and allows 55s only for browser-webkit", () => {
   for (const task of Object.keys(taskLimits)) {
     expect(setupLimitFor(task)).toBe(task === "browser-webkit" ? 55 : 30);
