@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M0 0H80V80H0Z" fill="#FFAFD6" />
+  <ellipse cx="40" cy="40" rx="10" ry="9" fill="none" stroke="#111115" stroke-width="2" />
+  <ellipse cx="40" cy="40" rx="18" ry="16" fill="none" stroke="#111115" stroke-width="2" />
+  <ellipse cx="40" cy="40" rx="26" ry="23" fill="none" stroke="#111115" stroke-width="2" />
+  <ellipse cx="40" cy="40" rx="34" ry="30" fill="none" stroke="#111115" stroke-width="2" />
+  <g transform="rotate(-25 40 40)">
+    <ellipse cx="40" cy="40" rx="37" ry="13" fill="#FFE267" stroke="#111115" stroke-width="2" />
+    <ellipse cx="40" cy="40" rx="21" ry="12" fill="#111115" />
+    <circle cx="39" cy="40" r="8" fill="#FF553C" />
+    <g transform="translate(44 38) scale(0.3)">
+      <path d="M0-24Q2-1 19 0Q2 2 0 25Q-2 2-19 0Q-2-1 0-24" fill="#FFFDF6" />
+    </g>
+  </g>
+  <g transform="translate(14 13) scale(0.4)">
+    <path d="M0-24Q2-1 19 0Q2 2 0 25Q-2 2-19 0Q-2-1 0-24" fill="#FFFDF6" />
+  </g>
+  <g transform="translate(65 62) scale(0.525)">
+    <path d="M0-24Q2-1 19 0Q2 2 0 25Q-2 2-19 0Q-2-1 0-24" fill="#FFFDF6" />
+  </g>
+</svg>

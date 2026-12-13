@@ -50,7 +50,7 @@ export async function runWithinBudget(limit: number, command: string[]): Promise
 
 type Job = Parameters<typeof summarizeJob>[0];
 export const taskLimits = {
-  lint: 5,
+  lint: 10,
   typecheck: 5,
   build: 30,
   unit: 60,
@@ -59,6 +59,9 @@ export const taskLimits = {
   "browser-desktop": 75,
   "browser-mobile": 75,
   "browser-themes": 75,
+  "browser-themes-2": 75,
+  "browser-themes-3": 75,
+  "browser-themes-4": 75,
   "browser-model": 75,
   "browser-model-pins": 75,
   "browser-firefox": 75,
