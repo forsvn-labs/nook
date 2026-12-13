@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 332 130">
+  <linearGradient id="fridge-blue" x2="0" y2="1">
+    <stop stop-color="#477bff" />
+    <stop offset=".32" stop-color="#2255f1" />
+    <stop offset="1" stop-color="#1540d2" />
+  </linearGradient>
+  <g fill="none" stroke="url(#fridge-blue)" stroke-width="27" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M16 97V43l1 12C23 27 68 27 68 59V97" />
+    <ellipse cx="125" cy="69" rx="29" ry="30" transform="rotate(-16 125 69)" />
+    <ellipse cx="210" cy="69" rx="29" ry="30" transform="rotate(14 210 69)" />
+    <path d="M269 17V97L269 75L310 41M287 61L315 97" />
+    <path d="M148 116Q166 129 186 115" stroke-width="9" stroke="#1540d2" />
+  </g>
+</svg>
