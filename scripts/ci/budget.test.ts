@@ -66,15 +66,34 @@ test("the canvas model has its own bounded Chromium job", () => {
   expect(taskLimits).toHaveProperty("browser-model-pins", 75);
 });
 
-test("both WebKit shards are required and share the Linux dependency setup budget", () => {
-  expect(taskLimits).toHaveProperty("browser-webkit", 75);
-  expect(taskLimits).toHaveProperty("browser-webkit-2", 75);
+const webkitShards = ["browser-webkit", "browser-webkit-2", "browser-webkit-3"];
+
+test("every WebKit shard is required and shares the Linux dependency setup budget", () => {
+  // Linux WebKit paints in software on 2-CPU runners: each heavy import race
+  // takes about 21 s, so no shard holds two of them on one worker.
+  for (const task of webkitShards) expect(taskLimits).toHaveProperty(task, 75);
   for (const task of Object.keys(taskLimits)) {
-    expect(setupLimitFor(task)).toBe(
-      ["browser-webkit", "browser-webkit-2"].includes(task) ? 90 : 30,
-    );
+    expect(setupLimitFor(task)).toBe(webkitShards.includes(task) ? 90 : 30);
   }
   expect(setupLimitFor("full-suite")).toBe(30);
+  const workflow = readFileSync(
+    resolve(import.meta.dir, "../../.github/workflows/review-checks.yml"),
+    "utf8",
+  );
+  expect(workflow).toContain(
+    'webkit-3) args=(--project=webkit --grep-invert "$webkit_a|$webkit_b")',
+  );
+});
+
+test("phone tests split across two required jobs", () => {
+  // 45 phone tests took 41-56 s of a 60 s budget in one job.
+  expect(taskLimits).toHaveProperty("browser-mobile", 75);
+  expect(taskLimits).toHaveProperty("browser-mobile-2", 75);
+  const workflow = readFileSync(
+    resolve(import.meta.dir, "../../.github/workflows/review-checks.yml"),
+    "utf8",
+  );
+  expect(workflow).toContain('--shard="${shard}/2"');
 });
 
 test("lint has room for slow shared runners", () => {
