@@ -9,7 +9,7 @@ preview or thumbnail. The canvas is allowed to be messy. Messy is the point.
 The owner wants new UI directions. **Modern and fun first.** One direction
 may be classy. Stop looking like a professional B2B SaaS: no dashboard
 chrome, no sidebars full of settings, no corporate grey. It must feel like
-*my* corner: funny, warm, personal, a bit chaotic, and a joy to drop things
+_my_ corner: funny, warm, personal, a bit chaotic, and a joy to drop things
 into.
 
 This brief is for one of eight competing directions. The owner picks one.
