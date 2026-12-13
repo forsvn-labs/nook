@@ -43,8 +43,22 @@ test("full-suite task budgets require every Playwright project", () => {
   }
 });
 
-test("the full-suite gate also requires the shared desktop and phone theme run", () => {
-  expect(taskLimits).toHaveProperty("browser-themes", 75);
+const themeShards = ["browser-themes", "browser-themes-2", "browser-themes-3", "browser-themes-4"];
+
+test("the full-suite gate requires every desktop and phone theme shard", () => {
+  // Each theme adds about 27 s of Chromium work, so one job exceeded 60 s at 4 themes.
+  for (const task of themeShards) expect(taskLimits).toHaveProperty(task, 75);
+  const workflow = readFileSync(
+    resolve(import.meta.dir, "../../.github/workflows/review-checks.yml"),
+    "utf8",
+  );
+  expect(workflow).toContain('--shard="${shard}/' + themeShards.length + '"');
+  const matrix = workflow
+    .match(/task:\s*\[([^\]]+)\]/)?.[1]
+    ?.split(",")
+    .map((t) => t.trim())
+    .filter(Boolean);
+  expect(matrix?.sort()).toEqual(Object.keys(taskLimits).sort());
 });
 
 test("the canvas model has its own bounded Chromium job", () => {
@@ -61,4 +75,14 @@ test("both WebKit shards are required and share the Linux dependency setup budge
     );
   }
   expect(setupLimitFor("full-suite")).toBe(30);
+});
+
+test("lint has room for slow shared runners", () => {
+  // Lint takes 1.2-3.2 s, but busy runners hit exactly 5 s three times on 2026-12-13.
+  expect(taskLimits).toHaveProperty("lint", 10);
+  const workflow = readFileSync(
+    resolve(import.meta.dir, "../../.github/workflows/review-checks.yml"),
+    "utf8",
+  );
+  expect(workflow).toContain("budget.ts run 10 bun run lint");
 });

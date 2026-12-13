@@ -1,0 +1,713 @@
+@font-face {
+  font-family: Anton;
+  src: url("./anton.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Patrick Hand";
+  src: url("./patrick-hand.woff2") format("woff2");
+  font-display: swap;
+}
+
+[data-theme="scrapbook-zine"] {
+  --zine-pen: "Patrick Hand", var(--font-body);
+  --zine-blue: #193ecb;
+  --zine-tape: polygon(
+    2% 1%,
+    99% 0,
+    97% 10%,
+    100% 19%,
+    98% 27%,
+    99% 36%,
+    97% 51%,
+    99% 64%,
+    97% 75%,
+    100% 94%,
+    99% 100%,
+    0 97%,
+    2% 84%,
+    0 71%,
+    3% 63%,
+    1% 58%,
+    2% 46%,
+    0 35%,
+    2% 26%,
+    0 14%
+  );
+
+  .canvas-grid,
+  & > .theme-sample {
+    background:
+      radial-gradient(#38280908 0.55px, transparent 1px) 0 0 / 5px 7px,
+      radial-gradient(#38280906 0.6px, transparent 1px) 2px 3px / 7px 5px,
+      var(--canvas-bg);
+  }
+  & > .theme-sample,
+  & > .theme-sample :is(.sample-tile, .sample-note),
+  .theme-key,
+  .theme-zoom button,
+  .canvas-drop-panel,
+  .dialog-panel > button[aria-label="Close"] {
+    border-radius: 0;
+  }
+  & > .theme-sample .sample-tile {
+    border: 3px solid var(--foreground);
+  }
+  & > .theme-sample .sample-note {
+    font-weight: 400;
+    line-height: 1;
+  }
+  .theme-brand button {
+    width: 146px;
+    height: 52px;
+    background: url("./nook.svg") center / contain no-repeat;
+    rotate: -3deg;
+  }
+  .theme-brand button > * {
+    display: none;
+  }
+  .theme-brand > span {
+    font-weight: 700;
+    border: none;
+    padding: 0;
+  }
+  .theme-key {
+    border: none;
+  }
+  .theme-search small,
+  .theme-zoom button,
+  .link-caption small,
+  .file-preview p:last-child,
+  .voice-preview small {
+    font: 700 14px/1.2 var(--font-mono);
+  }
+  .theme-search small {
+    border: 1px solid;
+    padding: 2px 5px;
+    margin-left: 12px;
+  }
+  .theme-action {
+    rotate: -2deg;
+    svg {
+      color: var(--note-bg-yellow);
+    }
+  }
+  @media (min-width: 951px) {
+    .theme-search {
+      /* Four 52px tools, a 122px Add key, five gaps and the outer margin. */
+      right: 422px;
+    }
+    .theme-add {
+      top: 25px;
+      right: 32px;
+      left: auto;
+      bottom: auto;
+      translate: none;
+      .theme-action {
+        order: 1;
+        width: 122px;
+        min-height: 51px;
+        font-size: 18px;
+      }
+    }
+  }
+  @media (max-width: 1024px) {
+    .theme-brand > span {
+      display: none;
+    }
+  }
+  @media (max-width: 950px) {
+    .theme-brand button {
+      width: 88px;
+      height: 40px;
+    }
+    .theme-zoom button {
+      font-size: 12px;
+    }
+  }
+
+  /* The mark also carries the empty board's paper lettering and pen marks. */
+  .zine-mark {
+    display: block;
+    position: relative;
+    width: 1em;
+  }
+  .zine-buddy {
+    width: 1em;
+    height: 1em;
+    rotate: 10deg;
+  }
+  .zine-aside,
+  .zine-rays,
+  .zine-letters {
+    display: none;
+  }
+  .canvas-empty {
+    max-width: min(95vw, 680px);
+    .theme-mascot {
+      font-size: min(26vh, 38vw, 235px);
+      margin-bottom: min(4vh, 32px);
+    }
+    p {
+      margin-top: 0;
+      max-width: 100%;
+      letter-spacing: -0.02em;
+      font-weight: 600;
+      color: var(--foreground);
+    }
+    h1 {
+      font-weight: 400;
+    }
+  }
+  @media (min-height: 531px) {
+    .canvas-empty h1 {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .canvas-empty .zine-aside {
+      display: block;
+      position: absolute;
+      left: 104%;
+      top: 4%;
+      white-space: nowrap;
+      rotate: -8deg;
+      color: var(--zine-blue);
+      font: 400 0.15em/1 var(--zine-pen);
+      &::after {
+        content: "";
+        display: block;
+        width: 3em;
+        height: 1.8em;
+        background: url("./arrow.svg") center / contain no-repeat;
+        transform: scaleX(-1) rotate(-9deg);
+      }
+    }
+    .canvas-empty .zine-rays {
+      display: block;
+      position: absolute;
+      width: 41%;
+      left: -40%;
+      top: 20%;
+    }
+    .canvas-empty .zine-letters {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 0.07em;
+      rotate: -3deg;
+      font: 400 0.43em/1 var(--font-display);
+      span {
+        flex: none;
+        padding: 0.07em 0.12em 0.08em;
+        background: var(--foreground);
+        color: var(--card);
+        box-shadow: var(--shadow-sticky);
+        rotate: -4deg;
+      }
+      span:nth-child(even) {
+        rotate: 5deg;
+        color: var(--foreground);
+        background: var(--card);
+      }
+      span:nth-child(2) {
+        font-size: 0.88em;
+        background: var(--note-bg-yellow);
+      }
+      span:nth-child(3) {
+        font-size: 0.96em;
+        background: var(--zine-blue);
+      }
+      span:nth-child(5) {
+        visibility: hidden;
+      }
+      span:nth-child(6) {
+        background: var(--foreground);
+        color: var(--card);
+        rotate: -4deg;
+      }
+      span:last-child {
+        background: var(--note-bg-pink);
+        color: var(--foreground);
+        rotate: 5deg;
+      }
+    }
+  }
+  @media (max-width: 720px) {
+    .canvas-empty .zine-aside {
+      top: -18%;
+      left: 74%;
+      font-size: 0.14em;
+    }
+  }
+
+  /* Printed covers and mounted media. */
+  .zine-gull {
+    background: #ff559c url("./gull.svg") center / cover no-repeat;
+  }
+  .zine-star {
+    background: var(--zine-blue) url("./star.svg") center / cover no-repeat;
+  }
+  .zine-shell {
+    background: #ffe435 url("./shell.svg") center / contain no-repeat;
+  }
+  [data-item] :is(.canvas-card-face, .sticky-note) {
+    border: none;
+    box-shadow: var(--shadow-sticky);
+    rotate: calc(var(--zine-angle, 0deg) + var(--note-jitter) * 2);
+  }
+  [data-item="image"] {
+    --zine-angle: -5deg;
+  }
+  [data-item="video"],
+  [data-item="post"],
+  [data-item="voice"],
+  [data-item="checklist"] {
+    --zine-angle: -3deg;
+  }
+  [data-item="song"],
+  [data-item="rich"],
+  [data-item="map"],
+  [data-item="link"] {
+    --zine-angle: 3deg;
+  }
+  [data-item="color"],
+  [data-item="gif"] {
+    --zine-angle: 6deg;
+  }
+  [data-item="image"] .canvas-card-face,
+  [data-item="video"] .canvas-card-face,
+  [data-item="link"] .canvas-card-face,
+  [data-item="map"] .canvas-card-face {
+    position: relative;
+    padding: 9px;
+    overflow: visible;
+  }
+  [data-item="image"] .canvas-card-face {
+    padding: 12px 12px 40px;
+    button .card-chrome {
+      bottom: -35px;
+      opacity: 1;
+      visibility: visible;
+      p {
+        border: none;
+        padding: 0;
+        color: var(--foreground);
+        font: 400 25px/1.3 var(--zine-pen);
+      }
+    }
+  }
+  [data-item="gif"] .canvas-card-face {
+    padding: 6px;
+    background: var(--note-bg-pink);
+    button > span:first-of-type span {
+      border-radius: 0;
+      background: var(--foreground);
+      color: var(--card);
+      font: 700 14px/1 var(--font-mono);
+    }
+  }
+  [data-item="video"] .canvas-card-face {
+    background: var(--foreground);
+    color: var(--card);
+    .link-caption p {
+      color: var(--card);
+    }
+  }
+  .video-poster {
+    padding-bottom: 36px;
+    .item-art {
+      width: 100%;
+      height: calc(100% - 36px);
+      border-radius: 0;
+      box-shadow: none;
+    }
+    strong {
+      left: 6px;
+      bottom: 0;
+      background: none;
+      padding: 0;
+      font-size: 17px;
+    }
+  }
+  .link-caption {
+    padding: 10px 8px 2px;
+  }
+  .link-caption strong,
+  .file-preview p:first-of-type,
+  .voice-preview p {
+    font: 700 17px/1.25 var(--font-body);
+  }
+  [data-item="link"] .link-caption {
+    strong {
+      font-size: 20px;
+    }
+    p {
+      font-family: var(--font-mono);
+      font-weight: 700;
+    }
+  }
+  [data-item="song"] .cover-art {
+    border-radius: 0;
+  }
+  [data-item="post"] .post-avatar {
+    font-weight: 400;
+  }
+  .map-art {
+    background: #8fbefe url("./pier.svg") center / 100% 100% no-repeat;
+    svg {
+      color: var(--note-bg-pink);
+      stroke: var(--foreground);
+      stroke-width: 1;
+      filter: none;
+    }
+  }
+  .voice-preview {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-content: center;
+    gap: 0 8px;
+    padding: 8px 12px;
+    button {
+      width: 44px;
+      height: 44px;
+      background: none;
+      color: var(--foreground);
+      box-shadow: none;
+    }
+    > div {
+      display: contents;
+    }
+    [data-wave] {
+      grid-area: 1 / 2;
+      color: var(--zine-blue);
+    }
+    p {
+      grid-area: 2 / 1 / 3 / -1;
+      font-size: 14px;
+    }
+    small {
+      grid-area: 1 / 3;
+    }
+  }
+  .file-preview:has(canvas:not([hidden])) {
+    display: grid;
+    grid-template-columns: 40% minmax(0, 1fr);
+    align-content: center;
+    gap: 8px;
+    text-align: left;
+    padding: 9px;
+    .file-page {
+      grid-row: span 2;
+      height: min(100cqh - 18px, 55cqw);
+      button {
+        flex-direction: column;
+        gap: 4px;
+      }
+      small {
+        font: 700 13px/1.2 var(--font-mono);
+      }
+    }
+    canvas {
+      rotate: none;
+      height: calc(100% - 22px);
+      max-width: 100%;
+    }
+    p:first-of-type {
+      align-self: end;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      font-size: 15px;
+    }
+  }
+
+  /* Handwritten notes, ruled stock, and the typewritten reverse. */
+  [data-item="short"] h3,
+  [data-item="checklist"] h3 {
+    font-family: var(--zine-pen);
+    font-weight: 400;
+    line-height: 1.1;
+  }
+  [data-item="short"] h3 {
+    rotate: -3deg;
+    color: #12216f;
+  }
+  @container (min-width: 350px) and (max-height: 125px) {
+    [data-item="short"] .sticky-note:has(h3 + div:empty) {
+      h3 {
+        padding-right: 16%;
+        font-size: min(7.4cqw, 42cqh);
+      }
+      &::before {
+        content: "";
+        position: absolute;
+        right: 3%;
+        top: 10%;
+        width: 16%;
+        height: 80%;
+        rotate: 65deg;
+        background: url("./arrow.svg") center / contain no-repeat;
+      }
+    }
+  }
+  [data-item="rich"] .sticky-note {
+    background-color: var(--note-bg-yellow);
+    h3 {
+      font: 400 32px/1.25 var(--font-display);
+      text-transform: uppercase;
+    }
+  }
+  .canvas-card-shell:not(.is-selected, :focus-within) [data-item="rich"] .sticky-note {
+    clip-path: polygon(
+      0 1%,
+      100% 0,
+      99% 97%,
+      90% 100%,
+      82% 98%,
+      69% 100%,
+      61% 97%,
+      54% 99%,
+      42% 98%,
+      35% 100%,
+      30% 97%,
+      24% 99%,
+      12% 98%,
+      9% 100%,
+      1% 98%
+    );
+  }
+  [data-item="code"] .sticky-note > .flex-1 {
+    background: var(--foreground);
+    color: var(--card);
+    h3 {
+      color: #ff8dc1;
+      font: 700 16px/1.3 var(--font-mono);
+    }
+  }
+  [data-item="color"] h3 {
+    margin-bottom: 0;
+    font: 700 16px/1.2 var(--font-mono);
+  }
+  [data-item="checklist"] .sticky-note {
+    background-image: repeating-linear-gradient(transparent 0 31px, #193ecb26 31px 32px);
+    h3 {
+      font-size: 30px;
+    }
+    .task-preview li {
+      margin: 0;
+      min-height: 32px;
+    }
+    .task-preview span {
+      flex: none;
+      border-radius: 0;
+    }
+  }
+  [data-item="post"] .canvas-card-face,
+  [data-item="rich"] .sticky-note,
+  [data-item="checklist"] .sticky-note {
+    position: relative;
+    &::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+      right: 12px;
+      top: 9px;
+      rotate: -12deg;
+      width: 35px;
+      height: 4px;
+      background: linear-gradient(#171717, #fff 38%, #525252 80%, #0e0e0e);
+      border-inline: 3px solid var(--foreground);
+    }
+  }
+  [data-item="post"] .canvas-card-face::after {
+    rotate: 17deg;
+  }
+  [data-item="checklist"] .sticky-note::after {
+    rotate: 6deg;
+  }
+
+  /* Tape stays on mounted pieces. Other scraps get a strip just on release. */
+  :is([data-item="video"], [data-item="image"], [data-item="link"]) .canvas-card-face::after,
+  .note-pop-in:not([data-item="video"], [data-item="image"], [data-item="link"])::after,
+  .dialog-panel:has(iframe)::after,
+  .canvas-drop-panel::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    top: -12px;
+    left: 8%;
+    rotate: -10deg;
+    width: min(42%, 117px);
+    height: 30px;
+    background: var(--note-bg-yellow);
+    opacity: 0.87;
+    clip-path: var(--zine-tape);
+  }
+  [data-item="image"] .canvas-card-face::after {
+    left: 30%;
+    rotate: 10deg;
+    background:
+      radial-gradient(#94154966 1px, transparent 1.3px) 0 0/4px 4px,
+      var(--note-bg-pink);
+  }
+  [data-item="link"] .canvas-card-face::after {
+    left: auto;
+    right: 5%;
+    rotate: -14deg;
+    background: repeating-linear-gradient(45deg, var(--zine-blue) 0 6px, var(--card) 6px 9px);
+  }
+
+  .canvas-drop-overlay {
+    background: #f3f0e69c;
+  }
+  .canvas-drop-panel {
+    position: relative;
+    background: #ffe435e6;
+    border: 4px dashed var(--foreground);
+    rotate: -2deg;
+    gap: 12px;
+    padding: 28px 10px;
+    max-width: 530px;
+    box-shadow: none;
+    .theme-mascot {
+      font-size: 100px;
+      rotate: -21deg;
+    }
+    p:first-of-type {
+      text-transform: uppercase;
+      font-weight: 400;
+      line-height: 1.2;
+    }
+    p + p {
+      font: 400 32px/1 var(--zine-pen);
+    }
+    div > span {
+      border-radius: 0;
+      @media (max-width: 440px) {
+        padding-inline: 6px;
+        gap: 3px;
+      }
+    }
+    &::after {
+      background: var(--note-bg-pink);
+      width: 64px;
+    }
+  }
+  &.light .dialog-overlay {
+    background: #151516b0;
+    backdrop-filter: none;
+  }
+  .dialog-panel {
+    border: none;
+    box-shadow: 2px 22px 32px #15151655;
+    h2 {
+      font-weight: 400;
+    }
+    > button[aria-label="Close"] {
+      background: var(--note-bg-pink);
+      color: var(--foreground);
+      border: none;
+      rotate: 6deg;
+      svg {
+        width: 24px;
+        height: 24px;
+      }
+    }
+  }
+  .dialog-panel:has(iframe.aspect-video) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    width: min(92vw, 998px, 140vh);
+    max-width: none;
+    padding: 0;
+    iframe {
+      grid-area: 1 / 1 / 2 / -1;
+      border: 11px solid var(--foreground);
+      border-radius: 0;
+      background: var(--foreground);
+    }
+    h2 {
+      margin: 16px;
+      padding: 0;
+      font: 700 clamp(16px, 2vw, 26px)/1.3 var(--font-body);
+    }
+    a {
+      margin: 10px;
+      padding: 4px 10px;
+      font: 400 clamp(18px, 2vw, 28px)/1.2 var(--zine-pen);
+      rotate: -4deg;
+      background: var(--note-bg-yellow);
+    }
+    > button[aria-label="Close"] {
+      top: -14px;
+      right: -10px;
+    }
+  }
+  .add-sheet h2,
+  .theme-picker h2 {
+    text-transform: uppercase;
+  }
+  @media (max-width: 950px) {
+    .add-sheet[role="dialog"] {
+      bottom: 0;
+      width: 100%;
+      padding-top: 32px;
+      clip-path: polygon(
+        0 2%,
+        11% 1%,
+        16% 3%,
+        31% 0,
+        45% 3%,
+        49% 1%,
+        58% 3%,
+        76% 0,
+        90% 3%,
+        100% 0,
+        100% 100%,
+        0 100%
+      );
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .is-live-dragging [data-item] {
+      outline: 2px dashed #15151680;
+    }
+    .is-live-dragging :is(.sticky-note, .canvas-card-face) {
+      transition: transform 90ms ease-out;
+      box-shadow: 5px 14px 10px #24100645;
+    }
+    .note-pop-in::after,
+    .note-pop-in .canvas-card-face::after {
+      animation: zine-tear var(--land-time) ease-out;
+    }
+    .note-tearing {
+      animation: zine-crumple var(--delete-time) ease-in forwards;
+    }
+  }
+  .canvas-container[data-low-zoom] .canvas-card-shell * {
+    transition: none !important;
+  }
+}
+
+@keyframes zine-tear {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  85% {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes zine-crumple {
+  55% {
+    scale: 0.6 0.8;
+    rotate: -6deg;
+  }
+  to {
+    scale: 0.2;
+    rotate: 12deg;
+    opacity: 0;
+  }
+}
