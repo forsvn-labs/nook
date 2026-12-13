@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 556 190">
+  <g transform="translate(24 21) skewX(-6)" fill="#161326" stroke-linejoin="round" stroke-linecap="round">
+    <path id="sticker-letters" fill-rule="nonzero" d="M7 144V18Q7 2 25 2H42Q54 2 60 13L100 74L97 17Q97 4 112 4H131Q145 4 145 18V132Q145 146 131 146H106Q98 146 91 136L53 78L56 132Q56 146 41 146H18Q7 146 7 144Z M145 87C145 6 271 4 271 86C271 170 145 175 145 87Z M268 86C268 5 394 4 394 86C394 167 268 171 268 86Z M390 130V13Q390 2 404 2H427Q440 2 440 14V70L466 37Q471 30 480 30H508Q522 30 514 43L478 84L513 133Q521 146 507 146H474Q465 146 461 138L440 104V132Q440 146 426 146H404Q390 146 390 130Z" />
+    <use href="#sticker-letters" stroke="white" stroke-width="28" />
+    <use href="#sticker-letters" fill-rule="nonzero" stroke="#161326" stroke-width="3" />
+    <g fill="white">
+      <ellipse cx="211" cy="86" rx="22" ry="33" />
+      <ellipse cx="332" cy="85" rx="22" ry="33" />
+    </g>
+    <ellipse cx="219" cy="91" rx="12" ry="20" />
+    <ellipse cx="340" cy="90" rx="12" ry="20" />
+  </g>
+</svg>

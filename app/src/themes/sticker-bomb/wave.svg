@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 530 280">
+  <defs>
+    <symbol id="sticker-glint" viewBox="0 0 40 40">
+      <path d="M20 0Q22 18 40 20Q22 22 20 40Q18 22 0 20Q18 18 20 0" fill="currentColor" />
+    </symbol>
+  </defs>
+  <path d="M169 169Q89 205 81 131M367 157Q454 157 449 77" stroke="white" stroke-width="23" fill="none" stroke-linecap="round" />
+  <path d="M169 169Q89 205 81 131M367 157Q454 157 449 77" stroke="#161326" stroke-width="11" fill="none" stroke-linecap="round" />
+  <g stroke="white" stroke-width="17" fill="white">
+    <path id="sticker-palm" d="M77 154Q46 145 41 126Q42 113 62 124Q41 91 56 88Q64 85 76 112Q68 78 81 78Q94 74 94 114Q112 87 118 104Q117 114 104 127Q107 140 94 151Z" />
+    <use href="#sticker-palm" transform="translate(532 -50) scale(-1 1)" />
+  </g>
+  <g stroke="#161326" fill="white" stroke-width="5">
+    <use href="#sticker-palm" />
+    <use href="#sticker-palm" transform="translate(532 -50) scale(-1 1)" />
+  </g>
+  <use href="#sticker-glint" width="46" height="46" x="104" y="16" color="#ff93d6" />
+  <use href="#sticker-glint" width="53" height="53" x="401" y="177" color="#ffcc40" />
+  <path d="M46 54L24 34M70 42L66 17M474 157L488 180M489 136L513 146" stroke="white" stroke-width="8" stroke-linecap="round" />
+</svg>
