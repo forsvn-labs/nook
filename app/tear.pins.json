@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "runner": "bun",
+  "outDir": "tests/tear-regressions",
+  "pins": [
+    {
+      "id": "reload-then-paste",
+      "kind": "property",
+      "file": "e2e/canvas.system.ts",
+      "token": "tpbt1_VFBCVAEBAAAAAAE1KV0CAAECAAAAAAAAAgAAAADbq6RP"
+    },
+    {
+      "id": "title-edit-retains-body-spacing",
+      "kind": "property",
+      "file": "e2e/canvas.system.ts",
+      "token": "tpbt1_VFBCVAEDAAAAAAAAACURAAECAAAAAAAAAgAAAAAAAQcAAAAAAAQGAAAAAAAAAQAAAAAAAAEAAAAAAAAFAAAAAAACCAAAAAAAAgYAAAAAAAAEAAAAAAABAwAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAg19xR"
+    }
+  ]
+}

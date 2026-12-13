@@ -67,8 +67,9 @@ the browser preview remains available.
 bun install --frozen-lockfile
 bun run typecheck
 bun run lint
-bun test src/__tests__/board-themes.test.ts
+bun test src/__tests__/board-themes.test.ts src/__tests__/theme-properties.test.ts src/__tests__/editor-content.test.ts
 bun run build
+bun run test:model
 CI=true NOOK_TEST_OUTPUT=/tmp/nook-themes-e2e/run bun run test:e2e -- e2e/themes.e2e.ts --project=desktop --project=mobile --workers=2
 ```
 
@@ -81,3 +82,30 @@ bounce and ripple 100 ms after release.
 Below 55% zoom, remove shadows, glows and filters. The 200-card fixture seeds
 legacy browser data directly to check deferred rendering beyond the normal
 50-card capacity. Keep browser artifacts out of Git.
+
+### Tear regressions
+
+The unit job uses seed `20261213` for 24 generated boards plus the empty,
+50-, 51- and 300-card cases. It cycles every registered theme and checks
+the serialized cards, group membership, viewport and media. Each file is
+parsed in full. Guest import checks the skipped count and materializes
+larger files in batches of 50, with fresh IDs. Each theme also runs all
+declared text/surface pairs as explicit examples.
+
+The `browser-model` job runs two 18-step trials with seed `20261213` in
+Chromium. Each guest board has its own browser context. Actions run in
+random order subject to prerequisites. Each trial covers every action
+and ends with a reload. The model compares rendered geometry with
+IndexedDB and checks the exact changes allowed after each operation. Two
+tabs edit different cards on the same origin. Undo and redo apply to rich
+text; the canvas offers an undo for deletion. To explore longer sequences,
+run `bunx tear test e2e/canvas.system.ts --seed 37 --runs 4 --max-steps 32 --jobs 1`.
+
+CI prints the first failing browser token. Shrink it locally with
+`bunx tear test e2e/canvas.system.ts --shrink TOKEN` so the 60-second job
+budget cannot cut off the failure report. Replay a saved browser case with
+`bunx tear test e2e/canvas.system.ts --replay TOKEN` using
+[tear.pins.json](../app/tear.pins.json). For properties, use
+`PBT_REPLAY=TOKEN bun test src/__tests__/FILE.test.ts -t 'NAME$'`.
+Keep the token beside the minimal `.example` and pin new browser failures
+with `bunx tear pin e2e/canvas.system.ts TOKEN --id NAME --runner bun`.

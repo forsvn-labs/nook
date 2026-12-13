@@ -20,7 +20,8 @@
     "hooks:install": "git config core.hooksPath .githooks",
     "verify": "bun run typecheck && bun run lint && bun test --preload ./tools/preload-dom.mjs",
     "deploy:convex": "bunx convex deploy",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:model": "tear test e2e/canvas.system.ts --seed 20261213 --runs 2 --jobs 1 --no-shrink"
   },
   "dependencies": {
     "@convex-dev/better-auth": "^0.13.1",
@@ -77,8 +78,8 @@
     "typescript": "5.9.3"
   },
   "overrides": {
-    "playwright-core": "1.64.0",
     "defu": "^6.1.7",
+    "playwright-core": "1.64.0",
     "prosemirror-model": "^1.25.13",
     "prosemirror-transform": "^1.12.8",
     "prosemirror-view": "^1.44.1",

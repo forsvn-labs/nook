@@ -59,6 +59,7 @@ export const taskLimits = {
   "browser-desktop": 60,
   "browser-mobile": 60,
   "browser-themes": 60,
+  "browser-model": 60,
   "browser-firefox": 60,
   "browser-webkit": 60,
 } satisfies Record<string, number>;
