@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 230" fill="#151516">
+  <g transform="rotate(-6 94 110)">
+    <path d="M14 13L194 18L179 209L9 216Z"/>
+    <path fill="#fffef6" d="M34 190L39 35H80L130 125L129 35H168L162 191H119L71 104V190Z"/>
+  </g>
+  <g transform="rotate(8 246 136)">
+    <path fill="#ffe435" d="M168 54L295 47L325 63L318 211L164 215Z"/>
+    <path fill-rule="evenodd" d="M244 67C155 69 156 201 243 199C330 196 338 63 244 67M242 92C272 92 269 170 243 174C215 178 214 93 242 92Z"/>
+  </g>
+  <g transform="rotate(-5 399 105)">
+    <path fill="#fffef6" d="M306 25L470 9L488 31L479 198L300 207Z"/>
+    <ellipse cx="392" cy="111" rx="58" ry="63" fill="none" stroke="#193ecb" stroke-width="39"/>
+  </g>
+  <g transform="rotate(6 548 120)">
+    <path d="M459 6L574 5L577 49L631 47L624 214L470 221Z"/>
+    <path fill="#fffef6" d="M481 24L550 20L550 32L535 38V121L574 82L562 79V67L614 64V76L602 80L563 118L604 180L619 187V199H555V187L564 183L537 144V183L547 187V199H486V187L497 183L495 42L481 37Z"/>
+  </g>
+</svg>

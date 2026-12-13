@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 269 137">
+  <defs>
+    <pattern id="zine-dots" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(23)">
+      <circle r="1.45" cx="2.5" cy="2.5" fill="#151516"/>
+    </pattern>
+  </defs>
+  <path d="M-2 125Q100 -14 270 124V137H-2Z" fill="url(#zine-dots)"/>
+  <g fill="#ff559c" stroke="#151516" stroke-width="2.5" transform="translate(8 -1) rotate(-14 130 68)">
+    <path d="M130 121C117 115 34 77 61 57Q60 42 83 42Q78 19 109 27Q120 7 141 24Q164 12 171 35Q200 36 191 58Q214 73 185 90Z"/>
+    <path d="M61 57L130 121L83 42M109 27L130 121L141 24M171 35L130 121L191 58M185 90L130 121" fill="none"/>
+    <path d="M105 102L99 120L148 128L149 107Z" fill="#fffef6"/>
+  </g>
+</svg>
