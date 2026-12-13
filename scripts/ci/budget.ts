@@ -57,6 +57,7 @@ export const taskLimits = {
   migration: 60,
   transport: 60,
   "browser-desktop": 75,
+  "browser-desktop-2": 75,
   "browser-mobile": 75,
   "browser-mobile-2": 75,
   "browser-themes": 75,
