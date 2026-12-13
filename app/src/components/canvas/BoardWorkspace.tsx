@@ -111,17 +111,14 @@ function landCard(shell: Element | null | undefined) {
   if (!layer || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   layer.classList.add("note-pop-in");
   const clear = () => layer.classList.remove("note-pop-in");
-  // Bringing a lower card to the front reinserts its node. The browser cancels
-  // the old animation and creates a replacement; let that one finish instead.
-  const landing = () =>
-    layer.getAnimations().find((animation) => animation instanceof CSSAnimation);
-  const initial = landing();
-  if (!initial) return clear();
-  void initial.finished.then(clear, () => {
-    const replacement = landing();
-    if (replacement && replacement !== initial) void replacement.finished.then(clear, clear);
+  // Bringing a lower card forward moves its DOM node. The browser cancels
+  // the old animation and creates a replacement on the reinserted layer.
+  const trackLanding = () => {
+    const landing = layer.getAnimations().find((animation) => animation instanceof CSSAnimation);
+    if (landing) void landing.finished.then(clear, trackLanding);
     else clear();
-  });
+  };
+  trackLanding();
 }
 
 const NoteContainer = React.memo(

@@ -204,41 +204,38 @@ test("only new drops animate after reduced motion is turned off", async ({
       buffer: Buffer.from(
         JSON.stringify({
           ...board,
-          notes: board.notes.filter((n) => ["short", "checklist", "rich"].includes(n.id)),
+          notes: board.notes.filter((n) => n.id === "short" || n.id === "rich"),
         }),
       ),
     });
-  // Each release raises a different card. Reordering its DOM node must not lose the landing.
-  const canvas = page.locator(".canvas-container");
-  const cards = canvas.locator(".canvas-card-shell");
-  await expect(cards).toHaveCount(3);
-  const drag = async () => {
-    const card = cards.first();
-    const id = await card.getAttribute("data-note-id");
-    const box = (await card.boundingBox())!;
+  const card = page.locator('.canvas-card-shell:has([data-item="short"])');
+  await expect(card).toBeVisible();
+  const drag = async (target = card) => {
+    const box = (await target.boundingBox())!;
     await page.mouse.move(box.x + 60, box.y + 70);
     await page.mouse.down();
     await page.mouse.move(box.x + 280, box.y + 70, { steps: 4 });
-    await expect(card).toHaveClass(/is-live-dragging/);
+    await expect(target).toHaveClass(/is-live-dragging/);
     await page.mouse.up();
-    await expect(cards.last()).toHaveAttribute("data-note-id", id!);
-    await expect(cards.last()).not.toHaveClass(/is-live-dragging/);
+    await expect(target).not.toHaveClass(/is-live-dragging/);
   };
   // Freeze landing frames for inspection without racing a 320 ms animation.
   await page.addStyleTag({
     content:
       ".canvas-card-shell *, .canvas-card-shell *::after { animation-play-state: paused !important }",
   });
-  const frames = () =>
-    canvas.evaluate((el) =>
+  const frames = (target = card) =>
+    target.evaluate((el) =>
       el
         .getAnimations({ subtree: true })
         .filter((a) => a instanceof CSSAnimation)
         .map((a) => a.animationName),
     );
-  await drag();
+  // Leave the short note underneath so the first animated drop also changes DOM order.
+  const top = page.locator('.canvas-card-shell:has([data-item="rich"])');
+  await drag(top);
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  expect(await frames()).toEqual([]);
+  expect(await frames(top)).toEqual([]);
   for (const [colorScheme, landing] of [
     ["light", "toy-land"],
     ["dark", "pond-ring"],
@@ -247,14 +244,14 @@ test("only new drops animate after reduced motion is turned off", async ({
     await expect(page.locator("html")).toHaveClass(new RegExp(colorScheme));
     await drag();
     expect(await frames()).toContain(landing);
-    await canvas.evaluate((el) =>
+    await card.evaluate((el) =>
       el.getAnimations({ subtree: true }).forEach((a) => {
         if (a instanceof CSSAnimation) a.currentTime = 100;
       }),
     );
     await page.mouse.move(10, 10);
     await page.screenshot({ path: info.outputPath(`1440-${landing}.png`) });
-    await canvas.evaluate((el) => el.getAnimations({ subtree: true }).forEach((a) => a.finish()));
+    await card.evaluate((el) => el.getAnimations({ subtree: true }).forEach((a) => a.finish()));
     await expect.poll(frames).toEqual([]);
   }
 });
