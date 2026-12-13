@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 176">
+  <clipPath id="sticker-circle">
+    <circle cx="88" cy="88" r="81" />
+  </clipPath>
+  <circle cx="88" cy="88" r="88" fill="white" />
+  <g clip-path="url(#sticker-circle)">
+    <path fill="#ffdaba" d="M0 0H176V176H0Z" />
+    <path fill="#a5e390" d="M66 65L122 24L181 88L109 110ZM8 111L67 76L61 139L36 147Z" />
+    <path d="M0 22Q84 11 121 91T201 175" stroke="#60b9fc" stroke-width="27" fill="none" />
+    <path d="M0 120L168 10M39 9L165 180M0 163L182 87M49 160L145 60M0 55L95 144M136 88L163 124" stroke="white" stroke-width="8" />
+  </g>
+  <path d="M88 115Q58 81 58 65A30 30 0 1 1 118 65Q118 81 88 115Z" fill="#ff5755" stroke="#161326" stroke-width="4" />
+  <circle cx="88" cy="65" r="11" fill="white" />
+</svg>
