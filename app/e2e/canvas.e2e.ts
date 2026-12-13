@@ -51,15 +51,15 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test("empty-state headline renders in the Fraunces display face", async ({ page }) => {
+test("empty-state headline renders in the board display face", async ({ page }) => {
   await page.goto("/");
-  const headline = page.getByText("Drop, paste, or click for a note.", { exact: true });
+  const headline = page.getByText("Feed me a file.", { exact: true });
   await expect(headline).toBeVisible();
-  expect(await headline.evaluate((element) => getComputedStyle(element).fontFamily)).toContain("Fraunces");
+  expect(await headline.evaluate((element) => getComputedStyle(element).fontFamily)).toContain("Baloo 2");
 });
 
 test("Vietnamese diacritics render with bundled fonts, not a system fallback", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/home");
   const probes = [
     ["font-probe-body", "var(--font-body)"],
     ["font-probe-mono", "var(--font-mono)"],

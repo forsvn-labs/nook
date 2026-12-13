@@ -22,7 +22,7 @@ test("App serves the board at / and about at /home", () => {
 
 test("guest empty canvas is one pasteboard action", () => {
   const workspace = src("../components/canvas/BoardWorkspace.tsx");
-  expect(workspace).toContain("Drop, paste, or click for a note.");
+  expect(workspace).toContain("theme.empty.title");
   expect(workspace).toContain("+ note");
   expect(workspace).toContain("onPaste");
   expect(workspace).toContain("New drop space");
