@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Anton&family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Patrick+Hand&family=Source+Code+Pro:wght@600;700&display=swap"
+    />
+    <style>
+      * {
+        margin: 0;
+        box-sizing: border-box;
+      }
+      body {
+        --i: #151516;
+        --w: #fffef6;
+        --p: #ff559c;
+        --b: #193ecb;
+        --y: #ffe435;
+        --s: #f3f0e6;
+        --big: "Anton", Impact, sans-serif;
+        --pen: "Patrick Hand", cursive;
+        --type: "Source Code Pro", monospace;
+        background: var(--s);
+        color: var(--i);
+        font:
+          500 16px/1.45 "Be Vietnam Pro",
+          sans-serif;
+        overflow: hidden;
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+      }
+      svg {
+        display: block;
+      }
+      button {
+        border: 0;
+        color: inherit;
+        background: none;
+        font: inherit;
+        cursor: pointer;
+        padding: 0;
+      }
+      button:focus-visible {
+        outline: 3px solid var(--b);
+        outline-offset: 5px;
+      }
+      ::selection {
+        background: var(--y);
+        color: var(--i);
+      }
+      .abs {
+        position: absolute;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+      }
+      .hand {
+        font: 400 30px/1 var(--pen);
+      }
+      .big {
+        font: 400 54px/1.08 var(--big);
+        letter-spacing: -0.018em;
+      }
+      .tag {
+        font: 700 14px/1.2 var(--type);
+        letter-spacing: 0.025em;
+      }
+      .dots {
+        background: radial-gradient(currentColor 0.95px, transparent 1.3px) 0 0/4px 4px;
+      }
+      .scrap {
+        filter: drop-shadow(1px 3px 2px #17100129) drop-shadow(0 1px 0 #1710011f);
+      }
+      .tape {
+        position: absolute;
+        width: 117px;
+        height: 32px;
+        background-color: var(--y);
+        opacity: 0.87;
+        clip-path: polygon(
+          2% 1%,
+          99% 0,
+          97% 10%,
+          100% 19%,
+          98% 27%,
+          99% 36%,
+          97% 51%,
+          99% 64%,
+          97% 75%,
+          100% 94%,
+          99% 100%,
+          0 97%,
+          2% 84%,
+          0 71%,
+          3% 63%,
+          1% 58%,
+          2% 46%,
+          0 35%,
+          2% 26%,
+          0 14%
+        );
+      }
+      .staple {
+        position: absolute;
+        width: 35px;
+        height: 4px;
+        border-radius: 2px;
+        background: linear-gradient(#171717, #fff 38%, #525252 80%, #0e0e0e);
+        border-inline: 3px solid var(--i);
+        box-shadow: 0 1px 2px #0006;
+      }
+      .grain {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 99;
+        mix-blend-mode: multiply;
+        opacity: 0.22;
+        width: 100%;
+        height: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute">
+      <defs>
+        <filter id="grain">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency=".8"
+            numOctaves="3"
+            stitchTiles="stitch"
+          />
+          <feColorMatrix type="saturate" values="0" />
+        </filter>
+        <pattern
+          id="print"
+          width="5"
+          height="5"
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(23)"
+        >
+          <circle r="1.45" cx="2.5" cy="2.5" fill="currentColor" />
+        </pattern>
+        <symbol id="buddy" viewBox="0 0 200 200">
+          <path
+            d="M7 176L12 86Q21 5 106 8Q184 12 190 91L194 176L184 171L175 184L157 174L145 187L128 177L110 191L93 178L76 190L59 175L42 186L28 176L17 184Z"
+            fill="currentColor"
+          />
+          <g fill="var(--w)">
+            <ellipse cx="80" cy="81" rx="24" ry="34" transform="rotate(12 80 81)" />
+            <ellipse cx="132" cy="84" rx="24" ry="34" transform="rotate(-7 132 84)" />
+          </g>
+          <g fill="var(--i)">
+            <ellipse cx="88" cy="89" rx="11" ry="17" />
+            <ellipse cx="140" cy="90" rx="11" ry="17" />
+          </g>
+          <path
+            d="M75 124Q108 160 148 122M66 128L82 118M141 117L156 126"
+            fill="none"
+            stroke="var(--w)"
+            stroke-linecap="round"
+            stroke-width="6"
+          />
+        </symbol>
+        <symbol id="nook" viewBox="0 0 650 230">
+          <g transform="rotate(-6 94 110)">
+            <path fill="var(--i)" d="M14 13L194 18L179 209L9 216Z" />
+            <path fill="var(--w)" d="M34 190L39 35H80L130 125L129 35H168L162 191H119L71 104V190Z" />
+          </g>
+          <g transform="rotate(8 246 136)">
+            <path fill="var(--y)" d="M168 54L295 47L325 63L318 211L164 215Z" />
+            <path
+              fill-rule="evenodd"
+              d="M244 67C155 69 156 201 243 199C330 196 338 63 244 67M242 92C272 92 269 170 243 174C215 178 214 93 242 92Z"
+            />
+          </g>
+          <g transform="rotate(-5 399 105)">
+            <path fill="var(--w)" d="M306 25L470 9L488 31L479 198L300 207Z" />
+            <ellipse
+              cx="392"
+              cy="111"
+              rx="58"
+              ry="63"
+              fill="none"
+              stroke="var(--b)"
+              stroke-width="39"
+            />
+          </g>
+          <g transform="rotate(6 548 120)">
+            <path fill="var(--i)" d="M459 6L574 5L577 49L631 47L624 214L470 221Z" />
+            <path
+              fill="var(--w)"
+              d="M481 24L550 20L550 32L535 38V121L574 82L562 79V67L614 64V76L602 80L563 118L604 180L619 187V199H555V187L564 183L537 144V183L547 187V199H486V187L497 183L495 42L481 37Z"
+            />
+          </g>
+        </symbol>
+        <symbol id="arrow" viewBox="0 0 160 96">
+          <path
+            d="M4 10Q74 96 100 45C115 10 40 23 77 64Q97 84 151 66L128 57M151 66L133 88"
+            stroke="currentColor"
+            stroke-width="4.5"
+            fill="none"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+        </symbol>
+      </defs>
+    </svg>
+    <svg class="grain"><rect width="100%" height="100%" filter="url(#grain)" /></svg>
+    <header
+      class="row"
+      style="justify-content: space-between; margin: 0 60px; padding: 37px 0 30px"
+    >
+      <h1 class="big" style="display: flex; gap: 15px; font-size: 82px; align-items: center">
+        PAPER IN
+        <span
+          class="scrap"
+          style="
+            background: var(--y);
+            display: block;
+            transform: rotate(-3deg);
+            padding: 4px 15px 7px;
+          "
+          >MOTION</span
+        >
+      </h1>
+      <div class="row" style="gap: 26px">
+        <div class="hand" style="font-size: 34px; transform: rotate(-7deg); color: var(--b)">
+          sound off by default
+        </div>
+        <svg width="144" height="56" class="scrap" style="transform: rotate(3deg)">
+          <use href="#nook" />
+        </svg>
+      </div>
+    </header>
+    <section
+      style="
+        position: relative;
+        height: 335px;
+        background: var(--b);
+        clip-path: polygon(
+          0 3%,
+          8% 0,
+          18% 2%,
+          28% 1%,
+          33% 3%,
+          55% 0,
+          59% 2%,
+          76% 1%,
+          83% 4%,
+          89% 1%,
+          100% 3%,
+          100% 99%,
+          92% 98%,
+          80% 100%,
+          58% 97%,
+          40% 100%,
+          26% 98%,
+          11% 99%,
+          0 97%
+        );
+      "
+    >
+      <div class="dots abs" style="inset: 0; color: #0002"></div>
+      <svg width="0" height="0">
+        <defs>
+          <symbol id="cat" fill="var(--i)" viewBox="0 0 136 124">
+            <rect width="136" height="124" fill="var(--p)" />
+            <g transform="translate(6 6)">
+              <svg width="124" height="108" viewBox="0 0 124 108">
+                <path
+                  d="M22 48Q34 8 52 41L78 43Q101 8 107 48L106 72Q114 103 72 103H50Q10 101 19 73Z"
+                  fill="var(--i)"
+                />
+                <ellipse cx="49" cy="64" rx="14" ry="19" fill="var(--w)" />
+                <ellipse cx="79" cy="64" rx="14" ry="19" fill="var(--w)" />
+                <circle cx="55" cy="61" r="8" />
+                <circle cx="85" cy="61" r="8" />
+                <path d="M58 82L65 88L72 82Z" fill="var(--p)" />
+              </svg>
+            </g>
+          </symbol>
+        </defs>
+      </svg>
+      <div
+        class="abs"
+        style="height: 275px; left: 380px; top: 30px; border-left: 2px dashed #fff7"
+      ></div>
+      <div
+        class="abs"
+        style="height: 275px; left: 718px; top: 30px; border-left: 2px dashed #fff7"
+      ></div>
+      <div
+        class="abs"
+        style="height: 275px; left: 1056px; top: 30px; border-left: 2px dashed #fff7"
+      ></div>
+      <svg
+        width="1440"
+        height="334"
+        class="abs"
+        style="inset: 0"
+        fill="none"
+        stroke="var(--w)"
+        stroke-linecap="round"
+        stroke-width="4"
+      >
+        <path d="M119 133L263 129L269 264L125 270Z" stroke-dasharray="8 9" opacity=".65" />
+        <g stroke="none">
+          <use
+            href="#cat"
+            x="145"
+            y="77"
+            width="157"
+            height="144"
+            transform="rotate(10 220 150)"
+            style="filter: drop-shadow(0 14px 6px #0007)"
+          />
+        </g>
+        <path d="M75 196Q60 135 115 88L91 91M115 88L113 111M311 149L332 161M312 132L340 124" />
+        <path
+          d="M239 145L246 201L259 186L273 213L286 206L270 181L299 175Z"
+          fill="var(--i)"
+          stroke-width="3"
+        />
+        <g stroke="none">
+          <use
+            href="#cat"
+            x="480"
+            y="123"
+            width="153"
+            height="142"
+            transform="rotate(-3 555 192)"
+          />
+        </g>
+        <path
+          d="M466 129L628 91L626 102L639 106L629 116L635 123L476 164L483 155L470 149L479 141Z"
+          stroke="none"
+          fill="var(--y)"
+        />
+        <path
+          d="M646 87L679 78L688 113L654 120L649 112L654 106L644 100L650 95Z"
+          stroke="none"
+          fill="var(--y)"
+        />
+        <path
+          d="M627 67L618 41M641 67L649 38M656 68L676 51M466 236L444 248M466 217L428 218M649 233L679 245M645 218L672 213"
+        />
+        <g stroke="none">
+          <use
+            href="#cat"
+            x="812"
+            y="104"
+            width="153"
+            height="142"
+            opacity="0.35"
+            transform="rotate(-14 887 175)"
+          />
+          <use
+            href="#cat"
+            x="812"
+            y="104"
+            width="153"
+            height="142"
+            opacity="0.35"
+            transform="rotate(12 887 175)"
+          />
+          <use
+            href="#cat"
+            x="812"
+            y="104"
+            width="153"
+            height="142"
+            opacity="1"
+            transform="rotate(-2 887 175)"
+          />
+        </g>
+        <path
+          d="M780 124Q758 160 774 197M765 118Q741 161 759 203M986 134Q1004 160 990 198M1003 127Q1022 163 1006 203"
+        />
+        <g transform="translate(1216 162) rotate(13)">
+          <path
+            d="M-50 -46L-25 -53L18 -41L56 -47L43 -14L63 15L35 49L-1 43L-34 55L-69 16L-43 -6Z"
+            fill="var(--p)"
+            stroke="none"
+          />
+          <path
+            d="M-50 -46L3 -13L18 -41M43 -14L3 -13L-1 43L-43 -6L-69 16M-1 43L27 13L43 -14M27 13L35 49"
+            stroke="var(--i)"
+            stroke-width="2.3"
+          />
+          <circle r="13" cx="16" cy="-7" fill="var(--w)" />
+          <circle r="7" cx="20" cy="-10" fill="var(--i)" stroke="none" />
+        </g>
+        <path
+          d="M1119 173L1139 167M1123 91L1152 111M1274 93L1303 67M1271 201L1298 215M1320 118L1293 125"
+        />
+      </svg>
+    </section>
+    <section
+      style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px; margin: 39px 62px 0"
+    >
+      <article>
+        <div class="row" style="justify-content: space-between">
+          <h2 class="big" style="font-size: 42px">PICK UP</h2>
+          <span class="tag" style="font-size: 16px">90 MS</span>
+        </div>
+        <p style="font-size: 18px; line-height: 1.55; min-height: 99px; margin-top: 16px">
+          Lift the scrap 6 px and tilt it toward the pointer. Leave its outline behind.
+        </p>
+        <div class="row hand" style="color: var(--b); gap: 12px; font-size: 32px">
+          <svg width="26" height="28">
+            <path
+              d="M2 11V18M7 5V22M12 1V27M17 9V19M22 7V22"
+              stroke="currentColor"
+              stroke-width="3"
+            /></svg
+          >a soft peel
+        </div>
+      </article>
+      <article>
+        <div class="row" style="justify-content: space-between">
+          <h2 class="big" style="font-size: 42px">LAND</h2>
+          <span class="tag" style="font-size: 16px">180 MS</span>
+        </div>
+        <p style="font-size: 18px; line-height: 1.55; min-height: 99px; margin-top: 16px">
+          Release to pin the spot. Tape rolls across the top edge and tears at the end.
+        </p>
+        <div class="row hand" style="color: var(--b); gap: 12px; font-size: 32px">
+          <svg width="26" height="28">
+            <path
+              d="M2 11V18M7 5V22M12 1V27M17 9V19M22 7V22"
+              stroke="currentColor"
+              stroke-width="3"
+            /></svg
+          >a short rrrip!
+        </div>
+      </article>
+      <article>
+        <div class="row" style="justify-content: space-between">
+          <h2 class="big" style="font-size: 42px">WOBBLE</h2>
+          <span class="tag" style="font-size: 16px">140 MS</span>
+        </div>
+        <p style="font-size: 18px; line-height: 1.55; min-height: 99px; margin-top: 16px">
+          Rock 3° each way, then settle at the saved angle. Just once.
+        </p>
+        <div class="row hand" style="color: var(--b); gap: 12px; font-size: 32px">
+          <svg width="26" height="28">
+            <path
+              d="M2 11V18M7 5V22M12 1V27M17 9V19M22 7V22"
+              stroke="currentColor"
+              stroke-width="3"
+            /></svg
+          >a quiet tap
+        </div>
+      </article>
+      <article>
+        <div class="row" style="justify-content: space-between">
+          <h2 class="big" style="font-size: 42px">DELETE</h2>
+          <span class="tag" style="font-size: 16px">160 MS</span>
+        </div>
+        <p style="font-size: 18px; line-height: 1.55; min-height: 99px; margin-top: 16px">
+          Crumple inward and disappear. Undo restores the exact spot and angle.
+        </p>
+        <div class="row hand" style="color: var(--b); gap: 12px; font-size: 32px">
+          <svg width="26" height="28">
+            <path
+              d="M2 11V18M7 5V22M12 1V27M17 9V19M22 7V22"
+              stroke="currentColor"
+              stroke-width="3"
+            /></svg
+          >a paper crunch
+        </div>
+      </article>
+    </section>
+    <footer
+      class="row"
+      style="border-top: 2px solid; margin: 42px 62px 0; padding-top: 24px; gap: 27px"
+    >
+      <span
+        class="tag"
+        style="background: var(--i); color: var(--w); padding: 8px 13px; transform: rotate(-2deg)"
+        >REDUCED MOTION</span
+      >
+      <p style="font-size: 18px">
+        Switch straight to the final pose. Keep the target outline, torn tape and Undo.
+      </p>
+    </footer>
+  </body>
+</html>

@@ -1,8 +1,15 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import { Window } from "happy-dom";
+import { gen, property } from "@anomaly/tear/pbt";
+import { propTest } from "@anomaly/tear/pbt/bun";
 import { Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import { editorHtml, editorText, liveEditor } from "../components/notes/editor-content";
+import {
+  editorHtml,
+  editorText,
+  liveEditor,
+  noteParseOptions,
+} from "../components/notes/editor-content";
 
 // ProseMirror and Tiptap serialize HTML through `window.document` and `document`.
 const DOM_GLOBALS = ["window", "document"] as const;
@@ -24,6 +31,27 @@ afterEach(async () => {
   });
   await domWindow.happyDOM.close();
 });
+
+propTest(
+  "opening a saved note preserves spaces inside paragraphs",
+  { seed: 37, maxRuns: 12 },
+  property(gen.int(1, 8), (spaces) => {
+    const text = `${" ".repeat(spaces)}Sửa 11Hồ 7`;
+    const html = `<p>${text}</p>`;
+    const editor = new Editor({
+      extensions: [StarterKit],
+      content: html,
+      parseOptions: noteParseOptions,
+      injectCSS: false,
+    });
+    try {
+      expect(editorHtml(editor), "unchanged body").toBe(html);
+    } finally {
+      editor.destroy();
+    }
+    // PBT_REPLAY=tpbt1_VFBCVAEAiNRhpJvmebQBAAgAAQAAAdysvFM
+  }).example([1]),
+);
 
 // The note modal reads the last content after React replaces or unmounts the
 // editor. Tiptap 3.30+ clears `editor.schema` on destroy, so `getHTML()` throws.

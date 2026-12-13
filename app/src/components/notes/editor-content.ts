@@ -5,6 +5,10 @@ import {
   type Editor,
 } from "@tiptap/react";
 
+// A stored paragraph is editor content, not HTML layout whitespace. Reopening
+// it to change only the title must preserve indentation and repeated spaces.
+export const noteParseOptions = { preserveWhitespace: "full" } as const;
+
 // React can replace or unmount the editor before the note modal reads it.
 // Tiptap 3.30+ clears `editor.schema` on destroy, so `getHTML()` and `getText()`
 // throw there. The last state survives destroy: serialize it with its own schema.

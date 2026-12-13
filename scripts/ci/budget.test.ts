@@ -43,9 +43,22 @@ test("full-suite task budgets require every Playwright project", () => {
   }
 });
 
-test("setup budget stays under 30s for native jobs and allows 55s only for browser-webkit", () => {
+test("the full-suite gate also requires the shared desktop and phone theme run", () => {
+  expect(taskLimits).toHaveProperty("browser-themes", 60);
+});
+
+test("the canvas model has its own bounded Chromium job", () => {
+  expect(taskLimits).toHaveProperty("browser-model", 60);
+  expect(taskLimits).toHaveProperty("browser-model-pins", 60);
+});
+
+test("both WebKit shards are required and share the Linux dependency setup budget", () => {
+  expect(taskLimits).toHaveProperty("browser-webkit", 60);
+  expect(taskLimits).toHaveProperty("browser-webkit-2", 60);
   for (const task of Object.keys(taskLimits)) {
-    expect(setupLimitFor(task)).toBe(task === "browser-webkit" ? 55 : 30);
+    expect(setupLimitFor(task)).toBe(
+      ["browser-webkit", "browser-webkit-2"].includes(task) ? 55 : 30,
+    );
   }
   expect(setupLimitFor("full-suite")).toBe(30);
 });

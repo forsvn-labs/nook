@@ -8,11 +8,12 @@ A Bun and React single-page app, served as static files by a Cloudflare Worker. 
 - Guest data: IndexedDB holds cards and media bytes. A synchronous journal recovers the latest editor input after a reload.
 - Optional backend: Convex 1 for accounts, sync, and media; Better Auth 1 for magic-link and Google sessions; Resend for email. See `app/convex/README.md`.
 - Hosting: Cloudflare Workers Static Assets, Worker `nook`, assets-only (`app/wrangler.jsonc`). The Vercel project stays as a rollback.
-- Checks: Bun tests, `tsc`, Oxlint, and Playwright in Chromium, Firefox, and WebKit. CI: `.github/workflows/review-checks.yml`.
+- Checks: Bun, `tsc`, Oxlint, [Tear properties and canvas model](docs/themes.md#verify-from-app), and Playwright in Chromium, Firefox, and WebKit.
 
 ## Map
 
 - `app/src/components/`: canvas, typed cards, note editor, auth, and pages.
+- `app/src/themes/`: [board themes](docs/themes.md), registry, local preferences and derived preview types. PDF.js loads on demand for PDF thumbnails.
 - `app/src/lib/ingest/`: the clipboard and file contract (MIME maps, size caps, drafts).
 - `app/src/lib/guest-*.ts`: guest storage, cross-tab refresh, and media bytes.
 - `app/src/lib/board-pack.ts`: `.nook.json` import and export.
@@ -44,7 +45,7 @@ From `app/`:
 
 - Install: `bun install --frozen-lockfile`
 - Dev: `bun run dev:app` (guest canvas, port 3002, no credentials). `bun run dev` uses portless at `https://nook-web.localhost`.
-- Test: `bun run check`, then `bun run build` and `bun run test:e2e`.
+- Test: `bun run verify`, then `bun run build`, `bun run test:model` and `bun run test:e2e`.
 - Backend test: `bun tools/run-local-backend.ts` starts a disposable Convex backend. Local only.
 - Ship: `bun run build`, then `bunx wrangler deploy`. Releases are manual. Check both hosts after a release.
 

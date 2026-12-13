@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <style data-doop-tokens>
+      :root {
+        --font-body: "Be Vietnam Pro", -apple-system, system-ui, sans-serif;
+      }
+      :root[data-doop-theme="light"],
+      [data-doop-theme="light"] {
+        --font-body: "Be Vietnam Pro", -apple-system, system-ui, sans-serif;
+      }
+      :root[data-doop-theme="dark"],
+      [data-doop-theme="dark"] {
+        --font-body: "Be Vietnam Pro", -apple-system, system-ui, sans-serif;
+      }
+    </style>
+    <link
+      rel="stylesheet"
+      data-doop-webfonts
+      href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&amp;display=swap"
+    />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Nook · Salon Wall</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Source+Code+Pro:wght@500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        box-sizing: border-box;
+      }
+      body {
+        --pine: #123c31;
+        --mat: #fff1d5;
+        --gilt: #f4cb82;
+        --ox: #772736;
+        --soot: #211e19;
+        --serif: "EB Garamond", Georgia, serif;
+        --sans: var(--font-body, "Be Vietnam Pro", sans-serif);
+        background: radial-gradient(ellipse at 45% 36%, #305c46 0%, var(--pine) 57%, #08251f);
+        font: 400 15px/1.45 var(--sans);
+        color: var(--mat);
+        width: 1440px;
+        height: 900px;
+        overflow: hidden;
+        position: relative;
+        isolation: isolate;
+      }
+      body:after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0.17;
+        mix-blend-mode: soft-light;
+        z-index: 90;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.68' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23g)' opacity='.96' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
+      }
+      svg {
+        display: block;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .type {
+        font-family: var(--serif);
+        line-height: 1.04;
+      }
+      .word {
+        letter-spacing: -0.04em;
+        font: 600 40px/1 var(--serif);
+      }
+      .mark {
+        width: 1em;
+        height: 1.2em;
+        color: var(--gilt);
+      }
+      .caps {
+        font: 600 12px/1.3 var(--sans);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+      .lamp {
+        position: absolute;
+        width: 190px;
+        height: 16px;
+        background: linear-gradient(
+          #8b5e2b,
+          #ffd891 16%,
+          #ffe7b6 26%,
+          #b67d37 52%,
+          #6f4219 81%,
+          #fff4b4 87%
+        );
+        border-radius: 5px 5px 2px 2px;
+        box-shadow:
+          0 4px 6px #100c0770,
+          0 10px 20px #ffca4b4a;
+      }
+      .lamp:before {
+        content: "";
+        position: absolute;
+        bottom: 100%;
+        height: 13px;
+        left: calc(50% - 4px);
+        width: 8px;
+        background: linear-gradient(90deg, #8c5b2c, #ffe497, #a06a29);
+        box-shadow:
+          0 -6px 0 2px #d8a956,
+          0 -6px 0 4px #734d25;
+      }
+      .lamp:after {
+        content: "";
+        position: absolute;
+        top: 95%;
+        left: -105%;
+        width: 310%;
+        height: 360px;
+        background: radial-gradient(ellipse at 50% 0, #ffd47755, transparent 70%);
+        mask:
+          linear-gradient(63deg, transparent 35%, black 55%),
+          linear-gradient(-63deg, transparent 35%, black 55%);
+        mask-composite: intersect;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <symbol id="cat" viewBox="0 0 80 96">
+          <path
+            d="M6 89V40a34 34 0 0 1 68 0v49Z"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="4"
+          />
+          <path
+            fill="currentColor"
+            d="M17 88q-3-25 11-32-5-5-5-13l-1-18 13 10q6-2 12 0l12-9-1 18q0 10-9 14 8 8 6 24 9-3 6-15c-1-6 6-7 7-1q4 22-14 22Z"
+          />
+          <g fill="var(--pine)">
+            <ellipse cx="35" cy="45" rx="2.7" ry="4.2" />
+            <ellipse cx="49" cy="45" rx="2.7" ry="4.2" />
+            <path d="M39 50h6l-3 3Z" />
+          </g>
+          <path
+            stroke="currentColor"
+            stroke-width="2"
+            d="m28 50-14-3m14 7-14 2m40-6 13-3m-13 7 13 2"
+          />
+        </symbol>
+      </defs>
+    </svg>
+    <div style="position: absolute; inset: 0 0 308px; display: grid; place-items: center">
+      <div class="lamp" style="top: 82px; left: 625px"></div>
+      <div style="text-align: center; margin-top: 55px">
+        <div class="row" style="gap: 32px; text-shadow: 0 10px 25px #140e0859">
+          <svg class="mark" style="font-size: 154px"><use href="#cat" /></svg
+          ><span class="word" style="font-size: 218px">Nook</span>
+        </div>
+        <div class="type" style="font-size: 36px; margin-top: 28px">
+          <i>A salon for the things you keep.</i>
+        </div>
+      </div>
+      <div class="caps" style="position: absolute; top: 50px; left: 64px; color: var(--gilt)">
+        Salon Wall
+      </div>
+      <div style="position: absolute; right: 64px; top: 44px; font: italic 25px var(--serif)">
+        № 08
+      </div>
+    </div>
+    <section
+      style="
+        position: absolute;
+        inset: auto 0 0;
+        height: 308px;
+        background: var(--mat);
+        color: var(--soot);
+        padding: 48px 72px;
+        display: grid;
+        grid-template-columns: 210px 520px auto;
+        gap: 46px;
+        box-shadow: 0 -6px 20px #110e0a33;
+      "
+    >
+      <div>
+        <div class="caps">App icon</div>
+        <div
+          style="
+            margin-top: 32px;
+            background: var(--pine);
+            width: 128px;
+            height: 128px;
+            border-radius: 30px;
+            display: grid;
+            place-items: center;
+            box-shadow: 0 5px 9px #21150826;
+          "
+        >
+          <svg class="mark" style="font-size: 78px"><use href="#cat" /></svg>
+        </div>
+      </div>
+      <div>
+        <div class="caps">Paint &amp; paper</div>
+        <div class="row" style="gap: 19px; margin-top: 32px">
+          <div style="font-size: 13px">
+            <div
+              style="
+                height: 80px;
+                width: 80px;
+                box-shadow: inset 0 0 0 1px #432a1c40;
+                border-radius: 50%;
+                background: var(--pine);
+                margin-bottom: 13px;
+              "
+            ></div>
+            <b>Pine</b><br />#123C31
+          </div>
+          <div style="font-size: 13px">
+            <div
+              style="
+                height: 80px;
+                width: 80px;
+                box-shadow: inset 0 0 0 1px #432a1c40;
+                border-radius: 50%;
+                background: var(--gilt);
+                margin-bottom: 13px;
+              "
+            ></div>
+            <b>Gilt</b><br />#F4CB82
+          </div>
+          <div style="font-size: 13px">
+            <div
+              style="
+                height: 80px;
+                width: 80px;
+                box-shadow: inset 0 0 0 1px #432a1c40;
+                border-radius: 50%;
+                background: var(--mat);
+                margin-bottom: 13px;
+              "
+            ></div>
+            <b>Mat</b><br />#FFF1D5
+          </div>
+          <div style="font-size: 13px">
+            <div
+              style="
+                height: 80px;
+                width: 80px;
+                box-shadow: inset 0 0 0 1px #432a1c40;
+                border-radius: 50%;
+                background: var(--ox);
+                margin-bottom: 13px;
+              "
+            ></div>
+            <b>Oxblood</b><br />#772736
+          </div>
+          <div style="font-size: 13px">
+            <div
+              style="
+                height: 80px;
+                width: 80px;
+                box-shadow: inset 0 0 0 1px #432a1c40;
+                border-radius: 50%;
+                background: var(--soot);
+                margin-bottom: 13px;
+              "
+            ></div>
+            <b>Soot</b><br />#211E19
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="caps">Type</div>
+        <div class="type" style="font-size: 46px; margin: 28px 0 5px">Nắng trên <i>mái nhà</i></div>
+        <div style="font-size: 14px">EB Garamond · Regular &amp; Italic</div>
+        <div style="margin-top: 20px; font-weight: 600; font-size: 17px">
+          Be Vietnam Pro · Chú mèo ngủ trưa
+        </div>
+        <div
+          style="
+            font:
+              500 14px &quot;Source Code Pro&quot;,
+              monospace;
+            margin-top: 5px;
+          "
+        >
+          Source Code Pro · #123C31
+        </div>
+      </div>
+    </section>
+  </body>
+</html>

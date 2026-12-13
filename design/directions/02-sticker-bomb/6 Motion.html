@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800;900&family=Source+Code+Pro:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        box-sizing: border-box;
+      }
+      body {
+        --ink: #161326;
+        --lid: #2849db;
+        --acid: #ddff38;
+        --gum: #ff93d6;
+        --tape: #ffcc40;
+        --foil: linear-gradient(
+          128deg,
+          #99acff,
+          #90ffeb 24%,
+          #ffecac 38%,
+          #ffbbe6 56%,
+          #a3aeff 68%,
+          #beffea 89%
+        );
+        font: 500 16px/1.4 var(--font-body, "Be Vietnam Pro", sans-serif);
+        color: var(--ink);
+        background:
+          radial-gradient(ellipse at 30% 10%, #4566f2, transparent 77%),
+          linear-gradient(150deg, var(--lid), #223ec3);
+        height: 100vh;
+        overflow: hidden;
+        isolation: isolate;
+        letter-spacing: -0.025em;
+      }
+      svg {
+        display: block;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        border: 0;
+        background: white;
+      }
+      button:focus-visible {
+        outline: 4px solid var(--acid);
+        outline-offset: 3px;
+      }
+      .s {
+        position: absolute;
+        filter: drop-shadow(0 2px 1px #11134047) drop-shadow(1px 6px 6px #0c124e40);
+      }
+      .st {
+        border: 7px solid white;
+        border-radius: 26px;
+        background: white;
+      }
+      .h {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .mono {
+        font: 700 14px/1.35 var(--font-mono, "Source Code Pro", monospace);
+        letter-spacing: 0;
+      }
+      .heavy {
+        font-weight: 900;
+        letter-spacing: -0.04em;
+        line-height: 1.06;
+      }
+      .foil {
+        background: var(--foil);
+      }
+      .peel {
+        position: absolute;
+        bottom: -1px;
+        right: -1px;
+        width: 38px;
+        height: 38px;
+        clip-path: polygon(0 100%, 100% 0, 100% 100%);
+        background: linear-gradient(135deg, #fff 49%, #d0d1f1 51%, #fff 87%);
+        border-bottom-right-radius: 24px;
+        filter: drop-shadow(0 0 5px #14152b);
+      }
+      ::selection {
+        background: var(--acid);
+        color: var(--ink);
+      }
+      .st {
+        overflow: hidden;
+      }
+      .disk {
+        background: var(--ink);
+        color: white;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        width: 46px;
+        height: 46px;
+      }
+      .ctrl {
+        font-weight: 800;
+        letter-spacing: -0.025em;
+        justify-content: center;
+        height: 52px;
+        border-radius: 28px;
+        padding: 0 20px;
+      }
+      .ctrl:hover {
+        transform: translateY(-2px);
+      }
+      .cut {
+        transition: transform 0.2s ease-out;
+      }
+      .cut:hover {
+        z-index: 12;
+      }
+      .cut:hover:after {
+        content: "";
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        width: 36px;
+        height: 36px;
+        background: linear-gradient(135deg, transparent 49%, #dedbf2 50%, white 85%);
+        border-radius: 0 0 22px 0;
+        filter: drop-shadow(-3px -3px 4px #10102560);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg
+      width="100%"
+      height="100%"
+      style="
+        position: absolute;
+        inset: 0;
+        opacity: 0.16;
+        mix-blend-mode: overlay;
+        pointer-events: none;
+      "
+    >
+      <filter id="grain">
+        <feTurbulence type="fractalNoise" baseFrequency=".78" numOctaves="3" stitchTiles="stitch" />
+      </filter>
+      <rect width="100%" height="100%" filter="url(#grain)" /></svg
+    ><svg width="0" height="0" style="position: absolute">
+      <defs>
+        <symbol id="bud" viewBox="0 0 240 240">
+          <path
+            fill="var(--acid)"
+            stroke="white"
+            stroke-width="12"
+            stroke-linejoin="round"
+            d="M84 43C85 0 153 -3 157 44C191 16 231 63 197 87C245 92 240 156 196 156C228 193 178 230 155 196C151 241 83 239 84 193C49 224 11 179 43 153C-4 148 2 81 45 86C12 53 56 10 84 43Z"
+          />
+          <g transform="rotate(10 120 110)" fill="var(--ink)">
+            <ellipse cx="100" cy="97" rx="12" ry="24" />
+            <ellipse cx="144" cy="97" rx="12" ry="24" />
+            <path d="M77 128Q116 143 161 121C161 182 99 186 77 128" />
+            <path fill="var(--gum)" d="M132 166Q142 157 128 151Q119 145 104 154Q117 169 132 166" />
+            <path
+              d="M71 133L80 123M157 118L167 125"
+              stroke="var(--ink)"
+              stroke-width="6"
+              stroke-linecap="round"
+            />
+          </g>
+        </symbol>
+        <symbol id="word" viewBox="0 0 556 190">
+          <g
+            transform="translate(24 21) skewX(-6)"
+            fill="var(--ink)"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          >
+            <path
+              id="letters"
+              fill-rule="nonzero"
+              d="M7 144V18Q7 2 25 2H42Q54 2 60 13L100 74L97 17Q97 4 112 4H131Q145 4 145 18V132Q145 146 131 146H106Q98 146 91 136L53 78L56 132Q56 146 41 146H18Q7 146 7 144Z M145 87C145 6 271 4 271 86C271 170 145 175 145 87Z M268 86C268 5 394 4 394 86C394 167 268 171 268 86Z M390 130V13Q390 2 404 2H427Q440 2 440 14V70L466 37Q471 30 480 30H508Q522 30 514 43L478 84L513 133Q521 146 507 146H474Q465 146 461 138L440 104V132Q440 146 426 146H404Q390 146 390 130Z"
+            />
+            <use href="#letters" stroke="white" stroke-width="28" />
+            <use href="#letters" fill-rule="nonzero" stroke="var(--ink)" stroke-width="3" />
+            <g fill="white">
+              <ellipse cx="211" cy="86" rx="22" ry="33" />
+              <ellipse cx="332" cy="85" rx="22" ry="33" />
+            </g>
+            <ellipse cx="219" cy="91" rx="12" ry="20" />
+            <ellipse cx="340" cy="90" rx="12" ry="20" />
+          </g>
+        </symbol>
+        <symbol id="glint" viewBox="0 0 40 40">
+          <path d="M20 0Q22 18 40 20Q22 22 20 40Q18 22 0 20Q18 18 20 0" fill="currentColor" />
+        </symbol>
+      </defs></svg
+    ><svg width="0" height="0" style="position: absolute">
+      <defs>
+        <symbol id="play" viewBox="0 0 24 24">
+          <path fill="currentColor" d="M5 5Q5 1 9 3L21 10Q24 12 21 14L9 21Q5 23 5 19Z" />
+        </symbol>
+        <symbol id="plus" viewBox="0 0 24 24">
+          <path
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+            d="M3 12H21M12 3V21"
+            stroke-linecap="round"
+          />
+        </symbol>
+        <symbol id="search" viewBox="0 0 24 24">
+          <g fill="none" stroke="currentColor" stroke-width="2.6">
+            <circle cx="10" cy="10" r="7" />
+            <path d="M15 15L21 21" stroke-linecap="round" />
+          </g>
+        </symbol>
+        <symbol id="arrow" viewBox="0 0 24 24">
+          <path
+            d="M5 9L12 16L19 9"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </symbol>
+        <symbol id="pointer" viewBox="0 0 40 46">
+          <path
+            d="M4 4L35 24L22 25L29 39L21 43L14 28L4 37Z"
+            stroke="white"
+            stroke-width="3"
+            stroke-linejoin="round"
+            fill="var(--ink)"
+          />
+        </symbol>
+      </defs>
+    </svg>
+    <header class="h" style="padding: 39px 68px; color: white; justify-content: space-between">
+      <div class="heavy" style="font-size: 28px">Motion & sound</div>
+      <svg width="122" height="49" style="transform: rotate(-6deg)"><use href="#word" /></svg>
+    </header>
+    <main
+      style="
+        position: absolute;
+        top: 142px;
+        left: 68px;
+        width: 1304px;
+        height: 294px;
+        color: white;
+        border-bottom: 2px solid #ffffff70;
+      "
+    >
+      <div
+        class="s heavy"
+        style="
+          font-size: 118px;
+          transform: rotate(-8deg);
+          color: var(--acid);
+          -webkit-text-stroke: 23px white;
+          paint-order: stroke;
+          top: 2px;
+          left: 7px;
+        "
+      >
+        <span style="position: absolute; -webkit-text-stroke: 10px var(--ink); paint-order: stroke"
+          >Slap!</span
+        >Slap!
+      </div>
+      <p style="position: absolute; top: 168px; width: 375px; font-size: 21px; line-height: 1.45">
+        <b>Drop a sticker.</b> It squashes on impact and springs back once. A dry palm tap lands
+        with it.
+      </p>
+      <svg
+        width="875"
+        height="280"
+        style="position: absolute; right: 0; top: -4px"
+        viewBox="0 0 875 280"
+      >
+        <ellipse cx="134" cy="192" rx="71" ry="11" fill="#08135a" opacity=".43" />
+        <use href="#bud" x="45" y="-2" width="180" height="180" transform="rotate(11 135 88)" />
+        <path
+          d="M246 68Q302 70 337 146M303 136L339 149L339 111M571 147Q602 88 655 92M625 72L658 91L629 116"
+          fill="none"
+          stroke="white"
+          stroke-width="5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <use href="#bud" width="186" height="186" transform="translate(352 85) scale(1.12 .68)" />
+        <path
+          d="M369 119L350 100M396 98L388 76M519 99L531 75M540 115L561 99M347 172L318 177M557 174L585 182"
+          stroke="var(--gum)"
+          stroke-width="8"
+          stroke-linecap="round"
+        />
+        <use href="#bud" width="180" height="180" x="677" y="30" transform="rotate(-6 767 120)" />
+        <g text-anchor="middle" class="mono" style="font-size: 17px; fill: white">
+          <text x="134" y="251">0 ms · Release</text>
+          <text x="457" y="251">70 ms · Tap</text>
+          <text x="767" y="251">180 ms · Settle</text>
+        </g>
+      </svg>
+    </main>
+    <section
+      style="
+        position: absolute;
+        top: 456px;
+        left: 68px;
+        right: 68px;
+        display: flex;
+        justify-content: space-between;
+        color: white;
+      "
+    >
+      <div style="width: 382px">
+        <svg width="300" height="160" viewBox="0 0 300 160">
+          <rect x="28" y="49" width="130" height="98" rx="19" fill="#182574" opacity=".6" />
+          <g transform="rotate(-11 89 73)">
+            <path
+              d="M34 20H138Q156 20 156 39V79L115 118H34Q16 118 16 100V38Q16 20 34 20Z"
+              fill="var(--gum)"
+              stroke="white"
+              stroke-width="7"
+            />
+            <path d="M156 78L115 118V94Q115 78 128 78" fill="white" />
+            <path
+              d="M40 50H123M40 68H95M40 86H78"
+              stroke="var(--ink)"
+              stroke-width="7"
+              stroke-linecap="round"
+            />
+          </g>
+          <use href="#pointer" width="45" height="53" x="130" y="89" />
+        </svg>
+        <div class="h" style="gap: 19px; margin: 15px 0 13px">
+          <h2 class="heavy" style="font-size: 31px">Pick up</h2>
+          <span class="mono" style="font-size: 17px; color: var(--acid)">120 ms</span>
+        </div>
+        <p style="font-size: 20px; line-height: 1.5">
+          Hover curls a corner. Drag to lift it with a soft peel. The shadow grows.
+        </p>
+      </div>
+      <div style="width: 382px">
+        <svg width="300" height="160" viewBox="0 0 300 160">
+          <g opacity=".27">
+            <use href="#word" width="212" height="79" x="10" y="39" transform="rotate(13 116 74)" />
+            <use
+              href="#word"
+              width="212"
+              height="79"
+              x="10"
+              y="39"
+              transform="rotate(-13 116 74)"
+            />
+          </g>
+          <use href="#word" width="212" height="79" x="10" y="39" transform="rotate(-3 116 74)" />
+          <path
+            d="M5 43Q9 19 32 14M14 51Q18 34 34 29M196 123Q219 122 227 101M194 138Q228 135 239 111"
+            fill="none"
+            stroke="var(--tape)"
+            stroke-width="6"
+            stroke-linecap="round"
+          />
+        </svg>
+        <div class="h" style="gap: 19px; margin: 15px 0 13px">
+          <h2 class="heavy" style="font-size: 31px">Wobble</h2>
+          <span class="mono" style="font-size: 17px; color: var(--acid)">150 ms</span>
+        </div>
+        <p style="font-size: 20px; line-height: 1.5">
+          A quick turn tilts the sticker 3° each way. It settles in silence.
+        </p>
+      </div>
+      <div style="width: 382px">
+        <svg width="300" height="160" viewBox="0 0 300 160">
+          <use href="#bud" width="114" height="114" x="0" y="21" opacity=".36" />
+          <use href="#bud" width="62" height="62" x="122" y="47" opacity=".8" />
+          <circle cx="236" cy="78" r="9" fill="white" />
+          <path
+            d="M233 48V31M258 62L273 51M256 94L273 107M232 106L231 125"
+            stroke="var(--gum)"
+            stroke-width="7"
+            stroke-linecap="round"
+          />
+        </svg>
+        <div class="h" style="gap: 19px; margin: 15px 0 13px">
+          <h2 class="heavy" style="font-size: 31px">Delete</h2>
+          <span class="mono" style="font-size: 17px; color: var(--acid)">160 ms</span>
+        </div>
+        <p style="font-size: 20px; line-height: 1.5">
+          The sticker shrinks to a dot with a pop. Undo puts it right back.
+        </p>
+      </div>
+    </section>
+    <footer
+      class="h"
+      style="
+        position: absolute;
+        bottom: 39px;
+        left: 68px;
+        right: 68px;
+        border-top: 2px solid #ffffff70;
+        padding-top: 27px;
+        color: white;
+        font-size: 18px;
+      "
+    >
+      <svg width="26" height="25" viewBox="0 0 28 26">
+        <path fill="white" d="M0 8H6L14 2V24L6 18H0Z" />
+        <path d="M18 9L26 17M26 9L18 17" stroke="white" stroke-width="2.6" /></svg
+      ><b>Sound is off by default.</b
+      ><span style="margin-left: auto"
+        ><b>Reduced motion:</b> use an instant outline change instead of movement.</span
+      >
+    </footer>
+  </body>
+</html>

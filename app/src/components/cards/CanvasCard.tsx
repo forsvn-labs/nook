@@ -1,9 +1,20 @@
-import React, { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import React, {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import {
   IconCheck,
   IconExternalLink,
   IconFile,
   IconTrash,
+  IconPlayerPlayFilled,
+  IconPlayerPauseFilled,
+  IconMapPinFilled,
 } from "@tabler/icons-react";
 import { useUIStore } from "@/lib/store";
 import type { NoteData, NoteUpdates } from "@/lib/note-context";
@@ -22,6 +33,12 @@ import type { NoteColor } from "@/lib/constants";
 import { CardMedia } from "./CardMedia";
 import { CardExportActions } from "./CardExportActions";
 import { ResizeHandle } from "./ResizeHandle";
+import { Skin } from "@/themes/appearance";
+import { itemType } from "@/themes/items";
+import { useTheme } from "@/lib/theme";
+import { Wave } from "./Wave";
+
+const PdfPage = lazy(() => import("./PdfPage"));
 
 interface CanvasCardProps {
   note: NoteData;
@@ -73,7 +90,7 @@ function TypedCard({
   isGuest,
 }: CanvasCardProps & { kind: Exclude<ReturnType<typeof noteKind>, "note"> }) {
   const jitter = noteJitterDegrees(note._id);
-  const showPop = Date.now() - note._creationTime < 500;
+  const item = itemType(note);
   const clickGuard = useRef(false);
   useEffect(() => {
     if (isDragging) clickGuard.current = true;
@@ -85,15 +102,20 @@ function TypedCard({
     }
   }, [isDragging]);
 
-  const handleClick = useCallback((event: React.MouseEvent) => {
-    if (clickGuard.current || event.shiftKey || event.metaKey || event.ctrlKey) return;
-    onBringToFront(note._id);
-  }, [note._id, onBringToFront]);
+  const handleClick = useCallback(
+    (event: React.MouseEvent) => {
+      if (!(event.target instanceof Node) || !event.currentTarget.contains(event.target)) return;
+      if (clickGuard.current || event.shiftKey || event.metaKey || event.ctrlKey) return;
+      onBringToFront(note._id);
+    },
+    [note._id, onBringToFront],
+  );
   const toggleSelection = useUIStore((state) => state.toggleNoteSelection);
 
   return (
     <div
-      className={cn("group relative h-full outline-none", showPop && "note-pop-in")}
+      className="group relative h-full outline-none"
+      data-item={item}
       tabIndex={0}
       onClick={handleClick}
       onKeyDown={(event) => {
@@ -120,12 +142,14 @@ function TypedCard({
           return style;
         })()}
       >
-        {kind === "image" && <ImageBody note={note} />}
-        {kind === "video" && <VideoBody note={note} />}
-        {kind === "audio" && <AudioBody note={note} />}
-        {kind === "link" && <LinkBody note={note} onFetchLink={onFetchLink} isGuest={isGuest} />}
-        {kind === "document" && <DocumentBody note={note} />}
-        {kind === "data" && <DataBody note={note} />}
+        <Skin note={note} item={item}>
+          {kind === "image" && <ImageBody note={note} />}
+          {kind === "video" && <VideoBody note={note} />}
+          {kind === "audio" && <AudioBody note={note} />}
+          {kind === "link" && <LinkBody note={note} onFetchLink={onFetchLink} isGuest={isGuest} />}
+          {kind === "document" && <DocumentBody note={note} />}
+          {kind === "data" && <DataBody note={note} />}
+        </Skin>
       </div>
       {/* Floating tool bar above the card. Its bottom padding bridges the gap so hover stays continuous. */}
       <div className="card-chrome card-toolbar absolute inset-x-0 bottom-full z-30 flex items-center justify-between gap-2 pb-1.5">
@@ -133,7 +157,10 @@ function TypedCard({
         <div className="flex gap-1" onPointerDown={(event) => event.stopPropagation()}>
           <button
             type="button"
-            className={cn("notebook-tool", isSelected ? "bg-primary text-primary-foreground" : "text-muted-foreground")}
+            className={cn(
+              "notebook-tool",
+              isSelected ? "bg-primary text-primary-foreground" : "text-muted-foreground",
+            )}
             onClick={(event) => {
               event.stopPropagation();
               toggleSelection(note._id);
@@ -186,22 +213,37 @@ function ImageBody({ note }: { note: NoteData }) {
             aria-label="Open image"
           >
             {src ? (
-              <img src={src} alt={note.fileName ?? note.title} className="h-full w-full object-contain" draggable={false} />
+              <img
+                src={src}
+                alt={note.fileName ?? note.title}
+                className="h-full w-full object-cover"
+                draggable={false}
+              />
             ) : (
               <p className="text-sm text-muted-foreground">loading picture…</p>
             )}
-            <span className="pointer-events-none absolute left-2 top-2">
-              <KindStamp>picture</KindStamp>
-            </span>
+            {itemType(note) === "gif" && (
+              <span className="pointer-events-none absolute left-2 top-2">
+                <KindStamp>GIF</KindStamp>
+              </span>
+            )}
             <span className="card-chrome pointer-events-none absolute inset-x-0 bottom-0">
               <FileCaption note={note} />
             </span>
           </button>
           <Dialog open={open} onOpenChange={setOpen}>
-            <DialogContent className="max-w-3xl p-2">
-              <DialogTitle className="sr-only">{note.fileName ?? note.title}</DialogTitle>
+            <DialogContent className="max-w-3xl p-4">
+              <DialogTitle className="mb-3 truncate pr-12">
+                {note.fileName ?? note.title}
+              </DialogTitle>
               <DialogDescription className="sr-only">Full-size image preview</DialogDescription>
-              {src && <img src={src} alt={note.fileName ?? note.title} className="max-h-[80vh] w-full object-contain" />}
+              {src && (
+                <img
+                  src={src}
+                  alt={note.fileName ?? note.title}
+                  className="max-h-[80vh] w-full object-contain"
+                />
+              )}
             </DialogContent>
           </Dialog>
         </>
@@ -239,18 +281,44 @@ function VideoBody({ note }: { note: NoteData }) {
 }
 
 function AudioBody({ note }: { note: NoteData }) {
+  const audio = useRef<HTMLAudioElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [duration, setDuration] = useState(0);
   return (
     <CardMedia noteId={note._id} storageId={note.storageId}>
       {(src) => (
-        <div className="flex h-full flex-col justify-center gap-3 p-4">
-          <div className="flex items-center justify-between gap-2">
-            <KindStamp>audio</KindStamp>
+        <div className="voice-preview">
+          <button
+            type="button"
+            aria-label={playing ? "Pause audio" : "Play audio"}
+            disabled={!src}
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={() =>
+              playing
+                ? audio.current?.pause()
+                : void audio.current?.play().catch(() => setPlaying(false))
+            }
+          >
+            {playing ? <IconPlayerPauseFilled /> : <IconPlayerPlayFilled />}
+          </button>
+          <div className="min-w-0 flex-1">
+            <p className="truncate">{note.fileName ?? note.title}</p>
+            {src && <Wave src={src} duration={duration} />}
           </div>
-          <p className="truncate font-[family-name:var(--font-display)] text-sm">{note.fileName ?? note.title}</p>
-          {src ? (
-            <audio src={src} controls className="w-full" onPointerDown={(event) => event.stopPropagation()} />
-          ) : (
-            <p className="text-xs text-muted-foreground">loading audio…</p>
+          {duration > 0 && (
+            <small>
+              {Math.floor(duration / 60)}:{String(Math.floor(duration % 60)).padStart(2, "0")}
+            </small>
+          )}
+          {src && (
+            <audio
+              ref={audio}
+              src={src}
+              preload="metadata"
+              onPlay={() => setPlaying(true)}
+              onPause={() => setPlaying(false)}
+              onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
+            />
           )}
         </div>
       )}
@@ -258,48 +326,64 @@ function AudioBody({ note }: { note: NoteData }) {
   );
 }
 
-function ClickToLoadEmbed({ title, src }: { title: string; src: string }) {
+function ClickToLoadEmbed({ title, src, href }: { title: string; src: string; href: string }) {
+  const { board } = useTheme();
   const [loaded, setLoaded] = useState(false);
-  if (!loaded) {
-    return (
+  return (
+    <>
       <button
         type="button"
-        className="flex aspect-video w-full flex-col items-center justify-center gap-2 bg-[var(--ink-950)] text-[var(--ink-50)]"
+        className="video-poster"
+        aria-label={`Play ${title}`}
         onPointerDown={(event) => event.stopPropagation()}
         onClick={(event) => {
           event.stopPropagation();
           setLoaded(true);
         }}
       >
-        <span className="rounded-full border-[1.5px] border-[var(--ink-50)] px-3 py-1 text-xs uppercase tracking-wide">
-          play
+        <board.Poster item="video" />
+        <span>
+          <IconPlayerPlayFilled />
         </span>
-        <span className="px-3 text-center text-[11px] text-[var(--ink-200)]">loads the video here</span>
+        <strong>{title}</strong>
       </button>
-    );
-  }
-  return (
-    <iframe
-      title={title}
-      src={src}
-      className="aspect-video w-full border-0"
-      allow="encrypted-media"
-      allowFullScreen
-      onPointerDown={(event) => event.stopPropagation()}
-    />
+      <Dialog open={loaded} onOpenChange={setLoaded}>
+        <DialogContent className="max-w-4xl p-4">
+          <DialogTitle className="mb-3 truncate pr-12">{title}</DialogTitle>
+          <DialogDescription className="sr-only">Video preview</DialogDescription>
+          <iframe
+            title={title}
+            src={src}
+            className="aspect-video w-full rounded-2xl border-0"
+            allow="encrypted-media"
+            allowFullScreen
+            onPointerDown={(event) => event.stopPropagation()}
+          />
+          <a
+            href={href}
+            className="mt-3 inline-flex items-center gap-2"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Open source <IconExternalLink size={16} />
+          </a>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 
 function LinkBody({
   note,
   onFetchLink,
-  isGuest,
 }: {
   note: NoteData;
   onFetchLink?: (noteId: string, url: string) => void;
   isGuest?: boolean;
 }) {
   const href = note.href ?? note.title;
+  const { board } = useTheme();
+  const item = itemType(note);
   const yt = youtubeId(href);
   const vm = vimeoId(href);
   const title = note.unfurlTitle || note.title;
@@ -311,67 +395,43 @@ function LinkBody({
   }
   const ytSrc = yt ? `https://www.youtube-nocookie.com/embed/${yt}` : null;
   const vmSrc = vm && !yt ? `https://player.vimeo.com/video/${vm}` : null;
+  const embed = ytSrc || vmSrc;
+  if (embed) return <ClickToLoadEmbed title={title} src={embed} href={href} />;
+  const handle = href.split("/")[3]?.replace(/^@/, "");
   return (
-    <div className="flex h-full flex-col">
-      {ytSrc && (isGuest ? (
-        <ClickToLoadEmbed title={title} src={ytSrc} />
+    <div className="link-preview">
+      {item === "map" ? (
+        <div className="map-art">
+          <IconMapPinFilled />
+        </div>
+      ) : item === "post" ? (
+        <span className="post-avatar">{(handle || host)[0]?.toUpperCase()}</span>
       ) : (
-        <iframe
-          title={title}
-          src={ytSrc}
-          className="aspect-video w-full border-0"
-          allow="encrypted-media"
-          allowFullScreen
-          onPointerDown={(event) => event.stopPropagation()}
-        />
-      ))}
-      {vmSrc && (isGuest ? (
-        <ClickToLoadEmbed title={title} src={vmSrc} />
-      ) : (
-        <iframe
-          title={title}
-          src={vmSrc}
-          className="aspect-video w-full border-0"
-          allowFullScreen
-          onPointerDown={(event) => event.stopPropagation()}
-        />
-      ))}
-      {!yt && !vm && note.unfurlImage && (
-        <img src={note.unfurlImage} alt="" className="h-28 w-full object-cover" />
+        <div className="cover-art">
+          <board.Poster item={item} />
+        </div>
       )}
-      <div className="flex min-h-0 flex-1 flex-col gap-2 p-3">
-        <KindStamp>link</KindStamp>
-        <div className="flex items-start gap-2">
-          {note.unfurlFavicon && (
-            <img src={note.unfurlFavicon} alt="" className="mt-0.5 h-4 w-4 rounded-sm" />
-          )}
-          <div className="min-w-0">
-            <p className="line-clamp-2 font-[family-name:var(--font-display)] text-sm leading-snug">{title}</p>
-            <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{note.unfurlDescription || host}</p>
-          </div>
-        </div>
-        <div className="mt-auto flex flex-wrap gap-1">
-          <Button size="sm" variant="outline" className="h-8 px-2 text-xs" asChild>
-            <a href={href} target="_blank" rel="noreferrer" onPointerDown={(e) => e.stopPropagation()}>
-              <IconExternalLink className="h-3.5 w-3.5" />
-              open
-            </a>
+      <div className="link-caption">
+        <a href={href} target="_blank" rel="noreferrer" onPointerDown={(e) => e.stopPropagation()}>
+          <strong>{title}</strong>
+          <IconExternalLink size={16} />
+        </a>
+        {item === "post" && handle && <small>@{handle}</small>}
+        <p>{note.unfurlDescription || host}</p>
+        {isDirectFileUrl(href) && onFetchLink && (
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-8 px-2 text-xs"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              onFetchLink(note._id, href);
+            }}
+          >
+            Fetch the file
           </Button>
-          {isDirectFileUrl(href) && onFetchLink && (
-            <Button
-              size="sm"
-              variant="ghost"
-              className="h-8 px-2 text-xs"
-              onPointerDown={(e) => e.stopPropagation()}
-              onClick={(e) => {
-                e.stopPropagation();
-                onFetchLink(note._id, href);
-              }}
-            >
-              Fetch the file
-            </Button>
-          )}
-        </div>
+        )}
       </div>
     </div>
   );
@@ -381,19 +441,15 @@ function DocumentBody({ note }: { note: NoteData }) {
   return (
     <CardMedia noteId={note._id} storageId={note.storageId}>
       {(src) => (
-        <div className="flex h-full flex-col p-4">
-          <div className="mb-3 flex items-start justify-between gap-2">
-            <div className="flex h-12 w-10 items-center justify-center rounded-md border-2 border-border bg-[var(--yellow-50)] dark:bg-[var(--ink-800)]">
-              <IconFile className="h-5 w-5" />
-            </div>
-            <KindStamp>file</KindStamp>
-          </div>
-          <p className="truncate font-[family-name:var(--font-display)] text-sm">{note.fileName ?? note.title}</p>
+        <div className="file-preview">
+          <DocumentPdfPreview note={note} src={src} />
+          <p className="truncate font-[family-name:var(--font-display)] text-sm">
+            {note.fileName ?? note.title}
+          </p>
           <p className="text-xs text-muted-foreground">
             {labelForMime(note.mime ?? "")}
             {note.fileSize ? ` · ${formatBytes(note.fileSize)}` : ""}
           </p>
-          <DocumentPdfPreview note={note} src={src} />
         </div>
       )}
     </CardMedia>
@@ -413,31 +469,50 @@ function DocumentPdfPreview({ note, src }: { note: NoteData; src: string | null 
       setPreviewUrl(src);
       return;
     }
-    void getGuestBlob(note._id).then((blob) => {
-      const isPdf = blob?.type.split(";")[0]?.trim().toLowerCase() === "application/pdf";
-      if (!cancelled && isPdf) setPreviewUrl(src);
-    }).catch(() => {});
-    return () => { cancelled = true; };
+    void getGuestBlob(note._id)
+      .then((blob) => {
+        const isPdf = blob?.type.split(";")[0]?.trim().toLowerCase() === "application/pdf";
+        if (!cancelled && isPdf) setPreviewUrl(src);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
   }, [note._id, note.mime, src]);
 
   return (
-    <div className="mt-auto flex gap-1">
-      {previewUrl && (
-        <Button
-          size="sm"
-          variant="ghost"
-          className="h-8 px-2 text-xs"
+    <div className="file-page">
+      {previewUrl ? (
+        <button
+          aria-label="preview"
+          className="flex h-full w-full items-center justify-center gap-3"
           onPointerDown={(event) => event.stopPropagation()}
-          onClick={(event) => { event.stopPropagation(); setOpen(true); }}
+          onClick={(event) => {
+            event.stopPropagation();
+            setOpen(true);
+          }}
         >
-          preview
-        </Button>
+          <Suspense fallback={<IconFile />}>
+            <PdfPage src={previewUrl} />
+          </Suspense>
+        </button>
+      ) : (
+        <>
+          <IconFile />
+          {note.textPreview && <pre>{note.textPreview.slice(0, 180)}</pre>}
+        </>
       )}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-3xl p-2">
           <DialogTitle className="sr-only">{note.fileName ?? note.title}</DialogTitle>
           <DialogDescription className="sr-only">PDF document preview</DialogDescription>
-          {previewUrl && <iframe title={note.fileName ?? "PDF"} src={previewUrl} className="h-[70vh] w-full rounded-md border-0" />}
+          {previewUrl && (
+            <iframe
+              title={note.fileName ?? "PDF"}
+              src={previewUrl}
+              className="h-[70vh] w-full rounded-md border-0"
+            />
+          )}
         </DialogContent>
       </Dialog>
     </div>
@@ -516,7 +591,9 @@ function FileCaption({ note, invert = false }: { note: NoteData; invert?: boolea
     <p
       className={cn(
         "truncate border-t-[1.5px] border-border px-3 py-1.5 text-[11px]",
-        invert ? "border-white/15 bg-[var(--ink-950)] text-[var(--ink-200)]" : "bg-card text-muted-foreground",
+        invert
+          ? "border-white/15 bg-[var(--ink-950)] text-[var(--ink-200)]"
+          : "bg-card text-muted-foreground",
       )}
     >
       {note.fileName ?? note.title}

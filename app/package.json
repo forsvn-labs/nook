@@ -20,7 +20,8 @@
     "hooks:install": "git config core.hooksPath .githooks",
     "verify": "bun run typecheck && bun run lint && bun test --preload ./tools/preload-dom.mjs",
     "deploy:convex": "bunx convex deploy",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:model": "tear test e2e/canvas.tear.ts --seed 20261213 --runs 2 --jobs 1 --no-shrink"
   },
   "dependencies": {
     "@convex-dev/better-auth": "^0.13.1",
@@ -49,6 +50,7 @@
     "cmdk": "^1.1.1",
     "convex": "^1.51.1",
     "motion": "^13.2.0",
+    "pdfjs-dist": "6.5.438",
     "react": "^19",
     "react-dom": "^19",
     "sonner": "^2.0.8",
@@ -58,6 +60,7 @@
     "zustand": "^5.0.12"
   },
   "devDependencies": {
+    "@anomaly/tear": "^0.3.1",
     "@axe-core/playwright": "4.11.1",
     "@oxlint/plugins": "1.81.0",
     "@playwright/test": "1.64.0",

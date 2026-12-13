@@ -1,14 +1,14 @@
-import { useMemo, useState } from 'react';
-import { useUIStore, LAST_BOARD_KEY } from '@/lib/store';
-import { useBoardMutations, useBoardsWithCounts, useNotes } from '@/lib/convex-hooks';
-import { addToast } from '@/lib/toast-store';
-import { ConfirmDialog } from '../shared/ConfirmDialog';
-import { CreateBoardDialog } from './CreateBoardDialog';
-import { UserMenu } from '../auth/UserMenu';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { SoftYellowChip } from '@/components/shared/SoftYellowChip';
-import { ChibiTigerMark } from '@/components/shared/ChibiTigerMark';
+import { useMemo, useState } from "react";
+import { useUIStore, LAST_BOARD_KEY } from "@/lib/store";
+import { useBoardMutations, useBoardsWithCounts, useNotes } from "@/lib/convex-hooks";
+import { addToast } from "@/lib/toast-store";
+import { ConfirmDialog } from "../shared/ConfirmDialog";
+import { CreateBoardDialog } from "./CreateBoardDialog";
+import { UserMenu } from "../auth/UserMenu";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { SoftYellowChip } from "@/components/shared/SoftYellowChip";
+import { ChibiTigerMark } from "@/components/shared/ChibiTigerMark";
 import {
   IconPlus,
   IconEdit,
@@ -16,34 +16,35 @@ import {
   IconChevronLeft,
   IconAlertTriangle,
   IconDots,
-} from '@tabler/icons-react';
+} from "@tabler/icons-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { cn, relativeTime } from '@/lib/utils';
-import { useSyncState } from '@/lib/sync-store';
-import type { BoardId } from '@/lib/types';
-import type { Id } from '../../../convex/_generated/dataModel';
-import { AuthNoteProvider } from '@/lib/auth-note-provider';
-import { GUEST_BOARD_ID } from '@/lib/guest-store';
-import { NoteEditorModalWrapper } from '../notes/NoteEditorModalWrapper';
-import BoardWorkspace from '../canvas/BoardWorkspace';
-import { BoardLimitNudge } from '../marketing/BoardLimitNudge';
-import { PLAN_LIMITS } from '../../../shared/plans';
-import { handleMutationError } from '@/lib/mutation-error';
-import { LogoMark } from '@/components/shared/LogoMark';
+} from "@/components/ui/dropdown-menu";
+import { cn, relativeTime } from "@/lib/utils";
+import { useSyncState } from "@/lib/sync-store";
+import type { BoardId } from "@/lib/types";
+import type { Id } from "../../../convex/_generated/dataModel";
+import { AuthNoteProvider } from "@/lib/auth-note-provider";
+import { GUEST_BOARD_ID } from "@/lib/guest-store";
+import { NoteEditorModalWrapper } from "../notes/NoteEditorModalWrapper";
+import BoardWorkspace from "../canvas/BoardWorkspace";
+import { ChromeSlot } from "@/themes/appearance";
+import { BoardLimitNudge } from "../marketing/BoardLimitNudge";
+import { PLAN_LIMITS } from "../../../shared/plans";
+import { handleMutationError } from "@/lib/mutation-error";
+import { LogoMark } from "@/components/shared/LogoMark";
 
 const MAX_BOARDS = PLAN_LIMITS.free.maxBoards;
 
 type DialogState =
-  | { type: 'none' }
-  | { type: 'addBoard' }
-  | { type: 'deleteBoard' }
-  | { type: 'boardLimit' };
+  | { type: "none" }
+  | { type: "addBoard" }
+  | { type: "deleteBoard" }
+  | { type: "boardLimit" };
 
 export function Board() {
   const boardsWithCounts = useBoardsWithCounts();
@@ -52,25 +53,29 @@ export function Board() {
   const setCurrentBoard = useUIStore((state) => state.setCurrentBoard);
 
   const lastBoardId = useMemo(() => {
-    try { return localStorage.getItem(LAST_BOARD_KEY); } catch { return null; }
+    try {
+      return localStorage.getItem(LAST_BOARD_KEY);
+    } catch {
+      return null;
+    }
   }, []);
   const rawPrefetchId = currentBoardId ?? lastBoardId;
   const prefetchBoardId = rawPrefetchId && rawPrefetchId !== GUEST_BOARD_ID ? rawPrefetchId : null;
   // SAFETY: signed-in Board chrome only prefetches Convex board document ids, never the guest sentinel.
-  useNotes(prefetchBoardId ? (prefetchBoardId as Id<'boards'>) : null);
+  useNotes(prefetchBoardId ? (prefetchBoardId as Id<"boards">) : null);
 
-  const [newBoardName, setNewBoardName] = useState('');
-  const [dialog, setDialog] = useState<DialogState>({ type: 'none' });
+  const [newBoardName, setNewBoardName] = useState("");
+  const [dialog, setDialog] = useState<DialogState>({ type: "none" });
   const [isEditingBoardName, setIsEditingBoardName] = useState(false);
-  const [editingBoardName, setEditingBoardName] = useState('');
+  const [editingBoardName, setEditingBoardName] = useState("");
 
   const isLoading = boardsWithCounts === undefined;
   const boardList = useMemo(() => boardsWithCounts ?? [], [boardsWithCounts]);
   const currentBoard = boardList.find((board) => board._id === currentBoardId);
 
   const resetBoardDialog = () => {
-    setNewBoardName('');
-    setDialog({ type: 'none' });
+    setNewBoardName("");
+    setDialog({ type: "none" });
   };
 
   const handleAddBoard = async () => {
@@ -80,12 +85,15 @@ export function Board() {
       const id = await createBoard(name);
       resetBoardDialog();
       setCurrentBoard(id);
-      addToast({ title: `created "${name}"`, variant: 'success' });
+      addToast({ title: `created "${name}"`, variant: "success" });
     } catch (err) {
-      if (err instanceof Error && err.message.includes('BoardLimitReached')) {
-        setDialog({ type: 'boardLimit' });
+      if (err instanceof Error && err.message.includes("BoardLimitReached")) {
+        setDialog({ type: "boardLimit" });
       } else {
-        handleMutationError(err instanceof Error ? err : { message: "Couldn't create that board." }, "We couldn't create that board. Try again.");
+        handleMutationError(
+          err instanceof Error ? err : { message: "Couldn't create that board." },
+          "We couldn't create that board. Try again.",
+        );
       }
     }
   };
@@ -93,7 +101,7 @@ export function Board() {
   const handleRenameBoard = async () => {
     if (!currentBoardId || !editingBoardName.trim()) {
       setIsEditingBoardName(false);
-      setEditingBoardName('');
+      setEditingBoardName("");
       return;
     }
     const oldName = currentBoard?.name;
@@ -102,12 +110,15 @@ export function Board() {
       // SAFETY: rename runs only when currentBoardId is the signed-in Convex board document id.
       await updateBoard(currentBoardId as BoardId, newName);
       setIsEditingBoardName(false);
-      setEditingBoardName('');
+      setEditingBoardName("");
       if (oldName && oldName !== newName) {
-        addToast({ title: `renamed to "${newName}"`, variant: 'success' });
+        addToast({ title: `renamed to "${newName}"`, variant: "success" });
       }
     } catch (error) {
-      handleMutationError(error instanceof Error ? error : { message: "Couldn't rename that board." }, "We couldn't rename that board. Try again.");
+      handleMutationError(
+        error instanceof Error ? error : { message: "Couldn't rename that board." },
+        "We couldn't rename that board. Try again.",
+      );
     }
   };
 
@@ -116,17 +127,23 @@ export function Board() {
     try {
       // SAFETY: delete runs only when currentBoardId is the signed-in Convex board document id.
       await removeBoard(currentBoardId as BoardId);
-      setDialog({ type: 'none' });
+      setDialog({ type: "none" });
       setCurrentBoard(null);
-      addToast({ title: 'board deleted', variant: 'default' });
+      addToast({ title: "board deleted", variant: "default" });
     } catch (error) {
-      handleMutationError(error instanceof Error ? error : { message: "Couldn't delete that board." }, "We couldn't delete that board. Try again.");
+      handleMutationError(
+        error instanceof Error ? error : { message: "Couldn't delete that board." },
+        "We couldn't delete that board. Try again.",
+      );
     }
   };
 
   if (isLoading) {
     return (
-      <div className="h-dvh bg-background flex flex-col items-center justify-center gap-3 text-center" role="status">
+      <div
+        className="h-dvh bg-background flex flex-col items-center justify-center gap-3 text-center"
+        role="status"
+      >
         <LogoMark className="h-12 w-12 text-foreground motion-safe:animate-pulse" title="" />
         <p className="font-[family-name:var(--font-display)] text-lg">opening your boards…</p>
       </div>
@@ -135,10 +152,10 @@ export function Board() {
 
   const requestNewBoard = () => {
     if (boardList.length >= MAX_BOARDS) {
-      setDialog({ type: 'boardLimit' });
+      setDialog({ type: "boardLimit" });
       return;
     }
-    setDialog({ type: 'addBoard' });
+    setDialog({ type: "addBoard" });
   };
 
   if (currentBoardId === null || !currentBoard) {
@@ -148,15 +165,15 @@ export function Board() {
           boards={boardList}
           onOpenBoard={setCurrentBoard}
           onNewBoard={requestNewBoard}
-          showCreateDialog={dialog.type === 'addBoard'}
+          showCreateDialog={dialog.type === "addBoard"}
           newBoardName={newBoardName}
           onChangeNewName={setNewBoardName}
           onConfirmCreate={handleAddBoard}
           onCancelCreate={resetBoardDialog}
         />
         <BoardLimitNudge
-          open={dialog.type === 'boardLimit'}
-          onClose={() => setDialog({ type: 'none' })}
+          open={dialog.type === "boardLimit"}
+          onClose={() => setDialog({ type: "none" })}
         />
       </>
     );
@@ -164,86 +181,88 @@ export function Board() {
 
   return (
     <div className="h-dvh bg-background text-foreground flex flex-col overflow-hidden">
-      <header className="relative z-30 shrink-0 flex items-center justify-between gap-3 px-4 py-3 border-b-2 border-border bg-background">
-        <button
-          type="button"
-          onClick={() => setCurrentBoard(null)}
-          className="inline-flex items-center gap-1 px-2 py-1 -ml-1 text-sm text-muted-foreground hover:text-foreground rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          aria-label="Back to boards"
-        >
-          <IconChevronLeft className="w-4 h-4" />
-          boards
-        </button>
+      <ChromeSlot name="board">
+        <header className="relative z-30 shrink-0 flex items-center justify-between gap-3 px-4 py-3 border-b-2 border-border bg-background">
+          <button
+            type="button"
+            onClick={() => setCurrentBoard(null)}
+            className="inline-flex items-center gap-1 px-2 py-1 -ml-1 text-sm text-muted-foreground hover:text-foreground rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            aria-label="Back to boards"
+          >
+            <IconChevronLeft className="w-4 h-4" />
+            boards
+          </button>
 
-        <div className="flex-1 flex items-center justify-center min-w-0">
-          {isEditingBoardName ? (
-            <Input
-              type="text"
-              value={editingBoardName}
-              onChange={(e) => setEditingBoardName(e.target.value)}
-              onKeyDown={(e) => {
-                e.stopPropagation();
-                if (e.key === 'Enter') void handleRenameBoard();
-                if (e.key === 'Escape') {
-                  setIsEditingBoardName(false);
-                  setEditingBoardName('');
-                }
-              }}
-              onBlur={() => void handleRenameBoard()}
-              className="h-9 max-w-[280px] text-center font-[family-name:var(--font-display)] text-xl font-medium border-transparent bg-transparent focus-visible:border-input-border"
-              name="board-name-edit"
-              aria-label="Board name"
-              autoFocus
-            />
-          ) : (
-            <button
-              type="button"
-              onClick={() => {
-                setEditingBoardName(currentBoard.name);
-                setIsEditingBoardName(true);
-              }}
-              className="font-[family-name:var(--font-display)] text-xl font-medium text-foreground truncate max-w-[280px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md px-2"
-              title="Rename board"
-            >
-              {currentBoard.name}
-            </button>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <SyncPill />
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label="Board options">
-                <IconDots className="w-4 h-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-44">
-              <DropdownMenuItem
+          <div className="flex-1 flex items-center justify-center min-w-0">
+            {isEditingBoardName ? (
+              <Input
+                type="text"
+                value={editingBoardName}
+                onChange={(e) => setEditingBoardName(e.target.value)}
+                onKeyDown={(e) => {
+                  e.stopPropagation();
+                  if (e.key === "Enter") void handleRenameBoard();
+                  if (e.key === "Escape") {
+                    setIsEditingBoardName(false);
+                    setEditingBoardName("");
+                  }
+                }}
+                onBlur={() => void handleRenameBoard()}
+                className="h-9 max-w-[280px] text-center font-[family-name:var(--font-display)] text-xl font-medium border-transparent bg-transparent focus-visible:border-input-border"
+                name="board-name-edit"
+                aria-label="Board name"
+                autoFocus
+              />
+            ) : (
+              <button
+                type="button"
                 onClick={() => {
                   setEditingBoardName(currentBoard.name);
                   setIsEditingBoardName(true);
                 }}
+                className="font-[family-name:var(--font-display)] text-xl font-medium text-foreground truncate max-w-[280px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md px-2"
+                title="Rename board"
               >
-                <IconEdit className="w-4 h-4 mr-2" />
-                rename
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                onClick={() => setDialog({ type: 'deleteBoard' })}
-                className="text-destructive focus:text-destructive"
-              >
-                <IconTrash className="w-4 h-4 mr-2" />
-                delete board
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-          <UserMenu />
-        </div>
-      </header>
+                {currentBoard.name}
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <SyncPill />
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" aria-label="Board options">
+                  <IconDots className="w-4 h-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-44">
+                <DropdownMenuItem
+                  onClick={() => {
+                    setEditingBoardName(currentBoard.name);
+                    setIsEditingBoardName(true);
+                  }}
+                >
+                  <IconEdit className="w-4 h-4 mr-2" />
+                  rename
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onClick={() => setDialog({ type: "deleteBoard" })}
+                  className="text-destructive focus:text-destructive"
+                >
+                  <IconTrash className="w-4 h-4 mr-2" />
+                  delete board
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <UserMenu />
+          </div>
+        </header>
+      </ChromeSlot>
 
       <ConfirmDialog
-        open={dialog.type === 'deleteBoard'}
+        open={dialog.type === "deleteBoard"}
         title="delete this board?"
         description={`"${currentBoard.name}" and all of its cards will be permanently deleted.`}
         confirmText="delete board"
@@ -251,10 +270,10 @@ export function Board() {
         tone="destructive"
         icon={<IconAlertTriangle className="h-5 w-5" />}
         onConfirm={() => void confirmDeleteBoard()}
-        onCancel={() => setDialog({ type: 'none' })}
+        onCancel={() => setDialog({ type: "none" })}
       />
 
-      <div className="flex-1 overflow-hidden">
+      <div className="relative flex-1 overflow-hidden">
         <AuthNoteProvider boardId={currentBoardId}>
           <BoardWorkspace
             boards={boardList.map((board) => ({ _id: board._id, name: board.name }))}
@@ -311,8 +330,12 @@ function BoardListView({
       <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-10">
         <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="font-[family-name:var(--font-display)] text-3xl font-medium">your boards</h1>
-            <p className="mt-1 text-sm text-muted-foreground">A few separate rooms for what’s on your mind.</p>
+            <h1 className="font-[family-name:var(--font-display)] text-3xl font-medium">
+              your boards
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              A few separate rooms for what’s on your mind.
+            </p>
           </div>
           <p className="text-sm text-muted-foreground tabular-nums">
             {boards.length} of {MAX_BOARDS} boards
@@ -347,15 +370,15 @@ function BoardTile({ board, onClick }: { board: BoardSummary; onClick: () => voi
       type="button"
       onClick={onClick}
       className={cn(
-        'group relative h-40 rounded-[var(--radius)] border-2 border-border text-left p-5 shadow-sm',
-        'transition-[box-shadow,transform] duration-150 ease-out',
-        'motion-safe:hover:-translate-x-px motion-safe:hover:-translate-y-px hover:shadow-lg',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+        "group relative h-40 rounded-[var(--radius)] border-2 border-border text-left p-5 shadow-sm",
+        "transition-[box-shadow,transform] duration-150 ease-out",
+        "motion-safe:hover:-translate-x-px motion-safe:hover:-translate-y-px hover:shadow-lg",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
       )}
       style={{
-        backgroundColor: 'var(--card)',
-        backgroundImage: 'radial-gradient(circle, var(--canvas-dot) 1.5px, transparent 1.5px)',
-        backgroundSize: '20px 20px',
+        backgroundColor: "var(--card)",
+        backgroundImage: "radial-gradient(circle, var(--canvas-dot) 1.5px, transparent 1.5px)",
+        backgroundSize: "20px 20px",
       }}
     >
       <h2 className="font-[family-name:var(--font-display)] text-2xl font-medium leading-tight text-foreground line-clamp-2">
@@ -366,7 +389,7 @@ function BoardTile({ board, onClick }: { board: BoardSummary; onClick: () => voi
       </p>
       <div className="absolute bottom-4 right-4">
         <SoftYellowChip>
-          {board.noteCount} {board.noteCount === 1 ? 'card' : 'cards'}
+          {board.noteCount} {board.noteCount === 1 ? "card" : "cards"}
         </SoftYellowChip>
       </div>
     </button>
@@ -379,11 +402,11 @@ function NewBoardSlot({ onClick }: { onClick: () => void }) {
       type="button"
       onClick={onClick}
       className={cn(
-        'group h-40 rounded-[var(--radius)] border-[1.5px] border-dashed border-border bg-transparent text-muted-foreground',
-        'flex items-center justify-center gap-2',
-        'transition-[background-color,color,border-color] duration-150 ease-out',
-        'hover:bg-card hover:text-foreground hover:border-border',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+        "group h-40 rounded-[var(--radius)] border-[1.5px] border-dashed border-border bg-transparent text-muted-foreground",
+        "flex items-center justify-center gap-2",
+        "transition-[background-color,color,border-color] duration-150 ease-out",
+        "hover:bg-card hover:text-foreground hover:border-border",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
       )}
     >
       <IconPlus className="w-5 h-5" />
@@ -413,7 +436,7 @@ function EmptyBoardListState({ onNewBoard }: { onNewBoard: () => void }) {
 function SyncPill() {
   const state = useSyncState();
 
-  if (state === 'offline') {
+  if (state === "offline") {
     return (
       <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-border bg-card px-2.5 py-1 text-xs font-medium text-muted-foreground max-w-[280px] truncate">
         <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground" aria-hidden />
@@ -423,10 +446,13 @@ function SyncPill() {
     );
   }
 
-  if (state === 'saving') {
+  if (state === "saving") {
     return (
       <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-border bg-card px-2.5 py-1 text-xs font-medium text-muted-foreground">
-        <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground motion-safe:animate-pulse" aria-hidden />
+        <span
+          className="h-1.5 w-1.5 rounded-full bg-muted-foreground motion-safe:animate-pulse"
+          aria-hidden
+        />
         saving
       </span>
     );

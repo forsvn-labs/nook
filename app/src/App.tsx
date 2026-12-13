@@ -32,7 +32,10 @@ const RefundPolicy = lazy(() =>
 
 function LoadingScreen() {
   return (
-    <div className="min-h-dvh app-surface flex flex-col items-center justify-center gap-3 text-center" role="status">
+    <div
+      className="min-h-dvh app-surface flex flex-col items-center justify-center gap-3 text-center"
+      role="status"
+    >
       <LogoMark className="h-12 w-12 text-foreground motion-safe:animate-pulse" title="" />
       <p className="font-[family-name:var(--font-display)] text-lg">making room for your cards…</p>
     </div>
@@ -70,18 +73,16 @@ function AppRoutes() {
 
 function AppShell({ children }: { children: ReactNode }) {
   return (
-    <ThemeProvider>
-      <TooltipProvider delayDuration={200} skipDelayDuration={300}>
-        <Toaster />
-        <ErrorBoundary>
-          <RouterProvider>
-            <Suspense fallback={<LoadingScreen />}>
-              {children}
-            </Suspense>
-          </RouterProvider>
-        </ErrorBoundary>
-      </TooltipProvider>
-    </ThemeProvider>
+    <RouterProvider>
+      <ThemeProvider>
+        <TooltipProvider delayDuration={200} skipDelayDuration={300}>
+          <Toaster />
+          <ErrorBoundary>
+            <Suspense fallback={<LoadingScreen />}>{children}</Suspense>
+          </ErrorBoundary>
+        </TooltipProvider>
+      </ThemeProvider>
+    </RouterProvider>
   );
 }
 

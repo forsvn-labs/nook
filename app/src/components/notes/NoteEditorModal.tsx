@@ -262,8 +262,16 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
       if (modalPanelRef.current?.contains(document.activeElement)) return;
       if (!modalTitle.trim()) {
         modalTitleInputRef.current?.focus();
-      } else if (!liveEditor(editorInstanceRef.current)?.commands.focus("start")) {
-        modalPanelRef.current?.focus({ preventScroll: true });
+      } else {
+        // Tiptap's focus command queues a second frame that can steal focus
+        // after the user selects the title. Apply the selection in this frame.
+        const editor = liveEditor(editorInstanceRef.current);
+        if (editor) {
+          editor.commands.setTextSelection(0);
+          editor.view.focus();
+        } else {
+          modalPanelRef.current?.focus({ preventScroll: true });
+        }
       }
     });
 

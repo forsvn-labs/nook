@@ -1,0 +1,2388 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Mây’s pile · Nook</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800;900&amp;family=Source+Code+Pro:wght@600;700&amp;display=swap"
+    />
+    <style>
+      * {
+        margin: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        overflow: hidden;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        padding: 0;
+      }
+      button:focus-visible {
+        outline: 4px solid #2447f5;
+        outline-offset: 3px;
+      }
+      button:active {
+        translate: 3px 3px;
+        box-shadow: none;
+      }
+      ::selection {
+        background: #c2ff35;
+        color: #111115;
+      }
+      b,
+      strong {
+        font-weight: 900;
+      }
+    </style>
+  </head>
+  <body
+    style="
+      position: relative;
+      background-color: #fffdf6;
+      background-image: radial-gradient(circle, #17140c32 1.2px, transparent 1.4px);
+      background-size: 24px 24px;
+      color: #111115;
+      font:
+        600 16px/1.38 &quot;Be Vietnam Pro&quot;,
+        sans-serif;
+      letter-spacing: -0.025em;
+    "
+  >
+    <div
+      style="
+        position: absolute;
+        left: 28px;
+        top: 25px;
+        width: 309px;
+        height: 60px;
+        border: 3px solid #111115;
+        border-radius: 12px;
+        background: #fffdf6;
+        box-shadow: 4px 4px 0 #111115;
+      "
+    >
+      <div style="position: absolute; left: 14px; top: 11px; width: 103px; height: 31px">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 465 150"
+          style="display: block; width: 100%; height: 100%"
+        >
+          <path
+            d="M4 145V37H46V51Q57 33 80 33Q120 33 120 76V145H76V87Q76 72 63 72Q48 72 48 89V145Z"
+            fill="#111115"
+            stroke="none"
+            stroke-width="3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <circle cx="181" cy="91" r="58" fill="#111115" stroke="none" stroke-width="3" />
+          <ellipse cx="181" cy="91" rx="23" ry="34" fill="#FFFDF6" stroke="none" stroke-width="3" />
+          <ellipse cx="190" cy="93" rx="11" ry="19" fill="#111115" stroke="none" stroke-width="3" />
+          <circle cx="298" cy="91" r="58" fill="#111115" stroke="none" stroke-width="3" />
+          <ellipse cx="298" cy="91" rx="23" ry="34" fill="#FFFDF6" stroke="none" stroke-width="3" />
+          <ellipse cx="307" cy="93" rx="11" ry="19" fill="#111115" stroke="none" stroke-width="3" />
+          <path
+            d="M360 145V4H404V76L428 37H464L429 88L465 145H418L404 116V145Z"
+            fill="#111115"
+            stroke="none"
+            stroke-width="3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+      <div
+        style="
+          position: absolute;
+          left: 132px;
+          top: 0px;
+          width: 169px;
+          height: 54px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border-left: 3px solid #111115;
+          font-size: 18px;
+          gap: 13px;
+          font-weight: 800;
+        "
+      >
+        Mây’s pile<span style="display: inline-block; width: 18px; height: 18px; flex: none"
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            style="display: block; width: 100%; height: 100%"
+          >
+            <path
+              d="M6 10l6 6 6-6"
+              fill="none"
+              stroke="#111115"
+              stroke-width="2.4"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            /></svg
+        ></span>
+      </div>
+    </div>
+    <div style="position: absolute; left: 1073px; top: 25px; width: 192px; height: 58px">
+      <button
+        style="
+          border: 3px solid #111115;
+          border-radius: 12px;
+          background: #fffdf6;
+          box-shadow: 4px 4px 0 #111115;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 10px;
+          height: 100%;
+          width: 100%;
+          font-size: 18px;
+          font-weight: 800;
+          letter-spacing: -0.03em;
+        "
+      >
+        <span style="display: inline-block; width: 24px; height: 24px; flex: none"
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            style="display: block; width: 100%; height: 100%"
+          >
+            <path
+              d="M20 20l-5-5M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0"
+              fill="none"
+              stroke="#111115"
+              stroke-width="2.4"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            /></svg></span
+        >Search<span
+          style="
+            font-size: 14px;
+            margin-left: 13px;
+            padding: 3px 8px;
+            border: 2px solid;
+            border-radius: 5px;
+          "
+          >/</span
+        >
+      </button>
+    </div>
+    <div style="position: absolute; left: 1284px; top: 25px; width: 124px; height: 58px">
+      <button
+        style="
+          border: 3px solid #111115;
+          border-radius: 12px;
+          background: #c2ff35;
+          box-shadow: 4px 4px 0 #111115;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 10px;
+          height: 100%;
+          width: 100%;
+          font-size: 18px;
+          font-weight: 800;
+          letter-spacing: -0.03em;
+        "
+      >
+        <span style="display: inline-block; width: 25px; height: 25px; flex: none"
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            style="display: block; width: 100%; height: 100%"
+          >
+            <path
+              d="M12 3v18M3 12h18"
+              fill="none"
+              stroke="#111115"
+              stroke-width="3"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            /></svg></span
+        >Add
+      </button>
+    </div>
+    <div
+      style="
+        position: absolute;
+        left: 414px;
+        top: 276px;
+        width: 585px;
+        height: 331px;
+        transform: rotate(-1.6deg);
+        border: 3px solid #111115;
+        border-radius: 14px;
+        background: #ff553c;
+        box-shadow: 7px 7px 0 #111115;
+        overflow: hidden;
+      "
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 600 337"
+        style="display: block; width: 100%; height: 100%"
+      >
+        <path
+          d="M0 0H600V337H0Z"
+          fill="#FF553C"
+          stroke="none"
+          stroke-width="3"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <circle cx="435" cy="123" r="112" fill="#FFE267" stroke="#111115" stroke-width="3" />
+        <g transform="translate(177 58) scale(0.9)">
+          <path
+            d="M0 0Q2-12 25-12C23-44 79-55 84-18Q102-34 118-12Q139-16 152 0Z"
+            fill="#FFFDF6"
+            stroke="#111115"
+            stroke-width="2"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+        </g>
+        <g transform="translate(504 106) scale(0.83)">
+          <path
+            d="M0 0Q2-12 25-12C23-44 79-55 84-18Q102-34 118-12Q139-16 152 0Z"
+            fill="#FFFDF6"
+            stroke="#111115"
+            stroke-width="2"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+        </g>
+        <g transform="translate(-23 76) scale(0.73)">
+          <path
+            d="M0 0Q2-12 25-12C23-44 79-55 84-18Q102-34 118-12Q139-16 152 0Z"
+            fill="#FFFDF6"
+            stroke="#111115"
+            stroke-width="2"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+        </g>
+        <path
+          d="M279 100q13-3 21 7 5-14 20-15m-49-17q10-1 16 6 4-11 14-11"
+          fill="none"
+          stroke="#111115"
+          stroke-width="3.5"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <path
+          d="M0 173Q86 129 174 215Q275 313 418 242T600 123V340H0Z"
+          fill="#2447F5"
+          stroke="#111115"
+          stroke-width="3"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <path
+          d="M0 153Q99 127 155 190C208 249 275 276 343 265Q211 310 116 221Q66 183 0 198Z"
+          fill="#9CE8FF"
+          stroke="#111115"
+          stroke-width="3"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <path
+          d="M0 142Q32 118 65 144Q91 127 116 162Q164 157 169 205Q189 202 198 226C156 226 102 160 0 185Z"
+          fill="#FFFDF6"
+          stroke="#111115"
+          stroke-width="3"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <path
+          d="M600 142Q567 146 524 190T405 264Q530 242 600 191Z"
+          fill="#9CE8FF"
+          stroke="#111115"
+          stroke-width="3"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <path
+          d="M600 114Q567 103 548 142Q518 144 502 195Q556 164 600 159Z"
+          fill="#FFFDF6"
+          stroke="#111115"
+          stroke-width="3"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <path
+          d="M0 214Q82 198 122 254T255 321M574 212Q534 245 468 256M555 230l20-10M516 246l-14 4M131 263l16 17M34 263q32 1 66 34"
+          fill="none"
+          stroke="#9CE8FF"
+          stroke-width="4"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <path
+          d="M287 248Q466 224 570 181C557 229 361 274 287 248Z"
+          fill="#C2FF35"
+          stroke="#111115"
+          stroke-width="4"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <path
+          d="M341 245Q455 229 527 203"
+          fill="none"
+          stroke="#111115"
+          stroke-width="3"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <g transform="">
+          <g transform="translate(425 148) rotate(-10)">
+            <path
+              d="M-18 58C-99 53-64 1-120 13Q-172 23-143-10"
+              fill="none"
+              stroke="#111115"
+              stroke-width="15"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <path
+              d="M-47 0Q-87-8-120-51C-83-30-95-67-17-19L-18-4Q-77-3-78-28"
+              fill="#FF553C"
+              stroke="#111115"
+              stroke-width="3"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <path
+              d="M-27-10Q-42 21-35 33Q-39 52-21 64L-50 71Q-60 78-42 83L-9 80Q3 80-5 53Q8 48 21 48L35 70Q36 78 70 73Q78 63 51 58L42 26Q35 18 19 23L17-12Z"
+              fill="#111115"
+              stroke="#111115"
+              stroke-width="5"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <path
+              d="M-20 6Q-56-5-105 14M11 2Q47 5 82-10"
+              fill="none"
+              stroke="#111115"
+              stroke-width="16"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <ellipse
+              cx="-107"
+              cy="15"
+              rx="15"
+              ry="10"
+              fill="#111115"
+              stroke="none"
+              stroke-width="3"
+            />
+            <ellipse
+              cx="84"
+              cy="-12"
+              rx="16"
+              ry="10"
+              fill="#111115"
+              stroke="none"
+              stroke-width="3"
+            />
+            <path
+              d="M-61-55L-60-115L-27-87Q-1-94 25-88L55-119L58-57C84 9-83 8-61-55Z"
+              fill="#111115"
+              stroke="#111115"
+              stroke-width="4"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <path
+              d="M-52-98L-36-84L-52-78M36-84L49-100L49-79"
+              fill="#FFAFD6"
+              stroke="none"
+              stroke-width="3"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <path
+              d="M-47-40l-31-10M-49-36l-35 1M-45-29l-27 12M48-44l26-11M47-39l37 2M50-31l27 8"
+              fill="none"
+              stroke="#111115"
+              stroke-width="3.7"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <path
+              d="M-50-63Q-28-69 1-61Q29-69 57-63L51-46Q29-28 11-49L5-56H0Q-9-29-36-41Z"
+              fill="#111115"
+              stroke="#C2FF35"
+              stroke-width="6"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <path
+              d="M-35-51l9-9M-25-49l10-10M21-52l9-8M32-51l9-10"
+              fill="none"
+              stroke="#FFFDF6"
+              stroke-width="3"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <path
+              d="M-4-41l12-1-6 6Z"
+              fill="#FFAFD6"
+              stroke="none"
+              stroke-width="3"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <path
+              d="M-13-33Q-6-24 2-35Q11-25 19-33"
+              fill="none"
+              stroke="#FFFDF6"
+              stroke-width="3"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <path
+              d="M-39-16Q-4-1 31-16L27-4L-14 4L-35-3Z"
+              fill="#FF553C"
+              stroke="#111115"
+              stroke-width="3"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <path
+              d="M-33-8l10 1"
+              fill="none"
+              stroke="#FFFDF6"
+              stroke-width="2"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+          </g>
+        </g>
+        <path
+          d="M0 293Q56 228 126 295Q62 271 61 340H0ZM600 269Q502 251 416 342H600Z"
+          fill="#9CE8FF"
+          stroke="#111115"
+          stroke-width="3"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <path
+          d="M178 338Q263 316 283 281Q296 257 278 241Q312 238 317 268Q359 250 372 279Q407 261 442 273Q395 285 367 338Z"
+          fill="#FFFDF6"
+          stroke="#111115"
+          stroke-width="3"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <path
+          d="M284 317l-14 10M315 306q19-21 37-21M387 316q40-33 99-49M39 237l12 3"
+          fill="none"
+          stroke="#FFFDF6"
+          stroke-width="4"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <g transform="translate(147 278) scale(0.775)">
+          <path
+            d="M0-24Q2-1 19 0Q2 2 0 25Q-2 2-19 0Q-2-1 0-24"
+            fill="#FFFDF6"
+            stroke="none"
+            stroke-width="3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+        </g>
+        <g transform="translate(509 296) scale(1)">
+          <path
+            d="M0-24Q2-1 19 0Q2 2 0 25Q-2 2-19 0Q-2-1 0-24"
+            fill="#FFFDF6"
+            stroke="none"
+            stroke-width="3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+        </g>
+        <g transform="translate(538 263) scale(0.45)">
+          <path
+            d="M0-24Q2-1 19 0Q2 2 0 25Q-2 2-19 0Q-2-1 0-24"
+            fill="#FFFDF6"
+            stroke="none"
+            stroke-width="3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+        </g>
+        <g transform="translate(565 43) scale(0.875)">
+          <path
+            d="M0-24Q2-1 19 0Q2 2 0 25Q-2 2-19 0Q-2-1 0-24"
+            fill="#FFFDF6"
+            stroke="none"
+            stroke-width="3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+        </g>
+        <g transform="translate(50 28) scale(0.725)">
+          <path
+            d="M0-24Q2-1 19 0Q2 2 0 25Q-2 2-19 0Q-2-1 0-24"
+            fill="#FFFDF6"
+            stroke="none"
+            stroke-width="3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+        </g>
+        <circle cx="250" cy="249" r="6" fill="#FFFDF6" stroke="#111115" stroke-width="3" />
+        <circle cx="267" cy="230" r="4" fill="#FFFDF6" stroke="#111115" stroke-width="3" />
+        <circle cx="344" cy="213" r="4" fill="#FFFDF6" stroke="#111115" stroke-width="3" />
+        <g transform="translate(27 68) rotate(-8)">
+          <g
+            font-family="Be Vietnam Pro,sans-serif"
+            letter-spacing="-5"
+            font-weight="900"
+            stroke-linejoin="round"
+            paint-order="stroke fill"
+          >
+            <text x="4" y="72" font-size="80" stroke="#111115" stroke-width="10" fill="#111115">
+              JETTY
+            </text>
+            <text y="66" font-size="80" stroke="#111115" stroke-width="8" fill="#FFE267">
+              JETTY
+            </text>
+            <text x="4" y="162" font-size="111" stroke="#111115" stroke-width="10" fill="#111115">
+              CAT
+            </text>
+            <text y="156" font-size="111" stroke="#111115" stroke-width="8" fill="#FFE267">
+              CAT
+            </text>
+          </g>
+        </g>
+      </svg>
+      <div style="position: absolute; left: 249px; top: 122px; width: 78px; height: 78px">
+        <div
+          style="
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid #111115;
+            border-radius: 100px;
+            background: #fffdf6;
+            box-shadow: 3px 3px 0 #111115;
+            width: 78px;
+            height: 78px;
+            min-width: 78px;
+          "
+        >
+          <span style="width: 50%; height: 50%"
+            ><svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 30 30"
+              style="display: block; width: 100%; height: 100%"
+            >
+              <path
+                d="M7 3L27 15L7 27Z"
+                fill="#111115"
+                stroke="#111115"
+                stroke-width="3"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+              /></svg
+          ></span>
+        </div>
+      </div>
+      <div style="position: absolute; left: 499px; top: 280px; width: 72px; height: 32px">
+        <span
+          style="
+            display: inline-block;
+            background: #111115;
+            color: #fffdf6;
+            padding: 4px 9px;
+            border-radius: 5px;
+            font:
+              700 14px/1.2 &quot;Source Code Pro&quot;,
+              monospace;
+          "
+          >03:42</span
+        >
+      </div>
+    </div>
+    <div
+      style="
+        position: absolute;
+        left: 62px;
+        top: 153px;
+        width: 286px;
+        height: 194px;
+        transform: rotate(-4deg);
+        border: 3px solid #111115;
+        border-radius: 5px;
+        background: #ffe267;
+        box-shadow: 6px 6px 0 #111115;
+        font-weight: 900;
+        letter-spacing: -0.055em;
+        line-height: 1;
+        font-size: 46px;
+        padding: 17px 19px;
+      "
+    >
+      More sea.<br />Less<br />screen.
+      <div style="position: absolute; left: 20px; top: 157px; width: 165px; height: 21px">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 165 21"
+          style="display: block; width: 100%; height: 100%"
+        >
+          <path
+            d="M4 16Q70 0 159 5M19 18Q78 9 133 12"
+            fill="none"
+            stroke="#FF553C"
+            stroke-width="4"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+    </div>
+    <div
+      style="
+        position: absolute;
+        left: 268px;
+        top: 282px;
+        width: 116px;
+        height: 116px;
+        transform: rotate(10deg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 3px solid #111115;
+        border-radius: 100px;
+        background: #ff553c;
+        box-shadow: 5px 5px 0 #111115;
+        font:
+          700 14px/1.2 &quot;Source Code Pro&quot;,
+          monospace;
+        padding-top: 21px;
+        font-size: 16px;
+      "
+    >
+      #FF553C
+      <div style="position: absolute; left: 46px; top: 19px; width: 21px; height: 21px">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          style="display: block; width: 100%; height: 100%"
+        >
+          <circle cx="12" cy="12" r="8" fill="#FFFDF6" stroke="#111115" stroke-width="3" />
+        </svg>
+      </div>
+    </div>
+    <div
+      style="
+        position: absolute;
+        left: 431px;
+        top: 109px;
+        width: 326px;
+        height: 142px;
+        transform: rotate(1.7deg);
+        border: 3px solid #111115;
+        border-radius: 13px;
+        background: #fffdf6;
+        box-shadow: 5px 5px 0 #111115;
+      "
+    >
+      <div style="position: absolute; left: 17px; top: 15px; width: 42px; height: 42px">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 80 80"
+          style="display: block; width: 100%; height: 100%"
+        >
+          <circle cx="40" cy="40" r="38" fill="#FFAFD6" stroke="#111115" stroke-width="3" />
+          <path
+            d="M14 35C9-5 66-9 70 36Q65 89 42 73L15 69Z"
+            fill="#111115"
+            stroke="none"
+            stroke-width="3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <ellipse
+            cx="40"
+            cy="40"
+            rx="20"
+            ry="24"
+            fill="#FFE267"
+            stroke="#111115"
+            stroke-width="3"
+          />
+          <path
+            d="M21 35L33 14L58 22L63 41L39 31L41 37Z"
+            fill="#111115"
+            stroke="none"
+            stroke-width="3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <ellipse cx="35" cy="43" rx="2.4" ry="4" fill="#111115" stroke="none" stroke-width="3" />
+          <ellipse cx="48" cy="43" rx="2.4" ry="4" fill="#111115" stroke="none" stroke-width="3" />
+          <path
+            d="M37 53q4 4 9-1"
+            fill="none"
+            stroke="#111115"
+            stroke-width="2"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+      <div style="position: absolute; left: 69px; top: 13px; width: 212px; height: 45px">
+        <b>Vy Mơ</b>
+        <div style="font-size: 13px">@vymotram</div>
+      </div>
+      <div
+        style="
+          position: absolute;
+          left: 265px;
+          top: 9px;
+          width: 39px;
+          height: 38px;
+          font-weight: 900;
+          letter-spacing: -0.055em;
+          line-height: 1;
+          font-size: 58px;
+          text-align: right;
+        "
+      >
+        ”
+      </div>
+      <div
+        style="
+          position: absolute;
+          left: 18px;
+          top: 69px;
+          width: 286px;
+          height: 60px;
+          font-size: 18px;
+          line-height: 1.3;
+        "
+      >
+        My out-of-office is just a photo of a very busy crab.
+      </div>
+    </div>
+    <div
+      style="
+        position: absolute;
+        left: 807px;
+        top: 110px;
+        width: 160px;
+        height: 141px;
+        transform: rotate(7deg);
+      "
+    >
+      <div style="position: absolute; left: 0px; top: 1px; width: 158px; height: 120px">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 164 124"
+          style="display: block; width: 100%; height: 100%"
+        >
+          <path
+            d="M44 73L27 101l-13 1M55 81L47 113l-13 2M120 73l17 28h13M109 81l8 32h13M43 72L21 49M121 72l21-23"
+            fill="none"
+            stroke="#111115"
+            stroke-width="7"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M29 31L39 6C70 57 7 79 4 36Q2 21 14 7Z"
+            fill="#FF553C"
+            stroke="#111115"
+            stroke-width="4"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M135 31L125 6C94 57 157 79 160 36Q162 21 150 7Z"
+            fill="#FF553C"
+            stroke="#111115"
+            stroke-width="4"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <ellipse
+            cx="82"
+            cy="69"
+            rx="49"
+            ry="33"
+            fill="#FF553C"
+            stroke="#111115"
+            stroke-width="4"
+          />
+          <ellipse
+            cx="67"
+            cy="39"
+            rx="13"
+            ry="20"
+            fill="#FFFDF6"
+            stroke="#111115"
+            stroke-width="4"
+          />
+          <ellipse
+            cx="96"
+            cy="39"
+            rx="13"
+            ry="20"
+            fill="#FFFDF6"
+            stroke="#111115"
+            stroke-width="4"
+          />
+          <ellipse cx="71" cy="36" rx="6" ry="10" fill="#111115" stroke="none" stroke-width="3" />
+          <ellipse cx="100" cy="36" rx="6" ry="10" fill="#111115" stroke="none" stroke-width="3" />
+          <path
+            d="M71 74q11-10 22 0M23 43l5 4M133 46l8-2"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M74 10l-3-7M86 10l4-7"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+      <div style="position: absolute; left: 55px; top: 113px; width: 65px; height: 26px">
+        <span
+          style="
+            display: inline-block;
+            background: #111115;
+            color: #fffdf6;
+            padding: 4px 9px;
+            border-radius: 5px;
+            font:
+              700 14px/1.2 &quot;Source Code Pro&quot;,
+              monospace;
+          "
+          >GIF</span
+        >
+      </div>
+    </div>
+    <div
+      style="
+        position: absolute;
+        left: 49px;
+        top: 419px;
+        width: 306px;
+        height: 194px;
+        transform: rotate(2.4deg);
+        border: 3px solid #111115;
+        border-radius: 10px;
+        background: #fffdf6;
+        box-shadow: 5px 5px 0 #111115;
+        overflow: hidden;
+      "
+    >
+      <div
+        style="
+          position: absolute;
+          left: 0px;
+          top: 0px;
+          width: 300px;
+          height: 107px;
+          border-bottom: 3px solid #111115;
+          background: #9ce8ff;
+        "
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 300 107"
+          style="display: block; width: 100%; height: 100%"
+        >
+          <path
+            d="M0 0H300V107H0Z"
+            fill="#9CE8FF"
+            stroke="none"
+            stroke-width="3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <circle cx="235" cy="21" r="17" fill="#FFE267" stroke="none" stroke-width="3" />
+          <g transform="translate(22 32) scale(0.5)">
+            <path
+              d="M0 0Q2-12 25-12C23-44 79-55 84-18Q102-34 118-12Q139-16 152 0Z"
+              fill="#FFFDF6"
+              stroke="#111115"
+              stroke-width="2"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+          </g>
+          <path
+            d="M142 19l7 3 7-5m4 12l5 2 4-4"
+            fill="none"
+            stroke="#111115"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <g transform="translate(-15 43)">
+            <path
+              d="M0 19L28 0L56 19V77H0Z"
+              fill="#FFFDF6"
+              stroke="#111115"
+              stroke-width="2"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <path
+              d="M-2 20L28-4L58 20H52L28 3L3 20Z"
+              fill="#111115"
+              stroke="#111115"
+              stroke-width="2"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <path
+              d="M9 28h11v14H9ZM36 28h11v14H36ZM22 48h12v22H22Z"
+              fill="#2447F5"
+              stroke="#111115"
+              stroke-width="1.6"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <circle cx="28" cy="15" r="3.5" fill="#111115" stroke="none" stroke-width="3" />
+          </g>
+          <g transform="translate(41 52)">
+            <path
+              d="M0 19L28 0L56 19V77H0Z"
+              fill="#FF553C"
+              stroke="#111115"
+              stroke-width="2"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <path
+              d="M-2 20L28-4L58 20H52L28 3L3 20Z"
+              fill="#111115"
+              stroke="#111115"
+              stroke-width="2"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <path
+              d="M9 28h11v14H9ZM36 28h11v14H36ZM22 48h12v22H22Z"
+              fill="#2447F5"
+              stroke="#111115"
+              stroke-width="1.6"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <circle cx="28" cy="15" r="3.5" fill="#111115" stroke="none" stroke-width="3" />
+          </g>
+          <g transform="translate(97 38)">
+            <path
+              d="M0 19L28 0L56 19V77H0Z"
+              fill="#FFE267"
+              stroke="#111115"
+              stroke-width="2"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <path
+              d="M-2 20L28-4L58 20H52L28 3L3 20Z"
+              fill="#111115"
+              stroke="#111115"
+              stroke-width="2"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <path
+              d="M9 28h11v14H9ZM36 28h11v14H36ZM22 48h12v22H22Z"
+              fill="#2447F5"
+              stroke="#111115"
+              stroke-width="1.6"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <circle cx="28" cy="15" r="3.5" fill="#111115" stroke="none" stroke-width="3" />
+          </g>
+          <g transform="translate(153 49)">
+            <path
+              d="M0 19L28 0L56 19V77H0Z"
+              fill="#FFFDF6"
+              stroke="#111115"
+              stroke-width="2"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <path
+              d="M-2 20L28-4L58 20H52L28 3L3 20Z"
+              fill="#111115"
+              stroke="#111115"
+              stroke-width="2"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <path
+              d="M9 28h11v14H9ZM36 28h11v14H36ZM22 48h12v22H22Z"
+              fill="#2447F5"
+              stroke="#111115"
+              stroke-width="1.6"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <circle cx="28" cy="15" r="3.5" fill="#111115" stroke="none" stroke-width="3" />
+          </g>
+          <g transform="translate(209 47)">
+            <path
+              d="M0 19L28 0L56 19V77H0Z"
+              fill="#FFAFD6"
+              stroke="#111115"
+              stroke-width="2"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <path
+              d="M-2 20L28-4L58 20H52L28 3L3 20Z"
+              fill="#111115"
+              stroke="#111115"
+              stroke-width="2"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <path
+              d="M9 28h11v14H9ZM36 28h11v14H36ZM22 48h12v22H22Z"
+              fill="#2447F5"
+              stroke="#111115"
+              stroke-width="1.6"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <circle cx="28" cy="15" r="3.5" fill="#111115" stroke="none" stroke-width="3" />
+          </g>
+          <g transform="translate(265 34)">
+            <path
+              d="M0 19L28 0L56 19V77H0Z"
+              fill="#C2FF35"
+              stroke="#111115"
+              stroke-width="2"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <path
+              d="M-2 20L28-4L58 20H52L28 3L3 20Z"
+              fill="#111115"
+              stroke="#111115"
+              stroke-width="2"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <path
+              d="M9 28h11v14H9ZM36 28h11v14H36ZM22 48h12v22H22Z"
+              fill="#2447F5"
+              stroke="#111115"
+              stroke-width="1.6"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <circle cx="28" cy="15" r="3.5" fill="#111115" stroke="none" stroke-width="3" />
+          </g>
+          <path
+            d="M0 87Q88 84 157 95T300 83V107H0Z"
+            fill="#2447F5"
+            stroke="none"
+            stroke-width="3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M18 96h22m4 5h18m159 0h34m18-6h20"
+            fill="none"
+            stroke="#FFFDF6"
+            stroke-width="2"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+      <div
+        style="
+          position: absolute;
+          left: 14px;
+          top: 117px;
+          width: 270px;
+          height: 27px;
+          font-weight: 900;
+          letter-spacing: -0.055em;
+          line-height: 1;
+          font-size: 23px;
+        "
+      >
+        The huts of Honey Bay
+      </div>
+      <div
+        style="
+          position: absolute;
+          left: 14px;
+          top: 151px;
+          width: 259px;
+          height: 24px;
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          font-size: 14px;
+        "
+      >
+        <span style="width: 18px; height: 18px"
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            style="display: block; width: 100%; height: 100%"
+          >
+            <circle cx="12" cy="12" r="11" fill="#FFE267" stroke="#111115" stroke-width="2" />
+            <path
+              d="M4 15L13 5L21 15Z"
+              fill="#2447F5"
+              stroke="none"
+              stroke-width="3"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <path
+              d="M7 18h10"
+              fill="none"
+              stroke="#111115"
+              stroke-width="1.6"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            /></svg
+        ></span>
+        Daytrip Club
+      </div>
+      <div style="position: absolute; left: 260px; top: 149px; width: 22px; height: 22px">
+        <span style="display: inline-block; width: 21px; height: 21px; flex: none"
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            style="display: block; width: 100%; height: 100%"
+          >
+            <path
+              d="M5 19L19 5M6 5h13v13"
+              fill="none"
+              stroke="#111115"
+              stroke-width="2.4"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            /></svg
+        ></span>
+      </div>
+    </div>
+    <div
+      style="
+        position: absolute;
+        left: 151px;
+        top: 647px;
+        width: 248px;
+        height: 155px;
+        transform: rotate(-3.6deg);
+        border: 3px solid #111115;
+        border-radius: 7px;
+        background: #c2ff35;
+        box-shadow: 5px 5px 0 #111115;
+        padding: 12px 19px;
+      "
+    >
+      <b style="font-size: 21px">Pack for Friday</b>
+      <div style="display: flex; align-items: center; gap: 10px; font-size: 17px; margin-top: 6px">
+        <span
+          style="
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            border: 2px solid;
+            border-radius: 4px;
+            background: #111115;
+          "
+          ><span style="display: inline-block; width: 18px; height: 18px; flex: none"
+            ><svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              style="display: block; width: 100%; height: 100%"
+            >
+              <path
+                d="M5 12l5 5 9-10"
+                fill="none"
+                stroke="#C2FF35"
+                stroke-width="3"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+              /></svg></span></span
+        ><s>Tiny speaker</s>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px; font-size: 17px; margin-top: 6px">
+        <span
+          style="
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            border: 2px solid;
+            border-radius: 4px;
+            background: #fffdf6;
+          "
+        ></span
+        >Film for Mây
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px; font-size: 17px; margin-top: 6px">
+        <span
+          style="
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            border: 2px solid;
+            border-radius: 4px;
+            background: #fffdf6;
+          "
+        ></span
+        >Crab snacks?
+      </div>
+    </div>
+    <div
+      style="
+        position: absolute;
+        left: 430px;
+        top: 645px;
+        width: 316px;
+        height: 103px;
+        transform: rotate(3deg);
+        border: 3px solid #111115;
+        border-radius: 15px;
+        background: #2447f5;
+        box-shadow: 6px 6px 0 #111115;
+        color: #fffdf6;
+      "
+    >
+      <div
+        style="
+          position: absolute;
+          left: 11px;
+          top: 10px;
+          width: 77px;
+          height: 77px;
+          border: 2px solid #111115;
+        "
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 80 80"
+          style="display: block; width: 100%; height: 100%"
+        >
+          <path
+            d="M0 0H80V80H0Z"
+            fill="#FFAFD6"
+            stroke="none"
+            stroke-width="3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <ellipse cx="40" cy="40" rx="10" ry="9" fill="none" stroke="#111115" stroke-width="2" />
+          <ellipse cx="40" cy="40" rx="18" ry="16" fill="none" stroke="#111115" stroke-width="2" />
+          <ellipse cx="40" cy="40" rx="26" ry="23" fill="none" stroke="#111115" stroke-width="2" />
+          <ellipse cx="40" cy="40" rx="34" ry="30" fill="none" stroke="#111115" stroke-width="2" />
+          <g transform="rotate(-25 40 40)">
+            <ellipse
+              cx="40"
+              cy="40"
+              rx="37"
+              ry="13"
+              fill="#FFE267"
+              stroke="#111115"
+              stroke-width="2"
+            />
+            <ellipse
+              cx="40"
+              cy="40"
+              rx="21"
+              ry="12"
+              fill="#111115"
+              stroke="none"
+              stroke-width="3"
+            />
+            <circle cx="39" cy="40" r="8" fill="#FF553C" stroke="none" stroke-width="3" />
+            <g transform="translate(44 38) scale(0.3)">
+              <path
+                d="M0-24Q2-1 19 0Q2 2 0 25Q-2 2-19 0Q-2-1 0-24"
+                fill="#FFFDF6"
+                stroke="none"
+                stroke-width="3"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+              />
+            </g>
+          </g>
+          <g transform="translate(14 13) scale(0.4)">
+            <path
+              d="M0-24Q2-1 19 0Q2 2 0 25Q-2 2-19 0Q-2-1 0-24"
+              fill="#FFFDF6"
+              stroke="none"
+              stroke-width="3"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+          </g>
+          <g transform="translate(65 62) scale(0.525)">
+            <path
+              d="M0-24Q2-1 19 0Q2 2 0 25Q-2 2-19 0Q-2-1 0-24"
+              fill="#FFFDF6"
+              stroke="none"
+              stroke-width="3"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+          </g>
+        </svg>
+      </div>
+      <div style="position: absolute; left: 104px; top: 22px; width: 146px; height: 56px">
+        <b style="font-size: 20px; letter-spacing: -0.05em">Salt Radio</b>
+        <div style="font-size: 15px; margin-top: 2px">The Rip Tides</div>
+      </div>
+      <div style="position: absolute; left: 246px; top: 24px; width: 48px; height: 48px">
+        <div
+          style="
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid #111115;
+            border-radius: 100px;
+            background: #c2ff35;
+            box-shadow: 3px 3px 0 #111115;
+            width: 48px;
+            height: 48px;
+            min-width: 48px;
+          "
+        >
+          <span style="width: 50%; height: 50%"
+            ><svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 30 30"
+              style="display: block; width: 100%; height: 100%"
+            >
+              <path
+                d="M7 3L27 15L7 27Z"
+                fill="#111115"
+                stroke="#111115"
+                stroke-width="3"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+              /></svg
+          ></span>
+        </div>
+      </div>
+    </div>
+    <div
+      style="
+        position: absolute;
+        left: 488px;
+        top: 774px;
+        width: 241px;
+        height: 99px;
+        transform: rotate(-2deg);
+        border: 3px solid #111115;
+        border-radius: 9px;
+        background: #fffdf6;
+        box-shadow: 4px 4px 0 #111115;
+      "
+    >
+      <div
+        style="
+          position: absolute;
+          left: 12px;
+          top: 7px;
+          width: 60px;
+          height: 79px;
+          border: 2px solid #111115;
+        "
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 72 96"
+          style="display: block; width: 100%; height: 100%"
+        >
+          <path
+            d="M0 0H72V96H0Z"
+            fill="#FFE267"
+            stroke="none"
+            stroke-width="3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <text x="4" y="19" font-weight="900" font-size="19">TIDES</text>
+          <circle cx="35" cy="47" r="19" fill="#FF553C" stroke="none" stroke-width="3" />
+          <path
+            d="M0 36q13 10 23 2t24 0 25-3v14H0Z"
+            fill="#2447F5"
+            stroke="#FFFDF6"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M0 45q13 10 23 2t24 0 25-3v14H0Z"
+            fill="#2447F5"
+            stroke="#FFFDF6"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M0 54q13 10 23 2t24 0 25-3v14H0Z"
+            fill="#2447F5"
+            stroke="#FFFDF6"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M0 63q13 10 23 2t24 0 25-3v14H0Z"
+            fill="#2447F5"
+            stroke="#FFFDF6"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M6 87h30m9 0h21"
+            fill="none"
+            stroke="#111115"
+            stroke-width="2"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+      <div style="position: absolute; left: 85px; top: 24px; width: 143px; height: 56px">
+        <b style="font-size: 18px">Tides.pdf</b>
+        <div style="font-size: 14px">12 pages · 4 MB</div>
+      </div>
+    </div>
+    <div
+      style="
+        position: absolute;
+        left: 766px;
+        top: 706px;
+        width: 235px;
+        height: 115px;
+        transform: rotate(-3deg);
+        border: 3px solid #111115;
+        border-radius: 11px;
+        background: #111115;
+        box-shadow: 4px 4px 0 #111115;
+        color: #fffdf6;
+        font:
+          700 14px/1.2 &quot;Source Code Pro&quot;,
+          monospace;
+        font-size: 17px;
+        line-height: 1.5;
+        padding: 16px 21px;
+      "
+    >
+      <span style="color: #ffafd6">.wave</span> {<br />&nbsp; rotate:
+      <span style="color: #c2ff35">-3deg</span>;<br />}
+    </div>
+    <div
+      style="
+        position: absolute;
+        left: 1057px;
+        top: 137px;
+        width: 286px;
+        height: 239px;
+        transform: rotate(4deg);
+        border: 3px solid #111115;
+        border-radius: 4px;
+        background: #fffdf6;
+        box-shadow: 6px 6px 0 #111115;
+        padding: 9px;
+      "
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 280 230"
+        style="display: block; width: 100%; height: 100%"
+      >
+        <defs>
+          <linearGradient id="sky" x2="0" y2="1">
+            <stop stop-color="#3D86EC" />
+            <stop offset="1" stop-color="#BEF2F2" />
+          </linearGradient>
+          <linearGradient id="bay" x2="0" y2="1">
+            <stop stop-color="#0B47A2" />
+            <stop offset="1" stop-color="#28D1D6" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M0 0H280V152H0Z"
+          fill="url(#sky)"
+          stroke="none"
+          stroke-width="3"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <path
+          d="M0 116Q38 105 57 118T151 119Q166 111 184 118L212 111Q253 69 280 83V144H0Z"
+          fill="#526FB8"
+          stroke="none"
+          stroke-width="3"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <path
+          d="M0 126H280V214H0Z"
+          fill="url(#bay)"
+          stroke="none"
+          stroke-width="3"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <path
+          d="M0 167Q85 163 139 177Q193 186 280 169V230H0Z"
+          fill="#FFE267"
+          stroke="none"
+          stroke-width="3"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <path
+          d="M0 164Q69 159 139 174T280 166"
+          fill="none"
+          stroke="#FFFDF6"
+          stroke-width="5"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <path
+          d="M16 149h32m-17-4h27m59-9h28m-8 5h25m61 5h45m-24 5h18m-89 9h26M31 16q8 0 11 5 3-6 8-6m3 9q8-1 10 4 5-7 9-6"
+          fill="none"
+          stroke="#FFFDF6"
+          stroke-width="2"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <ellipse cx="98" cy="204" rx="82" ry="11" fill="#E79838" stroke="none" stroke-width="3" />
+        <g transform="rotate(-13 124 84)">
+          <path
+            d="M124 14v194"
+            fill="none"
+            stroke="#111115"
+            stroke-width="6"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M123 14v194"
+            fill="none"
+            stroke="#FFFDF6"
+            stroke-width="3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M5 92Q16 41 124 26Q219 36 243 92L241 107Q211 113 195 97Q174 115 148 99Q124 118 96 99Q69 111 48 98Q23 111 5 103Z"
+            fill="#FF553C"
+            stroke="none"
+            stroke-width="3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M124 26Q59 46 48 98Q69 111 96 99Q98 35 124 26Q151 38 148 99Q174 115 195 97Q191 52 124 26"
+            fill="#FFFDF6"
+            stroke="none"
+            stroke-width="3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M6 90Q116 77 242 92L241 107Q211 113 195 97Q174 115 148 99Q124 118 96 99Q69 111 48 98Q23 111 5 103Z"
+            fill="#50223336"
+            stroke="none"
+            stroke-width="3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+        </g>
+        <path
+          d="M11 182l47 9 21-46-41-11Z"
+          fill="#FFFDF6"
+          stroke="#111115"
+          stroke-width="2"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <path
+          d="M10 207l71-61M33 136l23 69M30 208l25-17"
+          fill="none"
+          stroke="#111115"
+          stroke-width="3"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <path
+          d="M18 181l30 6 22-42-26-8Z"
+          fill="#2447F5"
+          stroke="none"
+          stroke-width="3"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+      </svg>
+    </div>
+    <div
+      style="
+        position: absolute;
+        left: 1160px;
+        top: 315px;
+        width: 216px;
+        height: 150px;
+        transform: rotate(-4deg);
+        border: 3px solid #111115;
+        border-radius: 10px;
+        background: #fffdf6;
+        box-shadow: 5px 5px 0 #111115;
+        overflow: hidden;
+      "
+    >
+      <div style="position: absolute; left: 0px; top: 0px; width: 210px; height: 99px">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 210 99"
+          style="display: block; width: 100%; height: 100%"
+        >
+          <path
+            d="M0 0H210V99H0Z"
+            fill="#EAE0C6"
+            stroke="none"
+            stroke-width="3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M0 0H87L62 32L18 53H0ZM210 59L140 68L121 99H210Z"
+            fill="#C2FF35"
+            stroke="none"
+            stroke-width="3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M0 96Q109 35 144 0H210Q145 33 75 99H0Z"
+            fill="#9CE8FF"
+            stroke="none"
+            stroke-width="3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M-5 78L209 8M32-15L59 112M85 0L153 105M191 0L169 113M-5 26L215 85"
+            fill="none"
+            stroke="#FFFDF6"
+            stroke-width="7"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M14 54Q37 50 60 31L111 63"
+            fill="none"
+            stroke="#2447F5"
+            stroke-width="4"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <circle cx="17" cy="53" r="6" fill="#2447F5" stroke="#FFFDF6" stroke-width="2" />
+          <path
+            d="M111 65C104 55 90 44 90 31A21 21 0 0 1 132 31Q132 44 111 65Z"
+            fill="#FF553C"
+            stroke="#111115"
+            stroke-width="3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <circle cx="111" cy="31" r="8" fill="#FFFDF6" stroke="#111115" stroke-width="3" />
+        </svg>
+      </div>
+      <div
+        style="
+          position: absolute;
+          left: 0px;
+          top: 97px;
+          width: 210px;
+          height: 47px;
+          border-top: 3px solid #111115;
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          font-weight: 800;
+          padding: 0 11px;
+        "
+      >
+        <span style="display: inline-block; width: 19px; height: 19px; flex: none"
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            style="display: block; width: 100%; height: 100%"
+          >
+            <path
+              d="M12 21Q4 13 4 10a8 8 0 1 1 16 0q0 3-8 11M12 12a2 2 0 1 1 0-4 2 2 0 1 1 0 4"
+              fill="none"
+              stroke="#111115"
+              stroke-width="2.4"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            /></svg></span
+        >Honey Bay
+      </div>
+    </div>
+    <div
+      style="
+        position: absolute;
+        left: 1034px;
+        top: 491px;
+        width: 299px;
+        height: 89px;
+        transform: rotate(2deg);
+        border: 3px solid #111115;
+        border-radius: 14px;
+        background: #fffdf6;
+        box-shadow: 5px 5px 0 #111115;
+      "
+    >
+      <div style="position: absolute; left: 15px; top: 16px; width: 49px; height: 49px">
+        <div
+          style="
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid #111115;
+            border-radius: 100px;
+            background: #ffe267;
+            box-shadow: 3px 3px 0 #111115;
+            width: 49px;
+            height: 49px;
+            min-width: 49px;
+          "
+        >
+          <span style="width: 50%; height: 50%"
+            ><svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 30 30"
+              style="display: block; width: 100%; height: 100%"
+            >
+              <path
+                d="M7 3L27 15L7 27Z"
+                fill="#111115"
+                stroke="#111115"
+                stroke-width="3"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+              /></svg
+          ></span>
+        </div>
+      </div>
+      <div
+        style="
+          position: absolute;
+          left: 78px;
+          top: 13px;
+          width: 202px;
+          height: 22px;
+          display: flex;
+          align-items: center;
+        "
+      >
+        <b>That foghorn!</b><span style="margin-left: auto; font-size: 14px">0:16</span>
+      </div>
+      <div style="position: absolute; left: 78px; top: 42px; width: 202px; height: 30px">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 203 30"
+          style="display: block; width: 100%; height: 100%"
+        >
+          <path
+            d="M2 12v6"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3.3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M7 10.168972289478875v9.66205542104225"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3.3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M12 6.7624176446190525v16.475164710761895"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3.3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M17 2.031825678484287v25.936348643031426"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3.3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M22 10.334198417265622v9.331603165468756"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3.3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M27 3.8523801472821884v22.295239705435623"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3.3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M32 6.1165403536768075v17.766919292646385"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3.3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M37 11.62911253277151v6.74177493445698"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3.3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M42 10.55231730263203v8.89536539473594"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3.3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M47 8.151997251489657v13.696005497020687"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3.3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M52 8.45816973720079v13.083660525598422"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3.3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M57 1.2282656589619378v27.543468682076124"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3.3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M62 7.24878070928283v15.50243858143434"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3.3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M67 6.341310213571322v17.317379572857355"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3.3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M72 6.4941054885479925v17.011789022904015"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3.3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M77 11.740272334376947v6.519455331246105"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3.3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M82 9.535190787717497v10.929618424565005"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3.3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M87 5.9836162518500196v18.03276749629996"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3.3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M92 11.026327019929926v7.9473459601401455"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3.3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M97 1.618919705229379v26.762160589541242"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3.3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M102 4.856441503950347v20.287116992099307"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3.3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M107 9.045870777250371v11.908258445499259"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3.3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M112 7.674062163468464v14.651875673063072"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3.3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M117 11.973294326546943v6.053411346906114"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3.3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M122 9.291819461754018v11.416361076491963"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3.3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M127 4.1232261029924135v21.753547794015173"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3.3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M132 9.884338892984898v10.231322214030204"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3.3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M137 3.174759609095318v23.650480781809364"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3.3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M142 3.4763697271678016v23.047260545664397"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3.3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M147 11.495891832216724v7.00821633556655"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3.3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M152 9.287542074826078v11.424915850347844"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3.3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M157 10.883419452844242v8.233161094311516"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3.3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M162 10.007682104590774v9.984635790818452"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3.3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M167 2.994310930373004v24.011378139253992"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3.3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M172 6.734954979403319v16.53009004119336"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3.3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M177 5.664835311440651v18.670329377118698"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3.3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M182 3.242327294013556v23.515345411972888"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3.3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M187 10.70682273410521v8.586354531789583"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3.3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M192 10.893022390587173v8.213955218825651"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3.3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M197 9.281280281320427v11.437439437359144"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3.3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M202 11.670875698942888v6.658248602114224"
+            fill="none"
+            stroke="#111115"
+            stroke-width="3.3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+    </div>
+    <div
+      style="
+        position: absolute;
+        left: 1064px;
+        top: 612px;
+        width: 307px;
+        height: 164px;
+        transform: rotate(-2deg);
+        border: 3px solid #111115;
+        border-radius: 6px;
+        background: #ffafd6;
+        box-shadow: 5px 5px 0 #111115;
+        padding: 16px 18px;
+      "
+    >
+      <b style="font-size: 25px; letter-spacing: -0.045em">Bánh mì by the sea</b>
+      <div style="margin-top: 8px; line-height: 1.43; font-size: 17px">
+        Meet Vy at <b style="background: #ffe267">pier 6</b> before the tide comes in. Bring two
+        extra rolls. <i>One for the gull.</i>
+      </div>
+    </div>
+    <div
+      style="
+        position: absolute;
+        left: 29px;
+        top: 806px;
+        transform-origin: top left;
+        transform: scale(0.85);
+        width: 139px;
+        height: 79px;
+        border: 3px solid #111115;
+        border-radius: 10px;
+        background: #fffdf6;
+        box-shadow: 4px 4px 0 #111115;
+      "
+    >
+      <div
+        style="
+          position: absolute;
+          left: 15px;
+          top: 15px;
+          width: 22px;
+          height: 14px;
+          background: #ffe267;
+          border: 1px solid;
+          border-radius: 2px;
+        "
+      ></div>
+      <div
+        style="
+          position: absolute;
+          left: 21px;
+          top: 37px;
+          width: 19px;
+          height: 11px;
+          background: #2447f5;
+          border: 1px solid;
+          border-radius: 2px;
+        "
+      ></div>
+      <div
+        style="
+          position: absolute;
+          left: 49px;
+          top: 9px;
+          width: 21px;
+          height: 7px;
+          background: #111115;
+          border: 1px solid;
+          border-radius: 2px;
+        "
+      ></div>
+      <div
+        style="
+          position: absolute;
+          left: 51px;
+          top: 23px;
+          width: 37px;
+          height: 25px;
+          background: #ff553c;
+          border: 1px solid;
+          border-radius: 2px;
+        "
+      ></div>
+      <div
+        style="
+          position: absolute;
+          left: 94px;
+          top: 16px;
+          width: 17px;
+          height: 20px;
+          background: #2447f5;
+          border: 1px solid;
+          border-radius: 2px;
+        "
+      ></div>
+      <div
+        style="
+          position: absolute;
+          left: 95px;
+          top: 40px;
+          width: 15px;
+          height: 16px;
+          background: #c2ff35;
+          border: 1px solid;
+          border-radius: 2px;
+        "
+      ></div>
+      <div
+        style="
+          position: absolute;
+          left: 50px;
+          top: 52px;
+          width: 14px;
+          height: 8px;
+          background: #111115;
+          border: 1px solid;
+          border-radius: 2px;
+        "
+      ></div>
+      <div
+        style="
+          position: absolute;
+          left: 70px;
+          top: 51px;
+          width: 16px;
+          height: 8px;
+          background: #ffe267;
+          border: 1px solid;
+          border-radius: 2px;
+        "
+      ></div>
+      <div
+        style="
+          position: absolute;
+          left: 23px;
+          top: 52px;
+          width: 17px;
+          height: 9px;
+          background: #ff553c;
+          border: 1px solid;
+          border-radius: 2px;
+        "
+      ></div>
+      <div
+        style="
+          position: absolute;
+          left: 9px;
+          top: 5px;
+          width: 112px;
+          height: 62px;
+          border: 2px solid #111115;
+          border-radius: 4px;
+        "
+      ></div>
+    </div>
+    <div
+      style="
+        position: absolute;
+        left: 1175px;
+        top: 819px;
+        width: 232px;
+        height: 52px;
+        display: flex;
+        align-items: center;
+        border: 3px solid #111115;
+        border-radius: 10px;
+        background: #fffdf6;
+        box-shadow: 4px 4px 0 #111115;
+        font-weight: 800;
+        justify-content: space-evenly;
+      "
+    >
+      <span style="display: inline-block; width: 20px; height: 20px; flex: none"
+        ><svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          style="display: block; width: 100%; height: 100%"
+        >
+          <path
+            d="M4 12h16"
+            fill="none"
+            stroke="#111115"
+            stroke-width="2.4"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          /></svg></span
+      >100%<span style="display: inline-block; width: 20px; height: 20px; flex: none"
+        ><svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          style="display: block; width: 100%; height: 100%"
+        >
+          <path
+            d="M12 3v18M3 12h18"
+            fill="none"
+            stroke="#111115"
+            stroke-width="2.4"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          /></svg
+      ></span>
+      <div
+        style="
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border-left: 3px solid #111115;
+          height: 100%;
+          padding-left: 15px;
+        "
+      >
+        <span style="display: inline-block; width: 21px; height: 21px; flex: none"
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            style="display: block; width: 100%; height: 100%"
+          >
+            <path
+              d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"
+              fill="none"
+              stroke="#111115"
+              stroke-width="2.4"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            /></svg
+        ></span>
+      </div>
+    </div>
+  </body>
+</html>

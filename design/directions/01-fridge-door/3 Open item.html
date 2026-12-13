@@ -1,0 +1,1307 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Nook · Fridge Door</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900;1000&family=Patrick+Hand&family=Source+Code+Pro:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        box-sizing: border-box;
+      }
+      body {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        color: #182d44;
+        font:
+          700 18px/1.35 Nunito,
+          sans-serif;
+        background:
+          linear-gradient(
+            118deg,
+            #fff0 10%,
+            #ffffff59 10.5%,
+            #ffffff27 25%,
+            #fff0 25.5%,
+            #fff0 28%,
+            #fff4 28.4%,
+            #fff0 39%
+          ),
+          radial-gradient(ellipse at 17% 12%, #ecfffa 0, #c9efe6 48%, #a7dacf 100%);
+        box-shadow:
+          inset 0 3px 4px #fff,
+          inset -3px -5px 10px #1e675730,
+          inset 4px 2px 15px #fff7;
+      }
+      button {
+        font: inherit;
+        border: 0;
+        color: inherit;
+        cursor: pointer;
+      }
+      svg {
+        display: block;
+      }
+      b,
+      strong {
+        font-weight: 900;
+      }
+      .hand {
+        font:
+          400 28px/1.08 "Patrick Hand",
+          cursive;
+      }
+      .mono {
+        font:
+          600 14px/1.4 "Source Code Pro",
+          monospace;
+      }
+      .paper {
+        position: absolute;
+        background: linear-gradient(168deg, #fff 53%, #fcfaf3);
+        box-shadow:
+          0 1px 2px #03283238,
+          1px 4px 5px #153e4124,
+          4px 13px 16px -7px #103e4540;
+        border-radius: 2px;
+      }
+      .mag {
+        position: absolute;
+        filter: drop-shadow(0 2px 0 #10212e50) drop-shadow(1px 3px 2px #10333763)
+          drop-shadow(2px 7px 5px #10333724);
+      }
+      .cap {
+        display: grid;
+        place-items: center;
+        position: absolute;
+        border-radius: 100%;
+        box-shadow:
+          inset 0 2px 2px #ffffffe0,
+          inset 0 -3px 4px #1113,
+          0 2px 1px #132d4777,
+          1px 5px 5px #11394550;
+        background: radial-gradient(ellipse at 40% 12%, #fff9, transparent 43%), var(--c, #2252ee);
+      }
+      .badge {
+        border-radius: 40px;
+        background: linear-gradient(#fff, #fffdf6);
+        box-shadow:
+          inset 0 2px 2px #fff,
+          inset 0 -2px 2px #122c411d,
+          0 2px 2px #24404322,
+          0 6px 12px #13434521;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        justify-content: center;
+      }
+      .ink {
+        color: #1849d7;
+      }
+      .blue {
+        background: linear-gradient(175deg, #3267ff, #1745d4);
+        color: white;
+        box-shadow:
+          inset 0 2px 3px #fffb,
+          0 2px 1px #1439a4,
+          1px 6px 9px #17386c36;
+      }
+      .pin {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="syrup" x2=".1" y2="1">
+          <stop stop-color="#fff481" />
+          <stop offset=".55" stop-color="#ffda2d" />
+          <stop offset="1" stop-color="#ffb300" />
+        </linearGradient>
+        <linearGradient id="blue" x2="0" y2="1">
+          <stop stop-color="#477bff" />
+          <stop offset=".32" stop-color="#2255f1" />
+          <stop offset="1" stop-color="#1540d2" />
+        </linearGradient>
+        <linearGradient id="red" x2="0" y2="1">
+          <stop stop-color="#ff7973" />
+          <stop offset=".4" stop-color="#ff3e2f" />
+          <stop offset="1" stop-color="#d91f22" />
+        </linearGradient>
+      </defs></svg
+    ><svg width="0" height="0" style="position: absolute">
+      <defs>
+        <g id="sunny">
+          <g fill="url(#syrup)">
+            <rect x="52" y="1" width="16" height="30" rx="8" transform="rotate(0 60 60)" />
+            <rect x="52" y="1" width="16" height="30" rx="8" transform="rotate(30 60 60)" />
+            <rect x="52" y="1" width="16" height="30" rx="8" transform="rotate(60 60 60)" />
+            <rect x="52" y="1" width="16" height="30" rx="8" transform="rotate(90 60 60)" />
+            <rect x="52" y="1" width="16" height="30" rx="8" transform="rotate(120 60 60)" />
+            <rect x="52" y="1" width="16" height="30" rx="8" transform="rotate(150 60 60)" />
+            <rect x="52" y="1" width="16" height="30" rx="8" transform="rotate(180 60 60)" />
+            <rect x="52" y="1" width="16" height="30" rx="8" transform="rotate(210 60 60)" />
+            <rect x="52" y="1" width="16" height="30" rx="8" transform="rotate(240 60 60)" />
+            <rect x="52" y="1" width="16" height="30" rx="8" transform="rotate(270 60 60)" />
+            <rect x="52" y="1" width="16" height="30" rx="8" transform="rotate(300 60 60)" />
+            <rect x="52" y="1" width="16" height="30" rx="8" transform="rotate(330 60 60)" />
+            <circle cx="60" cy="60" r="42" />
+          </g>
+          <path
+            d="M30 46Q38 26 60 25"
+            stroke="#fff9"
+            stroke-linecap="round"
+            stroke-width="5"
+            fill="none"
+          />
+          <g fill="#172947">
+            <ellipse cx="46" cy="54" rx="5" ry="9" />
+            <ellipse cx="74" cy="54" rx="5" ry="9" />
+          </g>
+          <path
+            d="M42 72Q60 91 78 72"
+            fill="none"
+            stroke="#172947"
+            stroke-width="6"
+            stroke-linecap="round"
+          />
+          <path d="M34 65h5m42 0h5" stroke="#ff8761" stroke-width="6" stroke-linecap="round" />
+        </g>
+        <g
+          id="nook"
+          fill="none"
+          stroke="url(#blue)"
+          stroke-width="27"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M16 97V43l1 12C23 27 68 27 68 59V97" />
+          <ellipse cx="125" cy="69" rx="29" ry="30" transform="rotate(-16 125 69)" />
+          <ellipse cx="210" cy="69" rx="29" ry="30" transform="rotate(14 210 69)" />
+          <path d="M269 17V97L269 75L310 41M287 61L315 97" />
+          <path d="M148 116Q166 129 186 115" stroke-width="9" stroke="#1540d2" />
+        </g>
+      </defs>
+    </svg>
+    <!--art--><svg style="position: absolute" width="0" height="0">
+      <defs>
+        <g id="cherries">
+          <path
+            d="M16 55Q34 36 42 6Q39 35 57 49"
+            stroke="#146841"
+            stroke-width="5"
+            stroke-linecap="round"
+            fill="none"
+          />
+          <path fill="#19aa59" d="M42 9Q21 -10 1 14Q20 28 42 9M41 9Q60 -1 71 24Q52 25 41 9" />
+          <circle fill="url(#red)" cx="19" cy="55" r="18" />
+          <circle fill="url(#red)" cx="57" cy="48" r="17" />
+          <path
+            d="M8 51q1 -6 8 -7M47 44q2 -6 8 -6"
+            stroke="#ffecdc"
+            stroke-width="4"
+            fill="none"
+            stroke-linecap="round"
+          />
+        </g>
+        <g id="cat">
+          <path
+            d="M7 3L26 17Q38 14 49 17L68 2Q74 37 72 45Q67 65 37 65Q3 65 2 43Z"
+            fill="url(#syrup)"
+          />
+          <path d="M12 13L21 21L11 26M61 13L53 21L63 25" fill="#ff8974" />
+          <path
+            d="M20 34v5m33-5v5M29 45q4 6 8 0q5 6 9 0"
+            stroke="#20334a"
+            fill="none"
+            stroke-width="4"
+            stroke-linecap="round"
+          />
+        </g>
+        <path
+          id="play"
+          fill="currentColor"
+          d="M7 4Q7 1 10 3L23 11Q25 12.5 23 14L10 22Q7 24 7 21Z"
+        />
+        <g id="wave">
+          <path d="M0 0H800V450H0Z" fill="#ffba8b" />
+          <path d="M0 0H800L798 202Q530 122 0 170Z" fill="#ffa17d" />
+          <circle cx="565" cy="153" r="105" fill="#fff39b" />
+          <path
+            d="M0 197L117 126L204 198L280 180L348 213L676 200L772 143L800 158V285H0Z"
+            fill="#cb6770"
+          />
+          <path d="M0 211H800V450H0Z" fill="#56d8eb" />
+          <path d="M0 237H800V450H0Z" fill="#149ecb" />
+          <path fill="#0e509c" d="M800 79Q671 58 592 187T337 335T0 257V450H800Z" />
+          <path
+            d="M0 271Q341 413 523 235Q635 91 700 75T800 55L800 171Q710 123 594 262Q459 439 0 304Z"
+            fill="#20bdd9"
+          />
+          <path
+            fill="#e5ffed"
+            d="M800 103Q738 79 675 104Q600 128 540 233Q505 285 474 279Q560 208 547 173Q546 136 576 135Q552 84 619 91Q635 36 687 52Q708 -6 762 29Q791 23 800 27Z"
+          />
+          <path
+            d="M678 163Q616 193 571 289T391 414M684 191Q623 225 622 266M51 227h77m37 10h117M130 82q18 -19 41 0q11 -22 39 -19m-138 51q11 -9 27 -2q8 -13 26 -11"
+            stroke="#fff9cf"
+            stroke-width="7"
+            fill="none"
+            stroke-linecap="round"
+          />
+          <path d="M52 353Q153 380 351 340L603 291Q574 354 202 393Q84 396 52 353" fill="#ff4738" />
+          <path d="M52 353Q257 357 583 283L603 291Q319 371 102 375Z" fill="#ffe755" />
+        </g>
+      </defs></svg
+    ><svg style="position: absolute" width="0" height="0">
+      <defs>
+        <g id="film">
+          <use href="#wave" />
+          <g transform="rotate(-8 327 270)">
+            <path
+              d="M459 261Q538 270 538 214Q539 189 554 205Q584 243 557 273Q527 304 473 299"
+              fill="#ffc23e"
+            />
+            <path
+              d="M340 288Q357 350 318 347L296 347Q286 332 313 325L302 281M492 271Q512 288 500 344H456Q453 327 467 323L447 290"
+              fill="#e58423"
+            />
+            <path
+              d="M286 177Q236 225 272 268L240 328Q216 328 218 348H267L316 287Q352 301 404 297L426 329Q405 331 406 349H457L453 311Q504 294 479 247Q463 216 383 221L324 164"
+              fill="#ffc23e"
+            />
+            <path d="M307 194Q326 205 388 215Q374 272 380 299Q314 304 276 271Z" fill="#fff2c6" />
+            <path d="M329 204L303 282M362 211L342 294" stroke="#f24b2c" stroke-width="18" />
+            <path
+              d="M344 194Q433 126 517 179Q469 177 408 207Q459 193 499 223Q454 216 372 226L332 210"
+              fill="#ff432b"
+            />
+            <path d="M252 168Q257 222 347 227L371 182L286 149" fill="#e63c23" />
+            <path
+              d="M204 107C220 13 370 34 372 129Q377 197 273 189Q139 190 146 122Z"
+              fill="#ffce53"
+            />
+            <path
+              d="M306 87C326 31 386 55 413 79Q465 118 502 98C487 145 401 164 364 158Q301 154 306 87"
+              fill="#9a4625"
+            />
+            <path
+              d="M145 105Q182 100 173 129Q158 156 137 129Q122 106 145 105M190 77L324 85L323 99L305 100Q295 134 268 126Q244 120 243 95H234Q232 128 206 119Q188 115 190 77"
+              fill="#17243e"
+            />
+            <path
+              d="M199 103L211 88M256 107L269 93M266 115L282 96"
+              stroke="#80bdcf"
+              stroke-width="5"
+            />
+            <path
+              d="M209 161Q248 171 263 145"
+              stroke="#502e23"
+              stroke-width="6"
+              stroke-linecap="round"
+              fill="none"
+            />
+            <path d="M222 165Q228 211 248 157" fill="#ff7368" />
+          </g>
+          <path d="M0 378Q99 358 196 404Q318 442 489 383Q642 301 800 311V450H0Z" fill="#069ecc" />
+          <path
+            d="M0 375Q105 342 138 380T374 397Q272 432 189 416T0 409M466 357Q519 342 560 298Q596 267 567 327Q661 265 664 304Q709 302 681 328Q602 317 466 357"
+            fill="#f2ffee"
+          />
+          <g fill="white">
+            <circle cx="555" cy="94" r="9" />
+            <circle cx="592" cy="56" r="7" />
+            <circle cx="660" cy="254" r="12" />
+            <circle cx="498" cy="324" r="6" />
+            <circle cx="94" cy="335" r="9" />
+          </g>
+        </g>
+      </defs></svg
+    ><!--chrome-->
+    <header
+      style="
+        position: absolute;
+        top: 26px;
+        left: 36px;
+        right: 36px;
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        z-index: 10;
+      "
+    >
+      <svg
+        width="115"
+        height="48"
+        viewBox="0 0 332 130"
+        style="filter: drop-shadow(0 2px 1px #12347842); transform: rotate(-4deg)"
+      >
+        <use href="#nook" />
+      </svg>
+      <button
+        style="
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          background: transparent;
+          padding: 10px 0;
+          font-weight: 900;
+        "
+      >
+        My door<svg width="16" height="16" viewBox="0 0 16 16">
+          <path
+            d="M3 6L8 11L13 6"
+            stroke="currentColor"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            fill="none"
+          />
+        </svg>
+      </button>
+      <button
+        class="badge"
+        style="margin-left: auto; width: 49px; height: 49px"
+        aria-label="Search"
+      >
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+        >
+          <circle cx="10.5" cy="10.5" r="7.5" />
+          <path d="M16 16L21 21" stroke-linecap="round" />
+        </svg>
+      </button>
+      <button
+        class="badge blue"
+        style="height: 48px; padding: 0 24px 0 19px; gap: 9px; font-weight: 900; margin-left: -9px"
+      >
+        <svg width="20" height="20">
+          <path
+            d="M3 10H17M10 3V17"
+            stroke="currentColor"
+            stroke-width="3"
+            stroke-linecap="round"
+          /></svg
+        >Add
+      </button>
+    </header>
+    <div
+      class="badge"
+      style="
+        position: absolute;
+        right: 36px;
+        bottom: 27px;
+        padding: 0 18px;
+        gap: 18px;
+        height: 45px;
+        font-weight: 900;
+        font-size: 16px;
+        z-index: 10;
+      "
+    >
+      <svg width="18" height="18">
+        <path d="M2 9H16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" /></svg
+      >100%<svg width="18" height="18">
+        <path
+          d="M2 9H16M9 2V16"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+        /></svg
+      ><svg width="25" height="22" style="margin-left: 4px" viewBox="0 0 25 22">
+        <path
+          d="M2 8V2H8M17 2H23V8M2 14V20H8M17 20H23V14"
+          stroke="currentColor"
+          fill="none"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <circle cx="12" cy="11" r="3" fill="currentColor" />
+      </svg>
+    </div>
+    <!--video-->
+    <article
+      class="paper"
+      style="
+        left: 450px;
+        top: 149px;
+        width: 449px;
+        transform: rotate(-3deg);
+        padding: 13px 13px 16px;
+        border-radius: 6px;
+      "
+    >
+      <div style="position: relative">
+        <svg viewBox="0 0 800 450" style="border-radius: 3px"><use href="#film" /></svg>
+        <div class="cap" style="width: 59px; height: 59px; left: 183px; top: 90px; color: white">
+          <svg width="29" height="29" viewBox="0 0 26 26"><use href="#play" /></svg>
+        </div>
+        <span
+          class="mono"
+          style="
+            position: absolute;
+            right: 10px;
+            bottom: 9px;
+            background: #13253b;
+            color: white;
+            padding: 2px 7px;
+            border-radius: 5px;
+          "
+          >3:42</span
+        >
+      </div>
+      <div
+        style="
+          padding: 13px 8px 0;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+        "
+      >
+        <b style="font-size: 21px; letter-spacing: -0.5px">Miso rides his first wave</b
+        ><span style="font-size: 14px">YouTube</span>
+      </div>
+      <svg
+        class="mag"
+        style="right: 47px; top: -36px; transform: rotate(8deg)"
+        width="73"
+        height="73"
+        viewBox="0 0 120 120"
+      >
+        <use href="#sunny" />
+      </svg>
+    </article>
+    <!--photo-->
+    <article
+      class="paper"
+      style="
+        left: 57px;
+        top: 154px;
+        transform: rotate(-8deg);
+        width: 233px;
+        padding: 11px 11px 14px;
+      "
+    >
+      <svg viewBox="0 0 210 202">
+        <defs>
+          <linearGradient id="sky" x2="0" y2="1">
+            <stop stop-color="#36aaf7" />
+            <stop offset=".52" stop-color="#cdfbff" />
+            <stop offset="1" stop-color="#fff0c5" />
+          </linearGradient>
+        </defs>
+        <path d="M0 0H210V202H0Z" fill="url(#sky)" />
+        <path
+          d="M0 55Q23 51 32 41Q37 26 55 34Q69 40 74 39Q96 41 109 49M132 32L151 26Q175 10 198 26"
+          fill="#fffdfa"
+        />
+        <path d="M0 100L52 85L109 96L138 77L151 94L210 92V148H0Z" fill="#2998b4" />
+        <path d="M0 110H210V202H0" fill="#067ebc" />
+        <path d="M0 138Q80 95 210 141L210 202H0Z" fill="#40d4ce" />
+        <path d="M0 187Q93 164 100 140Q135 113 163 109V70L210 63V202H0" fill="#fff3d2" />
+        <path d="M89 139L114 89L163 70L186 102L210 103V152L134 129Z" fill="#177e58" />
+        <path d="M117 112V59H152V98L184 84V127H154V112Z" fill="#fffff9" />
+        <path d="M117 58Q134 28 152 58M181 85Q196 51 210 81V90Z" fill="#215fcb" />
+        <path
+          d="M128 86V72Q133 65 138 72V86M153 127V109Q161 96 169 109V127M142 65H147V72H142Z"
+          fill="#174991"
+        />
+        <path d="M11 148H32M54 124H67M43 154H85M81 117H92" stroke="white" stroke-width="2" />
+        <path d="M35 127L56 128L53 132H39M46 101V125H34ZM48 107V126H57Z" fill="#fff" />
+        <path d="M93 204Q105 148 163 142" stroke="#ffb363" stroke-width="5" fill="none" />
+        <path d="M15 186L139 171M48 162V202M104 145V202" stroke="white" stroke-width="6" />
+        <path
+          d="M0 142Q26 156 37 201H0M139 202Q124 163 144 163Q178 141 210 134V202Z"
+          fill="#18644d"
+        />
+        <circle cx="0" cy="160" r="5" fill="#ff4655" />
+        <circle cx="13" cy="191" r="7" fill="#ff949d" />
+        <circle cx="2" cy="179" r="4" fill="#f81b57" />
+        <circle cx="15" cy="167" r="5" fill="#ff4655" />
+        <circle cx="4" cy="198" r="7" fill="#ff949d" />
+        <circle cx="17" cy="186" r="4" fill="#f81b57" />
+        <circle cx="6" cy="174" r="5" fill="#ff4655" />
+        <circle cx="19" cy="162" r="7" fill="#ff949d" />
+        <circle cx="8" cy="193" r="4" fill="#f81b57" />
+        <circle cx="210" cy="177.25" r="5" fill="#ff4655" />
+        <circle cx="180" cy="183.75" r="7" fill="#ff949d" />
+        <circle cx="150" cy="190.25" r="4" fill="#f81b57" />
+        <circle cx="187" cy="173.3" r="5" fill="#ff4655" />
+        <circle cx="157" cy="179.8" r="7" fill="#ff949d" />
+        <circle cx="194" cy="162.85" r="4" fill="#f81b57" />
+        <circle cx="164" cy="169.35" r="5" fill="#ff4655" />
+        <circle cx="201" cy="152.4" r="7" fill="#ff949d" />
+        <circle cx="171" cy="158.9" r="4" fill="#f81b57" />
+        <circle cx="208" cy="176.95" r="5" fill="#ff4655" />
+        <circle cx="178" cy="183.45" r="7" fill="#ff949d" />
+        <circle cx="148" cy="189.95" r="4" fill="#f81b57" />
+        <circle cx="185" cy="173" r="5" fill="#ff4655" />
+        <circle cx="155" cy="179.5" r="7" fill="#ff949d" />
+        <circle cx="192" cy="162.55" r="4" fill="#f81b57" />
+        <circle cx="162" cy="169.05" r="5" fill="#ff4655" />
+        <circle cx="199" cy="152.1" r="7" fill="#ff949d" />
+        <circle cx="169" cy="158.6" r="4" fill="#f81b57" />
+        <circle cx="206" cy="176.65" r="5" fill="#ff4655" />
+        <circle cx="176" cy="183.15" r="7" fill="#ff949d" />
+        <circle cx="146" cy="189.65" r="4" fill="#f81b57" />
+        <circle cx="183" cy="172.7" r="5" fill="#ff4655" />
+        <circle cx="153" cy="179.2" r="7" fill="#ff949d" />
+      </svg>
+      <div class="hand" style="margin: 7px 0 0 11px; font-size: 24px">Vịnh Mơ</div>
+      <svg
+        class="mag"
+        width="58"
+        height="58"
+        viewBox="0 0 78 76"
+        style="left: 60px; top: -29px; transform: rotate(-8deg)"
+      >
+        <use href="#cherries" />
+      </svg>
+    </article>
+    <!--note-->
+    <article
+      class="paper hand ink"
+      style="
+        left: 260px;
+        top: 125px;
+        width: 162px;
+        padding: 25px 15px 24px 22px;
+        font-size: 27px;
+        transform: rotate(7deg);
+        background: linear-gradient(166deg, #fff290, #fff887 77%, #f6db51);
+      "
+    >
+      Call Mum.<br />Ask about<br />the
+      <span style="text-decoration: underline wavy #e64c39 2px; text-underline-offset: 4px"
+        >duck.</span
+      ><i class="cap" style="top: -11px; right: 29px; width: 26px; height: 26px"></i>
+    </article>
+    <!--song-->
+    <article
+      class="paper"
+      style="
+        left: 209px;
+        top: 361px;
+        transform: rotate(4deg);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 9px 14px 9px 9px;
+        border-radius: 13px;
+      "
+    >
+      <svg width="63" height="63" viewBox="0 0 64 64" style="border-radius: 6px">
+        <rect width="64" height="64" fill="#292494" />
+        <circle cx="34" cy="32" r="25" fill="#fa678e" />
+        <path d="M2 51L40 10L27 37L61 19L28 60L34 40Z" fill="#ffe852" />
+        <path d="M0 18Q12 36 64 8M0 31Q43 63 64 46" stroke="#fff" stroke-width="1.5" fill="none" />
+      </svg>
+      <div style="min-width: 90px">
+        <b>Sea Foam</b>
+        <div style="font-size: 14px">Mây Mơ</div>
+      </div>
+      <svg width="34" height="34" viewBox="0 0 36 36" style="color: #fff">
+        <circle cx="18" cy="18" r="18" fill="#182d44" />
+        <use href="#play" transform="translate(6 7) scale(.85)" /></svg
+      ><i class="cap" style="top: -10px; right: 54px; width: 21px; height: 21px; --c: #ff5461"></i>
+    </article>
+    <!--receipt-->
+    <article
+      class="paper"
+      style="
+        left: 55px;
+        top: 480px;
+        width: 206px;
+        transform: rotate(2deg);
+        padding: 26px 23px 17px;
+        background: #fffef6;
+      "
+    >
+      <i class="cap" style="top: -12px; left: 77px; width: 28px; height: 28px; --c: #16ac67"></i>
+      <div
+        class="mono"
+        style="
+          font-size: 17px;
+          text-align: center;
+          border-bottom: 2px dashed #98a59e;
+          padding-bottom: 10px;
+          margin-bottom: 12px;
+        "
+      >
+        PICNIC LIST
+      </div>
+      <div
+        class="hand"
+        style="
+          display: flex;
+          gap: 11px;
+          align-items: center;
+          margin: 6px 0;
+          font-size: 23px;
+          text-decoration: line-through #1849d7;
+        "
+      >
+        <svg width="18" height="18">
+          <rect
+            x="1"
+            y="2"
+            width="14"
+            height="14"
+            rx="2"
+            fill="none"
+            stroke="#23354d"
+            stroke-width="1.7"
+          />
+          <path d="M4 8L9 13L17 2" fill="none" stroke="#1849d7" stroke-width="3" /></svg
+        >Ice
+      </div>
+      <div
+        class="hand"
+        style="
+          display: flex;
+          gap: 11px;
+          align-items: center;
+          margin: 6px 0;
+          font-size: 23px;
+          text-decoration: line-through #1849d7;
+        "
+      >
+        <svg width="18" height="18">
+          <rect
+            x="1"
+            y="2"
+            width="14"
+            height="14"
+            rx="2"
+            fill="none"
+            stroke="#23354d"
+            stroke-width="1.7"
+          />
+          <path d="M4 8L9 13L17 2" fill="none" stroke="#1849d7" stroke-width="3" /></svg
+        >Mangoes
+      </div>
+      <div
+        class="hand"
+        style="display: flex; gap: 11px; align-items: center; margin: 6px 0; font-size: 23px"
+      >
+        <svg width="18" height="18">
+          <rect
+            x="1"
+            y="2"
+            width="14"
+            height="14"
+            rx="2"
+            fill="none"
+            stroke="#23354d"
+            stroke-width="1.7"
+          /></svg
+        >Big blanket
+      </div>
+      <div
+        class="hand"
+        style="display: flex; gap: 11px; align-items: center; margin: 6px 0; font-size: 23px"
+      >
+        <svg width="18" height="18">
+          <rect
+            x="1"
+            y="2"
+            width="14"
+            height="14"
+            rx="2"
+            fill="none"
+            stroke="#23354d"
+            stroke-width="1.7"
+          /></svg
+        >Dog treats
+      </div>
+      <div
+        style="
+          margin-top: 17px;
+          height: 21px;
+          background: repeating-linear-gradient(
+            90deg,
+            #20344e 0 1px,
+            transparent 1px 3px,
+            #20344e 3px 5px,
+            transparent 5px 6px,
+            #20344e 6px 10px,
+            transparent 10px 14px,
+            #20344e 14px 17px,
+            transparent 17px 19px
+          );
+        "
+      ></div>
+    </article>
+    <!--code-->
+    <article
+      class="paper mono"
+      style="
+        left: 119px;
+        top: 764px;
+        background: #182d44;
+        color: white;
+        padding: 17px 24px;
+        border-radius: 7px;
+        transform: rotate(-3deg);
+        font-size: 15px;
+      "
+    >
+      <i class="cap" style="top: -9px; right: 19px; width: 20px; height: 20px; --c: #ffda2d"></i
+      ><span style="color: #82f2d9">.sea</span> {<br />
+      &nbsp;color: <span style="color: #fff296">#48D5CB</span>;<br />}
+    </article>
+    <!--recipe-->
+    <article
+      class="paper"
+      style="
+        left: 278px;
+        top: 520px;
+        width: 226px;
+        transform: rotate(-5deg);
+        padding: 9px 9px 15px;
+        border-radius: 4px;
+      "
+    >
+      <svg viewBox="0 0 208 133">
+        <path fill="#fbaab1" d="M0 0H208V133H0Z" />
+        <path
+          d="M0 20H208M0 60H208M0 100H208M23 0V133M63 0V133M103 0V133M143 0V133M183 0V133"
+          stroke="#fff5e5"
+          opacity=".46"
+          stroke-width="19"
+        />
+        <ellipse cx="105" cy="71" rx="86" ry="60" fill="#c35b42" />
+        <ellipse cx="101" cy="65" rx="86" ry="60" fill="#fffceb" />
+        <ellipse
+          cx="101"
+          cy="65"
+          rx="75"
+          ry="51"
+          fill="#fff1cf"
+          stroke="#125ba9"
+          stroke-width="3"
+        />
+        <g transform="translate(48 30) rotate(27 13 40)">
+          <rect width="31" height="83" rx="14" fill="#f08843" />
+          <rect width="29" height="78" rx="14" fill="#fffcec" />
+          <path
+            d="M3 18Q13 6 27 19L4 53L25 42L16 73"
+            stroke="#77a43e"
+            stroke-width="7"
+            fill="none"
+          />
+          <path
+            d="M6 23Q14 36 23 21M7 44Q13 57 23 44M7 62Q14 77 22 60"
+            stroke="#ff7341"
+            stroke-width="9"
+            fill="none"
+          />
+        </g>
+        <g transform="translate(87 25) rotate(18 13 40)">
+          <rect width="31" height="83" rx="14" fill="#f08843" />
+          <rect width="29" height="78" rx="14" fill="#fffcec" />
+          <path
+            d="M3 18Q13 6 27 19L4 53L25 42L16 73"
+            stroke="#77a43e"
+            stroke-width="7"
+            fill="none"
+          />
+          <path
+            d="M6 23Q14 36 23 21M7 44Q13 57 23 44M7 62Q14 77 22 60"
+            stroke="#ff7341"
+            stroke-width="9"
+            fill="none"
+          />
+        </g>
+        <g transform="translate(126 20) rotate(9 13 40)">
+          <rect width="31" height="83" rx="14" fill="#f08843" />
+          <rect width="29" height="78" rx="14" fill="#fffcec" />
+          <path
+            d="M3 18Q13 6 27 19L4 53L25 42L16 73"
+            stroke="#77a43e"
+            stroke-width="7"
+            fill="none"
+          />
+          <path
+            d="M6 23Q14 36 23 21M7 44Q13 57 23 44M7 62Q14 77 22 60"
+            stroke="#ff7341"
+            stroke-width="9"
+            fill="none"
+          />
+        </g>
+        <circle cx="167" cy="90" r="24" fill="#fff" stroke="#d8aa79" stroke-width="3" />
+        <circle cx="167" cy="90" r="19" fill="#b84e23" />
+        <path d="M156 79l6 6m9 4 8 4m-17 6 5 1" stroke="#ffce64" stroke-width="4" />
+      </svg>
+      <div style="padding: 12px 8px 0">
+        <b style="display: block; font-size: 20px; line-height: 1.18"
+          >Summer rolls<br />for a crowd</b
+        >
+        <div style="margin-top: 9px; display: flex; align-items: center; gap: 7px; font-size: 14px">
+          <svg width="16" height="16">
+            <rect width="16" height="16" rx="5" fill="#137446" />
+            <path d="M4 11Q3 4 13 3Q13 12 4 11" fill="#fdffb4" /></svg
+          >Little Ladle
+        </div>
+      </div>
+      <svg
+        class="mag"
+        width="44"
+        height="44"
+        style="left: 32px; top: -24px; transform: rotate(16deg)"
+      >
+        <path
+          d="M8 36V8L35 35V8"
+          fill="none"
+          stroke="url(#blue)"
+          stroke-width="13"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </article>
+    <!--place-->
+    <article
+      class="paper"
+      style="left: 548px; top: 521px; transform: rotate(5deg); padding: 8px; width: 247px"
+    >
+      <svg viewBox="0 0 230 128">
+        <rect width="230" height="128" fill="#99d8ff" />
+        <path d="M0 0H230V22Q170 5 158 63T64 125L0 132" fill="#fbefbe" />
+        <path d="M0 0H230V19Q163 7 151 60T57 115L0 124" fill="#ece7d7" />
+        <path d="M62 0H131L103 34L77 38L65 19M0 65L50 47L61 91L0 99" fill="#a0d98b" />
+        <path
+          d="M-5 20L125 73L212 -7M13 93L109 9M29 112L9 -2M50 119L138 13L155 -6M-8 71L80 22L98 -5M96 106L32 -8M109 -8L147 49"
+          stroke="white"
+          stroke-width="6"
+          fill="none"
+        />
+        <path d="M-4 111Q72 110 108 57T191 -6" stroke="#ffbb54" stroke-width="6" fill="none" />
+        <path
+          d="M143 82Q106 49 119 32C130 14 163 19 166 41Q168 55 143 82Z"
+          fill="#f2332b"
+          stroke="#fff"
+          stroke-width="3"
+        />
+        <circle cx="142" cy="44" r="9" fill="white" />
+        <path
+          d="M167 100q5 6 10 0t10 0t10 0M188 75q5 6 10 0t10 0t10 0"
+          stroke="#fff"
+          stroke-width="2"
+          fill="none"
+        />
+      </svg>
+      <div
+        style="
+          padding: 9px 9px 5px;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+        "
+      >
+        <b>Apricot Bay</b><span style="font-size: 14px">Pier 3</span>
+      </div>
+      <i class="cap" style="left: 43px; top: -12px; width: 28px; height: 28px; --c: #ffda2d"></i>
+    </article>
+    <!--voice-->
+    <article
+      class="paper"
+      style="
+        left: 532px;
+        top: 755px;
+        width: 297px;
+        transform: rotate(-4deg);
+        padding: 16px 18px 15px;
+        border-radius: 14px;
+      "
+    >
+      <div style="display: flex; align-items: center; justify-content: space-between">
+        <b>Dad, doing a gull</b><span class="mono">0:14</span>
+      </div>
+      <div style="margin-top: 10px; display: flex; gap: 13px; align-items: center">
+        <div class="badge blue" style="width: 36px; height: 36px">
+          <svg width="20" height="20" viewBox="0 0 26 26"><use href="#play" /></svg>
+        </div>
+        <svg width="210" height="35" viewBox="0 0 210 35">
+          <path
+            d="M3 16v3M8 12.5v10M13 14.5v6M18 7v21M23 10.5v14M28 5.5v24M33 7.5v20M38 8v19M43 7v21M48 12v11M53 11v13M58 15.5v4M63 14.5v6M68 16v3M73 8.5v18M78 13.5v8M83 5v25M88 10v15M93 5.5v24M98 8v19M103 9.5v16M108 10v15M113 14v7M118 15v5M123 15.5v4M128 10v15M133 16v3M138 5v25M143 13v9M148 4v27M153 10v15M158 6.5v22M163 10v15M168 12v11M173 13.5v8M178 16v3M183 12.5v10M188 14.5v6M193 6.5v22M198 16v3M203 3.5v28M208 13v9"
+            stroke="#2255f1"
+            stroke-width="3"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+      <i class="cap" style="left: 188px; top: -9px; width: 21px; height: 21px; --c: #ee5054"></i>
+    </article>
+    <!--gif-->
+    <article
+      class="paper"
+      style="left: 950px; top: 119px; width: 197px; transform: rotate(7deg); padding: 11px"
+    >
+      <svg viewBox="0 0 175 169" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path
+          d="M13 139L25 137L55 141L91 137L117 143L160 138M131 149L78 145L22 150"
+          stroke="#67bdde"
+          stroke-width="6"
+        />
+        <path
+          d="M27 88L17 50L34 61L49 44L74 49L86 76L120 80L143 60L135 94L121 111L66 122L39 110Z"
+          fill="#ffe055"
+          stroke="#f4940e"
+          stroke-width="5"
+        />
+        <path d="M33 74L8 85L32 94Z" fill="#ff7b24" stroke="#e74825" stroke-width="5" />
+        <path d="M48 62L49 67M67 63L66 69" stroke="#152b4e" stroke-width="6" />
+        <path
+          d="M59 95Q83 80 103 92L118 91L93 109L74 106L65 99"
+          stroke="#ed831f"
+          stroke-width="4"
+        />
+        <path d="M48 116L45 133H36M88 119L94 132L85 134" stroke="#e64b24" stroke-width="5" />
+        <path
+          d="M109 31Q124 12 135 27Q152 11 159 27Q161 37 133 55Z"
+          stroke="#e74256"
+          stroke-width="4"
+          fill="#ff99ad"
+        />
+        <path d="M25 19L35 35M45 14L47 29M69 19L65 28" stroke="#335bdd" stroke-width="4" /></svg
+      ><span
+        class="mono"
+        style="
+          position: absolute;
+          right: 9px;
+          bottom: 9px;
+          color: white;
+          background: #182d44;
+          padding: 2px 7px;
+          border-radius: 5px;
+        "
+        >GIF</span
+      ><svg
+        class="mag"
+        width="49"
+        height="49"
+        style="left: 88px; top: -23px; transform: rotate(-22deg)"
+        viewBox="0 0 76 72"
+      >
+        <use href="#cat" />
+      </svg>
+    </article>
+    <!--date-->
+    <article
+      class="paper"
+      style="
+        left: 1137px;
+        top: 152px;
+        width: 218px;
+        padding: 14px 12px;
+        transform: rotate(-6deg);
+        background: #ffc3d0;
+        text-align: center;
+        color: #982342;
+      "
+    >
+      <div style="padding: 17px 0; border: 2px solid #bd354e; border-radius: 85px 85px 1px 1px">
+        <svg width="38" height="34" viewBox="0 0 78 76" style="margin: auto">
+          <use href="#cherries" />
+        </svg>
+        <div style="font-size: 14px; font-weight: 900; margin: 5px 0">SAVE THE DATE</div>
+        <div class="hand" style="font-size: 38px">Bé turns 5!</div>
+        <b style="font-size: 15px">June 22 · Pier 3</b>
+      </div>
+      <i class="cap" style="top: -12px; right: 22px; width: 29px; height: 29px; --c: #ff3e2f"></i>
+    </article>
+    <!--swatch-->
+    <article
+      class="paper mono"
+      style="
+        left: 935px;
+        top: 348px;
+        width: 141px;
+        padding: 8px 8px 13px;
+        text-align: center;
+        font-size: 17px;
+        transform: rotate(-5deg);
+      "
+    >
+      <div style="height: 100px; background: #48d5cb; margin-bottom: 9px"></div>
+      #48D5CB<i class="cap" style="top: -10px; left: 31px; width: 22px; height: 22px"></i>
+    </article>
+    <!--post-->
+    <article
+      class="paper"
+      style="
+        left: 837px;
+        top: 544px;
+        width: 245px;
+        transform: rotate(-5deg);
+        padding: 21px 19px 19px;
+        border-radius: 8px;
+      "
+    >
+      <div style="display: flex; gap: 11px; align-items: center">
+        <svg width="44" height="44" viewBox="0 0 44 44">
+          <circle cx="22" cy="22" r="22" fill="#ffb388" />
+          <path d="M3 33Q1 1 22 3Q39 2 40 33" fill="#173151" />
+          <path d="M10 19L21 10L35 18Q36 33 23 34Q10 32 10 19" fill="#ffe0a8" />
+          <path
+            d="M18 21v2M28 21v2M20 27Q24 30 26 27"
+            stroke="#173151"
+            stroke-linecap="round"
+            stroke-width="2"
+            fill="none"
+          />
+          <path d="M8 39Q23 26 36 39Q24 48 8 39" fill="#3755d4" />
+        </svg>
+        <div>
+          <b style="font-size: 17px">Tú Vân</b>
+          <div style="font-size: 14px; color: #415575">@tubadou</div>
+        </div>
+        <svg width="22" height="22" style="margin-left: auto" viewBox="0 0 24 24">
+          <path d="M4 18Q-4 3 12 3Q23 3 22 13Q21 20 11 20L5 23Z" fill="#182d44" />
+          <path d="M7 10H17M7 14H14" stroke="white" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </div>
+      <div style="font-weight: 700; font-size: 18px; margin-top: 12px; line-height: 1.32">
+        If you shake a bag of chips at the beach, you’re the mayor of 43 birds.
+      </div>
+      <i class="cap" style="top: -12px; right: 31px; width: 26px; height: 26px; --c: #ffda2d"></i>
+    </article>
+    <!--rich-->
+    <article
+      class="paper"
+      style="
+        left: 1100px;
+        top: 375px;
+        width: 268px;
+        transform: rotate(4deg);
+        padding: 27px 25px 26px;
+        background: repeating-linear-gradient(#fffef8 0 25px, #c2d9f5 25px 26px);
+        font-weight: 600;
+        font-size: 17px;
+        line-height: 26px;
+      "
+    >
+      <b style="display: block; font-size: 22px; margin-top: -3px; margin-bottom: 0">Bé’s big day</b
+      >Meet at <b>Pier 3 at ten.</b> If it rains, we’ll eat under the blue awning.<br /><br /><span
+        style="background: #fff186; font-weight: 900"
+        >Keep the cake cold!</span
+      ><br />Ask Tú to bring the ice box and a spare towel.<svg
+        class="mag"
+        width="54"
+        height="54"
+        style="left: 174px; top: -29px; transform: rotate(12deg)"
+        viewBox="0 0 78 76"
+      >
+        <use href="#cherries" />
+      </svg>
+    </article>
+    <!--pdf-->
+    <article
+      class="paper"
+      style="
+        left: 1064px;
+        top: 658px;
+        transform: rotate(-3deg);
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding: 13px 18px 13px 13px;
+        width: 295px;
+        border-radius: 6px;
+      "
+    >
+      <div
+        style="
+          background: #194acf;
+          color: #fff;
+          text-align: center;
+          width: 83px;
+          height: 107px;
+          padding-top: 9px;
+          box-shadow:
+            2px 2px 0 #dadce2,
+            4px 4px 1px #a4a6ad;
+        "
+      >
+        <b style="display: block; font-size: 15px; line-height: 1.1">Ferry<br />guide</b
+        ><svg viewBox="0 0 84 63">
+          <circle cx="58" cy="21" r="13" fill="#ffe749" />
+          <path d="M2 24H82L69 42H19Z" fill="white" />
+          <path d="M19 24V12H46V25" fill="#ff6955" />
+          <path d="M0 42Q12 32 23 43T47 41T71 41L84 36V63H0" fill="#69d9ff" />
+          <path
+            d="M0 52Q11 42 23 53T47 51T71 51L84 46"
+            stroke="white"
+            stroke-width="3"
+            fill="none"
+          />
+        </svg>
+      </div>
+      <div>
+        <b style="font-size: 18px">Pier 3 ferries.pdf</b>
+        <div style="font-size: 14px; margin-top: 6px">6 pages · 2.4 MB</div>
+      </div>
+      <i class="cap" style="top: -13px; right: 49px; width: 28px; height: 28px; --c: #19b87d"></i>
+    </article>
+    <div
+      style="
+        position: absolute;
+        inset: 0;
+        background: #071e39ab;
+        backdrop-filter: blur(2.4px);
+        z-index: 11;
+      "
+    ></div>
+    <article
+      class="paper"
+      style="
+        position: absolute;
+        left: 227px;
+        top: 120px;
+        width: 986px;
+        padding: 17px;
+        z-index: 12;
+        border-radius: 14px;
+        box-shadow: 0 26px 60px #03192986;
+      "
+    >
+      <div style="position: relative">
+        <svg viewBox="0 0 800 450" style="border-radius: 7px"><use href="#film" /></svg>
+        <div
+          style="
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            padding: 45px 25px 21px;
+            background: linear-gradient(transparent, #0d2039ed 70%);
+            color: white;
+            border-radius: 7px;
+          "
+        >
+          <div style="height: 5px; margin-bottom: 18px; background: #ffffff66; border-radius: 5px">
+            <div style="height: 5px; width: 39%; background: #ffdc34; border-radius: 5px">
+              <div
+                style="
+                  float: right;
+                  width: 14px;
+                  height: 14px;
+                  margin-top: -5px;
+                  background: #ffdc34;
+                  border-radius: 50%;
+                "
+              ></div>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 23px">
+            <svg width="20" height="24" fill="white">
+              <rect x="1" y="1" width="6" height="22" rx="2" />
+              <rect x="13" y="1" width="6" height="22" rx="2" /></svg
+            ><svg width="28" height="28" viewBox="0 0 28 28">
+              <path d="M2 10H7L14 4V24L7 18H2Z" fill="white" />
+              <path
+                d="M18 10Q22 14 18 18M22 6Q30 14 22 22"
+                stroke="white"
+                fill="none"
+                stroke-linecap="round"
+                stroke-width="2.5"
+              /></svg
+            ><span style="font-size: 17px; font-weight: 800">1:26 / 3:42</span
+            ><span
+              style="
+                margin-left: auto;
+                border: 2px solid white;
+                border-radius: 5px;
+                font-weight: 900;
+                line-height: 22px;
+                padding: 0 4px;
+                font-size: 16px;
+              "
+              >CC</span
+            ><svg width="25" height="22" viewBox="0 0 25 22">
+              <path
+                d="M2 8V2H8M17 2H23V8M2 14V20H8M17 20H23V14"
+                stroke="white"
+                fill="none"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div
+        style="
+          padding: 20px 14px 6px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+        "
+      >
+        <div>
+          <h1 style="font-size: 29px; font-weight: 900; letter-spacing: -0.8px">
+            Miso rides his first wave
+          </h1>
+          <div style="font-size: 16px; color: #43546a">Saltwater Paws · YouTube</div>
+        </div>
+        <button
+          class="badge"
+          style="
+            height: 47px;
+            padding: 0 20px;
+            background: #e9f0ff;
+            box-shadow: none;
+            color: #173ebc;
+            font-size: 16px;
+            font-weight: 900;
+          "
+        >
+          Open original<svg width="18" height="18">
+            <path
+              d="M3 15L15 3M4 3H15V14"
+              stroke="currentColor"
+              stroke-width="2.5"
+              fill="none"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+      </div>
+      <button
+        class="badge"
+        aria-label="Close"
+        style="position: absolute; right: -66px; top: 0; width: 49px; height: 49px"
+      >
+        <svg width="24" height="24">
+          <path d="M4 4L20 20M4 20L20 4" stroke="#182d44" stroke-width="3" stroke-linecap="round" />
+        </svg>
+      </button>
+      <svg
+        width="85"
+        height="85"
+        class="mag"
+        style="top: -41px; right: 75px; transform: rotate(11deg)"
+        viewBox="0 0 120 120"
+      >
+        <use href="#sunny" />
+      </svg>
+    </article>
+  </body>
+</html>

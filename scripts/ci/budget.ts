@@ -58,13 +58,17 @@ export const taskLimits = {
   transport: 60,
   "browser-desktop": 60,
   "browser-mobile": 60,
+  "browser-themes": 60,
+  "browser-model": 60,
+  "browser-model-pins": 60,
   "browser-firefox": 60,
   "browser-webkit": 60,
+  "browser-webkit-2": 60,
 } satisfies Record<string, number>;
 
 export function setupLimitFor(task: string | undefined): number {
-  // 25s cold Docker pull on GitHub-hosted runners; tighten to 30s once moved to Blacksmith/warm Docker cache
-  return task === "browser-webkit" ? 55 : 30;
+  // WebKit also needs Linux system libraries on each fresh Ubuntu runner.
+  return task === "browser-webkit" || task === "browser-webkit-2" ? 55 : 30;
 }
 
 async function readApi<T>(path: string): Promise<T> {
@@ -109,7 +113,11 @@ if (import.meta.main) {
     measured.setup = elapsedSetup(current[0]!.started_at, process.env.NOOK_SETUP_COMPLETED_AT);
   }
   requireBelow(measured.waiting, 10, `${task} waiting`);
-  requireBelow(measured.setup, setupLimitFor(task), `${task} setup (including browser image)`);
+  requireBelow(
+    measured.setup,
+    setupLimitFor(task),
+    `${task} setup (including browser dependencies)`,
+  );
   if (mode !== "suite" && !measured.steps.some((step) => step.name.includes("setup-bun")))
     throw new Error("Setup timing is incomplete");
   if (mode === "finish") {

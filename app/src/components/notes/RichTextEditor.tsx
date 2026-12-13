@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { EditorContent, useEditor, type Editor } from "@tiptap/react";
-import { editorHtml, liveEditor } from "./editor-content";
+import { editorHtml, liveEditor, noteParseOptions } from "./editor-content";
 import StarterKit from "@tiptap/starter-kit";
 import Placeholder from "@tiptap/extension-placeholder";
 import Typography from "@tiptap/extension-typography";
@@ -226,6 +226,7 @@ export function RichTextEditor({ content, placeholder, onUpdate, editorRef }: Ri
       TaskItem.configure({ nested: true }),
     ],
     content,
+    parseOptions: noteParseOptions,
     editorProps: {
       // Tiptap 3.3x gives the editable area role="textbox", which needs a name.
       attributes: { class: "prose-editor", "aria-label": "Note text", "aria-multiline": "true" },
@@ -247,7 +248,8 @@ export function RichTextEditor({ content, placeholder, onUpdate, editorRef }: Ri
 
   useEffect(() => {
     const live = liveEditor(editor);
-    if (live && content !== editorHtml(live)) live.commands.setContent(content);
+    if (live && content !== editorHtml(live))
+      live.commands.setContent(content, { parseOptions: noteParseOptions, emitUpdate: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [content]);
 

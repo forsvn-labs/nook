@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <style data-doop-tokens>
+      :root {
+        --font-body: "Be Vietnam Pro", -apple-system, system-ui, sans-serif;
+      }
+      :root[data-doop-theme="light"],
+      [data-doop-theme="light"] {
+        --font-body: "Be Vietnam Pro", -apple-system, system-ui, sans-serif;
+      }
+      :root[data-doop-theme="dark"],
+      [data-doop-theme="dark"] {
+        --font-body: "Be Vietnam Pro", -apple-system, system-ui, sans-serif;
+      }
+    </style>
+    <link
+      rel="stylesheet"
+      data-doop-webfonts
+      href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&amp;display=swap"
+    />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Nook · Salon Wall</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Source+Code+Pro:wght@500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        box-sizing: border-box;
+      }
+      body {
+        --pine: #123c31;
+        --mat: #fff1d5;
+        --gilt: #f4cb82;
+        --ox: #772736;
+        --soot: #211e19;
+        --serif: "EB Garamond", Georgia, serif;
+        --sans: var(--font-body, "Be Vietnam Pro", sans-serif);
+        background: radial-gradient(ellipse at 45% 36%, #305c46 0%, var(--pine) 57%, #08251f);
+        font: 400 15px/1.45 var(--sans);
+        color: var(--mat);
+        width: 1440px;
+        height: 900px;
+        overflow: hidden;
+        position: relative;
+        isolation: isolate;
+      }
+      body:after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0.17;
+        mix-blend-mode: soft-light;
+        z-index: 90;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.68' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23g)' opacity='.96' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
+      }
+      svg {
+        display: block;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .type {
+        font-family: var(--serif);
+        line-height: 1.04;
+      }
+      .word {
+        letter-spacing: -0.04em;
+        font: 600 40px/1 var(--serif);
+      }
+      .mark {
+        width: 1em;
+        height: 1.2em;
+        color: var(--gilt);
+      }
+      .caps {
+        font: 600 12px/1.3 var(--sans);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+      .lamp {
+        position: absolute;
+        width: 190px;
+        height: 16px;
+        background: linear-gradient(
+          #8b5e2b,
+          #ffd891 16%,
+          #ffe7b6 26%,
+          #b67d37 52%,
+          #6f4219 81%,
+          #fff4b4 87%
+        );
+        border-radius: 5px 5px 2px 2px;
+        box-shadow:
+          0 4px 6px #100c0770,
+          0 10px 20px #ffca4b4a;
+      }
+      .lamp:before {
+        content: "";
+        position: absolute;
+        bottom: 100%;
+        height: 13px;
+        left: calc(50% - 4px);
+        width: 8px;
+        background: linear-gradient(90deg, #8c5b2c, #ffe497, #a06a29);
+        box-shadow:
+          0 -6px 0 2px #d8a956,
+          0 -6px 0 4px #734d25;
+      }
+      .lamp:after {
+        content: "";
+        position: absolute;
+        top: 95%;
+        left: -105%;
+        width: 310%;
+        height: 360px;
+        background: radial-gradient(ellipse at 50% 0, #ffd47755, transparent 70%);
+        mask:
+          linear-gradient(63deg, transparent 35%, black 55%),
+          linear-gradient(-63deg, transparent 35%, black 55%);
+        mask-composite: intersect;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <symbol id="cat" viewBox="0 0 80 96">
+          <path
+            d="M6 89V40a34 34 0 0 1 68 0v49Z"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="4"
+          />
+          <path
+            fill="currentColor"
+            d="M17 88q-3-25 11-32-5-5-5-13l-1-18 13 10q6-2 12 0l12-9-1 18q0 10-9 14 8 8 6 24 9-3 6-15c-1-6 6-7 7-1q4 22-14 22Z"
+          />
+          <g fill="var(--pine)">
+            <ellipse cx="35" cy="45" rx="2.7" ry="4.2" />
+            <ellipse cx="49" cy="45" rx="2.7" ry="4.2" />
+            <path d="M39 50h6l-3 3Z" />
+          </g>
+          <path
+            stroke="currentColor"
+            stroke-width="2"
+            d="m28 50-14-3m14 7-14 2m40-6 13-3m-13 7 13 2"
+          />
+        </symbol>
+      </defs>
+    </svg>
+    <style>
+      button {
+        cursor: pointer;
+        font: 500 14px var(--sans);
+        color: inherit;
+        border: none;
+        background: none;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 0 14px;
+        height: 44px;
+        border-radius: 24px;
+      }
+      button:hover {
+        background: #fff2;
+      }
+      .add {
+        background: var(--gilt);
+        color: var(--soot);
+        padding: 0 21px;
+        box-shadow: 0 4px 12px #070a0738;
+      }
+      .add:hover {
+        background: var(--mat);
+      }
+      button:focus-visible {
+        outline: 3px solid var(--gilt);
+        outline-offset: 4px;
+      }
+      button svg {
+        width: 21px;
+        height: 21px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      button.mini {
+        width: 40px;
+        height: 40px;
+        justify-content: center;
+        padding: 0;
+      }
+      ::selection {
+        color: var(--mat);
+        background: var(--ox);
+      }
+      figure {
+        position: absolute;
+        transform-origin: 50% 0;
+        background: var(--mat);
+        color: var(--soot);
+        box-shadow:
+          0 2px 2px #180d0aca,
+          1px 7px 9px #060e0b75,
+          5px 19px 22px #07181070;
+        cursor: grab;
+      }
+      .gilt,
+      .walnut,
+      .ebony,
+      .red {
+        padding: 12px;
+        background: linear-gradient(
+          133deg,
+          #ffe9a8,
+          #985829 18%,
+          #f1b864 32%,
+          #83512b 53%,
+          #ffdd90 79%,
+          #99571d
+        );
+        box-shadow:
+          inset 0 0 0 1px #452209,
+          inset 0 2px 1px 1px #ffecaeac,
+          inset 0 -3px 1px #3c190dbd,
+          0 3px 3px #120a05c4,
+          1px 9px 9px #0005,
+          5px 23px 25px #020e0c63;
+      }
+      .walnut {
+        background: repeating-linear-gradient(
+          32deg,
+          #784126,
+          #80452a 2px,
+          #61331c 4px,
+          #96512e 6px
+        );
+        padding: 10px;
+      }
+      .ebony {
+        background: linear-gradient(120deg, #4e4539, #171519 25%, #332821 72%, #171413);
+        padding: 8px;
+      }
+      .red {
+        background: linear-gradient(135deg, #be5036, #641618 49%, #a32a23);
+        padding: 9px;
+      }
+      .gilt:before,
+      .walnut:before,
+      .ebony:before,
+      .red:before {
+        content: "";
+        position: absolute;
+        inset: 4px;
+        border: 1px solid #f5cd8699;
+        box-shadow:
+          inset 0 0 0 1px #2815038c,
+          0 0 0 1px #442909a1;
+        pointer-events: none;
+        border-radius: inherit;
+      }
+      .gilt:before {
+        border: 3px dotted #ffe4a188;
+      }
+      .mat,
+      .art {
+        height: 100%;
+        width: 100%;
+        position: relative;
+        overflow: hidden;
+        background: var(--mat);
+        box-shadow:
+          0 0 0 1px #5a3216,
+          0 0 0 2px #fce3a775,
+          inset 2px 3px 7px #52331062;
+      }
+      .art > svg {
+        height: 100%;
+        width: 100%;
+      }
+      .art:after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        box-shadow: inset 1px 2px 6px #27170866;
+        pointer-events: none;
+      }
+      figcaption {
+        position: absolute;
+        background: var(--mat);
+        padding: 6px 12px;
+        box-shadow: 0 3px 5px #0004;
+        font: italic 17px/1.1 var(--serif);
+        top: calc(100% + 13px);
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: nowrap;
+      }
+      .play {
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        background: #160e0cbf;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        border: 1px solid #fff9;
+        display: grid;
+        place-items: center;
+      }
+      .play:before {
+        content: "";
+        border-left: 17px solid var(--mat);
+        border-top: 11px solid transparent;
+        border-bottom: 11px solid transparent;
+        margin-left: 5px;
+      }
+      .stamp {
+        position: absolute;
+        bottom: 10px;
+        right: 10px;
+        background: #17100ee6;
+        color: var(--mat);
+        font-size: 12px;
+        font-weight: 600;
+        border-radius: 4px;
+        padding: 3px 7px;
+      }
+    </style>
+    <header class="row" style="position: absolute; inset: 21px 34px auto 39px; z-index: 12">
+      <div class="row" style="gap: 10px">
+        <svg class="mark" style="font-size: 34px"><use href="#cat" /></svg>
+        <div class="word">Nook</div>
+      </div>
+      <span style="width: 1px; height: 27px; background: #fcddb95c; margin: 0 0 0 12px"></span
+      ><button style="font: italic 24px var(--serif)">
+        My wall<svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5" /></svg></button
+      ><button style="margin-left: auto">
+        <svg viewBox="0 0 24 24">
+          <circle cx="10" cy="10" r="7.4" />
+          <path d="m16 16 5 5" /></svg
+        >Search</button
+      ><button class="add">
+        <svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16" /></svg>Add
+      </button>
+    </header>
+    <footer
+      class="row"
+      style="position: absolute; bottom: 23px; right: 34px; gap: 6px; z-index: 11"
+    >
+      <button aria-label="Zoom out" class="mini">
+        <svg viewBox="0 0 24 24"><path d="M5 12h14" /></svg></button
+      ><span style="font-size: 14px; font-weight: 500">100%</span
+      ><button aria-label="Zoom in" class="mini">
+        <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" /></svg></button
+      ><button aria-label="Fit all" class="mini" style="margin-left: 5px">
+        <svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5" /></svg>
+      </button>
+    </footer>
+    <div class="lamp" style="top: 164px; left: 625px"></div>
+    <figure
+      class="gilt"
+      style="width: 682px; height: 432px; left: 379px; top: 225px; cursor: default; padding: 19px"
+    >
+      <div class="mat" style="padding: 15px">
+        <div
+          style="
+            height: 100%;
+            border: 1px solid #b69557;
+            position: relative;
+            text-align: center;
+            padding-top: 56px;
+            overflow: hidden;
+          "
+        >
+          <h1 class="type" style="font-size: 58px; letter-spacing: -0.03em; font-weight: 500">
+            Even a grocery list<br />deserves <i>a frame.</i>
+          </h1>
+          <p style="margin: 20px 0 24px; font-size: 17px">
+            Drop a file anywhere, or paste a link or note.
+          </p>
+          <button
+            class="add"
+            style="
+              margin: auto;
+              background: var(--pine);
+              color: var(--mat);
+              height: 48px;
+              font-size: 16px;
+              padding: 0 23px;
+            "
+          >
+            <svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16" /></svg>Add your first thing
+          </button>
+          <svg
+            viewBox="0 0 182 120"
+            width="158"
+            style="position: absolute; bottom: -16px; right: -4px; transform: rotate(-8deg)"
+          >
+            <path fill="#232429" d="M33 120Q24 79 32 25l37 28 40-1 39-32q9 55 0 100Z" />
+            <path fill="#ea9d76" d="m38 40 20 18-15 9zm103-5-20 19 16 7Z" />
+            <g fill="#f4cb82">
+              <ellipse cx="69" cy="79" rx="13" ry="12" />
+              <ellipse cx="114" cy="79" rx="13" ry="12" />
+            </g>
+            <g fill="#232429">
+              <ellipse cx="66" cy="76" rx="4" ry="9" />
+              <ellipse cx="111" cy="76" rx="4" ry="9" />
+            </g>
+            <path d="M87 94h10l-5 5Z" fill="#f9c79e" />
+            <path
+              stroke="#b28c63"
+              stroke-width="1.5"
+              d="m59 94-52-9m55 14-59 6m123-12 49-10m-49 16 56 6"
+            />
+          </svg>
+        </div>
+      </div>
+      <figcaption style="padding: 10px 18px; top: calc(100% + 20px); font-size: 20px">
+        Untitled, for now
+      </figcaption>
+    </figure>
+  </body>
+</html>

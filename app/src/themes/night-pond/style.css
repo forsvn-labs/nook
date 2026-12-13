@@ -1,0 +1,112 @@
+[data-theme="night-pond"] {
+  .canvas-grid,
+  .theme-sample {
+    background:
+      radial-gradient(ellipse at 18% 75%, #0c454d88, transparent 55%),
+      radial-gradient(ellipse at 77% 17%, #14455b77, transparent 55%),
+      linear-gradient(150deg, #051520, #082131 62%, #061925);
+  }
+  .theme-key,
+  .sticky-note,
+  .canvas-card-face,
+  .dialog-panel,
+  .canvas-drop-panel {
+    border: 1px solid color-mix(in srgb, var(--glow, #74efd960) 70%, #fff3);
+    box-shadow: var(--shadow-sticky);
+  }
+  .theme-action {
+    --glow: #77ffbcad;
+  }
+  [data-item="video"],
+  [data-item="short"],
+  [data-item="file"] {
+    --glow: #ffcd697a;
+  }
+  [data-item="gif"],
+  [data-item="color"],
+  [data-item="post"] {
+    --glow: #ff89b080;
+  }
+  [data-item="song"],
+  [data-item="code"],
+  [data-item="rich"] {
+    --glow: #b792ff95;
+  }
+  [data-item="short"] h3,
+  .theme-brand strong {
+    color: #ffe299;
+  }
+  .canvas-drop-panel {
+    border-radius: 50%;
+    outline: 2px solid #acffce80;
+    outline-offset: 16px;
+  }
+  .theme-mascot {
+    position: relative;
+    filter: drop-shadow(0 0 20px #afffcf42);
+  }
+  .theme-mascot::before {
+    content: "";
+    position: absolute;
+    inset: 61% -25% -10%;
+    border-radius: 50%;
+    background: #175356;
+    transform: rotate(-7deg);
+    z-index: -1;
+  }
+}
+.pond-frog {
+  width: 1em;
+  height: 0.93em;
+}
+.pond-voice {
+  height: 100%;
+  background: radial-gradient(ellipse at 15% 50%, #2c886944, transparent 70%);
+  [data-wave] {
+    color: var(--primary);
+  }
+}
+.pond-water,
+.pond-dust {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.pond-dust {
+  background:
+    radial-gradient(circle, #fff9be8a 1px, transparent 2px) 0 0/172px 113px,
+    radial-gradient(circle, #a0eeee66 1px, transparent 2px) 30px 55px/127px 91px,
+    radial-gradient(circle, #ffe299 2px, #ffe29935 4px, transparent 14px) 30px 40px/443px 337px;
+  translate: var(--trail-x, 0) var(--trail-y, 0);
+  transition: translate 220ms ease-out;
+}
+.pond-pad {
+  position: absolute;
+  width: 120px;
+  opacity: 0.52;
+}
+.pond-pad.left {
+  top: 34%;
+  left: -50px;
+  rotate: 15deg;
+}
+.pond-pad.top {
+  top: -46px;
+  left: 30%;
+}
+.pond-pad.bottom {
+  bottom: -10px;
+  right: 5%;
+  rotate: -18deg;
+}
+.pond-pad.right {
+  top: 44%;
+  right: -46px;
+  rotate: 68deg;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pond-dust {
+    translate: none;
+    transition: none;
+  }
+}

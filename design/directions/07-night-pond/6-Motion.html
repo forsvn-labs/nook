@@ -1,0 +1,1637 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Baloo+2:wght@600;700;800&family=Source+Code+Pro:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font:
+          500 16px/1.45 "Be Vietnam Pro",
+          sans-serif;
+        color: #f4fff5;
+        background: #061923;
+        position: relative;
+        width: 1440px;
+        height: 900px;
+        overflow: hidden;
+      }
+      b,
+      strong {
+        font-weight: 700;
+      }
+      ::selection {
+        background: #acffce;
+        color: #061923;
+      }
+      button {
+        border: none;
+        padding: 0;
+        font: inherit;
+        color: inherit;
+        background: none;
+      }
+      button:focus-visible {
+        outline: 3px solid #ffe299;
+        outline-offset: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      style="
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(ellipse at 18% 75%, #0c454d88, transparent 55%),
+          radial-gradient(ellipse at 77% 17%, #14455b77, transparent 55%),
+          linear-gradient(150deg, #051520, #082131 62%, #061925);
+      "
+    ></div>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 1440 900"
+      style="display: block; width: 100%; position: absolute; inset: 0"
+      fill="none"
+    >
+      <defs>
+        <pattern id="dust" width="378" height="267" patternUnits="userSpaceOnUse">
+          <path
+            d="M14 135h1M163 6h1M298 84h1M325 232h1M197 251h1M103 155h1M16 222h1M120 55h1M240 180h1"
+            stroke="#a0eeee"
+            stroke-width="2"
+            stroke-linecap="round"
+            opacity=".28"
+          />
+          <path
+            d="M68 93h1M268 22h1M112 219h1M193 108h1M351 74h1M283 190h1"
+            stroke="#fff9be"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            opacity=".45"
+          />
+        </pattern>
+      </defs>
+      <path fill="url(#dust)" d="M0 0H1440V900H0Z" />
+    </svg>
+    <div
+      style="
+        position: absolute;
+        left: -42px;
+        top: 289px;
+        width: 111px;
+        transform: rotate(15deg);
+        opacity: 0.44;
+      "
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 130 94"
+        style="display: block; width: 100%"
+        fill="none"
+      >
+        <path fill="#175356" d="M64 49L116 21C84-15 0 2 1 47C3 110 148 104 128 34Z" />
+        <path
+          d="M4 37Q20-1 89 8M64 49L30 26M64 49L51 77M64 49L109 66"
+          stroke="#378981"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </svg>
+    </div>
+    <div
+      style="
+        position: absolute;
+        left: 37px;
+        top: 339px;
+        width: 36px;
+        transform: rotate(-60deg);
+        opacity: 0.44;
+      "
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 130 94"
+        style="display: block; width: 100%"
+        fill="none"
+      >
+        <path fill="#175356" d="M64 49L116 21C84-15 0 2 1 47C3 110 148 104 128 34Z" />
+        <path
+          d="M4 37Q20-1 89 8M64 49L30 26M64 49L51 77M64 49L109 66"
+          stroke="#378981"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </svg>
+    </div>
+    <div
+      style="
+        position: absolute;
+        left: 1275px;
+        top: 796px;
+        width: 133px;
+        transform: rotate(-18deg);
+        opacity: 0.44;
+      "
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 130 94"
+        style="display: block; width: 100%"
+        fill="none"
+      >
+        <path fill="#175356" d="M64 49L116 21C84-15 0 2 1 47C3 110 148 104 128 34Z" />
+        <path
+          d="M4 37Q20-1 89 8M64 49L30 26M64 49L51 77M64 49L109 66"
+          stroke="#378981"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </svg>
+    </div>
+    <div
+      style="
+        position: absolute;
+        left: 1243px;
+        top: 844px;
+        width: 48px;
+        transform: rotate(35deg);
+        opacity: 0.44;
+      "
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 130 94"
+        style="display: block; width: 100%"
+        fill="none"
+      >
+        <path fill="#175356" d="M64 49L116 21C84-15 0 2 1 47C3 110 148 104 128 34Z" />
+        <path
+          d="M4 37Q20-1 89 8M64 49L30 26M64 49L51 77M64 49L109 66"
+          stroke="#378981"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </svg>
+    </div>
+    <div
+      style="
+        position: absolute;
+        left: 1376px;
+        top: 389px;
+        width: 93px;
+        transform: rotate(68deg);
+        opacity: 0.44;
+      "
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 130 94"
+        style="display: block; width: 100%"
+        fill="none"
+      >
+        <path fill="#175356" d="M64 49L116 21C84-15 0 2 1 47C3 110 148 104 128 34Z" />
+        <path
+          d="M4 37Q20-1 89 8M64 49L30 26M64 49L51 77M64 49L109 66"
+          stroke="#378981"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </svg>
+    </div>
+    <div
+      style="
+        position: absolute;
+        left: 316px;
+        top: -38px;
+        width: 104px;
+        transform: rotate(6deg);
+        opacity: 0.44;
+      "
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 130 94"
+        style="display: block; width: 100%"
+        fill="none"
+      >
+        <path fill="#175356" d="M64 49L116 21C84-15 0 2 1 47C3 110 148 104 128 34Z" />
+        <path
+          d="M4 37Q20-1 89 8M64 49L30 26M64 49L51 77M64 49L109 66"
+          stroke="#378981"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </svg>
+    </div>
+    <div style="position: absolute; left: 401px; top: 746.78px; width: 364px; opacity: 0.24">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 500 105"
+        style="display: block; width: 100%"
+        fill="none"
+      >
+        <g stroke="#649ea4" stroke-linecap="round">
+          <ellipse
+            cx="250"
+            cy="52"
+            rx="157"
+            ry="27"
+            stroke-width="2.2"
+            stroke-dasharray="236 52 138 10 370"
+          />
+          <ellipse
+            cx="250"
+            cy="52"
+            rx="207"
+            ry="39"
+            stroke-width="1.6"
+            opacity=".63"
+            stroke-dasharray="272 38 160 260 100 30"
+          />
+          <ellipse
+            cx="250"
+            cy="52"
+            rx="248"
+            ry="50"
+            stroke-width="1.2"
+            opacity=".45"
+            stroke-dasharray="100 200 313 95 175 86"
+          />
+        </g>
+      </svg>
+    </div>
+    <div
+      style="
+        position: absolute;
+        left: 970.5px;
+        top: 23.865000000000002px;
+        width: 287px;
+        opacity: 0.28;
+      "
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 500 105"
+        style="display: block; width: 100%"
+        fill="none"
+      >
+        <g stroke="#649ea4" stroke-linecap="round">
+          <ellipse
+            cx="250"
+            cy="52"
+            rx="157"
+            ry="27"
+            stroke-width="2.2"
+            stroke-dasharray="236 52 138 10 370"
+          />
+          <ellipse
+            cx="250"
+            cy="52"
+            rx="207"
+            ry="39"
+            stroke-width="1.6"
+            opacity=".63"
+            stroke-dasharray="272 38 160 260 100 30"
+          />
+          <ellipse
+            cx="250"
+            cy="52"
+            rx="248"
+            ry="50"
+            stroke-width="1.2"
+            opacity=".45"
+            stroke-dasharray="100 200 313 95 175 86"
+          />
+        </g>
+      </svg>
+    </div>
+    <div style="position: absolute; left: 1280px; top: 609.7px; width: 260px; opacity: 0.35">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 500 105"
+        style="display: block; width: 100%"
+        fill="none"
+      >
+        <g stroke="#649ea4" stroke-linecap="round">
+          <ellipse
+            cx="250"
+            cy="52"
+            rx="157"
+            ry="27"
+            stroke-width="2.2"
+            stroke-dasharray="236 52 138 10 370"
+          />
+          <ellipse
+            cx="250"
+            cy="52"
+            rx="207"
+            ry="39"
+            stroke-width="1.6"
+            opacity=".63"
+            stroke-dasharray="272 38 160 260 100 30"
+          />
+          <ellipse
+            cx="250"
+            cy="52"
+            rx="248"
+            ry="50"
+            stroke-width="1.2"
+            opacity=".45"
+            stroke-dasharray="100 200 313 95 175 86"
+          />
+        </g>
+      </svg>
+    </div>
+    <div
+      style="
+        position: absolute;
+        left: 48px;
+        top: 234px;
+        width: 3px;
+        height: 3px;
+        background: #acffce;
+        border-radius: 50%;
+        box-shadow:
+          0 0 6px 1.5px #acffce8c,
+          0 0 15px 6px #acffce38;
+      "
+    ></div>
+    <div
+      style="
+        position: absolute;
+        left: 390px;
+        top: 80px;
+        width: 5px;
+        height: 5px;
+        background: #ffe299;
+        border-radius: 50%;
+        box-shadow:
+          0 0 10px 2.5px #ffe2998c,
+          0 0 25px 10px #ffe29938;
+      "
+    ></div>
+    <div
+      style="
+        position: absolute;
+        left: 408px;
+        top: 65px;
+        width: 2px;
+        height: 2px;
+        background: #ffe299;
+        border-radius: 50%;
+        box-shadow:
+          0 0 4px 1px #ffe2998c,
+          0 0 10px 4px #ffe29938;
+      "
+    ></div>
+    <div
+      style="
+        position: absolute;
+        left: 111px;
+        top: 758px;
+        width: 4px;
+        height: 4px;
+        background: #acffce;
+        border-radius: 50%;
+        box-shadow:
+          0 0 8px 2px #acffce8c,
+          0 0 20px 8px #acffce38;
+      "
+    ></div>
+    <div
+      style="
+        position: absolute;
+        left: 79px;
+        top: 789px;
+        width: 2px;
+        height: 2px;
+        background: #ffe299;
+        border-radius: 50%;
+        box-shadow:
+          0 0 4px 1px #ffe2998c,
+          0 0 10px 4px #ffe29938;
+      "
+    ></div>
+    <div
+      style="
+        position: absolute;
+        left: 370px;
+        top: 602px;
+        width: 3px;
+        height: 3px;
+        background: #ffe299;
+        border-radius: 50%;
+        box-shadow:
+          0 0 6px 1.5px #ffe2998c,
+          0 0 15px 6px #ffe29938;
+      "
+    ></div>
+    <div
+      style="
+        position: absolute;
+        left: 1339px;
+        top: 330px;
+        width: 5px;
+        height: 5px;
+        background: #acffce;
+        border-radius: 50%;
+        box-shadow:
+          0 0 10px 2.5px #acffce8c,
+          0 0 25px 10px #acffce38;
+      "
+    ></div>
+    <div
+      style="
+        position: absolute;
+        left: 1364px;
+        top: 312px;
+        width: 2px;
+        height: 2px;
+        background: #ffe299;
+        border-radius: 50%;
+        box-shadow:
+          0 0 4px 1px #ffe2998c,
+          0 0 10px 4px #ffe29938;
+      "
+    ></div>
+    <div
+      style="
+        position: absolute;
+        left: 997px;
+        top: 765px;
+        width: 4px;
+        height: 4px;
+        background: #ffe299;
+        border-radius: 50%;
+        box-shadow:
+          0 0 8px 2px #ffe2998c,
+          0 0 20px 8px #ffe29938;
+      "
+    ></div>
+    <div
+      style="
+        position: absolute;
+        left: 1222px;
+        top: 851px;
+        width: 3px;
+        height: 3px;
+        background: #acffce;
+        border-radius: 50%;
+        box-shadow:
+          0 0 6px 1.5px #acffce8c,
+          0 0 15px 6px #acffce38;
+      "
+    ></div>
+    <div
+      style="
+        position: absolute;
+        left: 952px;
+        top: 93px;
+        width: 3px;
+        height: 3px;
+        background: #ffe299;
+        border-radius: 50%;
+        box-shadow:
+          0 0 6px 1.5px #ffe2998c,
+          0 0 15px 6px #ffe29938;
+      "
+    ></div>
+    <div
+      style="
+        position: absolute;
+        left: 527px;
+        top: 833px;
+        width: 4px;
+        height: 4px;
+        background: #ffe299;
+        border-radius: 50%;
+        box-shadow:
+          0 0 8px 2px #ffe2998c,
+          0 0 20px 8px #ffe29938;
+      "
+    ></div>
+    <div
+      style="
+        position: absolute;
+        left: 665px;
+        top: 154px;
+        width: 4px;
+        height: 4px;
+        background: #acffce;
+        border-radius: 50%;
+        box-shadow:
+          0 0 8px 2px #acffce8c,
+          0 0 20px 8px #acffce38;
+      "
+    ></div>
+    <div
+      style="
+        position: absolute;
+        left: 279px;
+        top: 407px;
+        width: 4px;
+        height: 4px;
+        background: #ffe299;
+        border-radius: 50%;
+        box-shadow:
+          0 0 8px 2px #ffe2998c,
+          0 0 20px 8px #ffe29938;
+      "
+    ></div>
+    <div
+      style="
+        position: absolute;
+        left: 990px;
+        top: 553px;
+        width: 3px;
+        height: 3px;
+        background: #ffe299;
+        border-radius: 50%;
+        box-shadow:
+          0 0 6px 1.5px #ffe2998c,
+          0 0 15px 6px #ffe29938;
+      "
+    ></div>
+    <div
+      style="
+        position: absolute;
+        left: 1367px;
+        top: 599px;
+        width: 4px;
+        height: 4px;
+        background: #acffce;
+        border-radius: 50%;
+        box-shadow:
+          0 0 8px 2px #acffce8c,
+          0 0 20px 8px #acffce38;
+      "
+    ></div>
+    <div
+      style="
+        position: absolute;
+        left: 115px;
+        top: 93px;
+        width: 2px;
+        height: 2px;
+        background: #ffe299;
+        border-radius: 50%;
+        box-shadow:
+          0 0 4px 1px #ffe2998c,
+          0 0 10px 4px #ffe29938;
+      "
+    ></div>
+    <div style="position: absolute; left: 76px; top: 57px; width: 1150px">
+      <div
+        style="
+          font-size: 59px;
+          font-weight: 800;
+          font-family: &quot;Baloo 2&quot;;
+          line-height: 1.02;
+          letter-spacing: -0.028em;
+        "
+      >
+        How the pond moves
+      </div>
+    </div>
+    <div style="position: absolute; left: 1180px; top: 69px; width: 175px">
+      <div style="display: flex; align-items: center; gap: 14px">
+        <div style="width: 42.875px; filter: drop-shadow(0 4px 11px #7dfaa838)">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 100 93"
+            style="display: block; width: 100%"
+            fill="none"
+          >
+            <path
+              fill="#acffce"
+              d="M6 51Q6 39 16 27C12 3 39-5 47 14H53C65-6 90 6 84 29C101 48 99 72 51 72Q6 72 6 51Z"
+            />
+            <g fill="#061923">
+              <ellipse cx="31" cy="22" rx="4.8" ry="7" />
+              <ellipse cx="69" cy="22" rx="4.8" ry="7" />
+            </g>
+            <path d="M40 39Q50 52 60 39" stroke="#061923" stroke-width="5" stroke-linecap="round" />
+            <path d="M18 41h7m50 0h7" stroke="#ff9999" stroke-width="6" stroke-linecap="round" />
+            <path
+              d="M6 70Q50 88 94 70M31 87Q50 91 69 87"
+              stroke="#acffce"
+              stroke-width="4"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+        <div style="width: 118.12500000000001px; padding-bottom: 7px">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 264 97"
+            style="display: block; width: 100%"
+            fill="none"
+          >
+            <g stroke="#f4fff5" stroke-width="19" stroke-linecap="round" stroke-linejoin="round">
+              <path
+                d="M11 85V40M11 64C11 23 54 23 54 54V85M213 12V85M253 37L214 65M230 55L254 85"
+              />
+              <ellipse cx="96" cy="60" rx="23" ry="25" />
+              <ellipse cx="161" cy="60" rx="23" ry="25" />
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+    <div style="position: absolute; left: 96.5px; top: 350.905px; width: 239px; opacity: 0.48">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 500 105"
+        style="display: block; width: 100%"
+        fill="none"
+      >
+        <g stroke="#79dfd6" stroke-linecap="round">
+          <ellipse
+            cx="250"
+            cy="52"
+            rx="157"
+            ry="27"
+            stroke-width="2.2"
+            stroke-dasharray="236 52 138 10 370"
+          />
+          <ellipse
+            cx="250"
+            cy="52"
+            rx="207"
+            ry="39"
+            stroke-width="1.6"
+            opacity=".63"
+            stroke-dasharray="272 38 160 260 100 30"
+          />
+          <ellipse
+            cx="250"
+            cy="52"
+            rx="248"
+            ry="50"
+            stroke-width="1.2"
+            opacity=".45"
+            stroke-dasharray="100 200 313 95 175 86"
+          />
+        </g>
+      </svg>
+    </div>
+    <div
+      style="
+        position: absolute;
+        left: 134px;
+        top: 263px;
+        width: 167px;
+        height: 116px;
+        border: 2px dashed #90dcd484;
+        border-radius: 20px;
+      "
+    ></div>
+    <div
+      style="
+        position: absolute;
+        left: 129px;
+        top: 199px;
+        width: 177px;
+        transform: rotate(-8deg);
+        opacity: 1;
+        overflow: hidden;
+        border-radius: 21.24px;
+        box-shadow:
+          0 12px 32px #0005,
+          0 0 50px #70f7ff47,
+          inset 0 0 0 1px #aaffff;
+      "
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 280 195"
+        style="display: block; width: 100%"
+        fill="none"
+      >
+        <defs>
+          <linearGradient id="pool" x2=".3" y2="1">
+            <stop stop-color="#197d92" />
+            <stop offset="1" stop-color="#0b3555" />
+          </linearGradient>
+          <g id="carp">
+            <path
+              fill="#f7ead3"
+              d="M0 0C-6-37 51-46 98-21C134-1 135 32 173 25Q216 10 226 38Q205 32 189 46Q169 57 143 36Q116 16 92 14C55 13 7 40 0 0Z"
+            />
+            <path
+              fill="#fff1d8"
+              opacity=".77"
+              d="M51 6Q60 53 86 47L76 7M38-21Q69-57 93-46L72-16M172 24Q180 11 212 7L189 29Z"
+            />
+            <path
+              fill="#ff623b"
+              d="M14-21Q24-33 47-31C32-10 81-3 51 13Q13 27 14-21M62-32Q87-32 103-18C96-8 69 2 73-12ZM92 14Q116-8 126 7T145 25Q125 23 117 19M183 22Q209 16 217 29Q194 23 189 40Q172 37 183 22"
+            />
+            <path
+              fill="#193143"
+              d="M59 8Q63-9 79 5Q78 16 59 8M95-14L104-8L97 2L89-5ZM149 29L169 31L165 38Z"
+            />
+            <circle cx="11" cy="-12" r="3.4" fill="#10253d" />
+            <circle cx="11" cy="10" r="3.4" fill="#10253d" />
+          </g>
+        </defs>
+        <path fill="url(#pool)" d="M0 0H280V195H0Z" />
+        <g stroke="#8adbe4" opacity=".47">
+          <ellipse cx="217" cy="64" rx="87" ry="48" />
+          <ellipse cx="216" cy="64" rx="64" ry="37" />
+          <ellipse cx="52" cy="173" rx="68" ry="32" />
+          <ellipse cx="52" cy="173" rx="47" ry="24" />
+          <circle cx="51" cy="96" r="7" />
+          <circle cx="69" cy="100" r="4" />
+        </g>
+        <use href="#carp" transform="translate(232 52) rotate(170) scale(.93)" />
+        <use href="#carp" transform="translate(53 149) rotate(-11) scale(.72)" />
+        <path
+          fill="#319677"
+          d="M45 21L70-1A54 44 0 1 0 83 26ZM220 179L249 143A53 43 0 1 1 212 140Z"
+        />
+        <g transform="translate(263 153) scale(0.7)">
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(0)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(45)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(90)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(135)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(180)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(225)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(270)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(315)" fill="#fff9df" />
+          <circle r="7" fill="#ffbc2f" />
+        </g>
+      </svg>
+    </div>
+    <div style="position: absolute; left: 254px; top: 290px; width: 34px">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 32 40"
+        style="display: block; width: 100%"
+        fill="none"
+      >
+        <path
+          d="M3 3L29 23L17 24L10 36Z"
+          fill="#051823"
+          stroke="white"
+          stroke-width="2.4"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </div>
+    <div style="position: absolute; left: 91px; top: 238px; width: 39px">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 40 89"
+        style="display: block; width: 100%"
+        fill="none"
+      >
+        <path
+          d="M23 84Q2 44 18 8M5 14L18 8L25 21"
+          stroke="#acffce"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="3"
+        />
+      </svg>
+    </div>
+    <div style="position: absolute; left: 80px; top: 470px; width: 281px">
+      <div
+        style="
+          font-size: 36px;
+          font-weight: 800;
+          font-family: &quot;Baloo 2&quot;;
+          line-height: 1.02;
+          letter-spacing: -0.028em;
+        "
+      >
+        Pick up
+      </div>
+      <div style="font-size: 16px; font-weight: 600; color: #acffce; margin: 9px 0 18px">
+        120 ms
+      </div>
+      <div style="font-size: 17px; font-weight: 400; line-height: 1.55; min-height: 99px">
+        Lift 8 px. Tilt toward the pointer and mark the old spot.
+      </div>
+      <div style="display: flex; align-items: center; gap: 9px">
+        <div style="width: 18px; flex: none; color: #ffe299">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            style="display: block; width: 100%"
+            fill="none"
+          >
+            <path
+              d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+        <div style="font-size: 15px; font-weight: 600; color: #ffe299">A quiet tap</div>
+      </div>
+    </div>
+    <div style="position: absolute; left: 382.5px; top: 331.505px; width: 319px; opacity: 0.97">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 500 105"
+        style="display: block; width: 100%"
+        fill="none"
+      >
+        <g stroke="#acffce" stroke-linecap="round">
+          <ellipse
+            cx="250"
+            cy="52"
+            rx="157"
+            ry="27"
+            stroke-width="2.2"
+            stroke-dasharray="236 52 138 10 370"
+          />
+          <ellipse
+            cx="250"
+            cy="52"
+            rx="207"
+            ry="39"
+            stroke-width="1.6"
+            opacity=".63"
+            stroke-dasharray="272 38 160 260 100 30"
+          />
+          <ellipse
+            cx="250"
+            cy="52"
+            rx="248"
+            ry="50"
+            stroke-width="1.2"
+            opacity=".45"
+            stroke-dasharray="100 200 313 95 175 86"
+          />
+        </g>
+      </svg>
+    </div>
+    <div
+      style="
+        position: absolute;
+        left: 458px;
+        top: 248px;
+        width: 169px;
+        transform: rotate(0deg);
+        opacity: 1;
+        overflow: hidden;
+        border-radius: 20.279999999999998px;
+        box-shadow:
+          0 12px 32px #0005,
+          0 0 50px #70f7ff47,
+          inset 0 0 0 1px #aaffff;
+      "
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 280 195"
+        style="display: block; width: 100%"
+        fill="none"
+      >
+        <defs>
+          <linearGradient id="pool" x2=".3" y2="1">
+            <stop stop-color="#197d92" />
+            <stop offset="1" stop-color="#0b3555" />
+          </linearGradient>
+          <g id="carp">
+            <path
+              fill="#f7ead3"
+              d="M0 0C-6-37 51-46 98-21C134-1 135 32 173 25Q216 10 226 38Q205 32 189 46Q169 57 143 36Q116 16 92 14C55 13 7 40 0 0Z"
+            />
+            <path
+              fill="#fff1d8"
+              opacity=".77"
+              d="M51 6Q60 53 86 47L76 7M38-21Q69-57 93-46L72-16M172 24Q180 11 212 7L189 29Z"
+            />
+            <path
+              fill="#ff623b"
+              d="M14-21Q24-33 47-31C32-10 81-3 51 13Q13 27 14-21M62-32Q87-32 103-18C96-8 69 2 73-12ZM92 14Q116-8 126 7T145 25Q125 23 117 19M183 22Q209 16 217 29Q194 23 189 40Q172 37 183 22"
+            />
+            <path
+              fill="#193143"
+              d="M59 8Q63-9 79 5Q78 16 59 8M95-14L104-8L97 2L89-5ZM149 29L169 31L165 38Z"
+            />
+            <circle cx="11" cy="-12" r="3.4" fill="#10253d" />
+            <circle cx="11" cy="10" r="3.4" fill="#10253d" />
+          </g>
+        </defs>
+        <path fill="url(#pool)" d="M0 0H280V195H0Z" />
+        <g stroke="#8adbe4" opacity=".47">
+          <ellipse cx="217" cy="64" rx="87" ry="48" />
+          <ellipse cx="216" cy="64" rx="64" ry="37" />
+          <ellipse cx="52" cy="173" rx="68" ry="32" />
+          <ellipse cx="52" cy="173" rx="47" ry="24" />
+          <circle cx="51" cy="96" r="7" />
+          <circle cx="69" cy="100" r="4" />
+        </g>
+        <use href="#carp" transform="translate(232 52) rotate(170) scale(.93)" />
+        <use href="#carp" transform="translate(53 149) rotate(-11) scale(.72)" />
+        <path
+          fill="#319677"
+          d="M45 21L70-1A54 44 0 1 0 83 26ZM220 179L249 143A53 43 0 1 1 212 140Z"
+        />
+        <g transform="translate(263 153) scale(0.7)">
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(0)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(45)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(90)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(135)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(180)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(225)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(270)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(315)" fill="#fff9df" />
+          <circle r="7" fill="#ffbc2f" />
+        </g>
+      </svg>
+    </div>
+    <div
+      style="
+        position: absolute;
+        left: 439px;
+        top: 313px;
+        width: 4px;
+        height: 4px;
+        background: #ffe299;
+        border-radius: 50%;
+        box-shadow:
+          0 0 8px 2px #ffe2998c,
+          0 0 20px 8px #ffe29938;
+      "
+    ></div>
+    <div
+      style="
+        position: absolute;
+        left: 646px;
+        top: 329px;
+        width: 4px;
+        height: 4px;
+        background: #acffce;
+        border-radius: 50%;
+        box-shadow:
+          0 0 8px 2px #acffce8c,
+          0 0 20px 8px #acffce38;
+      "
+    ></div>
+    <div style="position: absolute; left: 519px; top: 167px; width: 43px">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 43 62"
+        style="display: block; width: 100%"
+        fill="none"
+      >
+        <path
+          d="M21 1V57M7 45L21 58L35 45"
+          stroke="#acffce"
+          stroke-width="3"
+          stroke-linecap="round"
+        />
+      </svg>
+    </div>
+    <div style="position: absolute; left: 412px; top: 470px; width: 281px">
+      <div
+        style="
+          font-size: 36px;
+          font-weight: 800;
+          font-family: &quot;Baloo 2&quot;;
+          line-height: 1.02;
+          letter-spacing: -0.028em;
+        "
+      >
+        Land
+      </div>
+      <div style="font-size: 16px; font-weight: 600; color: #acffce; margin: 9px 0 18px">
+        380 ms
+      </div>
+      <div style="font-size: 17px; font-weight: 400; line-height: 1.55; min-height: 99px">
+        Settle at the drop point. One ring spreads in the picture’s color.
+      </div>
+      <div style="display: flex; align-items: center; gap: 9px">
+        <div style="width: 18px; flex: none; color: #ffe299">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            style="display: block; width: 100%"
+            fill="none"
+          >
+            <path
+              d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+        <div style="font-size: 15px; font-weight: 600; color: #ffe299">One low plop</div>
+      </div>
+    </div>
+    <div style="position: absolute; left: 748px; top: 343.33px; width: 254px; opacity: 0.48">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 500 105"
+        style="display: block; width: 100%"
+        fill="none"
+      >
+        <g stroke="#79dfd6" stroke-linecap="round">
+          <ellipse
+            cx="250"
+            cy="52"
+            rx="157"
+            ry="27"
+            stroke-width="2.2"
+            stroke-dasharray="236 52 138 10 370"
+          />
+          <ellipse
+            cx="250"
+            cy="52"
+            rx="207"
+            ry="39"
+            stroke-width="1.6"
+            opacity=".63"
+            stroke-dasharray="272 38 160 260 100 30"
+          />
+          <ellipse
+            cx="250"
+            cy="52"
+            rx="248"
+            ry="50"
+            stroke-width="1.2"
+            opacity=".45"
+            stroke-dasharray="100 200 313 95 175 86"
+          />
+        </g>
+      </svg>
+    </div>
+    <div
+      style="
+        position: absolute;
+        left: 790px;
+        top: 246px;
+        width: 167px;
+        transform: rotate(-13deg);
+        opacity: 0.4;
+        overflow: hidden;
+        border-radius: 20.04px;
+        box-shadow:
+          0 12px 32px #0005,
+          0 0 50px #70f7ff47,
+          inset 0 0 0 1px #aaffff;
+      "
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 280 195"
+        style="display: block; width: 100%"
+        fill="none"
+      >
+        <defs>
+          <linearGradient id="pool" x2=".3" y2="1">
+            <stop stop-color="#197d92" />
+            <stop offset="1" stop-color="#0b3555" />
+          </linearGradient>
+          <g id="carp">
+            <path
+              fill="#f7ead3"
+              d="M0 0C-6-37 51-46 98-21C134-1 135 32 173 25Q216 10 226 38Q205 32 189 46Q169 57 143 36Q116 16 92 14C55 13 7 40 0 0Z"
+            />
+            <path
+              fill="#fff1d8"
+              opacity=".77"
+              d="M51 6Q60 53 86 47L76 7M38-21Q69-57 93-46L72-16M172 24Q180 11 212 7L189 29Z"
+            />
+            <path
+              fill="#ff623b"
+              d="M14-21Q24-33 47-31C32-10 81-3 51 13Q13 27 14-21M62-32Q87-32 103-18C96-8 69 2 73-12ZM92 14Q116-8 126 7T145 25Q125 23 117 19M183 22Q209 16 217 29Q194 23 189 40Q172 37 183 22"
+            />
+            <path
+              fill="#193143"
+              d="M59 8Q63-9 79 5Q78 16 59 8M95-14L104-8L97 2L89-5ZM149 29L169 31L165 38Z"
+            />
+            <circle cx="11" cy="-12" r="3.4" fill="#10253d" />
+            <circle cx="11" cy="10" r="3.4" fill="#10253d" />
+          </g>
+        </defs>
+        <path fill="url(#pool)" d="M0 0H280V195H0Z" />
+        <g stroke="#8adbe4" opacity=".47">
+          <ellipse cx="217" cy="64" rx="87" ry="48" />
+          <ellipse cx="216" cy="64" rx="64" ry="37" />
+          <ellipse cx="52" cy="173" rx="68" ry="32" />
+          <ellipse cx="52" cy="173" rx="47" ry="24" />
+          <circle cx="51" cy="96" r="7" />
+          <circle cx="69" cy="100" r="4" />
+        </g>
+        <use href="#carp" transform="translate(232 52) rotate(170) scale(.93)" />
+        <use href="#carp" transform="translate(53 149) rotate(-11) scale(.72)" />
+        <path
+          fill="#319677"
+          d="M45 21L70-1A54 44 0 1 0 83 26ZM220 179L249 143A53 43 0 1 1 212 140Z"
+        />
+        <g transform="translate(263 153) scale(0.7)">
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(0)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(45)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(90)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(135)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(180)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(225)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(270)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(315)" fill="#fff9df" />
+          <circle r="7" fill="#ffbc2f" />
+        </g>
+      </svg>
+    </div>
+    <div
+      style="
+        position: absolute;
+        left: 790px;
+        top: 246px;
+        width: 167px;
+        transform: rotate(11deg);
+        opacity: 0.42;
+        overflow: hidden;
+        border-radius: 20.04px;
+        box-shadow:
+          0 12px 32px #0005,
+          0 0 50px #70f7ff47,
+          inset 0 0 0 1px #aaffff;
+      "
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 280 195"
+        style="display: block; width: 100%"
+        fill="none"
+      >
+        <defs>
+          <linearGradient id="pool" x2=".3" y2="1">
+            <stop stop-color="#197d92" />
+            <stop offset="1" stop-color="#0b3555" />
+          </linearGradient>
+          <g id="carp">
+            <path
+              fill="#f7ead3"
+              d="M0 0C-6-37 51-46 98-21C134-1 135 32 173 25Q216 10 226 38Q205 32 189 46Q169 57 143 36Q116 16 92 14C55 13 7 40 0 0Z"
+            />
+            <path
+              fill="#fff1d8"
+              opacity=".77"
+              d="M51 6Q60 53 86 47L76 7M38-21Q69-57 93-46L72-16M172 24Q180 11 212 7L189 29Z"
+            />
+            <path
+              fill="#ff623b"
+              d="M14-21Q24-33 47-31C32-10 81-3 51 13Q13 27 14-21M62-32Q87-32 103-18C96-8 69 2 73-12ZM92 14Q116-8 126 7T145 25Q125 23 117 19M183 22Q209 16 217 29Q194 23 189 40Q172 37 183 22"
+            />
+            <path
+              fill="#193143"
+              d="M59 8Q63-9 79 5Q78 16 59 8M95-14L104-8L97 2L89-5ZM149 29L169 31L165 38Z"
+            />
+            <circle cx="11" cy="-12" r="3.4" fill="#10253d" />
+            <circle cx="11" cy="10" r="3.4" fill="#10253d" />
+          </g>
+        </defs>
+        <path fill="url(#pool)" d="M0 0H280V195H0Z" />
+        <g stroke="#8adbe4" opacity=".47">
+          <ellipse cx="217" cy="64" rx="87" ry="48" />
+          <ellipse cx="216" cy="64" rx="64" ry="37" />
+          <ellipse cx="52" cy="173" rx="68" ry="32" />
+          <ellipse cx="52" cy="173" rx="47" ry="24" />
+          <circle cx="51" cy="96" r="7" />
+          <circle cx="69" cy="100" r="4" />
+        </g>
+        <use href="#carp" transform="translate(232 52) rotate(170) scale(.93)" />
+        <use href="#carp" transform="translate(53 149) rotate(-11) scale(.72)" />
+        <path
+          fill="#319677"
+          d="M45 21L70-1A54 44 0 1 0 83 26ZM220 179L249 143A53 43 0 1 1 212 140Z"
+        />
+        <g transform="translate(263 153) scale(0.7)">
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(0)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(45)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(90)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(135)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(180)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(225)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(270)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(315)" fill="#fff9df" />
+          <circle r="7" fill="#ffbc2f" />
+        </g>
+      </svg>
+    </div>
+    <div
+      style="
+        position: absolute;
+        left: 790px;
+        top: 246px;
+        width: 167px;
+        transform: rotate(-2deg);
+        opacity: 1;
+        overflow: hidden;
+        border-radius: 20.04px;
+        box-shadow:
+          0 12px 32px #0005,
+          0 0 50px #70f7ff47,
+          inset 0 0 0 1px #aaffff;
+      "
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 280 195"
+        style="display: block; width: 100%"
+        fill="none"
+      >
+        <defs>
+          <linearGradient id="pool" x2=".3" y2="1">
+            <stop stop-color="#197d92" />
+            <stop offset="1" stop-color="#0b3555" />
+          </linearGradient>
+          <g id="carp">
+            <path
+              fill="#f7ead3"
+              d="M0 0C-6-37 51-46 98-21C134-1 135 32 173 25Q216 10 226 38Q205 32 189 46Q169 57 143 36Q116 16 92 14C55 13 7 40 0 0Z"
+            />
+            <path
+              fill="#fff1d8"
+              opacity=".77"
+              d="M51 6Q60 53 86 47L76 7M38-21Q69-57 93-46L72-16M172 24Q180 11 212 7L189 29Z"
+            />
+            <path
+              fill="#ff623b"
+              d="M14-21Q24-33 47-31C32-10 81-3 51 13Q13 27 14-21M62-32Q87-32 103-18C96-8 69 2 73-12ZM92 14Q116-8 126 7T145 25Q125 23 117 19M183 22Q209 16 217 29Q194 23 189 40Q172 37 183 22"
+            />
+            <path
+              fill="#193143"
+              d="M59 8Q63-9 79 5Q78 16 59 8M95-14L104-8L97 2L89-5ZM149 29L169 31L165 38Z"
+            />
+            <circle cx="11" cy="-12" r="3.4" fill="#10253d" />
+            <circle cx="11" cy="10" r="3.4" fill="#10253d" />
+          </g>
+        </defs>
+        <path fill="url(#pool)" d="M0 0H280V195H0Z" />
+        <g stroke="#8adbe4" opacity=".47">
+          <ellipse cx="217" cy="64" rx="87" ry="48" />
+          <ellipse cx="216" cy="64" rx="64" ry="37" />
+          <ellipse cx="52" cy="173" rx="68" ry="32" />
+          <ellipse cx="52" cy="173" rx="47" ry="24" />
+          <circle cx="51" cy="96" r="7" />
+          <circle cx="69" cy="100" r="4" />
+        </g>
+        <use href="#carp" transform="translate(232 52) rotate(170) scale(.93)" />
+        <use href="#carp" transform="translate(53 149) rotate(-11) scale(.72)" />
+        <path
+          fill="#319677"
+          d="M45 21L70-1A54 44 0 1 0 83 26ZM220 179L249 143A53 43 0 1 1 212 140Z"
+        />
+        <g transform="translate(263 153) scale(0.7)">
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(0)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(45)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(90)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(135)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(180)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(225)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(270)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(315)" fill="#fff9df" />
+          <circle r="7" fill="#ffbc2f" />
+        </g>
+      </svg>
+    </div>
+    <div style="position: absolute; left: 784px; top: 186px; width: 176px">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 170 52"
+        style="display: block; width: 100%"
+        fill="none"
+      >
+        <path
+          d="M4 41Q64-22 162 37M156 19L162 37L142 37"
+          stroke="#acffce"
+          stroke-linecap="round"
+          stroke-width="3"
+          stroke-dasharray="5 7"
+        />
+      </svg>
+    </div>
+    <div style="position: absolute; left: 744px; top: 470px; width: 281px">
+      <div
+        style="
+          font-size: 36px;
+          font-weight: 800;
+          font-family: &quot;Baloo 2&quot;;
+          line-height: 1.02;
+          letter-spacing: -0.028em;
+        "
+      >
+        Wobble
+      </div>
+      <div style="font-size: 16px; font-weight: 600; color: #acffce; margin: 9px 0 18px">
+        240 ms
+      </div>
+      <div style="font-size: 17px; font-weight: 400; line-height: 1.55; min-height: 99px">
+        Tilt 3° each way, then stop. Nearby items stay put.
+      </div>
+      <div style="display: flex; align-items: center; gap: 9px">
+        <div style="width: 18px; flex: none; color: #ffe299">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            style="display: block; width: 100%"
+            fill="none"
+          >
+            <path
+              d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6M16 15l6-6"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+        <div style="font-size: 15px; font-weight: 600; color: #ffe299">Silent</div>
+      </div>
+    </div>
+    <div
+      style="
+        position: absolute;
+        left: 1113px;
+        top: 235px;
+        width: 167px;
+        transform: rotate(0deg);
+        opacity: 0.22;
+        overflow: hidden;
+        border-radius: 20.04px;
+        box-shadow:
+          0 12px 32px #0005,
+          0 0 50px #70f7ff47,
+          inset 0 0 0 1px #aaffff;
+      "
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 280 195"
+        style="display: block; width: 100%"
+        fill="none"
+      >
+        <defs>
+          <linearGradient id="pool" x2=".3" y2="1">
+            <stop stop-color="#197d92" />
+            <stop offset="1" stop-color="#0b3555" />
+          </linearGradient>
+          <g id="carp">
+            <path
+              fill="#f7ead3"
+              d="M0 0C-6-37 51-46 98-21C134-1 135 32 173 25Q216 10 226 38Q205 32 189 46Q169 57 143 36Q116 16 92 14C55 13 7 40 0 0Z"
+            />
+            <path
+              fill="#fff1d8"
+              opacity=".77"
+              d="M51 6Q60 53 86 47L76 7M38-21Q69-57 93-46L72-16M172 24Q180 11 212 7L189 29Z"
+            />
+            <path
+              fill="#ff623b"
+              d="M14-21Q24-33 47-31C32-10 81-3 51 13Q13 27 14-21M62-32Q87-32 103-18C96-8 69 2 73-12ZM92 14Q116-8 126 7T145 25Q125 23 117 19M183 22Q209 16 217 29Q194 23 189 40Q172 37 183 22"
+            />
+            <path
+              fill="#193143"
+              d="M59 8Q63-9 79 5Q78 16 59 8M95-14L104-8L97 2L89-5ZM149 29L169 31L165 38Z"
+            />
+            <circle cx="11" cy="-12" r="3.4" fill="#10253d" />
+            <circle cx="11" cy="10" r="3.4" fill="#10253d" />
+          </g>
+        </defs>
+        <path fill="url(#pool)" d="M0 0H280V195H0Z" />
+        <g stroke="#8adbe4" opacity=".47">
+          <ellipse cx="217" cy="64" rx="87" ry="48" />
+          <ellipse cx="216" cy="64" rx="64" ry="37" />
+          <ellipse cx="52" cy="173" rx="68" ry="32" />
+          <ellipse cx="52" cy="173" rx="47" ry="24" />
+          <circle cx="51" cy="96" r="7" />
+          <circle cx="69" cy="100" r="4" />
+        </g>
+        <use href="#carp" transform="translate(232 52) rotate(170) scale(.93)" />
+        <use href="#carp" transform="translate(53 149) rotate(-11) scale(.72)" />
+        <path
+          fill="#319677"
+          d="M45 21L70-1A54 44 0 1 0 83 26ZM220 179L249 143A53 43 0 1 1 212 140Z"
+        />
+        <g transform="translate(263 153) scale(0.7)">
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(0)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(45)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(90)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(135)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(180)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(225)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(270)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(315)" fill="#fff9df" />
+          <circle r="7" fill="#ffbc2f" />
+        </g>
+      </svg>
+    </div>
+    <div
+      style="
+        position: absolute;
+        left: 1152px;
+        top: 290px;
+        width: 90px;
+        transform: rotate(7deg);
+        opacity: 0.55;
+        overflow: hidden;
+        border-radius: 10.799999999999999px;
+        box-shadow:
+          0 12px 32px #0005,
+          0 0 50px #70f7ff47,
+          inset 0 0 0 1px #aaffff;
+      "
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 280 195"
+        style="display: block; width: 100%"
+        fill="none"
+      >
+        <defs>
+          <linearGradient id="pool" x2=".3" y2="1">
+            <stop stop-color="#197d92" />
+            <stop offset="1" stop-color="#0b3555" />
+          </linearGradient>
+          <g id="carp">
+            <path
+              fill="#f7ead3"
+              d="M0 0C-6-37 51-46 98-21C134-1 135 32 173 25Q216 10 226 38Q205 32 189 46Q169 57 143 36Q116 16 92 14C55 13 7 40 0 0Z"
+            />
+            <path
+              fill="#fff1d8"
+              opacity=".77"
+              d="M51 6Q60 53 86 47L76 7M38-21Q69-57 93-46L72-16M172 24Q180 11 212 7L189 29Z"
+            />
+            <path
+              fill="#ff623b"
+              d="M14-21Q24-33 47-31C32-10 81-3 51 13Q13 27 14-21M62-32Q87-32 103-18C96-8 69 2 73-12ZM92 14Q116-8 126 7T145 25Q125 23 117 19M183 22Q209 16 217 29Q194 23 189 40Q172 37 183 22"
+            />
+            <path
+              fill="#193143"
+              d="M59 8Q63-9 79 5Q78 16 59 8M95-14L104-8L97 2L89-5ZM149 29L169 31L165 38Z"
+            />
+            <circle cx="11" cy="-12" r="3.4" fill="#10253d" />
+            <circle cx="11" cy="10" r="3.4" fill="#10253d" />
+          </g>
+        </defs>
+        <path fill="url(#pool)" d="M0 0H280V195H0Z" />
+        <g stroke="#8adbe4" opacity=".47">
+          <ellipse cx="217" cy="64" rx="87" ry="48" />
+          <ellipse cx="216" cy="64" rx="64" ry="37" />
+          <ellipse cx="52" cy="173" rx="68" ry="32" />
+          <ellipse cx="52" cy="173" rx="47" ry="24" />
+          <circle cx="51" cy="96" r="7" />
+          <circle cx="69" cy="100" r="4" />
+        </g>
+        <use href="#carp" transform="translate(232 52) rotate(170) scale(.93)" />
+        <use href="#carp" transform="translate(53 149) rotate(-11) scale(.72)" />
+        <path
+          fill="#319677"
+          d="M45 21L70-1A54 44 0 1 0 83 26ZM220 179L249 143A53 43 0 1 1 212 140Z"
+        />
+        <g transform="translate(263 153) scale(0.7)">
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(0)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(45)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(90)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(135)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(180)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(225)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(270)" fill="#fff9df" />
+          <ellipse rx="5" ry="11" cy="-10" transform="rotate(315)" fill="#fff9df" />
+          <circle r="7" fill="#ffbc2f" />
+        </g>
+      </svg>
+    </div>
+    <div style="position: absolute; left: 1089.5px; top: 334.215px; width: 217px; opacity: 0.7">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 500 105"
+        style="display: block; width: 100%"
+        fill="none"
+      >
+        <g stroke="#acffce" stroke-linecap="round">
+          <ellipse
+            cx="250"
+            cy="52"
+            rx="157"
+            ry="27"
+            stroke-width="2.2"
+            stroke-dasharray="236 52 138 10 370"
+          />
+          <ellipse
+            cx="250"
+            cy="52"
+            rx="207"
+            ry="39"
+            stroke-width="1.6"
+            opacity=".63"
+            stroke-dasharray="272 38 160 260 100 30"
+          />
+          <ellipse
+            cx="250"
+            cy="52"
+            rx="248"
+            ry="50"
+            stroke-width="1.2"
+            opacity=".45"
+            stroke-dasharray="100 200 313 95 175 86"
+          />
+        </g>
+      </svg>
+    </div>
+    <div style="position: absolute; left: 1154px; top: 377px; width: 89px">
+      <div
+        style="
+          font-size: 15px;
+          font-weight: 600;
+          color: #acffce;
+          text-align: center;
+          padding: 8px;
+          background: #112e3b;
+          box-shadow:
+            inset 0 0 0 1px #abffff34,
+            0 6px 18px #020d174d;
+          border-radius: 100px;
+        "
+      >
+        Undo
+      </div>
+    </div>
+    <div style="position: absolute; left: 1076px; top: 470px; width: 281px">
+      <div
+        style="
+          font-size: 36px;
+          font-weight: 800;
+          font-family: &quot;Baloo 2&quot;;
+          line-height: 1.02;
+          letter-spacing: -0.028em;
+        "
+      >
+        Delete
+      </div>
+      <div style="font-size: 16px; font-weight: 600; color: #acffce; margin: 9px 0 18px">
+        180 ms
+      </div>
+      <div style="font-size: 17px; font-weight: 400; line-height: 1.55; min-height: 99px">
+        Shrink and fade in place. Undo brings it back to the same spot.
+      </div>
+      <div style="display: flex; align-items: center; gap: 9px">
+        <div style="width: 18px; flex: none; color: #ffe299">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            style="display: block; width: 100%"
+            fill="none"
+          >
+            <path
+              d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+        <div style="font-size: 15px; font-weight: 600; color: #ffe299">A soft bubble</div>
+      </div>
+    </div>
+    <div style="position: absolute; left: 78px; top: 749px; width: 1286px">
+      <div style="border-top: 1px solid #ffffff40; padding-top: 24px">
+        <div
+          style="
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            justify-content: space-between;
+            gap: 88px;
+          "
+        >
+          <div style="width: 568px">
+            <div style="font-size: 17px; font-weight: 600; color: #acffce">Parallax</div>
+            <div style="font-size: 16px; font-weight: 400; margin-top: 8px">
+              On pan, fireflies trail by up to 6 px. They rest when you do.
+            </div>
+          </div>
+          <div style="flex: 1">
+            <div style="font-size: 17px; font-weight: 600; color: #acffce">
+              Sound is off by default.
+            </div>
+            <div style="font-size: 16px; font-weight: 400; margin-top: 8px">
+              With reduced motion, use a short fade and skip parallax.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

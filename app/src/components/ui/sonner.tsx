@@ -6,6 +6,8 @@ export function Toaster(props: ToasterProps) {
   return (
     <Sonner
       theme={theme}
+      offset={{ bottom: 105 }}
+      mobileOffset={{ bottom: 132 }}
       className="toaster group"
       toastOptions={{
         classNames: {
