@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { requireBelow, runWithinBudget, elapsedSetup, setupLimitFor, taskLimits } from "./budget";
+import { requireBelow, runWithinBudget, elapsedSetup, setupLimit, taskLimits } from "./budget";
 
 test("a budget is strict and missing measurements fail closed", () => {
   expect(() => requireBelow(4.99, 5, "lint")).not.toThrow();
@@ -66,15 +66,35 @@ test("the canvas model has its own bounded Chromium job", () => {
   expect(taskLimits).toHaveProperty("browser-model-pins", 75);
 });
 
-test("both WebKit shards are required and share the Linux dependency setup budget", () => {
+test("WebKit runs in one macOS job with the standard setup budget", () => {
+  // Linux WebKit paints in software: 50 shadowed cards took about 7 s per frame
+  // on 2 CPUs, so the same tests needed three Linux jobs and still timed out.
   expect(taskLimits).toHaveProperty("browser-webkit", 75);
-  expect(taskLimits).toHaveProperty("browser-webkit-2", 75);
-  for (const task of Object.keys(taskLimits)) {
-    expect(setupLimitFor(task)).toBe(
-      ["browser-webkit", "browser-webkit-2"].includes(task) ? 90 : 30,
-    );
+  expect(Object.keys(taskLimits).filter((task) => task.startsWith("browser-webkit"))).toEqual([
+    "browser-webkit",
+  ]);
+  expect(setupLimit).toBe(30);
+  const workflow = readFileSync(
+    resolve(import.meta.dir, "../../.github/workflows/review-checks.yml"),
+    "utf8",
+  );
+  expect(workflow).toContain(
+    "runs-on: ${{ matrix.task == 'browser-webkit' && 'macos-15' || 'ubuntu-24.04' }}",
+  );
+  expect(workflow).toContain("webkit) args=(--project=webkit) ;;");
+});
+
+test("desktop and phone tests each split across two required jobs", () => {
+  // 45 tests per viewport took 42-59 s of a 60 s budget in one job.
+  for (const viewport of ["desktop", "mobile"]) {
+    expect(taskLimits).toHaveProperty(`browser-${viewport}`, 75);
+    expect(taskLimits).toHaveProperty(`browser-${viewport}-2`, 75);
   }
-  expect(setupLimitFor("full-suite")).toBe(30);
+  const workflow = readFileSync(
+    resolve(import.meta.dir, "../../.github/workflows/review-checks.yml"),
+    "utf8",
+  );
+  expect(workflow).toContain('--project="$viewport" --grep-invert "$themes" --shard="${shard}/2"');
 });
 
 test("lint has room for slow shared runners", () => {
