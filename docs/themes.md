@@ -70,6 +70,7 @@ bun run lint
 bun test src/__tests__/board-themes.test.ts src/__tests__/theme-properties.test.ts src/__tests__/editor-content.test.ts
 bun run build
 bun run test:model
+bun tools/replay-model.ts
 CI=true NOOK_TEST_OUTPUT=/tmp/nook-themes-e2e/run bun run test:e2e -- e2e/themes.e2e.ts --project=desktop --project=mobile --workers=2
 ```
 
@@ -101,7 +102,8 @@ tabs edit different cards on the same origin. Undo and redo apply to rich
 text; the canvas offers an undo for deletion. To explore longer sequences,
 run `bunx tear test e2e/canvas.system.ts --seed 37 --runs 4 --max-steps 32 --jobs 1`.
 
-CI prints the first failing browser token. Shrink it locally with
+The `browser-model-pins` job replays every saved token and rejects stale
+cases. CI prints the first failing browser token. Shrink it locally with
 `bunx tear test e2e/canvas.system.ts --shrink TOKEN` so the 60-second job
 budget cannot cut off the failure report. Replay a saved browser case with
 `bunx tear test e2e/canvas.system.ts --replay TOKEN` using

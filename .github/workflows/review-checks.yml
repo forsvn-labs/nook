@@ -29,6 +29,7 @@ jobs:
             browser-mobile,
             browser-themes,
             browser-model,
+            browser-model-pins,
             browser-firefox,
             browser-webkit,
             browser-webkit-2,
@@ -79,12 +80,12 @@ jobs:
         if: matrix.task == 'transport'
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         id: playwright-chromium
-        if: matrix.task == 'browser-desktop' || matrix.task == 'browser-mobile' || matrix.task == 'browser-themes' || matrix.task == 'browser-model'
+        if: matrix.task == 'browser-desktop' || matrix.task == 'browser-mobile' || matrix.task == 'browser-themes' || startsWith(matrix.task, 'browser-model')
         with:
           path: ~/.cache/ms-playwright
           key: playwright-chromium-${{ runner.os }}-${{ runner.arch }}-1.64.0
       - name: Install browser dependencies
-        if: (matrix.task == 'browser-desktop' || matrix.task == 'browser-mobile' || matrix.task == 'browser-themes' || matrix.task == 'browser-model') && steps.playwright-chromium.outputs.cache-hit != 'true'
+        if: (matrix.task == 'browser-desktop' || matrix.task == 'browser-mobile' || matrix.task == 'browser-themes' || startsWith(matrix.task, 'browser-model')) && steps.playwright-chromium.outputs.cache-hit != 'true'
         run: bunx playwright install --only-shell chromium
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         id: playwright-firefox
@@ -98,8 +99,11 @@ jobs:
       - name: Run Tear canvas model
         if: matrix.task == 'browser-model'
         run: bun ../scripts/ci/budget.ts run 60 bun run test:model
+      - name: Replay Tear browser regressions
+        if: matrix.task == 'browser-model-pins'
+        run: bun ../scripts/ci/budget.ts run 60 bun tools/replay-model.ts
       - name: Run browser tests
-        if: startsWith(matrix.task, 'browser-') && !startsWith(matrix.task, 'browser-webkit') && matrix.task != 'browser-model'
+        if: startsWith(matrix.task, 'browser-') && !startsWith(matrix.task, 'browser-webkit') && !startsWith(matrix.task, 'browser-model')
         env:
           NOOK_TEST_REPORT: ${{ runner.temp }}/nook-e2e/results.json
           NOOK_TEST_OUTPUT: ${{ runner.temp }}/nook-e2e/artifacts

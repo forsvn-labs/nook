@@ -49,6 +49,7 @@ test("the full-suite gate also requires the shared desktop and phone theme run",
 
 test("the canvas model has its own bounded Chromium job", () => {
   expect(taskLimits).toHaveProperty("browser-model", 60);
+  expect(taskLimits).toHaveProperty("browser-model-pins", 60);
 });
 
 test("both WebKit shards are required and share the Docker setup budget", () => {

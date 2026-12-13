@@ -60,6 +60,7 @@ export const taskLimits = {
   "browser-mobile": 60,
   "browser-themes": 60,
   "browser-model": 60,
+  "browser-model-pins": 60,
   "browser-firefox": 60,
   "browser-webkit": 60,
   "browser-webkit-2": 60,
