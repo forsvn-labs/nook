@@ -202,19 +202,27 @@ test("only new drops animate after reduced motion is turned off", async ({
       name: "drag.nook.json",
       mimeType: "application/json",
       buffer: Buffer.from(
-        JSON.stringify({ ...board, notes: board.notes.filter((n) => n.id === "short") }),
+        JSON.stringify({
+          ...board,
+          notes: board.notes.filter((n) => ["short", "checklist", "rich"].includes(n.id)),
+        }),
       ),
     });
-  const card = page.locator(".canvas-card-shell");
-  await expect(card).toBeVisible();
+  // Each release raises a different card. Reordering its DOM node must not lose the landing.
+  const canvas = page.locator(".canvas-container");
+  const cards = canvas.locator(".canvas-card-shell");
+  await expect(cards).toHaveCount(3);
   const drag = async () => {
+    const card = cards.first();
+    const id = await card.getAttribute("data-note-id");
     const box = (await card.boundingBox())!;
     await page.mouse.move(box.x + 60, box.y + 70);
     await page.mouse.down();
     await page.mouse.move(box.x + 280, box.y + 70, { steps: 4 });
     await expect(card).toHaveClass(/is-live-dragging/);
     await page.mouse.up();
-    await expect(card).not.toHaveClass(/is-live-dragging/);
+    await expect(cards.last()).toHaveAttribute("data-note-id", id!);
+    await expect(cards.last()).not.toHaveClass(/is-live-dragging/);
   };
   // Freeze landing frames for inspection without racing a 320 ms animation.
   await page.addStyleTag({
@@ -222,7 +230,7 @@ test("only new drops animate after reduced motion is turned off", async ({
       ".canvas-card-shell *, .canvas-card-shell *::after { animation-play-state: paused !important }",
   });
   const frames = () =>
-    card.evaluate((el) =>
+    canvas.evaluate((el) =>
       el
         .getAnimations({ subtree: true })
         .filter((a) => a instanceof CSSAnimation)
@@ -239,14 +247,14 @@ test("only new drops animate after reduced motion is turned off", async ({
     await expect(page.locator("html")).toHaveClass(new RegExp(colorScheme));
     await drag();
     expect(await frames()).toContain(landing);
-    await card.evaluate((el) =>
+    await canvas.evaluate((el) =>
       el.getAnimations({ subtree: true }).forEach((a) => {
         if (a instanceof CSSAnimation) a.currentTime = 100;
       }),
     );
     await page.mouse.move(10, 10);
     await page.screenshot({ path: info.outputPath(`1440-${landing}.png`) });
-    await card.evaluate((el) => el.getAnimations({ subtree: true }).forEach((a) => a.finish()));
+    await canvas.evaluate((el) => el.getAnimations({ subtree: true }).forEach((a) => a.finish()));
     await expect.poll(frames).toEqual([]);
   }
 });
