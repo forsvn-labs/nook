@@ -37,10 +37,10 @@ jobs:
             browser-model-pins,
             browser-firefox,
             browser-webkit,
-            browser-webkit-2,
-            browser-webkit-3,
           ]
-    runs-on: ubuntu-24.04
+    # Linux WebKit paints in software: 50 shadowed cards took about 7 s per
+    # frame on 2 CPUs. macOS WebKit paints on the GPU, like Safari.
+    runs-on: ${{ matrix.task == 'browser-webkit' && 'macos-15' || 'ubuntu-24.04' }}
     env:
       CI_TASK: ${{ matrix.task }}
       GH_TOKEN: ${{ github.token }}
@@ -101,12 +101,12 @@ jobs:
         if: matrix.task == 'browser-firefox' && steps.playwright-firefox.outputs.cache-hit != 'true'
         run: bunx playwright install firefox
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        if: startsWith(matrix.task, 'browser-webkit')
+        if: matrix.task == 'browser-webkit'
         with:
           path: ~/.cache/ms-playwright
           key: playwright-webkit-${{ runner.os }}-${{ runner.arch }}-1.64.0
       - name: Install browser dependencies
-        if: startsWith(matrix.task, 'browser-webkit')
+        if: matrix.task == 'browser-webkit'
         run: bunx playwright install --with-deps webkit
       - name: Run Tear canvas model
         if: matrix.task == 'browser-model'
@@ -125,10 +125,6 @@ jobs:
           # Keep both Chromium viewports in the theme jobs, including all visual artifacts.
           # Each theme adds about 27 s of tests, so split them across 4 jobs.
           themes='themes\.e2e\.ts'
-          # Linux WebKit paints in software on 2-CPU runners, so each heavy import
-          # race takes about 21 s. Give each runner at most one per worker.
-          webkit_a='barrier|snapshots|overlapping'
-          webkit_b='rapid title|quota|missing original'
           case "$project" in
             themes|themes-[0-9])
               shard="${project#themes}"; shard="${shard#-}"; shard="${shard:-1}"
@@ -136,9 +132,7 @@ jobs:
             desktop|desktop-2|mobile|mobile-2)
               viewport="${project%-2}"; shard=1; [ "$project" = "$viewport" ] || shard=2
               args=(--project="$viewport" --grep-invert "$themes" --shard="${shard}/2") ;;
-            webkit) args=(--project=webkit --grep "$webkit_a") ;;
-            webkit-2) args=(--project=webkit --grep "$webkit_b") ;;
-            webkit-3) args=(--project=webkit --grep-invert "$webkit_a|$webkit_b") ;;
+            webkit) args=(--project=webkit) ;;
             *) args=(--project="$project") ;;
           esac
           bun ../scripts/ci/budget.ts run 60 bun run test:e2e -- "${args[@]}"

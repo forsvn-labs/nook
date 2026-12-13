@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { requireBelow, runWithinBudget, elapsedSetup, setupLimitFor, taskLimits } from "./budget";
+import { requireBelow, runWithinBudget, elapsedSetup, setupLimit, taskLimits } from "./budget";
 
 test("a budget is strict and missing measurements fail closed", () => {
   expect(() => requireBelow(4.99, 5, "lint")).not.toThrow();
@@ -66,23 +66,22 @@ test("the canvas model has its own bounded Chromium job", () => {
   expect(taskLimits).toHaveProperty("browser-model-pins", 75);
 });
 
-const webkitShards = ["browser-webkit", "browser-webkit-2", "browser-webkit-3"];
-
-test("every WebKit shard is required and shares the Linux dependency setup budget", () => {
-  // Linux WebKit paints in software on 2-CPU runners: each heavy import race
-  // takes about 21 s, so no shard holds two of them on one worker.
-  for (const task of webkitShards) expect(taskLimits).toHaveProperty(task, 75);
-  for (const task of Object.keys(taskLimits)) {
-    expect(setupLimitFor(task)).toBe(webkitShards.includes(task) ? 90 : 30);
-  }
-  expect(setupLimitFor("full-suite")).toBe(30);
+test("WebKit runs in one macOS job with the standard setup budget", () => {
+  // Linux WebKit paints in software: 50 shadowed cards took about 7 s per frame
+  // on 2 CPUs, so the same tests needed three Linux jobs and still timed out.
+  expect(taskLimits).toHaveProperty("browser-webkit", 75);
+  expect(Object.keys(taskLimits).filter((task) => task.startsWith("browser-webkit"))).toEqual([
+    "browser-webkit",
+  ]);
+  expect(setupLimit).toBe(30);
   const workflow = readFileSync(
     resolve(import.meta.dir, "../../.github/workflows/review-checks.yml"),
     "utf8",
   );
   expect(workflow).toContain(
-    'webkit-3) args=(--project=webkit --grep-invert "$webkit_a|$webkit_b")',
+    "runs-on: ${{ matrix.task == 'browser-webkit' && 'macos-15' || 'ubuntu-24.04' }}",
   );
+  expect(workflow).toContain("webkit) args=(--project=webkit) ;;");
 });
 
 test("desktop and phone tests each split across two required jobs", () => {

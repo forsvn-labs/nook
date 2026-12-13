@@ -68,15 +68,9 @@ export const taskLimits = {
   "browser-model-pins": 75,
   "browser-firefox": 75,
   "browser-webkit": 75,
-  "browser-webkit-2": 75,
-  "browser-webkit-3": 75,
 } satisfies Record<string, number>;
 
-export function setupLimitFor(task: string | undefined): number {
-  // WebKit also needs Linux system libraries on each fresh Ubuntu runner;
-  // installing them took 58-70 s on 2026-12-13 runners.
-  return task?.startsWith("browser-webkit") ? 90 : 30;
-}
+export const setupLimit = 30;
 
 async function readApi<T>(path: string): Promise<T> {
   const token = process.env.GH_TOKEN;
@@ -120,11 +114,7 @@ if (import.meta.main) {
     measured.setup = elapsedSetup(current[0]!.started_at, process.env.NOOK_SETUP_COMPLETED_AT);
   }
   requireBelow(measured.waiting, 10, `${task} waiting`);
-  requireBelow(
-    measured.setup,
-    setupLimitFor(task),
-    `${task} setup (including browser dependencies)`,
-  );
+  requireBelow(measured.setup, setupLimit, `${task} setup (including browser dependencies)`);
   if (mode !== "suite" && !measured.steps.some((step) => step.name.includes("setup-bun")))
     throw new Error("Setup timing is incomplete");
   if (mode === "finish") {
@@ -140,7 +130,7 @@ if (import.meta.main) {
       // Recheck finalized step data so delayed API updates cannot undercount work.
       const finished = summarizeJob(jobs[0]!);
       requireBelow(finished.waiting, 10, `${name} final waiting`);
-      requireBelow(finished.setup, setupLimitFor(name), `${name} final setup`);
+      requireBelow(finished.setup, setupLimit, `${name} final setup`);
       requireBelow(finished.running, taskLimits[name]!, `${name} final execution`);
     }
     requireBelow((Date.now() - Date.parse(run.created_at)) / 1000, 180, "Full-suite feedback");
