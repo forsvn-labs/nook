@@ -22,22 +22,23 @@ export function DropOverlay({
   return (
     <div className="canvas-drop-overlay pointer-events-none absolute inset-0 z-[280] flex items-center justify-center p-6">
       <div className="canvas-drop-panel flex w-full max-w-2xl flex-col items-center gap-6 rounded-[1.75rem] border-[3px] border-dashed border-border bg-card px-10 py-12 text-center shadow-xl">
-        <span className="theme-mascot"><theme.Mark/></span>
+        <span className="theme-mascot">
+          <theme.Mark />
+        </span>
         <p
           className="font-[family-name:var(--font-display)] text-5xl font-medium leading-none text-foreground sm:text-6xl"
           style={{ fontVariationSettings: "'SOFT' 100, 'opsz' 96" }}
         >
           Drop it here
         </p>
-        <p className="max-w-sm text-sm text-muted-foreground">
-          {theme.drop}
-        </p>
+        <p className="max-w-sm text-sm text-muted-foreground">{theme.drop}</p>
         <div className="flex flex-wrap justify-center gap-2">
           {CHIPS.map((chip) => {
             const Icon = chip.icon;
             const lit =
               hoverKind === chip.id ||
-              (chip.id === "file" && (hoverKind === "document" || hoverKind === "data" || hoverKind === "audio"));
+              (chip.id === "file" &&
+                (hoverKind === "document" || hoverKind === "data" || hoverKind === "audio"));
             return (
               <span
                 key={chip.id}

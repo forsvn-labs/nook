@@ -15,8 +15,10 @@ const isProd = process.env.NODE_ENV === "production";
 const publicDir = join(import.meta.dir, "..", "public");
 const publicRoutes: Record<string, () => Response> = {};
 publicRoutes["/pdf.worker.min.mjs"] = () =>
-  new Response(Bun.file(join(import.meta.dir, "../node_modules/pdfjs-dist/build/pdf.worker.min.mjs")),
-    { headers: { "Content-Type": "text/javascript" } });
+  new Response(
+    Bun.file(join(import.meta.dir, "../node_modules/pdfjs-dist/build/pdf.worker.min.mjs")),
+    { headers: { "Content-Type": "text/javascript" } },
+  );
 if (existsSync(publicDir)) {
   for (const name of readdirSync(publicDir)) {
     const filePath = join(publicDir, name);

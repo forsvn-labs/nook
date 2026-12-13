@@ -65,7 +65,7 @@ function isString(value: unknown): value is string {
 function isCardFields(value: unknown): value is CardFields {
   if (!isJsonObject(value)) return false;
   for (const key of Object.keys(value)) {
-    if (!CARD_FIELD_KEYS.some(allowed => allowed === key)) return false;
+    if (!CARD_FIELD_KEYS.some((allowed) => allowed === key)) return false;
   }
   // SAFETY: only known card fields remain; validate every value before use.
   const fields = value as CardFields;
@@ -95,15 +95,24 @@ export function isBoardPack(value: unknown): value is BoardPack {
   if (raw.board.themeId !== undefined && !isString(raw.board.themeId)) return false;
   if (!Array.isArray(raw.notes) || !Array.isArray(raw.groups)) return false;
   const viewport = raw.viewport;
-  if (!viewport || !Number.isFinite(viewport.panX) || !Number.isFinite(viewport.panY)
-    || !Number.isFinite(viewport.zoom) || viewport.zoom <= 0) return false;
+  if (
+    !viewport ||
+    !Number.isFinite(viewport.panX) ||
+    !Number.isFinite(viewport.panY) ||
+    !Number.isFinite(viewport.zoom) ||
+    viewport.zoom <= 0
+  )
+    return false;
   const ids = new Set<string>();
   for (const note of raw.notes) {
     if (!note || !isString(note.id) || !note.id || ids.has(note.id)) return false;
     ids.add(note.id);
     if (!isString(note.title) || !isString(note.color)) return false;
     if (note.description !== undefined && !isString(note.description)) return false;
-    if (![note.x, note.y, note.width, note.height, note.zIndex, note.createdAt].every(Number.isFinite)) return false;
+    if (
+      ![note.x, note.y, note.width, note.height, note.zIndex, note.createdAt].every(Number.isFinite)
+    )
+      return false;
     if (note.width <= 0 || note.height <= 0 || !isCardFields(note.fields)) return false;
     if (note.fields.kind === "link" && !isHttpUrl(note.fields.href || note.title)) return false;
     if (note.blob !== undefined) {
@@ -114,11 +123,12 @@ export function isBoardPack(value: unknown): value is BoardPack {
   }
   const groupIds = new Set<string>();
   for (const group of raw.groups) {
-    if (!group || !isString(group.id) || groupIds.has(group.id) || !isString(group.title)) return false;
+    if (!group || !isString(group.id) || groupIds.has(group.id) || !isString(group.title))
+      return false;
     groupIds.add(group.id);
     if (![group.x, group.y, group.width, group.height].every(Number.isFinite)) return false;
     if (group.width <= 0 || group.height <= 0 || !Array.isArray(group.noteIds)) return false;
-    if (!group.noteIds.every(id => isString(id))) return false;
+    if (!group.noteIds.every((id) => isString(id))) return false;
   }
   return true;
 }
@@ -182,9 +192,13 @@ export async function buildBoardPack(input: {
   viewport: CanvasViewport;
 }): Promise<BoardPack> {
   const notes: BoardPackNote[] = [];
-  const media = input.notes.filter(note => !note.trashed && (cardNeedsBytes(note.kind ?? "note") || note.kind === "data"));
+  const media = input.notes.filter(
+    (note) => !note.trashed && (cardNeedsBytes(note.kind ?? "note") || note.kind === "data"),
+  );
   // Issue reads together so the store can serve the board in one transaction.
-  const blobs = new Map(await Promise.all(media.map(async note => [note._id, await getGuestBlob(note._id)] as const)));
+  const blobs = new Map(
+    await Promise.all(media.map(async (note) => [note._id, await getGuestBlob(note._id)] as const)),
+  );
   for (const note of input.notes) {
     if (note.trashed) continue;
     const packed: BoardPackNote = {
@@ -204,7 +218,8 @@ export async function buildBoardPack(input: {
     // media database for each of up to 50 text cards.
     const kind = note.kind ?? "note";
     const blob = blobs.get(note._id) ?? null;
-    if (!blob && cardNeedsBytes(kind)) throw new Error("Original media is missing. This board cannot be exported safely.");
+    if (!blob && cardNeedsBytes(kind))
+      throw new Error("Original media is missing. This board cannot be exported safely.");
     if (blob) {
       packed.blob = {
         mime: blob.type || note.mime || "application/octet-stream",
@@ -242,16 +257,26 @@ export function parseBoardPack(raw: string): BoardPack {
 }
 
 export function packFilename(name: string): string {
-  const stem = name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "nook";
+  const stem =
+    name
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") || "nook";
   return `${stem}${BOARD_PACK_EXT}`;
 }
 
 export function downloadBoardPack(pack: BoardPack): boolean {
   const body = JSON.stringify(pack);
-  return triggerDownload(packFilename(pack.board.name), new Blob([body], { type: "application/json" }));
+  return triggerDownload(
+    packFilename(pack.board.name),
+    new Blob([body], { type: "application/json" }),
+  );
 }
 
-export async function shareBoardPack(pack: BoardPack): Promise<"shared" | "downloaded" | "cancelled" | "failed"> {
+export async function shareBoardPack(
+  pack: BoardPack,
+): Promise<"shared" | "downloaded" | "cancelled" | "failed"> {
   const body = JSON.stringify(pack);
   const file = new File([body], packFilename(pack.board.name), { type: "application/json" });
   if ("share" in navigator && "canShare" in navigator) {
@@ -319,7 +344,8 @@ export function materializeBoardPack(
     if (packed.blob) {
       const blob = dataUrlToBlob(packed.blob.dataUrl, packed.blob.mime);
       if (!blob) throw new Error("That Nook board contains an unreadable file.");
-      if (blob.size > blobCapForMime(blob.type)) throw new Error("A file in that Nook board exceeds its size limit.");
+      if (blob.size > blobCapForMime(blob.type))
+        throw new Error("A file in that Nook board exceeds its size limit.");
       // The data URL determines the real browser Blob type. An imported label
       // must not turn HTML bytes into a same-origin PDF preview.
       notes[notes.length - 1].mime = blob.type;
@@ -332,20 +358,25 @@ export function materializeBoardPack(
     id: crypto.randomUUID(),
     x: group.x + offsetX,
     y: group.y + offsetY,
-    noteIds: group.noteIds.map((oldId) => idMap.get(oldId)).filter((id): id is string => Boolean(id)),
+    noteIds: group.noteIds
+      .map((oldId) => idMap.get(oldId))
+      .filter((id): id is string => Boolean(id)),
   }));
 
   return {
     notes,
     groups,
-    viewport: pack.viewport && Number.isFinite(pack.viewport.zoom)
-      ? { ...pack.viewport, zoom: clampZoom(pack.viewport.zoom) }
-      : { ...DEFAULT_CANVAS },
+    viewport:
+      pack.viewport && Number.isFinite(pack.viewport.zoom)
+        ? { ...pack.viewport, zoom: clampZoom(pack.viewport.zoom) }
+        : { ...DEFAULT_CANVAS },
     skipped,
     blobs,
   };
 }
 
-export async function persistImportedBlobs(blobs: Array<{ id: string; blob: Blob }>): Promise<void> {
+export async function persistImportedBlobs(
+  blobs: Array<{ id: string; blob: Blob }>,
+): Promise<void> {
   await putGuestBlobs(blobs);
 }

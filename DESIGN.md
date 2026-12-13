@@ -7,10 +7,10 @@ for implementation and checks.
 
 ## Boards
 
-| Theme | Surface | Controls and type | Signature |
-| --- | --- | --- | --- |
-| [06 Squishy Toy Box](design/directions/06-squishy-toy-box/) | Lilac foam `#EDEAFA`, taro `#352347`, milk `#FFFDF6` | Citrus `#FF944B`, Baloo 2 and Nunito | Smiling arch, rounded edges, one 320 ms squash and bounce |
-| [07 Night Pond](design/directions/07-night-pond/) | Deep water `#061923`, mist `#F4FFF5`, reed `#194450` | Mint `#ACFFCE`, firefly gold `#FFE299`, Baloo 2 and Be Vietnam Pro | Frog, pads, colored light and one 380 ms ripple |
+| Theme                                                       | Surface                                              | Controls and type                                                  | Signature                                                 |
+| ----------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------- |
+| [06 Squishy Toy Box](design/directions/06-squishy-toy-box/) | Lilac foam `#EDEAFA`, taro `#352347`, milk `#FFFDF6` | Citrus `#FF944B`, Baloo 2 and Nunito                               | Smiling arch, rounded edges, one 320 ms squash and bounce |
+| [07 Night Pond](design/directions/07-night-pond/)           | Deep water `#061923`, mist `#F4FFF5`, reed `#194450` | Mint `#ACFFCE`, firefly gold `#FFE299`, Baloo 2 and Be Vietnam Pro | Frog, pads, colored light and one 380 ms ripple           |
 
 The system light and dark settings select 06 and 07 respectively. A board can
 pin either. The theme folder owns the exact values. Use Source Code Pro for

@@ -1,36 +1,21 @@
-import { useEffect, type ReactNode } from 'react';
-import { useUIStore } from '@/lib/store';
-import { GuestNoteProvider } from '@/lib/note-context';
-import { NoteEditorModalWrapper } from '../notes/NoteEditorModalWrapper';
-import { GUEST_BOARD_ID, useGuestStore, refreshGuestNotes } from '@/lib/guest-store';
-import { isConvexConfigured } from '@/lib/convex-config';
-import { useRoute } from '@/lib/router';
-import { ChromeSlot } from '@/themes/appearance';
-import { useTheme } from '@/lib/theme';
-import BoardWorkspace from '../canvas/BoardWorkspace';
-import { cn } from '@/lib/utils';
-import { addToast } from '@/lib/toast-store';
-import { useBoardPack } from '@/hooks/use-board-pack';
+import { useEffect, type ReactNode } from "react";
+import { useUIStore } from "@/lib/store";
+import { GuestNoteProvider } from "@/lib/note-context";
+import { NoteEditorModalWrapper } from "../notes/NoteEditorModalWrapper";
+import { GUEST_BOARD_ID, useGuestStore, refreshGuestNotes } from "@/lib/guest-store";
+import { isConvexConfigured } from "@/lib/convex-config";
+import { useRoute } from "@/lib/router";
+import { ChromeSlot } from "@/themes/appearance";
+import { useTheme } from "@/lib/theme";
+import BoardWorkspace from "../canvas/BoardWorkspace";
+import { cn } from "@/lib/utils";
+import { addToast } from "@/lib/toast-store";
+import { useBoardPack } from "@/hooks/use-board-pack";
 
 const GRADUATE_AT_NOTES = 2;
 
-function IndexCard({
-  children,
-  className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <div
-      className={cn(
-        'theme-key pack-tools',
-        className,
-      )}
-    >
-      {children}
-    </div>
-  );
+function IndexCard({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cn("theme-key pack-tools", className)}>{children}</div>;
 }
 
 export function GuestBoard() {
@@ -40,16 +25,21 @@ export function GuestBoard() {
 
   useEffect(() => {
     setCurrentBoard(GUEST_BOARD_ID);
-    void refreshGuestNotes().catch(error => addToast({ title: error.message, variant: 'error', duration: 0 }));
+    void refreshGuestNotes().catch((error) =>
+      addToast({ title: error.message, variant: "error", duration: 0 }),
+    );
   }, [setCurrentBoard]);
 
   return (
     <div className="h-dvh bg-[var(--canvas-bg)] text-foreground relative overflow-hidden">
       <div className="theme-brand" data-canvas-chrome>
-        <button type="button" aria-label="About Nook" onClick={() => navigate('/home')}>
-          <theme.Mark/><strong>nook</strong>
+        <button type="button" aria-label="About Nook" onClick={() => navigate("/home")}>
+          <theme.Mark />
+          <strong>nook</strong>
         </button>
-        <ChromeSlot name="board"><span>My corner</span></ChromeSlot>
+        <ChromeSlot name="board">
+          <span>My corner</span>
+        </ChromeSlot>
       </div>
       <div className="guest-pack" data-canvas-chrome>
         {isConvexConfigured ? <GuestSignInChip /> : <GuestPackChip />}
@@ -75,7 +65,7 @@ function GuestSignInChip() {
     return (
       <button
         type="button"
-        onClick={() => navigate('/login')}
+        onClick={() => navigate("/login")}
         className="rounded-[var(--radius)] border-2 border-border bg-primary px-3 py-2 font-[family-name:var(--font-body)] text-sm font-medium text-primary-foreground shadow-[var(--shadow-sticky)] hover:bg-[var(--yellow-500)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         sign in to save
@@ -87,7 +77,7 @@ function GuestSignInChip() {
     <IndexCard>
       <button
         type="button"
-        onClick={() => navigate('/login')}
+        onClick={() => navigate("/login")}
         className="text-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         sign in

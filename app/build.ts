@@ -34,7 +34,12 @@ function parseArgs(): Partial<BuildConfig> {
     if (!value) continue;
     if (match[1] === "outdir") {
       config.outdir = value;
-    } else if (value === "none" || value === "linked" || value === "inline" || value === "external") {
+    } else if (
+      value === "none" ||
+      value === "linked" ||
+      value === "inline" ||
+      value === "external"
+    ) {
       config.sourcemap = value;
     }
   }
@@ -43,7 +48,7 @@ function parseArgs(): Partial<BuildConfig> {
 
 const formatFileSize = (b: number) => {
   const i = b > 0 ? Math.floor(Math.log(b) / Math.log(1024)) : 0;
-  return `${(b / 1024 ** i).toFixed(2)} ${["B","KB","MB","GB"][i]}`;
+  return `${(b / 1024 ** i).toFixed(2)} ${["B", "KB", "MB", "GB"][i]}`;
 };
 
 console.log("\n🚀 Starting build process...\n");
@@ -67,9 +72,11 @@ const start = performance.now();
 
 // Scan for all HTML files in the project
 const entrypoints = [...new Bun.Glob("**.html").scanSync("src")]
-  .map(a => path.resolve("src", a))
-  .filter(dir => !dir.includes("node_modules"));
-console.log(`📄 Found ${entrypoints.length} HTML ${entrypoints.length === 1 ? "file" : "files"} to process\n`);
+  .map((a) => path.resolve("src", a))
+  .filter((dir) => !dir.includes("node_modules"));
+console.log(
+  `📄 Found ${entrypoints.length} HTML ${entrypoints.length === 1 ? "file" : "files"} to process\n`,
+);
 
 // Build all the HTML files
 const result = await build({
@@ -85,7 +92,9 @@ const result = await build({
   define: {
     "process.env.NODE_ENV": JSON.stringify("production"),
     "process.env.BUN_PUBLIC_CONVEX_URL": JSON.stringify(convexUrl),
-    "process.env.BUN_PUBLIC_CONVEX_SITE_URL": JSON.stringify(process.env.BUN_PUBLIC_CONVEX_SITE_URL ?? ""),
+    "process.env.BUN_PUBLIC_CONVEX_SITE_URL": JSON.stringify(
+      process.env.BUN_PUBLIC_CONVEX_SITE_URL ?? "",
+    ),
     "process.env.BUN_ENV": JSON.stringify(""),
     "process.env.BUN_TEST": JSON.stringify(""),
     // Catch-all: replace any remaining process.env access from third-party libs
@@ -105,8 +114,12 @@ if (!result.success) {
 // Pin the module script to the actual JS entry (frontend.tsx) and fail closed
 // if that pin cannot be verified — a Terms/login chunk as the module script
 // would ship a broken `/`.
-const htmlOut = result.outputs.find((output) => output.path.endsWith(`${path.sep}index.html`) || output.path.endsWith("/index.html"));
-const jsEntries = result.outputs.filter((output) => output.kind === "entry-point" && output.path.endsWith(".js"));
+const htmlOut = result.outputs.find(
+  (output) => output.path.endsWith(`${path.sep}index.html`) || output.path.endsWith("/index.html"),
+);
+const jsEntries = result.outputs.filter(
+  (output) => output.kind === "entry-point" && output.path.endsWith(".js"),
+);
 if (!htmlOut) {
   console.error("Build did not emit index.html");
   process.exit(1);
@@ -138,12 +151,20 @@ if (jsEntries.length !== 1) {
   }
 
   // Start the entry's static imports with the HTML. Leave editor and route imports on demand.
-  const chunks = new Set(result.outputs.filter(file => file.kind === "chunk" && file.path.endsWith(".js"))
-    .map(file => `/${path.basename(file.path)}`));
+  const chunks = new Set(
+    result.outputs
+      .filter((file) => file.kind === "chunk" && file.path.endsWith(".js"))
+      .map((file) => `/${path.basename(file.path)}`),
+  );
   const imports = new Bun.Transpiler({ loader: "js" }).scanImports(entryJs);
-  const required = new Set(imports.filter(item => item.kind === "import-statement" && chunks.has(item.path))
-    .map(item => item.path));
-  const hints = [...required].map(href => `<link rel="modulepreload" crossorigin href="${href}">`).join("");
+  const required = new Set(
+    imports
+      .filter((item) => item.kind === "import-statement" && chunks.has(item.path))
+      .map((item) => item.path),
+  );
+  const hints = [...required]
+    .map((href) => `<link rel="modulepreload" crossorigin href="${href}">`)
+    .join("");
   const script = match[0].replace(currentSrc, entrySrc);
   await Bun.write(htmlPath, html.replace(match[0], script + hints));
 }
@@ -155,7 +176,10 @@ if (existsSync(publicDir)) {
   console.log("📦 Copied public/ assets to output directory");
 }
 
-await cp(path.join(process.cwd(), "node_modules/pdfjs-dist/build/pdf.worker.min.mjs"), path.join(outdir, "pdf.worker.min.mjs"));
+await cp(
+  path.join(process.cwd(), "node_modules/pdfjs-dist/build/pdf.worker.min.mjs"),
+  path.join(outdir, "pdf.worker.min.mjs"),
+);
 
 // Absolute /fonts/*.woff2 URLs in CSS are not bundled; copy faces next to dist.
 const fontsSrc = path.join(process.cwd(), "src", "fonts");
@@ -180,10 +204,10 @@ if (existsSync(fontsCssSrc)) {
 // Print the results
 const end = performance.now();
 
-const outputTable = result.outputs.map(output => ({
-  "File": path.relative(process.cwd(), output.path),
-  "Type": output.kind,
-  "Size": formatFileSize(output.size),
+const outputTable = result.outputs.map((output) => ({
+  File: path.relative(process.cwd(), output.path),
+  Type: output.kind,
+  Size: formatFileSize(output.size),
 }));
 
 console.table(outputTable);

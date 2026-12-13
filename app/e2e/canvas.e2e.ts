@@ -5,18 +5,44 @@ import type { BoardPackNote } from "../src/lib/board-pack";
 // drag under pan, and toolbar layout. Desktop uses mouse and hover; mobile
 // (Pixel 7 emulation) checks layout and touch-reachable controls only.
 
-const card = (id: string, x: number, y: number, width = 240, height = 240, zIndex = 1): BoardPackNote => ({
-  id, title: `Card ${id}`, color: "yellow", x, y, width, height, zIndex, createdAt: 1, fields: {},
+const card = (
+  id: string,
+  x: number,
+  y: number,
+  width = 240,
+  height = 240,
+  zIndex = 1,
+): BoardPackNote => ({
+  id,
+  title: `Card ${id}`,
+  color: "yellow",
+  x,
+  y,
+  width,
+  height,
+  zIndex,
+  createdAt: 1,
+  fields: {},
 });
 const pack = (notes: BoardPackNote[]) => ({
-  format: "nook.board", version: 1, exportedAt: "2026-11-09T00:00:00Z",
-  board: { name: "Canvas fixture" }, viewport: { panX: 0, panY: 0, zoom: 1 }, groups: [], notes,
+  format: "nook.board",
+  version: 1,
+  exportedAt: "2026-11-09T00:00:00Z",
+  board: { name: "Canvas fixture" },
+  viewport: { panX: 0, panY: 0, zoom: 1 },
+  groups: [],
+  notes,
 });
 
 async function openPack(page: Page, notes: BoardPackNote[]) {
-  await page.getByLabel("Open a Nook file", { exact: true }).first().setInputFiles({
-    name: "fixture.nook.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(pack(notes))),
-  });
+  await page
+    .getByLabel("Open a Nook file", { exact: true })
+    .first()
+    .setInputFiles({
+      name: "fixture.nook.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(pack(notes))),
+    });
   await expect(page.locator("[data-note-id]")).toHaveCount(notes.length);
 }
 
@@ -24,15 +50,25 @@ async function pasteText(page: Page, text: string) {
   await page.evaluate((value) => {
     const data = new DataTransfer();
     data.setData("text/plain", value);
-    window.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+    window.dispatchEvent(
+      new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }),
+    );
   }, text);
 }
 
 async function cardRects(page: Page) {
-  return page.locator("[data-note-id]").evaluateAll((elements) => elements.map((element) => {
-    const rect = element.getBoundingClientRect();
-    return { id: element.getAttribute("data-note-id") ?? "", x: rect.x, y: rect.y, width: rect.width, height: rect.height };
-  }));
+  return page.locator("[data-note-id]").evaluateAll((elements) =>
+    elements.map((element) => {
+      const rect = element.getBoundingClientRect();
+      return {
+        id: element.getAttribute("data-note-id") ?? "",
+        x: rect.x,
+        y: rect.y,
+        width: rect.width,
+        height: rect.height,
+      };
+    }),
+  );
 }
 
 function overlaps(a: { x: number; y: number; width: number; height: number }, b: typeof a) {
@@ -40,14 +76,18 @@ function overlaps(a: { x: number; y: number; width: number; height: number }, b:
 }
 
 async function shellOf(page: Page, title: string) {
-  return page.locator("[data-note-id]").filter({ has: page.getByRole("group", { name: new RegExp(title) }) });
+  return page
+    .locator("[data-note-id]")
+    .filter({ has: page.getByRole("group", { name: new RegExp(title) }) });
 }
 
 test.beforeEach(async ({ page }) => {
   await page.route("**/*", (route) => {
     const url = new URL(route.request().url());
-    return ["127.0.0.1", "localhost"].includes(url.hostname) || ["blob:", "data:"].includes(url.protocol)
-      ? route.continue() : route.abort("blockedbyclient");
+    return ["127.0.0.1", "localhost"].includes(url.hostname) ||
+      ["blob:", "data:"].includes(url.protocol)
+      ? route.continue()
+      : route.abort("blockedbyclient");
   });
 });
 
@@ -55,7 +95,9 @@ test("empty-state headline renders in the board display face", async ({ page }) 
   await page.goto("/");
   const headline = page.getByText("Feed me a file.", { exact: true });
   await expect(headline).toBeVisible();
-  expect(await headline.evaluate((element) => getComputedStyle(element).fontFamily)).toContain("Baloo 2");
+  expect(await headline.evaluate((element) => getComputedStyle(element).fontFamily)).toContain(
+    "Baloo 2",
+  );
 });
 
 test("Vietnamese diacritics render with bundled fonts, not a system fallback", async ({ page }) => {
@@ -89,7 +131,10 @@ test("Vietnamese diacritics render with bundled fonts, not a system fallback", a
   const { root } = await client.send("DOM.getDocument");
   const used: Record<string, string[]> = {};
   for (const [id] of probes) {
-    const { nodeId } = await client.send("DOM.querySelector", { nodeId: root.nodeId, selector: `#${id}` });
+    const { nodeId } = await client.send("DOM.querySelector", {
+      nodeId: root.nodeId,
+      selector: `#${id}`,
+    });
     const { fonts } = await client.send("CSS.getPlatformFontsForNode", { nodeId });
     used[id] = fonts.map((font) => font.familyName);
   }
@@ -100,10 +145,19 @@ test("Vietnamese diacritics render with bundled fonts, not a system fallback", a
 });
 
 test("card meta actions stay clear of the footer on short cards", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name === "mobile", "layout is width-independent; desktop covers the regression");
+  test.skip(
+    testInfo.project.name === "mobile",
+    "layout is width-independent; desktop covers the regression",
+  );
   await page.goto("/");
-  const long = "Sắp tới em và vợ em có tổ chức đám cưới ở Sài Gòn, ngày 22.11, em gửi thiệp mời ở đây nha, thiệp cứng 2vc em cũng có chuẩn bị, có gì cho em xin địa chỉ";
-  const meta = (height: number, id: string, description: string, fields: BoardPackNote["fields"]) => ({
+  const long =
+    "Sắp tới em và vợ em có tổ chức đám cưới ở Sài Gòn, ngày 22.11, em gửi thiệp mời ở đây nha, thiệp cứng 2vc em cũng có chuẩn bị, có gì cho em xin địa chỉ";
+  const meta = (
+    height: number,
+    id: string,
+    description: string,
+    fields: BoardPackNote["fields"],
+  ) => ({
     ...card(id, 40 + ["tight", "roomy", "short", "both"].indexOf(id) * 280, 120, 240, height),
     description,
     fields,
@@ -124,30 +178,44 @@ test("card meta actions stay clear of the footer on short cards", async ({ page 
   await expect(shells.nth(2).getByRole("button", { name: "rich HTML" })).toBeVisible();
   await expect(shells.nth(3).getByRole("button", { name: "copy CSV" })).toBeVisible();
 
-  const boxes = await shells.evaluateAll((cards) => cards.map((element) => {
-    const rect = (value: Element) => {
-      const box = value.getBoundingClientRect();
-      return { x: box.x, y: box.y, width: box.width, height: box.height };
-    };
-    const footer = element.querySelector(".mr-auto");
-    const chips = [...element.querySelectorAll("button")].filter((button) => /rich HTML|copy CSV/.test(button.textContent ?? ""));
-    return {
-      time: footer ? rect(footer) : null,
-      chips: chips.map(rect),
-    };
-  }));
+  const boxes = await shells.evaluateAll((cards) =>
+    cards.map((element) => {
+      const rect = (value: Element) => {
+        const box = value.getBoundingClientRect();
+        return { x: box.x, y: box.y, width: box.width, height: box.height };
+      };
+      const footer = element.querySelector(".mr-auto");
+      const chips = [...element.querySelectorAll("button")].filter((button) =>
+        /rich HTML|copy CSV/.test(button.textContent ?? ""),
+      );
+      return {
+        time: footer ? rect(footer) : null,
+        chips: chips.map(rect),
+      };
+    }),
+  );
   for (const cardBox of boxes) {
     for (const chip of cardBox.chips) {
-      expect(cardBox.time && overlaps(chip, cardBox.time), "chip overlaps the footer timestamp").toBe(false);
+      expect(
+        cardBox.time && overlaps(chip, cardBox.time),
+        "chip overlaps the footer timestamp",
+      ).toBe(false);
     }
   }
 });
 
-test("repeated pastes land under the pointer without stacking on each other", async ({ page }, testInfo) => {
+test("repeated pastes land under the pointer without stacking on each other", async ({
+  page,
+}, testInfo) => {
   test.skip(testInfo.project.name === "mobile", "pointer-anchored paste needs a hovering pointer");
   await page.goto("/");
   await page.mouse.move(500, 420);
-  for (const text of ["first thought", "https://example.com/second", "{\"third\": true}", "fourth thought"]) {
+  for (const text of [
+    "first thought",
+    "https://example.com/second",
+    '{"third": true}',
+    "fourth thought",
+  ]) {
     await pasteText(page, text);
     await expect.poll(async () => (await cardRects(page)).length).toBeGreaterThan(0);
   }
@@ -158,12 +226,17 @@ test("repeated pastes land under the pointer without stacking on each other", as
     for (let j = i + 1; j < rects.length; j += 1) expect(overlaps(rects[i], rects[j])).toBe(false);
   }
   // The first card centers on the pointer.
-  const first = rects.find((rect) => rect.x <= 500 && rect.x + rect.width >= 500 && rect.y <= 420 && rect.y + rect.height >= 420);
+  const first = rects.find(
+    (rect) =>
+      rect.x <= 500 && rect.x + rect.width >= 500 && rect.y <= 420 && rect.y + rect.height >= 420,
+  );
   expect(first).toBeTruthy();
   await page.screenshot({ path: testInfo.outputPath("paste-placement.png") });
 });
 
-test("sticky-note resize grip appears on hover, resizes, and Escape cancels", async ({ page }, testInfo) => {
+test("sticky-note resize grip appears on hover, resizes, and Escape cancels", async ({
+  page,
+}, testInfo) => {
   test.skip(testInfo.project.name === "mobile", "hover grip is a desktop behavior");
   await page.goto("/");
   await openPack(page, [card("resize", 100, 140)]);
@@ -184,17 +257,28 @@ test("sticky-note resize grip appears on hover, resizes, and Escape cancels", as
   await page.mouse.down();
   await page.mouse.move(again.x + 80, again.y + 40, { steps: 5 });
   await page.mouse.up();
-  await expect.poll(async () => Math.round((await shell.boundingBox())!.width)).toBeGreaterThan(300);
+  await expect
+    .poll(async () => Math.round((await shell.boundingBox())!.width))
+    .toBeGreaterThan(300);
   await page.reload();
-  await expect.poll(async () => Math.round((await page.locator("[data-note-id]").boundingBox())!.width)).toBeGreaterThan(300);
+  await expect
+    .poll(async () => Math.round((await page.locator("[data-note-id]").boundingBox())!.width))
+    .toBeGreaterThan(300);
   // Keyboard resize for people who do not drag.
-  await page.locator("[data-note-id]").getByRole("button", { name: /Resize card/ }).focus();
+  await page
+    .locator("[data-note-id]")
+    .getByRole("button", { name: /Resize card/ })
+    .focus();
   const before = (await page.locator("[data-note-id]").boundingBox())!.height;
   await page.keyboard.press("Shift+ArrowDown");
-  await expect.poll(async () => Math.round((await page.locator("[data-note-id]").boundingBox())!.height)).toBe(Math.round(before + 40));
+  await expect
+    .poll(async () => Math.round((await page.locator("[data-note-id]").boundingBox())!.height))
+    .toBe(Math.round(before + 40));
 });
 
-test("shift-click selects cards, Delete removes them, and one undo restores all", async ({ page }, testInfo) => {
+test("shift-click selects cards, Delete removes them, and one undo restores all", async ({
+  page,
+}, testInfo) => {
   test.skip(testInfo.project.name === "mobile", "modifier clicks need a keyboard");
   await page.goto("/");
   await openPack(page, [card("a", 60, 140), card("b", 340, 140), card("c", 620, 140)]);
@@ -222,10 +306,12 @@ test("arrow keys nudge the selection and Escape clears it", async ({ page }, tes
   const before = (await page.locator("[data-note-id]").boundingBox())!;
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("Shift+ArrowDown");
-  await expect.poll(async () => {
-    const after = (await page.locator("[data-note-id]").boundingBox())!;
-    return [Math.round(after.x - before.x), Math.round(after.y - before.y)];
-  }).toEqual([8, 40]);
+  await expect
+    .poll(async () => {
+      const after = (await page.locator("[data-note-id]").boundingBox())!;
+      return [Math.round(after.x - before.x), Math.round(after.y - before.y)];
+    })
+    .toEqual([8, 40]);
   await page.keyboard.press("Escape");
   await expect(page.getByRole("toolbar", { name: /selected cards/ })).toHaveCount(0);
 });
@@ -247,8 +333,13 @@ test("marquee selection uses each card's real size", async ({ page }, testInfo) 
   await expect(page.getByRole("toolbar", { name: "1 selected cards" })).toBeVisible();
 });
 
-test("a dragged card stays under the pointer when the view scrolls mid-drag", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name === "mobile", "wheel scrolling during a drag is a desktop gesture");
+test("a dragged card stays under the pointer when the view scrolls mid-drag", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name === "mobile",
+    "wheel scrolling during a drag is a desktop gesture",
+  );
   await page.goto("/");
   await openPack(page, [card("drag", 300, 200), card("other", 900, 200, 240, 240, 5)]);
   const shell = await shellOf(page, "Card drag");
@@ -262,10 +353,12 @@ test("a dragged card stays under the pointer when the view scrolls mid-drag", as
   await page.mouse.move(grabX + 80, grabY + 20, { steps: 2 });
   // The grab point keeps the same offset inside the card. Pointer moves are
   // frame-aligned, so poll instead of reading one frame early.
-  await expect.poll(async () => {
-    const box = (await shell.boundingBox())!;
-    return [Math.round(grabX + 80 - box.x), Math.round(grabY + 20 - box.y)];
-  }).toEqual([120, 100]);
+  await expect
+    .poll(async () => {
+      const box = (await shell.boundingBox())!;
+      return [Math.round(grabX + 80 - box.x), Math.round(grabY + 20 - box.y)];
+    })
+    .toEqual([120, 100]);
   const during = (await shell.boundingBox())!;
   await page.mouse.up();
   const after = (await shell.boundingBox())!;
@@ -273,8 +366,15 @@ test("a dragged card stays under the pointer when the view scrolls mid-drag", as
   expect(Math.round(after.y)).toBe(Math.round(during.y));
   await expect(page.getByRole("dialog")).toHaveCount(0); // Drag release must not open the editor.
   // A moved card comes to the front.
-  const zOf = (element: Element) => (element instanceof HTMLElement ? Number(element.style.zIndex) : 0);
-  const z = await page.locator("[data-note-id]").evaluateAll((elements) => elements.map((element) => (element instanceof HTMLElement ? Number(element.style.zIndex) : 0)));
+  const zOf = (element: Element) =>
+    element instanceof HTMLElement ? Number(element.style.zIndex) : 0;
+  const z = await page
+    .locator("[data-note-id]")
+    .evaluateAll((elements) =>
+      elements.map((element) =>
+        element instanceof HTMLElement ? Number(element.style.zIndex) : 0,
+      ),
+    );
   const dragZ = await shell.evaluate(zOf);
   expect(dragZ).toBe(Math.max(...z));
 });
@@ -293,7 +393,9 @@ test("Space activates a focused toolbar button instead of starting a pan", async
   await expect(page.getByRole("button", { name: "Reset zoom to 100%" })).toHaveText("115%");
 });
 
-test("selection toolbar never covers the capture dock or view controls", async ({ page }, testInfo) => {
+test("selection toolbar never covers the capture dock or view controls", async ({
+  page,
+}, testInfo) => {
   await page.goto("/");
   await openPack(page, [card("x", 40, 160), card("y", 320, 160)]);
   await page.getByRole("button", { name: "Select note" }).first().click();
@@ -328,7 +430,9 @@ test("pastes in one event turn do not reuse stale card positions", async ({ page
     for (const text of ["rapid first", "rapid second", "rapid third"]) {
       const data = new DataTransfer();
       data.setData("text/plain", text);
-      window.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+      window.dispatchEvent(
+        new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }),
+      );
     }
   });
   await expect(page.locator("[data-note-id]")).toHaveCount(3);
@@ -347,21 +451,35 @@ test("selection color picker escapes the scrolling toolbar and applies color", a
   const swatch = choices.getByRole("button").last();
   await expect(choices).toBeVisible();
   // A visible DOM node can still be clipped by its scroll container.
-  await expect.poll(() => swatch.evaluate((el) => {
-    const r = el.getBoundingClientRect();
-    return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
-  })).toBe(true);
+  await expect
+    .poll(() =>
+      swatch.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+      }),
+    )
+    .toBe(true);
   await swatch.click();
   await expect(choices).toHaveCount(0);
-  await expect.poll(() => page.evaluate(() => new Promise(resolve => {
-    const request = indexedDB.open('nook-guest-state', 1);
-    request.onsuccess = () => {
-      const db = request.result;
-      const tx = db.transaction('state');
-      const read = tx.objectStore('state').get('notes');
-      tx.oncomplete = () => { resolve(read.result?.notes[0]?.color); db.close(); };
-    };
-  }))).toBe('mint');
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          new Promise((resolve) => {
+            const request = indexedDB.open("nook-guest-state", 1);
+            request.onsuccess = () => {
+              const db = request.result;
+              const tx = db.transaction("state");
+              const read = tx.objectStore("state").get("notes");
+              tx.oncomplete = () => {
+                resolve(read.result?.notes[0]?.color);
+                db.close();
+              };
+            };
+          }),
+      ),
+    )
+    .toBe("mint");
   await page.reload();
   await expect(page.locator("[data-note-id]")).toHaveCount(1);
 });
@@ -378,7 +496,9 @@ test("clicking a note opens its existing editor immediately and saves edits", as
   await page.getByRole("button", { name: "Done", exact: true }).click();
   await expect(page.locator("[data-note-id]")).toHaveCount(1);
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Edited existing card", exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Edited existing card", exact: true }),
+  ).toBeVisible();
   await expect(page.locator("[data-note-id]")).toHaveCount(1);
 });
 
