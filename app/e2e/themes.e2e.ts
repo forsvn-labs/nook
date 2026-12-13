@@ -202,35 +202,40 @@ test("only new drops animate after reduced motion is turned off", async ({
       name: "drag.nook.json",
       mimeType: "application/json",
       buffer: Buffer.from(
-        JSON.stringify({ ...board, notes: board.notes.filter((n) => n.id === "short") }),
+        JSON.stringify({
+          ...board,
+          notes: board.notes.filter((n) => n.id === "short" || n.id === "rich"),
+        }),
       ),
     });
-  const card = page.locator(".canvas-card-shell");
+  const card = page.locator('.canvas-card-shell:has([data-item="short"])');
   await expect(card).toBeVisible();
-  const drag = async () => {
-    const box = (await card.boundingBox())!;
+  const drag = async (target = card) => {
+    const box = (await target.boundingBox())!;
     await page.mouse.move(box.x + 60, box.y + 70);
     await page.mouse.down();
     await page.mouse.move(box.x + 280, box.y + 70, { steps: 4 });
-    await expect(card).toHaveClass(/is-live-dragging/);
+    await expect(target).toHaveClass(/is-live-dragging/);
     await page.mouse.up();
-    await expect(card).not.toHaveClass(/is-live-dragging/);
+    await expect(target).not.toHaveClass(/is-live-dragging/);
   };
   // Freeze landing frames for inspection without racing a 320 ms animation.
   await page.addStyleTag({
     content:
       ".canvas-card-shell *, .canvas-card-shell *::after { animation-play-state: paused !important }",
   });
-  const frames = () =>
-    card.evaluate((el) =>
+  const frames = (target = card) =>
+    target.evaluate((el) =>
       el
         .getAnimations({ subtree: true })
         .filter((a) => a instanceof CSSAnimation)
         .map((a) => a.animationName),
     );
-  await drag();
+  // Leave the short note underneath so the first animated drop also changes DOM order.
+  const top = page.locator('.canvas-card-shell:has([data-item="rich"])');
+  await drag(top);
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  expect(await frames()).toEqual([]);
+  expect(await frames(top)).toEqual([]);
   for (const [colorScheme, landing] of [
     ["light", "toy-land"],
     ["dark", "pond-ring"],

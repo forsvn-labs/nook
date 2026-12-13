@@ -28,6 +28,9 @@ jobs:
             browser-desktop,
             browser-mobile,
             browser-themes,
+            browser-themes-2,
+            browser-themes-3,
+            browser-themes-4,
             browser-model,
             browser-model-pins,
             browser-firefox,
@@ -78,12 +81,12 @@ jobs:
         if: matrix.task == 'transport'
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         id: playwright-chromium
-        if: matrix.task == 'browser-desktop' || matrix.task == 'browser-mobile' || matrix.task == 'browser-themes' || startsWith(matrix.task, 'browser-model')
+        if: matrix.task == 'browser-desktop' || matrix.task == 'browser-mobile' || startsWith(matrix.task, 'browser-themes') || startsWith(matrix.task, 'browser-model')
         with:
           path: ~/.cache/ms-playwright
           key: playwright-chromium-${{ runner.os }}-${{ runner.arch }}-1.64.0
       - name: Install browser dependencies
-        if: (matrix.task == 'browser-desktop' || matrix.task == 'browser-mobile' || matrix.task == 'browser-themes' || startsWith(matrix.task, 'browser-model')) && steps.playwright-chromium.outputs.cache-hit != 'true'
+        if: (matrix.task == 'browser-desktop' || matrix.task == 'browser-mobile' || startsWith(matrix.task, 'browser-themes') || startsWith(matrix.task, 'browser-model')) && steps.playwright-chromium.outputs.cache-hit != 'true'
         run: bunx playwright install --only-shell chromium
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         id: playwright-firefox
@@ -116,13 +119,16 @@ jobs:
         run: |
           mkdir -p "${{ runner.temp }}/nook-e2e"
           project="${CI_TASK#browser-}"
-          # Keep both Chromium viewports in the theme job, including all visual artifacts.
+          # Keep both Chromium viewports in the theme jobs, including all visual artifacts.
+          # Each theme adds about 27 s of tests, so split them across 4 jobs.
           themes='themes\.e2e\.ts'
           # Keep the two 50-card import races on different runners. Playwright's
           # contiguous shards put both in the same job (59.5s before build).
           webkit_first='barrier|snapshots|rapid title|quota|overlapping|missing original'
           case "$project" in
-            themes) args=(--project=desktop --project=mobile --grep "$themes") ;;
+            themes|themes-[0-9])
+              shard="${project#themes}"; shard="${shard#-}"; shard="${shard:-1}"
+              args=(--project=desktop --project=mobile --grep "$themes" --shard="${shard}/4") ;;
             desktop|mobile) args=(--project="$project" --grep-invert "$themes") ;;
             webkit) args=(--project=webkit --grep "$webkit_first") ;;
             webkit-2) args=(--project=webkit --grep-invert "$webkit_first") ;;
