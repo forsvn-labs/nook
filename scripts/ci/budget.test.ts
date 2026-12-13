@@ -53,7 +53,11 @@ test("the full-suite gate requires every desktop and phone theme shard", () => {
     "utf8",
   );
   expect(workflow).toContain('--shard="${shard}/' + themeShards.length + '"');
-  const matrix = workflow.match(/task:\s*\[([^\]]+)\]/)?.[1]?.split(",").map((t) => t.trim()).filter(Boolean);
+  const matrix = workflow
+    .match(/task:\s*\[([^\]]+)\]/)?.[1]
+    ?.split(",")
+    .map((t) => t.trim())
+    .filter(Boolean);
   expect(matrix?.sort()).toEqual(Object.keys(taskLimits).sort());
 });
 
