@@ -48,7 +48,10 @@ its OFL and a relative `@font-face` URL. No remote fonts or artwork.
 ## Persistence and limits
 
 An unpinned board follows the system: Squishy Toy Box in light mode, Night Pond in
-dark mode. The browser key `nook.theme.<boardId>` holds an explicit choice.
+dark mode. On the first board visit in a browser, the picker opens once.
+Picking pins that board. Closing keeps the system pair. The browser key
+`nook.theme.asked` records that the visitor was asked. Automated browsers set it
+first; `themes.e2e.ts` covers the first visit. The browser key `nook.theme.<boardId>` holds an explicit choice.
 Unknown IDs use the system pair. Version 1 exports may include `board.themeId`.
 Importing into an empty board adopts an included ID after card commit. Appending
 or importing a file without an ID keeps the destination choice. Themes never

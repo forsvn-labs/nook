@@ -26,6 +26,11 @@ export default defineConfig({
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
     reducedMotion: "reduce",
+    // Each test starts as a returning visitor. themes.e2e.ts covers the first visit.
+    storageState: {
+      cookies: [],
+      origins: [{ origin: previewURL, localStorage: [{ name: "nook.theme.asked", value: "1" }] }],
+    },
   },
   projects: [
     {

@@ -30,3 +30,30 @@ export function subscribeChoice(notify: () => void) {
     window.removeEventListener("storage", notify);
   };
 }
+
+// A browser is asked to pick a look once, on its first board visit.
+export const askedKey = "nook.theme.asked";
+let askedThisTab = false;
+
+export function readAsked() {
+  if (askedThisTab) return true;
+  try {
+    return localStorage.getItem(askedKey) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function markAsked(asked = true) {
+  askedThisTab = asked;
+  if (!asked) return;
+  try {
+    localStorage.setItem(askedKey, "1");
+  } catch {
+    // Restricted storage: the tab still remembers the answer.
+  }
+}
+
+export function shouldAsk(asked: boolean, choice: string | undefined) {
+  return !asked && choice === undefined;
+}

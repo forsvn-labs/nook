@@ -11,6 +11,7 @@ import { useTheme } from "@/lib/theme";
 import { variables, type Chrome, type SkinProps } from "./contract";
 import { themes } from "./index";
 import { enableSounds, soundsOn } from "./sound";
+import { markAsked, readAsked, shouldAsk } from "./preferences";
 
 export function ChromeSlot({ name, children }: PropsWithChildren<{ name: Chrome }>) {
   const Wrapper = useTheme().board.chrome?.[name] ?? Fragment;
@@ -29,9 +30,20 @@ export function Skin({ item, note, children }: SkinProps) {
 }
 
 export function ThemePicker() {
-  const [open, setOpen] = useState(false);
+  const [opened, setOpened] = useState(false);
+  const [asked, setAsked] = useState(readAsked);
   const [sound, setSound] = useState(soundsOn);
-  const { board, choice, choose } = useTheme();
+  const { board, boardId, choice, choose } = useTheme();
+  // Ask on the first board visit only after the board's saved choice is known.
+  const first = boardId !== null && shouldAsk(asked, choice);
+  const open = opened || first;
+  function setOpen(next: boolean) {
+    if (!next && !asked) {
+      markAsked();
+      setAsked(true);
+    }
+    setOpened(next);
+  }
   function pick(id?: string) {
     choose(id);
     setOpen(false);
@@ -45,7 +57,11 @@ export function ThemePicker() {
       </DialogTrigger>
       <DialogContent className="theme-picker">
         <DialogTitle>Board theme</DialogTitle>
-        <DialogDescription>Pick a look for this board. Your things stay put.</DialogDescription>
+        <DialogDescription>
+          {first
+            ? "Pick a look to start. You can change it any time with the palette button."
+            : "Pick a look for this board. Your things stay put."}
+        </DialogDescription>
         <div className="theme-options">
           {themes.map((theme) => (
             <button
@@ -80,7 +96,8 @@ export function ThemePicker() {
           aria-pressed={!themes.some((t) => t.id === choice)}
           onClick={() => pick()}
         >
-          {!themes.some((t) => t.id === choice) && <IconCheck aria-hidden />} Follow system
+          {!themes.some((t) => t.id === choice) && <IconCheck aria-hidden />}
+          <span>Follow system</span>
         </button>
         {board.sound && (
           <label className="flex items-center gap-2 text-sm">

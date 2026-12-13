@@ -306,3 +306,39 @@ test("200-item board skips distant previews and drops effects at low zoom", asyn
     expect(elapsed).toBeLessThan(2000);
   }
 });
+
+test.describe("first visit", () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test("asks for a look once; closing keeps the system theme", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto("/");
+    const dialog = page.getByRole("dialog", { name: "Board theme" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText("You can change it any time with the palette button.");
+    // The selected check mark must not turn the text button into a round icon key.
+    const follow = dialog.getByRole("button", { name: "Follow system" });
+    await expect(follow).toHaveAttribute("aria-pressed", "true");
+    expect((await follow.boundingBox())!.width).toBeGreaterThan(120);
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "squishy-toy-box");
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "squishy-toy-box");
+    await expect(dialog).toBeHidden();
+    await page.getByRole("button", { name: "Board theme", exact: true }).click();
+    await expect(dialog).toContainText("Pick a look for this board.");
+  });
+
+  test("a first pick pins the board and is not asked again", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto("/");
+    const dialog = page.getByRole("dialog", { name: "Board theme" });
+    await dialog.getByRole("button", { name: "Night Pond" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "night-pond");
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "night-pond");
+    await expect(dialog).toBeHidden();
+  });
+});

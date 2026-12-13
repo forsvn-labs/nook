@@ -17,6 +17,7 @@ type Theme = "light" | "dark";
 
 interface ThemeContextType {
   board: BoardTheme;
+  boardId: string | null;
   choice?: string;
   choose: (id?: string) => void;
   theme: Theme;
@@ -102,8 +103,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ board, choice, choose, theme, toggleTheme, setTheme }),
-    [board, choice, choose, theme, toggleTheme, setTheme],
+    () => ({ board, boardId, choice, choose, theme, toggleTheme, setTheme }),
+    [board, boardId, choice, choose, theme, toggleTheme, setTheme],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

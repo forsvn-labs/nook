@@ -124,7 +124,15 @@ async function open() {
     }
   };
   try {
-    const context = await browser.newContext({ viewport: { width: 800, height: 600 } });
+    const context = await browser.newContext({
+      viewport: { width: 800, height: 600 },
+      storageState: {
+        cookies: [],
+        origins: [
+          { origin: server.url.origin, localStorage: [{ name: "nook.theme.asked", value: "1" }] },
+        ],
+      },
+    });
     const page = await context.newPage();
     page.context().setDefaultTimeout(2500);
     await page.goto(server.url.href);
