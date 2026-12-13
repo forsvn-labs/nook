@@ -27,6 +27,7 @@ jobs:
             transport,
             browser-desktop,
             browser-mobile,
+            browser-mobile-2,
             browser-themes,
             browser-themes-2,
             browser-themes-3,
@@ -36,6 +37,7 @@ jobs:
             browser-firefox,
             browser-webkit,
             browser-webkit-2,
+            browser-webkit-3,
           ]
     runs-on: ubuntu-24.04
     env:
@@ -81,12 +83,12 @@ jobs:
         if: matrix.task == 'transport'
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         id: playwright-chromium
-        if: matrix.task == 'browser-desktop' || matrix.task == 'browser-mobile' || startsWith(matrix.task, 'browser-themes') || startsWith(matrix.task, 'browser-model')
+        if: matrix.task == 'browser-desktop' || startsWith(matrix.task, 'browser-mobile') || startsWith(matrix.task, 'browser-themes') || startsWith(matrix.task, 'browser-model')
         with:
           path: ~/.cache/ms-playwright
           key: playwright-chromium-${{ runner.os }}-${{ runner.arch }}-1.64.0
       - name: Install browser dependencies
-        if: (matrix.task == 'browser-desktop' || matrix.task == 'browser-mobile' || startsWith(matrix.task, 'browser-themes') || startsWith(matrix.task, 'browser-model')) && steps.playwright-chromium.outputs.cache-hit != 'true'
+        if: (matrix.task == 'browser-desktop' || startsWith(matrix.task, 'browser-mobile') || startsWith(matrix.task, 'browser-themes') || startsWith(matrix.task, 'browser-model')) && steps.playwright-chromium.outputs.cache-hit != 'true'
         run: bunx playwright install --only-shell chromium
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         id: playwright-firefox
@@ -122,16 +124,21 @@ jobs:
           # Keep both Chromium viewports in the theme jobs, including all visual artifacts.
           # Each theme adds about 27 s of tests, so split them across 4 jobs.
           themes='themes\.e2e\.ts'
-          # Keep the two 50-card import races on different runners. Playwright's
-          # contiguous shards put both in the same job (59.5s before build).
-          webkit_first='barrier|snapshots|rapid title|quota|overlapping|missing original'
+          # Linux WebKit paints in software on 2-CPU runners, so each heavy import
+          # race takes about 21 s. Give each runner at most one per worker.
+          webkit_a='barrier|snapshots|overlapping'
+          webkit_b='rapid title|quota|missing original'
           case "$project" in
             themes|themes-[0-9])
               shard="${project#themes}"; shard="${shard#-}"; shard="${shard:-1}"
               args=(--project=desktop --project=mobile --grep "$themes" --shard="${shard}/4") ;;
-            desktop|mobile) args=(--project="$project" --grep-invert "$themes") ;;
-            webkit) args=(--project=webkit --grep "$webkit_first") ;;
-            webkit-2) args=(--project=webkit --grep-invert "$webkit_first") ;;
+            desktop) args=(--project=desktop --grep-invert "$themes") ;;
+            mobile|mobile-2)
+              shard="${project#mobile}"; shard="${shard#-}"; shard="${shard:-1}"
+              args=(--project=mobile --grep-invert "$themes" --shard="${shard}/2") ;;
+            webkit) args=(--project=webkit --grep "$webkit_a") ;;
+            webkit-2) args=(--project=webkit --grep "$webkit_b") ;;
+            webkit-3) args=(--project=webkit --grep-invert "$webkit_a|$webkit_b") ;;
             *) args=(--project="$project") ;;
           esac
           bun ../scripts/ci/budget.ts run 60 bun run test:e2e -- "${args[@]}"
