@@ -53,11 +53,11 @@ test("the canvas model has its own bounded Chromium job", () => {
 });
 
 test("both WebKit shards are required and share the Linux dependency setup budget", () => {
-  expect(taskLimits).toHaveProperty("browser-webkit", 60);
-  expect(taskLimits).toHaveProperty("browser-webkit-2", 60);
+  expect(taskLimits).toHaveProperty("browser-webkit", 70);
+  expect(taskLimits).toHaveProperty("browser-webkit-2", 70);
   for (const task of Object.keys(taskLimits)) {
     expect(setupLimitFor(task)).toBe(
-      ["browser-webkit", "browser-webkit-2"].includes(task) ? 55 : 30,
+      ["browser-webkit", "browser-webkit-2"].includes(task) ? 70 : 30,
     );
   }
   expect(setupLimitFor("full-suite")).toBe(30);

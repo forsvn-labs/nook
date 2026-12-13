@@ -62,13 +62,14 @@ export const taskLimits = {
   "browser-model": 60,
   "browser-model-pins": 60,
   "browser-firefox": 60,
-  "browser-webkit": 60,
-  "browser-webkit-2": 60,
+  "browser-webkit": 70,
+  "browser-webkit-2": 70,
 } satisfies Record<string, number>;
 
 export function setupLimitFor(task: string | undefined): number {
-  // WebKit also needs Linux system libraries on each fresh Ubuntu runner.
-  return task === "browser-webkit" || task === "browser-webkit-2" ? 55 : 30;
+  // WebKit also needs Linux system libraries on each fresh Ubuntu runner;
+  // installing them took 58-63 s on 2026-12-13 runners.
+  return task === "browser-webkit" || task === "browser-webkit-2" ? 70 : 30;
 }
 
 async function readApi<T>(path: string): Promise<T> {
