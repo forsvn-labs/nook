@@ -64,7 +64,7 @@ jobs:
       - name: Set random seed
         if: matrix.task == 'unit' || matrix.task == 'migration'
         run: echo "NOOK_TEST_SEED=$(bun ../scripts/ci/seed.ts "$GITHUB_RUN_ID")" >> "$GITHUB_ENV"
-      - run: bun ../scripts/ci/budget.ts run 5 bun run lint
+      - run: bun ../scripts/ci/budget.ts run 10 bun run lint
         if: matrix.task == 'lint'
       - run: bun ../scripts/ci/budget.ts run 5 bun run typecheck && bun ../scripts/ci/budget.ts run 5 bun check -p ../scripts/tsconfig.json
         if: matrix.task == 'typecheck'
