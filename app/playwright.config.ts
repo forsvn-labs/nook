@@ -1,6 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 import { availableParallelism } from "node:os";
 
+const previewURL = `http://127.0.0.1:${process.env.NOOK_PREVIEW_PORT ?? 4179}`;
+
 export default defineConfig({
   testDir: "./e2e",
   testMatch: "**/*.e2e.ts",
@@ -20,7 +22,7 @@ export default defineConfig({
   ],
   outputDir: process.env.NOOK_TEST_OUTPUT ?? "/tmp/nook-review-20261022/browser-artifacts",
   use: {
-    baseURL: "http://127.0.0.1:4179",
+    baseURL: previewURL,
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
     reducedMotion: "reduce",
@@ -51,7 +53,7 @@ export default defineConfig({
   ],
   webServer: {
     command: "bun tools/serve-preview.ts",
-    url: "http://127.0.0.1:4179",
+    url: previewURL,
     reuseExistingServer: false,
   },
 });
