@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <defs>
+    <pattern id="zine-print" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(23)">
+      <circle r="1.45" cx="2.5" cy="2.5" fill="#151516"/>
+    </pattern>
+  </defs>
+  <path fill="#ff559c" d="M0 0h800v450H0z"/>
+  <path fill="url(#zine-print)" opacity=".36" d="M0 0h800v286H0z"/>
+  <circle cx="605" cy="152" r="116" fill="#ffe435"/>
+  <path d="M0 264L57 221L76 217L92 227L131 226L168 245L215 247L268 280H800V450H0Z" fill="#193ecb"/>
+  <path fill="#fffef6" d="M0 293Q45 304 121 290T283 307T425 290T618 298T800 281V450H0Z"/>
+  <path fill="#193ecb" d="M0 306Q45 317 121 303T283 320T425 303T618 311T800 294V450H0Z"/>
+  <path d="M0 351Q119 306 272 364T510 348T800 349V450H0Z" fill="url(#zine-print)" opacity=".81"/>
+  <path d="M0 388C146 338 199 443 343 422S520 355 615 392S759 435 800 398V450H0Z" fill="#193ecb"/>
+  <g transform="translate(0 3)" stroke="#151516" stroke-width="5" stroke-linejoin="round" fill="#fffef6">
+    <path d="M378 201Q447 74 581 31Q562 52 537 65L583 49L536 83L566 76L462 175Z"/>
+    <path d="M181 258L300 191Q373 149 506 155C537 118 596 115 613 160L610 182Q576 185 535 209Q413 276 285 239L219 272L252 237Z"/>
+    <path d="M609 159Q677 155 682 189L650 180L611 183Z" fill="#ffe435"/>
+    <path d="M452 166Q367 77 315 79L80 29L134 57L81 49L144 79L100 72L176 107L136 104L204 129L164 129L232 155L194 153Q313 207 379 210"/>
+    <path fill="#151516" d="M197 54L86 30L134 57L81 49L144 79L100 72L176 107L136 104L204 129L164 129L222 150L260 146L211 116L230 115L183 89L211 87L177 66Z"/>
+    <circle cx="583" cy="155" r="6" fill="#151516"/>
+    <path d="M567 142L592 146M655 179Q659 197 647 215" fill="none"/>
+    <path d="M652 198Q695 225 669 279L690 311L660 298L641 318L647 277Q613 240 652 198Z" fill="#ff559c"/>
+    <circle cx="650" cy="220" r="4" fill="#151516"/>
+    <path d="M632 232L647 240L673 229M639 261L660 245L652 264" fill="none"/>
+  </g>
+  <path d="M230 155Q350 214 418 192Q412 236 285 239L223 266L250 238L190 254L300 191Z" fill="url(#zine-print)"/>
+</svg>
