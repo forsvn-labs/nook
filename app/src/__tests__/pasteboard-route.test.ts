@@ -23,9 +23,9 @@ test("App serves the board at / and about at /home", () => {
 test("guest empty canvas is one pasteboard action", () => {
   const workspace = src("../components/canvas/BoardWorkspace.tsx");
   expect(workspace).toContain("theme.empty.title");
-  expect(workspace).toContain("+ note");
+  expect(workspace).toContain("onAddNote");
   expect(workspace).toContain("onPaste");
-  expect(workspace).toContain("New drop space");
+  expect(workspace).toContain("onChooseFiles");
 });
 
 test("canvas chrome keeps paste, space, and note after the first card", () => {

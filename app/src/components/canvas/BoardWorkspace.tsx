@@ -3,6 +3,8 @@ import { useUIStore } from '@/lib/store';
 import { getLiveViewport, subscribeLiveViewport, useCanvasStore, worldTransform } from '@/lib/canvas-store';
 import { useNoteContext, type NoteData, type NoteUpdates } from '@/lib/note-context';
 import { CanvasCard } from '../cards/CanvasCard';
+import { useTheme } from '@/lib/theme';
+import { playCue } from '@/themes/sound';
 import { BulkActionToolbar } from '../notes/BulkActionToolbar';
 import { CanvasControls } from './CanvasControls';
 import type { BoardChoice } from './CanvasCommandPalette';
@@ -13,7 +15,6 @@ import {
   DEFAULT_NOTE_WIDTH,
   DEFAULT_NOTE_HEIGHT,
   DEFAULT_NOTE_TITLE,
-  TEAR_DURATION_MS,
   ZOOM_STEP,
 } from '@/lib/constants';
 import { noteFieldsEqual } from '@/lib/utils';
@@ -33,7 +34,6 @@ import {
   IconShare,
   IconUpload,
 } from '@tabler/icons-react';
-import { Button } from '@/components/ui/button';
 import { useCanvasInteraction, isCanvasBackground, isMarqueeBackground } from '@/hooks/use-canvas-interaction';
 import { useMarqueeSelection } from '@/hooks/use-marquee-selection';
 import { useDragEngine } from '@/hooks/use-drag-engine';
@@ -76,6 +76,7 @@ function cardHeight(note: NoteData): number {
 }
 
 interface NoteContainerProps {
+  defer: boolean;
   note: NoteData;
   isDragging: boolean;
   isTearing: boolean;
@@ -90,14 +91,29 @@ interface NoteContainerProps {
 }
 
 const NoteContainer = React.memo(function NoteContainer({
-  note, isDragging, isTearing, isTopNote,
+  note, isDragging, isTearing, isTopNote, defer,
   onTrash, onBringToFront, onUpdateColor, onResize, onFetchLink, onPatch, isGuest,
 }: NoteContainerProps) {
   const isSelected = useUIStore(s => s.selectedNoteIds.has(note._id));
+  const shell = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  useLayoutEffect(() => {
+    const element = shell.current;
+    if (!defer || !element) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting && (element.matches(':focus-within') ||
+        element.querySelector('iframe') || Array.from(element.querySelectorAll('audio,video'))
+          .some(media => media instanceof HTMLMediaElement && !media.paused))) return;
+      setNear(entry.isIntersecting);
+    }, { rootMargin: '240px' });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [defer]);
   const w = cardWidth(note);
   const h = cardHeight(note);
   return (
     <div
+      ref={shell}
       data-note-id={note._id}
       className={`group canvas-card-shell${isTearing ? ' note-tearing' : ''}${isSelected ? ' is-selected' : ''}`}
       style={{
@@ -113,7 +129,7 @@ const NoteContainer = React.memo(function NoteContainer({
         touchAction: 'none',
       }}
     >
-      <CanvasCard
+      {!defer || near || isDragging || isSelected ? <CanvasCard
         note={note}
         isDragging={isDragging}
         isTopNote={isTopNote}
@@ -125,10 +141,11 @@ const NoteContainer = React.memo(function NoteContainer({
         onFetchLink={onFetchLink}
         onPatch={onPatch}
         isGuest={isGuest}
-      />
+      /> : <div className="distant-card" tabIndex={0} onFocus={() => setNear(true)}>{note.title}</div>}
     </div>
   );
 }, (prev, next) => {
+  if (prev.defer !== next.defer) return false;
   if (prev.isDragging !== next.isDragging) return false;
   if (prev.isTearing !== next.isTearing) return false;
   if (prev.isTopNote !== next.isTopNote) return false;
@@ -150,6 +167,9 @@ export default function BoardWorkspace({
   boardName = 'Nook',
 }: BoardWorkspaceProps = {}) {
   const currentBoardId = useUIStore(state => state.currentBoardId);
+  const { board: theme } = useTheme();
+  const themeRef = useRef(theme);
+  themeRef.current = theme;
 
   const { notes: allNotesRaw, actions } = useNoteContext();
   const mutRef = useRef(actions);
@@ -235,11 +255,27 @@ export default function BoardWorkspace({
     const el = canvasContainerRef.current;
     if (!el) return;
     el.style.transformOrigin = '0 0';
+    let previous = getLiveViewport();
+    let rest: ReturnType<typeof setTimeout>;
     const apply = (viewport: ReturnType<typeof getLiveViewport>) => {
       el.style.transform = worldTransform(viewport);
+      el.toggleAttribute('data-low-zoom', viewport.zoom < 0.55);
+      if (themeRef.current.Background && el.parentElement) {
+        const style = el.parentElement.style;
+        const trail = (delta: number) => `${Math.max(-6, Math.min(6, delta))}px`;
+        style.setProperty('--trail-x', trail(viewport.panX - previous.panX));
+        style.setProperty('--trail-y', trail(viewport.panY - previous.panY));
+        clearTimeout(rest);
+        rest = setTimeout(() => {
+          style.removeProperty('--trail-x');
+          style.removeProperty('--trail-y');
+        }, 150);
+      }
+      previous = viewport;
     };
     apply(getLiveViewport());
-    return subscribeLiveViewport(apply);
+    const off = subscribeLiveViewport(apply);
+    return () => { off(); clearTimeout(rest); };
   }, []);
 
   const {
@@ -334,6 +370,10 @@ export default function BoardWorkspace({
 
   const dragCallbacks = useMemo<DragCallbacks>(() => ({
     onNoteDrop({ noteId, delta, selectedIds, hoverGroupId }) {
+      playCue(themeRef.current, 'land');
+      const card = canvasContainerRef.current?.querySelector(`[data-note-id="${CSS.escape(noteId)}"]`);
+      card?.classList.add('landed');
+      card?.addEventListener('animationend', () => card.classList.remove('landed'), { once: true });
       const currentNotes = notesRef.current;
       const note = currentNotes.find(n => n._id === noteId);
       if (!note) return;
@@ -394,6 +434,17 @@ export default function BoardWorkspace({
   }), []);
 
   const drag = useDragEngine(canvasRef, [], dragCallbacks, isSpacePanningRef, notesRef, groupsRef);
+  useEffect(() => {
+    if (drag.activeId) playCue(themeRef.current, 'pickup');
+  }, [drag.activeId]);
+
+  const lastCount = useRef(notes.length);
+  useEffect(() => {
+    if (notes.length > lastCount.current && notes.some(n => Date.now() - n._creationTime < 500)) {
+      playCue(themeRef.current, 'land');
+    }
+    lastCount.current = notes.length;
+  }, [notes]);
 
   const handleNotePointerDown = useCallback((e: React.PointerEvent) => {
     const target = e.target;
@@ -608,6 +659,7 @@ export default function BoardWorkspace({
   const trashMany = useCallback((requested: string[]) => {
     const ids = requested.filter((id) => !tearTimersRef.current.has(id));
     if (ids.length === 0) return;
+    playCue(themeRef.current, 'delete');
     setTearingNoteIds(prev => new Set([...prev, ...ids]));
     const selection = useUIStore.getState().selectedNoteIds;
     if (ids.some((id) => selection.has(id))) {
@@ -615,7 +667,7 @@ export default function BoardWorkspace({
     }
     const deleteDelay = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       ? 0
-      : TEAR_DURATION_MS;
+      : themeRef.current.motion.deleteMs;
     const timer = setTimeout(() => {
       ids.forEach((id) => tearTimersRef.current.delete(id));
       if (!mountedRef.current) return;
@@ -758,6 +810,7 @@ export default function BoardWorkspace({
               onPointerCancel={handleCanvasPointerUp}
               onKeyDown={handleCanvasKeyDown}
             >
+              {theme.Background && <theme.Background/>}
               <p id="canvas-instructions" className="sr-only">
                 Drop or paste anything to add a card. Press N for a note, Command V to paste, Command K for the command palette.
                 Command G groups selected cards. Download this nook to open it in another browser.
@@ -782,6 +835,7 @@ export default function BoardWorkspace({
                 {notes.map(note => (
                   <NoteContainer
                     key={note._id}
+                    defer={notes.length > 50}
                     note={note}
                     isDragging={drag.activeId === note._id}
                     isTearing={tearingNoteIds.has(note._id)}
@@ -808,11 +862,9 @@ export default function BoardWorkspace({
 
               {!isLoading && notes.length === 0 && groups.length === 0 && (
                 <CanvasEmptyState
-                  onAddNote={handleAddNoteButton}
+                  onChooseFiles={ingest.chooseFiles}
                   onPaste={() => void ingest.pasteFromClipboard()}
-                  onCreateSpace={() => createSpace(false)}
                   pasteBusy={ingest.busy}
-                  isCreating={isCreating}
                 />
               )}
               <DropOverlay active={ingest.dragging} hoverKind={ingest.hoverKind} />
@@ -897,13 +949,14 @@ export default function BoardWorkspace({
         </Suspense>
       ) : null}
       <CanvasControls
+        onSearch={() => setCommandOpen(true)}
+        onChooseFiles={ingest.chooseFiles}
         onAddNote={handleAddNoteButton}
         onFitToScreen={fitToScreen}
         onPaste={() => void ingest.pasteFromClipboard()}
         onCreateSpace={() => createSpace(false)}
         isCreating={isCreating}
         pasteBusy={ingest.busy}
-        showCaptureActions={notes.length > 0 || groups.length > 0}
       />
       <BulkActionToolbar
         notes={notes}
@@ -920,76 +973,26 @@ export default function BoardWorkspace({
 }
 
 function CanvasEmptyState({
-  onAddNote,
+  onChooseFiles,
   onPaste,
-  onCreateSpace,
   pasteBusy,
-  isCreating,
 }: {
-  onAddNote: () => void;
+  onChooseFiles: () => void;
   onPaste: () => void;
-  onCreateSpace: () => void;
   pasteBusy: boolean;
-  isCreating: boolean;
 }) {
-  const mod = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl';
+  const { board: theme } = useTheme();
+  const file = theme.empty.action === 'file';
   return (
     <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
       <div className="canvas-empty flex max-w-xl flex-col items-center text-center">
-        <p
-          className="font-[family-name:var(--font-display)] font-medium text-foreground text-balance"
-          style={{
-            fontSize: 'clamp(2rem, 4vw + 0.75rem, 3.5rem)',
-            lineHeight: 1.05,
-            letterSpacing: '-0.02em',
-            fontVariationSettings: "'SOFT' 100, 'opsz' 96",
-          }}
-        >
-          Drop, paste, or click for a note.
-        </p>
-        <p className="mt-3 max-w-md text-base leading-relaxed text-muted-foreground text-pretty">
-          A link, a picture, a file, a thought — each becomes a card that stays where you put it.
-        </p>
-        <div className="pointer-events-auto mt-7 inline-flex overflow-hidden rounded-[var(--radius)] border-2 border-border bg-card shadow-[var(--shadow-sm)]">
-          <Button
-            type="button"
-            size="lg"
-            className="h-12 rounded-none border-0 px-5 shadow-none"
-            onClick={onAddNote}
-            disabled={isCreating}
-            onDoubleClick={(event) => event.stopPropagation()}
-            aria-label={isCreating ? 'Adding note' : 'Add note'}
-          >
-            + note
-          </Button>
-          <button
-            type="button"
-            className="inline-flex h-12 items-center gap-2 border-l-2 border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
-            onClick={onPaste}
-            disabled={pasteBusy}
-            onDoubleClick={(event) => event.stopPropagation()}
-            aria-label="Paste"
-          >
-            <IconClipboard className="h-4 w-4" aria-hidden />
-            paste
-          </button>
-          <button
-            type="button"
-            className="inline-flex h-12 items-center gap-2 border-l-2 border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            onClick={onCreateSpace}
-            onDoubleClick={(event) => event.stopPropagation()}
-            aria-label="New drop space"
-          >
-            <IconFolderPlus className="h-4 w-4" aria-hidden />
-            space
-          </button>
-        </div>
-        <p className="mt-6 hidden flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-muted-foreground sm:flex" aria-hidden>
-          <span><kbd>{mod}</kbd> <kbd>V</kbd> paste</span>
-          <span><kbd>N</kbd> new note</span>
-          <span>double-click for a note</span>
-          <span><kbd>{mod}</kbd> <kbd>K</kbd> commands</span>
-        </p>
+        <span className="theme-mascot"><theme.Mark/></span>
+        <h1>{theme.empty.title}</h1>
+        <p>{theme.empty.detail}</p>
+        <button className="theme-key theme-action pointer-events-auto" onClick={file ? onChooseFiles : onPaste}
+          disabled={!file && pasteBusy} onDoubleClick={event => event.stopPropagation()}>
+          {file ? <><IconFile/> Choose a file</> : <><IconClipboard/> Paste from clipboard</>}
+        </button>
       </div>
     </div>
   );

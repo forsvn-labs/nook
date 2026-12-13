@@ -4,8 +4,11 @@ const listeners = new Set<() => void>();
 
 export function readChoice(board: string) {
   if (temporary.has(board)) return temporary.get(board);
-  try { return localStorage.getItem(key(board)) ?? undefined; }
-  catch { return undefined; }
+  try {
+    return localStorage.getItem(key(board)) ?? undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 export function saveChoice(board: string, id: string | undefined) {

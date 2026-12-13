@@ -4,6 +4,7 @@ Next action: The authorized owners run real sign-in checks and diagnose the opti
 
 ## Shipping
 
+- 2026-12-13: [Board themes](docs/themes.md) on `theme-engine`: Squishy Toy Box and Night Pond. Verify the remaining six [approved directions](design/directions/) against the same contract.
 - Automatic builds: the optional Cloudflare Workers Builds integration fails. Blocked by the build owner; build-metadata access returned HTTP 403.
 - Real signed-in use: email delivery, Google OAuth, and cross-device sync need an authorized Convex backend and provider setup. Blocked by Hung.
 

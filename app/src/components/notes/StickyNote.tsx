@@ -11,6 +11,9 @@ import { noteFieldsEqual, notePreviewText, relativeTime } from '@/lib/utils';
 import { NoteColorPicker } from './NoteColorPicker';
 import { noteJitterDegrees } from '@/lib/canvas-viewport';
 import { CardExportActions } from '@/components/cards/CardExportActions';
+import { Skin } from '@/themes/appearance';
+import { itemType } from '@/themes/items';
+import type { Item } from '@/themes/contract';
 
 interface StickyNoteProps {
   note: NoteData;
@@ -60,6 +63,7 @@ export const StickyNote = React.memo(function StickyNote({
   }, [isDragging]);
 
   const cardPreviewText = useMemo(() => notePreviewText(note.title, note.description), [note.title, note.description]);
+  const item = itemType(note);
   const timeAgo = relativeTime(note._creationTime);
   const colorLabel = NOTE_COLORS.find((color) => color.name === localColor)?.label ?? 'Paper';
 
@@ -104,8 +108,8 @@ export const StickyNote = React.memo(function StickyNote({
       const innerHeight = content.clientHeight
         - Number.parseFloat(style.paddingTop)
         - Number.parseFloat(style.paddingBottom);
-      // title mb-2 (8px) + meta row mt-2 (8px) + one 22px chip row
-      const needed = title.offsetHeight + 8 + preview.offsetHeight + 30;
+      // The floating footer must still fit when revealed on hover or focus.
+      const needed = title.offsetHeight + 8 + preview.offsetHeight + 30 + 46;
       setShowMetaActions(innerHeight >= needed);
     };
 
@@ -171,6 +175,7 @@ export const StickyNote = React.memo(function StickyNote({
   return (
     <div
       className={wrapperClassName}
+      data-item={item}
       aria-hidden={isHidden || undefined}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
@@ -206,19 +211,18 @@ export const StickyNote = React.memo(function StickyNote({
           aria-hidden
         />
         <div ref={contentRef} className="min-h-0 flex-1 overflow-hidden p-4 pt-10">
+          <Skin item={item} note={note}>
+          {item === 'color' && <div data-swatch style={{ backgroundColor:cardPreviewText || note.title.trim() }}/>}
           <h3 ref={titleRef} className={`mb-2 truncate text-base font-medium leading-6 ${note.title === DEFAULT_NOTE_TITLE ? 'text-muted-foreground' : 'text-foreground'}`}>
-            {note.title}
+            {item === 'color' ? cardPreviewText || note.title : note.title}
           </h3>
           <div ref={previewRef}>
-            {cardPreviewText && (
-              <p className="pointer-events-none line-clamp-5 whitespace-pre-line text-sm leading-6 text-foreground/70">
-                {cardPreviewText}
-              </p>
-            )}
-            {!cardPreviewText && (
+            {cardPreviewText && item !== 'color' && <NotePreview note={note} item={item} text={cardPreviewText}/>}
+            {!cardPreviewText && note.title === DEFAULT_NOTE_TITLE && (
               <p className="text-sm leading-6 text-muted-foreground">Click to write something down.</p>
             )}
           </div>
+          </Skin>
           {showMetaActions && (
             <div
               className="mt-2 flex flex-wrap gap-1"
@@ -318,3 +322,16 @@ export const StickyNote = React.memo(function StickyNote({
   if (prev.onPatch !== next.onPatch) return false;
   return noteFieldsEqual(prev.note, next.note);
 });
+
+function NotePreview({ note, item, text }: { note: NoteData; item: Item; text: string }) {
+  if (item === 'code') return <pre>{text}</pre>;
+  if (item === 'checklist') {
+    const checks = Array.from((note.description ?? '').matchAll(/data-checked=["'](true|false)["']/gi));
+    return <ul className="task-preview">{text.split('\n').filter(Boolean).slice(0, 8).map((line, index) =>
+      <li key={index}>
+        <span>{checks[index]?.[1] === 'true' || /^(?:[-*] )?\[x\]/i.test(line) ? <IconCheck size={15}/> : null}</span>
+        {line.replace(/^(?:[-*] )?\[[ xX]\]\s*/, '')}
+      </li>)}</ul>;
+  }
+  return <p className="pointer-events-none line-clamp-5 whitespace-pre-line text-sm leading-6 text-foreground">{text}</p>;
+}

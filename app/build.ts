@@ -155,6 +155,8 @@ if (existsSync(publicDir)) {
   console.log("📦 Copied public/ assets to output directory");
 }
 
+await cp(path.join(process.cwd(), "node_modules/pdfjs-dist/build/pdf.worker.min.mjs"), path.join(outdir, "pdf.worker.min.mjs"));
+
 // Absolute /fonts/*.woff2 URLs in CSS are not bundled; copy faces next to dist.
 const fontsSrc = path.join(process.cwd(), "src", "fonts");
 const fontsDest = path.join(outdir, "fonts");

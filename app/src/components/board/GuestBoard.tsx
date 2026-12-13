@@ -5,7 +5,8 @@ import { NoteEditorModalWrapper } from '../notes/NoteEditorModalWrapper';
 import { GUEST_BOARD_ID, useGuestStore, refreshGuestNotes } from '@/lib/guest-store';
 import { isConvexConfigured } from '@/lib/convex-config';
 import { useRoute } from '@/lib/router';
-import { LogoMark } from '../shared/LogoMark';
+import { ChromeSlot } from '@/themes/appearance';
+import { useTheme } from '@/lib/theme';
 import BoardWorkspace from '../canvas/BoardWorkspace';
 import { cn } from '@/lib/utils';
 import { addToast } from '@/lib/toast-store';
@@ -23,7 +24,7 @@ function IndexCard({
   return (
     <div
       className={cn(
-        'flex items-center gap-2 rounded-[var(--radius)] border-2 border-border bg-card px-3 py-2 shadow-[var(--shadow-sticky)]',
+        'theme-key pack-tools',
         className,
       )}
     >
@@ -35,6 +36,7 @@ function IndexCard({
 export function GuestBoard() {
   const setCurrentBoard = useUIStore((state) => state.setCurrentBoard);
   const { navigate } = useRoute();
+  const { board: theme } = useTheme();
 
   useEffect(() => {
     setCurrentBoard(GUEST_BOARD_ID);
@@ -43,27 +45,13 @@ export function GuestBoard() {
 
   return (
     <div className="h-dvh bg-[var(--canvas-bg)] text-foreground relative overflow-hidden">
-      <div className="absolute left-3 top-3 z-40 origin-top-left motion-safe:-rotate-1 sm:left-6 sm:top-4">
-        <IndexCard>
-          <LogoMark className="h-8 w-8" />
-          <div className="flex flex-col items-start leading-tight">
-            <span
-              className="font-[family-name:var(--font-display)] text-base font-medium text-foreground"
-              style={{ fontVariationSettings: "'SOFT' 80, 'opsz' 24" }}
-            >
-              Nook
-            </span>
-            <button
-              type="button"
-              onClick={() => navigate('/home')}
-              className="text-[11px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              about
-            </button>
-          </div>
-        </IndexCard>
+      <div className="theme-brand" data-canvas-chrome>
+        <button type="button" aria-label="About Nook" onClick={() => navigate('/home')}>
+          <theme.Mark/><strong>nook</strong>
+        </button>
+        <ChromeSlot name="board"><span>My corner</span></ChromeSlot>
       </div>
-      <div className="absolute right-3 top-3 z-40 origin-top-right motion-safe:rotate-1 sm:right-6 sm:top-4">
+      <div className="guest-pack" data-canvas-chrome>
         {isConvexConfigured ? <GuestSignInChip /> : <GuestPackChip />}
       </div>
 

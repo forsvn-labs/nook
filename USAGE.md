@@ -26,7 +26,7 @@ Click or tap a note to open the editor. It supports bold, italic, lists, tasks, 
 
 ### Command palette
 
-`Cmd/Ctrl+K` on the canvas opens commands.
+Select **Search** or press `Cmd/Ctrl+K` on the canvas to find a card or run a command.
 
 ### Copy and export
 
@@ -38,7 +38,11 @@ Download the board as a `.nook.json` file, with original media. Open the file in
 
 ### Themes
 
-Light and dark themes.
+Select the palette beside **Search**. Choose **Squishy Toy Box**, **Night Pond**,
+or **Follow system**. The choice applies to this board in this browser. It
+does not move or edit cards. Sound is off until you turn it on for this tab.
+Opening a file with a theme on an empty board restores its look. Adding cards
+to a board that already has cards keeps its current theme.
 
 ### Support
 

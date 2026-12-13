@@ -32,6 +32,7 @@ import { AuthNoteProvider } from '@/lib/auth-note-provider';
 import { GUEST_BOARD_ID } from '@/lib/guest-store';
 import { NoteEditorModalWrapper } from '../notes/NoteEditorModalWrapper';
 import BoardWorkspace from '../canvas/BoardWorkspace';
+import { ChromeSlot } from '@/themes/appearance';
 import { BoardLimitNudge } from '../marketing/BoardLimitNudge';
 import { PLAN_LIMITS } from '../../../shared/plans';
 import { handleMutationError } from '@/lib/mutation-error';
@@ -164,6 +165,7 @@ export function Board() {
 
   return (
     <div className="h-dvh bg-background text-foreground flex flex-col overflow-hidden">
+      <ChromeSlot name="board">
       <header className="relative z-30 shrink-0 flex items-center justify-between gap-3 px-4 py-3 border-b-2 border-border bg-background">
         <button
           type="button"
@@ -241,6 +243,7 @@ export function Board() {
           <UserMenu />
         </div>
       </header>
+      </ChromeSlot>
 
       <ConfirmDialog
         open={dialog.type === 'deleteBoard'}
@@ -254,7 +257,7 @@ export function Board() {
         onCancel={() => setDialog({ type: 'none' })}
       />
 
-      <div className="flex-1 overflow-hidden">
+      <div className="relative flex-1 overflow-hidden">
         <AuthNoteProvider boardId={currentBoardId}>
           <BoardWorkspace
             boards={boardList.map((board) => ({ _id: board._id, name: board.name }))}

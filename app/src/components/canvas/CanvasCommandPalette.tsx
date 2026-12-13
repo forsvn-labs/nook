@@ -50,10 +50,10 @@ interface CanvasCommandPaletteProps {
 }
 
 export function jumpToCard(note: NoteData) {
-  const zoom = getLiveViewport().zoom;
+  const zoom = Math.max(1, getLiveViewport().zoom);
   const panX = -note.x + (window.innerWidth / zoom - note.width) / 2;
   const panY = -note.y + (window.innerHeight / zoom - note.height) / 2;
-  useCanvasStore.getState().setCanvas({ panX, panY });
+  useCanvasStore.getState().setCanvas({ panX, panY, zoom });
   useUIStore.getState().setSelectedNoteIds(new Set([note._id]));
 }
 

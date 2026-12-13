@@ -1,12 +1,13 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   IconClipboard,
   IconFocusCentered,
   IconFolderPlus,
   IconMinus,
-  IconMoon,
+  IconPhoto,
   IconPlus,
-  IconSun,
+  IconSearch,
+  IconNote,
 } from '@tabler/icons-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -15,28 +16,20 @@ import { getLiveViewport, subscribeLiveViewport, useCanvasStore } from '@/lib/ca
 import { clampZoom } from '@/lib/canvas-viewport';
 import { DEFAULT_CANVAS, ZOOM_STEP } from '@/lib/constants';
 import { zoomAnchoredPan } from '@/lib/utils';
-import { useTheme } from '@/lib/theme';
+import { ChromeSlot, ThemePicker } from '@/themes/appearance';
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
 const controlButton = 'canvas-control-button h-10 w-10 p-0 rounded-md';
 
-const THEME_ICON = {
-  light: IconSun,
-  dark: IconMoon,
-} as const;
-
-const THEME_LABEL = {
-  light: 'light',
-  dark: 'dark',
-} as const;
-
 interface CanvasControlsProps {
+  onSearch: () => void;
+  onChooseFiles: () => void;
   onAddNote: () => void;
   onFitToScreen: () => void;
   onPaste: () => void;
   onCreateSpace?: () => void;
   isCreating?: boolean;
   pasteBusy?: boolean;
-  showCaptureActions?: boolean;
 }
 
 export function CanvasControls({
@@ -46,10 +39,11 @@ export function CanvasControls({
   onCreateSpace,
   isCreating = false,
   pasteBusy = false,
-  showCaptureActions = true,
+  onSearch,
+  onChooseFiles,
 }: CanvasControlsProps) {
   const setCanvas = useCanvasStore((state) => state.setCanvas);
-  const { theme, toggleTheme } = useTheme();
+  const [adding, setAdding] = useState(false);
   const zoomSpanRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
@@ -71,12 +65,20 @@ export function CanvasControls({
     });
   }, [setCanvas]);
 
-  const ThemeIcon = THEME_ICON[theme];
-
   return (
     <>
+      <div className="theme-search" data-canvas-chrome>
+        <ChromeSlot name="search">
+          <button className="theme-key" onClick={onSearch} aria-label="Search">
+            <IconSearch/><span>Search</span><small>{/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'} K</small>
+          </button>
+        </ChromeSlot>
+        <ThemePicker/>
+      </div>
+      <ChromeSlot name="zoom">
       <div
-        className="absolute bottom-4 left-3 z-30 flex items-center rounded-[var(--radius)] border-2 border-border bg-card p-1 shadow-[var(--shadow-sticky)] sm:bottom-6 sm:left-6"
+        className="theme-key theme-zoom"
+        data-canvas-chrome
         aria-label="Canvas view controls"
       >
         <Tooltip>
@@ -131,61 +133,57 @@ export function CanvasControls({
           </TooltipTrigger>
           <TooltipContent>Fit cards (0)</TooltipContent>
         </Tooltip>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              className={controlButton}
-              onClick={toggleTheme}
-              aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme; current theme is ${THEME_LABEL[theme]}`}
-            >
-              <ThemeIcon aria-hidden />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>Theme</TooltipContent>
-        </Tooltip>
       </div>
-
-      {showCaptureActions && (
-      <div className="absolute bottom-20 right-3 z-30 inline-flex overflow-hidden rounded-[var(--radius)] border-2 border-border bg-card shadow-[var(--shadow-sticky)] sm:bottom-6 sm:right-6">
+      </ChromeSlot>
+      <ChromeSlot name="add">
+      <div className="theme-add" data-canvas-chrome>
+        <Dialog open={adding} onOpenChange={setAdding}>
+          <DialogTrigger asChild>
+            <button className="theme-key theme-action"><IconPlus/> Add</button>
+          </DialogTrigger>
+          <DialogContent className="add-sheet">
+            <DialogTitle>Add to this nook</DialogTitle>
+            <DialogDescription>Paste a link or text, or pick a file from your device.</DialogDescription>
+            <button className="theme-key theme-action" onClick={() => { setAdding(false); onPaste(); }}>Paste from clipboard</button>
+            <button className="theme-key" onClick={() => { setAdding(false); onChooseFiles(); }}>Choose a file</button>
+            <button className="theme-key" onClick={() => { setAdding(false); onAddNote(); }}>Write a note</button>
+          </DialogContent>
+        </Dialog>
+        <button className="theme-key" onClick={onChooseFiles} aria-label="Add a file" title="Choose a file"><IconPhoto/></button>
         <Button
           type="button"
           variant="outline"
-          className="h-12 rounded-none border-0 border-r-2 border-border shadow-none"
+          className="theme-key"
           onClick={onPaste}
           disabled={pasteBusy}
           aria-label="Paste"
         >
           <IconClipboard aria-hidden />
-          <span className="hidden sm:inline">paste</span>
         </Button>
         {onCreateSpace && (
           <Button
             type="button"
             variant="outline"
-            className="h-12 rounded-none border-0 border-r-2 border-border shadow-none"
+            className="theme-key"
             onClick={onCreateSpace}
             aria-label="New drop space"
             title="New drop space"
           >
             <IconFolderPlus aria-hidden />
-            <span className="hidden sm:inline">space</span>
           </Button>
         )}
         <Button
           type="button"
           onClick={onAddNote}
           disabled={isCreating}
-          className="h-12 rounded-none border-0 shadow-none"
+          className="theme-key"
           title="Add note (N)"
           aria-label={isCreating ? 'Adding note' : 'Add note'}
         >
-          <IconPlus aria-hidden />
-          <span className="hidden sm:inline">note</span>
+          <IconNote aria-hidden />
         </Button>
       </div>
-      )}
+      </ChromeSlot>
     </>
   );
 }

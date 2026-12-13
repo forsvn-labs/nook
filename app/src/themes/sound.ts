@@ -13,7 +13,9 @@ export function enableSounds(enabled: boolean) {
   return true;
 }
 
-export function soundsOn() { return !!context; }
+export function soundsOn() {
+  return !!context;
+}
 
 export function playCue(theme: BoardTheme, cue: Cue) {
   if (context?.state === "running") theme.sound?.(cue, context);
@@ -21,7 +23,8 @@ export function playCue(theme: BoardTheme, cue: Cue) {
 
 export function bubble(base: number): BoardTheme["sound"] {
   return (cue, audio) => {
-    const tone = audio.createOscillator(), gain = audio.createGain();
+    const tone = audio.createOscillator(),
+      gain = audio.createGain();
     const t = audio.currentTime;
     const frequency = base * (cue === "pickup" ? 2 : cue === "land" ? 1 : 1.5);
     tone.frequency.setValueAtTime(frequency, t);

@@ -9,11 +9,12 @@ test("system and unknown ids follow the OS; explicit themes stay pinned", () => 
   expect(resolveTheme("constructor", false).id).toBe("squishy-toy-box");
   expect(resolveTheme("squishy-toy-box", true).mode).toBe("light");
   expect(resolveTheme("night-pond", false).mode).toBe("dark");
-  expect(new Set(themes.map(theme => theme.id)).size).toBe(themes.length);
+  expect(new Set(themes.map((theme) => theme.id)).size).toBe(themes.length);
 });
 
 test("choices are independent per board and resetting one keeps the other", () => {
-  const a = crypto.randomUUID(), b = crypto.randomUUID();
+  const a = crypto.randomUUID(),
+    b = crypto.randomUUID();
   try {
     saveChoice(a, "night-pond");
     saveChoice(b, "squishy-toy-box");
@@ -28,9 +29,23 @@ test("choices are independent per board and resetting one keeps the other", () =
 });
 
 test("v1 packs round-trip absent, explicit and future theme ids without changing cards", async () => {
-  const notes = [{ _id: "a", _creationTime: 12, userId: "guest", boardId: "guest-board",
-    title: "Đừng quên", description: "<p>  Á &amp; ớ  </p>", color: "pink",
-    x: -10.25, y: 875, width: 201, height: 289, zIndex: 7, trashed: false }];
+  const notes = [
+    {
+      _id: "a",
+      _creationTime: 12,
+      userId: "guest",
+      boardId: "guest-board",
+      title: "Đừng quên",
+      description: "<p>  Á &amp; ớ  </p>",
+      color: "pink",
+      x: -10.25,
+      y: 875,
+      width: 201,
+      height: 289,
+      zIndex: 7,
+      trashed: false,
+    },
+  ];
   const input = { name: "Test", viewport: { zoom: 0.8, panX: 2, panY: 3 }, groups: [], notes };
   const original = await buildBoardPack(input);
   for (const themeId of [undefined, "night-pond", "future"]) {
@@ -40,12 +55,14 @@ test("v1 packs round-trip absent, explicit and future theme ids without changing
     expect(pack.notes).toEqual(original.notes);
     expect(pack.viewport).toEqual(input.viewport);
   }
-  expect(() => parseBoardPack(JSON.stringify({ ...original, board: { name: "a", themeId: {} } }))).toThrow();
+  expect(() =>
+    parseBoardPack(JSON.stringify({ ...original, board: { name: "a", themeId: {} } })),
+  ).toThrow();
 });
 
 function luminance(hex: string) {
   expect(hex).toMatch(/^#[a-f0-9]{6}$/i);
-  const [r, g, b] = [1, 3, 5].map(start => {
+  const [r, g, b] = [1, 3, 5].map((start) => {
     const c = parseInt(hex.slice(start, start + 2), 16) / 255;
     return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
   });
@@ -54,7 +71,10 @@ function luminance(hex: string) {
 
 test("all registered text and surface combinations meet WCAG AA", () => {
   for (const { id, tokens: t } of themes) {
-    const pairs = [[t.actionInk, t.action], [t.errorInk, t.error]];
+    const pairs = [
+      [t.actionInk, t.action],
+      [t.errorInk, t.error],
+    ];
     for (const surface of [t.canvas, t.panel, t.muted, ...Object.values(t.notes)]) {
       for (const text of [t.ink, t.secondary]) pairs.push([text, surface]);
     }
