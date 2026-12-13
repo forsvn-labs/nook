@@ -47,7 +47,7 @@ From `app/`:
 - Dev: `bun run dev:app` (guest canvas, port 3002, no credentials). `bun run dev` uses portless at `https://nook-web.localhost`.
 - Test: `bun run verify`, then `bun run build`, `bun run test:model` and `bun run test:e2e`.
 - Backend test: `bun tools/run-local-backend.ts` starts a disposable Convex backend. Local only.
-- Ship: `bun run build`, then `bunx wrangler deploy`. Releases are manual. Check both hosts after a release.
+- Ship: a merge to `main` deploys through Cloudflare Workers Builds (root `/app`, `bun run build`, `npx wrangler deploy`). Other branches upload preview versions. Manual fallback: `bun run build`, then `bunx wrangler deploy`. Check both hosts after a release.
 
 ## Sources
 
@@ -60,7 +60,7 @@ From `app/`:
 ## Gotchas
 
 - The vault Cloudflare token cannot change routes or domains. Use the Cloudflare dashboard.
-- The optional Workers Builds integration fails. A manual release does not fix it. Do not retry the denied build-metadata API.
+- Workers Builds settings live in the dashboard (Worker `nook` → Settings → Builds). The vault token cannot read or change them.
 - `app/src/index.tsx` (Bun server) runs only in development. It never runs on Cloudflare.
 - Passing tests or a merged commit is not a release. Confirm both live hosts.
 - Fetch-guard tests use literal hosts. They do not prove DNS-rebinding or egress safety. Review this before a live backend.

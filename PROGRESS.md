@@ -1,11 +1,9 @@
 # Progress
 
-Next action: The authorized owners run real sign-in checks and diagnose the optional automatic build.
+Next action: The authorized owners run real sign-in checks.
 
 ## Shipping
 
-- 2026-12-13: [Board themes](docs/themes.md) on `theme-engine`: Squishy Toy Box and Night Pond. Verify the remaining six [approved directions](design/directions/) against the same contract.
-- Automatic builds: the optional Cloudflare Workers Builds integration fails. Blocked by the build owner; build-metadata access returned HTTP 403.
 - Real signed-in use: email delivery, Google OAuth, and cross-device sync need an authorized Convex backend and provider setup. Blocked by Hung.
 
 ## Next
@@ -18,6 +16,8 @@ Next action: The authorized owners run real sign-in checks and diagnose the opti
 
 ## Shipped
 
+- 2026-12-14: Eight [board themes](docs/themes.md). New visitors pick one on their first board visit. [PR #54](https://github.com/forsvn-labs/nook/pull/54)
+- 2026-12-14: Cloudflare Workers Builds builds from `app/`. A merge to `main` deploys production; other branches get preview versions.
 - 2026-12-04: Design home: DESIGN.md tokens, TASTE.md (from `brand/BRAND.md` and `brand/DESIGN.md`), designs on the Doop canvas.
 - 2026-12-01: The guest board starts faster. The first pasted card appears 142 ms sooner in a cold mobile test. [PR #31](https://github.com/forsvn-labs/nook/pull/31)
 - 2026-11-11: Media bytes and file types survive import, reload, and export in WebKit. Selecting the title keeps typing there. [PR #18](https://github.com/forsvn-labs/nook/pull/18)
