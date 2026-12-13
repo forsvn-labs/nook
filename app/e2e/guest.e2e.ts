@@ -473,6 +473,37 @@ test("slow import uses current capacity and reports the actual number added", as
   );
 });
 
+test("title entry between editor focus frames stays out of the body", async ({ page }) => {
+  await page.goto("/");
+  await openPack(page, pack());
+  const note = page.locator(".note-shell").first();
+  await note.waitFor({ state: "attached" });
+  await page.evaluate(() => {
+    const frame = window.requestAnimationFrame;
+    const pending: FrameRequestCallback[] = [];
+    window.requestAnimationFrame = (callback) => -pending.push(callback);
+    window.releaseEditorFrames = async () => {
+      // Run the modal's autofocus. The user selects the title before any
+      // follow-up frame scheduled by the rich text editor.
+      window.requestAnimationFrame = frame;
+      for (const callback of pending) callback(performance.now());
+      const title = document.querySelector<HTMLInputElement>('[aria-label="Note title"]')!;
+      title.focus();
+      title.select();
+      await new Promise<void>((resolve) => frame(() => resolve()));
+    };
+  });
+  await note.press("Enter");
+  await page.locator(".tiptap").waitFor({ state: "attached" });
+  await page.evaluate(() => window.releaseEditorFrames!());
+  await page.keyboard.insertText("Đôi 13 1");
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  const [saved] = (await downloadPack(page)).notes;
+  expect(saved.title).toBe("Đôi 13 1");
+  expect(saved.description ?? "").not.toContain("Đôi 13 1");
+});
+
 test("slow import rapid title entry survives autofocus, export, and reload", async ({ page }) => {
   await page.goto("/");
   await page.evaluate(() => {
