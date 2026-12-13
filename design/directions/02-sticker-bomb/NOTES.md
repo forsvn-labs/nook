@@ -8,12 +8,12 @@ At 200 items, draw only visible stickers. Hide fine print at low zoom. Find lift
 
 Thick edges take space. Long notes need an upright reading view. Motion and sound are storyboard proposals.
 
-| Frame | Doop ID |
-|---|---|
-| Brand | BqTXy7eh4I |
+| Frame            | Doop ID    |
+| ---------------- | ---------- |
+| Brand            | BqTXy7eh4I |
 | 1 Canvas — messy | SePhA1tGDO |
-| 2 Drop moment | tgI83s8gTC |
-| 3 Open item | WmRrHDDwNX |
-| 4 Empty canvas | -izsO4ovq7 |
-| 5 Phone | YEjrdlcP55 |
-| 6 Motion | Pl3sEd0jLr |
+| 2 Drop moment    | tgI83s8gTC |
+| 3 Open item      | WmRrHDDwNX |
+| 4 Empty canvas   | -izsO4ovq7 |
+| 5 Phone          | YEjrdlcP55 |
+| 6 Motion         | Pl3sEd0jLr |

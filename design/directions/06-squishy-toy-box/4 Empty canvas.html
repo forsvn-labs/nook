@@ -1,56 +1,603 @@
-<!doctype html><html lang="en"><head><link rel="stylesheet" data-doop-webfonts href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&amp;display=swap"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Source+Code+Pro:wght@600&display=swap">
-<style>
-*{margin:0;box-sizing:border-box}
-body{--ink:#352347;--ice:#edeafa;--plum:#624f76;--gum:#ff944b;--mint:#95e6b4;--milk:#fffdf6;--lemon:#ffe379;--rose:#ffaccc;--title:'Baloo 2',Nunito,sans-serif;color:var(--ink);font:700 18px/1.32 Nunito,sans-serif;position:relative;width:100vw;height:100vh;overflow:hidden;background:radial-gradient(circle at 30% 10%,#f8f6ff,transparent 72%),linear-gradient(155deg,var(--ice),#e0daf3)}
-.floor:before{z-index:-1;content:'';position:absolute;inset:0;background:radial-gradient(circle,#9a86be40 1.3px,transparent 1.9px) 0 0/30px 30px,radial-gradient(circle,#fffd 1.6px,transparent 2px) 0 1px/30px 30px;pointer-events:none}
-h1,h2,h3,.word{font:800 36px/1.05 var(--title);letter-spacing:-.035em}
-h3{font-size:25px}b,strong{font-weight:950}small,.sub{color:var(--plum);font-size:15px;font-weight:850}
-.p{position:absolute}.row,.ctr{display:flex;align-items:center;gap:10px}.ctr{justify-content:center}
-.toy,.key{background:linear-gradient(165deg,#ffffff4f,transparent 60%),var(--c,var(--milk));border-radius:var(--r,35px);box-shadow:inset 2px 4px 5px #ffffffda,inset 0 1px 1px white,inset -3px -8px 11px var(--shade,#57398225),0 3px 1px var(--edge,#bbaed3),0 7px 6px #47255421,2px 15px 24px -7px #4a2b734a}
-.key{--r:999px;display:inline-flex;align-items:center;justify-content:center;gap:9px;font:900 18px/1 Nunito,sans-serif;height:52px;min-width:52px;border:none;color:inherit;padding:0 16px;cursor:pointer;transition:transform .12s}
-.key:active{transform:translateY(3px) scale(.97)}
-.key:focus-visible{outline:3px solid #5539a4;outline-offset:5px}
-.orange{--c:var(--gum);--shade:#e3521782;--edge:#d55324}
-.green{--c:var(--mint);--shade:#1c98745c;--edge:#57b299}
-.yellow{--c:var(--lemon);--shade:#ed9e2a6b;--edge:#d69c3d}
-.pink{--c:var(--rose);--shade:#dd4a8c52;--edge:#d76f99}
-.word{font-size:1em;letter-spacing:-.055em;text-shadow:0 .019em .006em #826992,0 .046em .048em #54316b38}
-</style>
-<style>
-.nub{display:inline-block;position:relative;flex:none;width:1em;height:.91em;background:radial-gradient(ellipse at 31% 20%,#ffd383 0%,#ffae4d 30%,#ff8035 69%,#f55e28);border-radius:47% 47% 27% 27% / 57% 57% 30% 30%;box-shadow:inset .017em .024em .035em #fff6b6aa,inset -.04em -.062em .072em #df391ec9,inset .022em -.02em .035em #ffce72,.003em .03em .01em #d95026,0 .062em .047em #75312d45,.02em .115em .115em -.04em #63365763}
-.nub:before{content:'';position:absolute;width:19%;height:8%;left:15%;top:15%;background:linear-gradient(110deg,#fff3,#fffdddde);border-radius:100%;transform:rotate(-42deg);filter:blur(.006em)}
-.nub:after{content:'';position:absolute;width:34%;height:21%;left:48%;top:-13%;border-radius:90% 13% 86% 12%;background:radial-gradient(ellipse at 35% 30%,#d4ff82,#89df52 36%,#28ac66 73%);transform:rotate(-8deg);box-shadow:inset .01em .015em .023em #edffb3,inset -.01em -.017em .026em #22815188,0 .026em .025em #6c442950}
-.nub i,.nub b{position:absolute;top:43%;left:26%;width:10%;height:16%;border-radius:50%;background:radial-gradient(circle at 34% 29%,#fff 8%,#58314b 15%,#311929 55%,#61354b);box-shadow:0 .009em .01em #fff8cdbb}
-.nub b{left:64%}.nub u{position:absolute;left:41%;top:55%;width:18%;height:12%;border:.036em solid #432033;border-radius:0 0 1em 1em;border-top:none;box-shadow:0 .01em .009em #fff7}
-.nub i:after,.nub b:after{content:'';position:absolute;width:160%;height:64%;top:110%;left:-104%;background:#fc604d99;box-shadow:inset .01em .01em .02em #f73c3255;border-radius:100%}.nub b:after{left:44%}
-</style><style>
-.tile{position:absolute;transform:rotate(var(--a,0deg));left:var(--x);top:var(--y);width:var(--w);height:var(--h);padding:var(--pad,24px)}
-.art{position:relative;overflow:hidden;border-radius:var(--curve,25px);width:100%;height:100%}
-.art:after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 1px 2px 5px #60275a3d,inset 0 -1px 1px white;pointer-events:none}
-.stamp{position:absolute;background:#2f203eeb;border-radius:12px;padding:4px 9px;color:white;font:900 14px/1.2 Nunito,sans-serif;bottom:14px;right:14px;font-variant-numeric:tabular-nums}
-.circle{width:52px;padding:0}
-.play{background:linear-gradient(148deg,#fff,#fffaeb);box-shadow:inset 0 -4px 5px #e9c6c4,0 2px 1px #ac7f9a,0 5px 12px #47255b4d}
-.pool{container-type:inline-size;background:linear-gradient(#69ceff 2%,#9be9ff 37%,#56d8d8 37.5%,#09accc 100%)}
-.pool i,.pool b{display:block;position:absolute}
-.cat{position:absolute;width:43%;height:59%;left:28%;top:10%;transform:rotate(6deg);filter:drop-shadow(0 1cqw .6cqw #8736373d)}
-.cat .ear{position:absolute;top:1%;width:30%;height:52%;border-radius:60% 26% 55% 40%;background:radial-gradient(ellipse at 46% 55%,#ff7471 20%,#ffae53 36%,#ffbf68);transform:rotate(-34deg);box-shadow:inset 0 1cqw .7cqw #ffe199,inset -1cqw 0 1cqw #ce5c18}
-.fur{background:radial-gradient(ellipse at 33% 18%,#ffdb81,#ff9b34 63%,#f16c17);box-shadow:inset .5cqw .8cqw 1.2cqw #ffe1a4,inset -.7cqw -1cqw 1.5cqw #ce501f99}
-.cat .head{left:0;top:11%;width:100%;height:90%;border-radius:48% 48% 43% 42% / 57% 58% 43% 42%;overflow:hidden}
-.cat .paw{width:25%;height:25%;top:91%;border-radius:48%;box-shadow:inset 0 .6cqw 1cqw #ffe28a,inset 0 -1cqw 1cqw #eb6a24,0 1cqw 1cqw #9d39597a}
-</style></head><body class="floor">
-<header class="p row" style="top:28px;left:38px;right:38px;justify-content:space-between">
-<div class="row" style="gap:13px;font-size:44px"><span class="nub"><i></i><b></b><u></u></span><span class="word">nook</span><div class="row" style="margin-left:12px;padding-left:22px;border-left:2px solid #41235a29;font:900 18px Nunito,sans-serif">My corner <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div></div>
-<button class="key" style="width:216px;justify-content:space-between;height:48px;font-size:16px"><span class="row"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 16l5 5M18 10.5A7.5 7.5 0 1 1 3 10.5A7.5 7.5 0 0 1 18 10.5"/></svg>Search</span><span class="sub">⌘ K</span></button></header>
-<main class="p" style="left:50%;top:177px;width:720px;margin-left:-360px;text-align:center">
-<div style="position:relative;height:302px">
-<div class="p" style="left:261px;top:247px;width:198px;height:30px;background:#50326840;filter:blur(13px);border-radius:50%"></div>
-<div class="p" style="font-size:173px;left:272px;top:80px;transform:rotate(-8deg)"><span class="nub"><i></i><b></b><u style="background:radial-gradient(ellipse at 49% 100%,#ff7980 33%,#492138 37%);border:none;width:27%;left:36%;height:23%;top:58%;border-radius:25% 25% 55% 55%"></u></span></div>
-<div class="p toy green ctr" style="width:74px;height:74px;--r:23px;transform:rotate(19deg);left:503px;top:85px"><svg width="43" height="43" viewBox="0 0 40 40"><path d="M13 27V10l20-4v18" fill="none" stroke="#352347" stroke-width="5" stroke-linejoin="round"/><g fill="#352347"><circle cx="9" cy="28" r="7"/><circle cx="29" cy="24" r="7"/></g></svg></div>
-<div class="p toy" style="width:92px;height:84px;padding:7px;--r:21px;transform:rotate(-22deg);left:132px;top:58px"><div class="art" style="background:linear-gradient(#77cbff,#fdf1aa);--curve:14px"><svg viewBox="0 0 78 70" width="100%" height="100%"><circle cx="55" cy="19" r="10" fill="#ffed73"/><path d="M-5 50q27-52 68 20H0" fill="#1aab6c"/><path d="M12 72Q65 22 83 42V72" fill="#a2df55"/></svg></div></div>
-<div class="p toy pink ctr" style="width:55px;height:55px;--r:16px;transform:rotate(10deg);left:303px;top:-30px"><h2>A</h2></div>
-<svg class="p" style="inset:0" width="720" height="280"><g stroke="#8163bb" stroke-width="6" stroke-linecap="round"><path d="M203 177l21 3m-19 25 21-10M478 44l9-19m8 29 18-12M398 18h17m-8-9v17"/></g></svg></div>
-<h1 style="font-size:64px">Feed me a file.</h1><p style="font-size:21px;margin:12px 0 28px">Drop a photo anywhere or paste a link.<br>I’ll keep it right where it lands.</p>
-<button class="key orange" style="font-size:20px;height:59px;padding:0 25px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v3q0 2 2 2h12q2 0 2-2v-3M12 15V3M6 9l6-6 6 6"/></svg>Choose a file</button></main><footer class="p row" style="bottom:32px;left:0;right:0;justify-content:center;gap:14px">
-<button class="key orange" style="height:60px;padding:0 26px;font-size:21px"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M4 12h16"/></svg>Add</button>
-<button aria-label="Write a note" class="key circle"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14q2 0 2 2v9l-7 7H5q-2 0-2-2V5q0-2 2-2M14 21v-5q0-2 2-2h5M8 9h7"/></svg></button><button aria-label="Add an image" class="key circle"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12q3 0 3 3v12q0 3-3 3H6q-3 0-3-3V6q0-3 3-3M3 17l5-5 4 4 4-5 5 6M9 8h.1"/></svg></button><button aria-label="Record" class="key circle"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button></footer>
-<aside class="p key" style="right:38px;bottom:36px;height:46px;gap:18px;font-size:16px"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg>100%<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg></aside></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <link
+      rel="stylesheet"
+      data-doop-webfonts
+      href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&amp;display=swap"
+    />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Source+Code+Pro:wght@600&display=swap"
+    />
+    <style>
+      * {
+        margin: 0;
+        box-sizing: border-box;
+      }
+      body {
+        --ink: #352347;
+        --ice: #edeafa;
+        --plum: #624f76;
+        --gum: #ff944b;
+        --mint: #95e6b4;
+        --milk: #fffdf6;
+        --lemon: #ffe379;
+        --rose: #ffaccc;
+        --title: "Baloo 2", Nunito, sans-serif;
+        color: var(--ink);
+        font:
+          700 18px/1.32 Nunito,
+          sans-serif;
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        background:
+          radial-gradient(circle at 30% 10%, #f8f6ff, transparent 72%),
+          linear-gradient(155deg, var(--ice), #e0daf3);
+      }
+      .floor:before {
+        z-index: -1;
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(circle, #9a86be40 1.3px, transparent 1.9px) 0 0/30px 30px,
+          radial-gradient(circle, #fffd 1.6px, transparent 2px) 0 1px/30px 30px;
+        pointer-events: none;
+      }
+      h1,
+      h2,
+      h3,
+      .word {
+        font: 800 36px/1.05 var(--title);
+        letter-spacing: -0.035em;
+      }
+      h3 {
+        font-size: 25px;
+      }
+      b,
+      strong {
+        font-weight: 950;
+      }
+      small,
+      .sub {
+        color: var(--plum);
+        font-size: 15px;
+        font-weight: 850;
+      }
+      .p {
+        position: absolute;
+      }
+      .row,
+      .ctr {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .ctr {
+        justify-content: center;
+      }
+      .toy,
+      .key {
+        background: linear-gradient(165deg, #ffffff4f, transparent 60%), var(--c, var(--milk));
+        border-radius: var(--r, 35px);
+        box-shadow:
+          inset 2px 4px 5px #ffffffda,
+          inset 0 1px 1px white,
+          inset -3px -8px 11px var(--shade, #57398225),
+          0 3px 1px var(--edge, #bbaed3),
+          0 7px 6px #47255421,
+          2px 15px 24px -7px #4a2b734a;
+      }
+      .key {
+        --r: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        font:
+          900 18px/1 Nunito,
+          sans-serif;
+        height: 52px;
+        min-width: 52px;
+        border: none;
+        color: inherit;
+        padding: 0 16px;
+        cursor: pointer;
+        transition: transform 0.12s;
+      }
+      .key:active {
+        transform: translateY(3px) scale(0.97);
+      }
+      .key:focus-visible {
+        outline: 3px solid #5539a4;
+        outline-offset: 5px;
+      }
+      .orange {
+        --c: var(--gum);
+        --shade: #e3521782;
+        --edge: #d55324;
+      }
+      .green {
+        --c: var(--mint);
+        --shade: #1c98745c;
+        --edge: #57b299;
+      }
+      .yellow {
+        --c: var(--lemon);
+        --shade: #ed9e2a6b;
+        --edge: #d69c3d;
+      }
+      .pink {
+        --c: var(--rose);
+        --shade: #dd4a8c52;
+        --edge: #d76f99;
+      }
+      .word {
+        font-size: 1em;
+        letter-spacing: -0.055em;
+        text-shadow:
+          0 0.019em 0.006em #826992,
+          0 0.046em 0.048em #54316b38;
+      }
+    </style>
+    <style>
+      .nub {
+        display: inline-block;
+        position: relative;
+        flex: none;
+        width: 1em;
+        height: 0.91em;
+        background: radial-gradient(
+          ellipse at 31% 20%,
+          #ffd383 0%,
+          #ffae4d 30%,
+          #ff8035 69%,
+          #f55e28
+        );
+        border-radius: 47% 47% 27% 27% / 57% 57% 30% 30%;
+        box-shadow:
+          inset 0.017em 0.024em 0.035em #fff6b6aa,
+          inset -0.04em -0.062em 0.072em #df391ec9,
+          inset 0.022em -0.02em 0.035em #ffce72,
+          0.003em 0.03em 0.01em #d95026,
+          0 0.062em 0.047em #75312d45,
+          0.02em 0.115em 0.115em -0.04em #63365763;
+      }
+      .nub:before {
+        content: "";
+        position: absolute;
+        width: 19%;
+        height: 8%;
+        left: 15%;
+        top: 15%;
+        background: linear-gradient(110deg, #fff3, #fffdddde);
+        border-radius: 100%;
+        transform: rotate(-42deg);
+        filter: blur(0.006em);
+      }
+      .nub:after {
+        content: "";
+        position: absolute;
+        width: 34%;
+        height: 21%;
+        left: 48%;
+        top: -13%;
+        border-radius: 90% 13% 86% 12%;
+        background: radial-gradient(ellipse at 35% 30%, #d4ff82, #89df52 36%, #28ac66 73%);
+        transform: rotate(-8deg);
+        box-shadow:
+          inset 0.01em 0.015em 0.023em #edffb3,
+          inset -0.01em -0.017em 0.026em #22815188,
+          0 0.026em 0.025em #6c442950;
+      }
+      .nub i,
+      .nub b {
+        position: absolute;
+        top: 43%;
+        left: 26%;
+        width: 10%;
+        height: 16%;
+        border-radius: 50%;
+        background: radial-gradient(circle at 34% 29%, #fff 8%, #58314b 15%, #311929 55%, #61354b);
+        box-shadow: 0 0.009em 0.01em #fff8cdbb;
+      }
+      .nub b {
+        left: 64%;
+      }
+      .nub u {
+        position: absolute;
+        left: 41%;
+        top: 55%;
+        width: 18%;
+        height: 12%;
+        border: 0.036em solid #432033;
+        border-radius: 0 0 1em 1em;
+        border-top: none;
+        box-shadow: 0 0.01em 0.009em #fff7;
+      }
+      .nub i:after,
+      .nub b:after {
+        content: "";
+        position: absolute;
+        width: 160%;
+        height: 64%;
+        top: 110%;
+        left: -104%;
+        background: #fc604d99;
+        box-shadow: inset 0.01em 0.01em 0.02em #f73c3255;
+        border-radius: 100%;
+      }
+      .nub b:after {
+        left: 44%;
+      }
+    </style>
+    <style>
+      .tile {
+        position: absolute;
+        transform: rotate(var(--a, 0deg));
+        left: var(--x);
+        top: var(--y);
+        width: var(--w);
+        height: var(--h);
+        padding: var(--pad, 24px);
+      }
+      .art {
+        position: relative;
+        overflow: hidden;
+        border-radius: var(--curve, 25px);
+        width: 100%;
+        height: 100%;
+      }
+      .art:after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        box-shadow:
+          inset 1px 2px 5px #60275a3d,
+          inset 0 -1px 1px white;
+        pointer-events: none;
+      }
+      .stamp {
+        position: absolute;
+        background: #2f203eeb;
+        border-radius: 12px;
+        padding: 4px 9px;
+        color: white;
+        font:
+          900 14px/1.2 Nunito,
+          sans-serif;
+        bottom: 14px;
+        right: 14px;
+        font-variant-numeric: tabular-nums;
+      }
+      .circle {
+        width: 52px;
+        padding: 0;
+      }
+      .play {
+        background: linear-gradient(148deg, #fff, #fffaeb);
+        box-shadow:
+          inset 0 -4px 5px #e9c6c4,
+          0 2px 1px #ac7f9a,
+          0 5px 12px #47255b4d;
+      }
+      .pool {
+        container-type: inline-size;
+        background: linear-gradient(#69ceff 2%, #9be9ff 37%, #56d8d8 37.5%, #09accc 100%);
+      }
+      .pool i,
+      .pool b {
+        display: block;
+        position: absolute;
+      }
+      .cat {
+        position: absolute;
+        width: 43%;
+        height: 59%;
+        left: 28%;
+        top: 10%;
+        transform: rotate(6deg);
+        filter: drop-shadow(0 1cqw 0.6cqw #8736373d);
+      }
+      .cat .ear {
+        position: absolute;
+        top: 1%;
+        width: 30%;
+        height: 52%;
+        border-radius: 60% 26% 55% 40%;
+        background: radial-gradient(ellipse at 46% 55%, #ff7471 20%, #ffae53 36%, #ffbf68);
+        transform: rotate(-34deg);
+        box-shadow:
+          inset 0 1cqw 0.7cqw #ffe199,
+          inset -1cqw 0 1cqw #ce5c18;
+      }
+      .fur {
+        background: radial-gradient(ellipse at 33% 18%, #ffdb81, #ff9b34 63%, #f16c17);
+        box-shadow:
+          inset 0.5cqw 0.8cqw 1.2cqw #ffe1a4,
+          inset -0.7cqw -1cqw 1.5cqw #ce501f99;
+      }
+      .cat .head {
+        left: 0;
+        top: 11%;
+        width: 100%;
+        height: 90%;
+        border-radius: 48% 48% 43% 42% / 57% 58% 43% 42%;
+        overflow: hidden;
+      }
+      .cat .paw {
+        width: 25%;
+        height: 25%;
+        top: 91%;
+        border-radius: 48%;
+        box-shadow:
+          inset 0 0.6cqw 1cqw #ffe28a,
+          inset 0 -1cqw 1cqw #eb6a24,
+          0 1cqw 1cqw #9d39597a;
+      }
+    </style>
+  </head>
+  <body class="floor">
+    <header
+      class="p row"
+      style="top: 28px; left: 38px; right: 38px; justify-content: space-between"
+    >
+      <div class="row" style="gap: 13px; font-size: 44px">
+        <span class="nub"><i></i><b></b><u></u></span><span class="word">nook</span>
+        <div
+          class="row"
+          style="
+            margin-left: 12px;
+            padding-left: 22px;
+            border-left: 2px solid #41235a29;
+            font:
+              900 18px Nunito,
+              sans-serif;
+          "
+        >
+          My corner
+          <svg
+            width="17"
+            height="17"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </div>
+      </div>
+      <button
+        class="key"
+        style="width: 216px; justify-content: space-between; height: 48px; font-size: 16px"
+      >
+        <span class="row"
+          ><svg
+            width="21"
+            height="21"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M16 16l5 5M18 10.5A7.5 7.5 0 1 1 3 10.5A7.5 7.5 0 0 1 18 10.5" /></svg
+          >Search</span
+        ><span class="sub">⌘ K</span>
+      </button>
+    </header>
+    <main
+      class="p"
+      style="left: 50%; top: 177px; width: 720px; margin-left: -360px; text-align: center"
+    >
+      <div style="position: relative; height: 302px">
+        <div
+          class="p"
+          style="
+            left: 261px;
+            top: 247px;
+            width: 198px;
+            height: 30px;
+            background: #50326840;
+            filter: blur(13px);
+            border-radius: 50%;
+          "
+        ></div>
+        <div class="p" style="font-size: 173px; left: 272px; top: 80px; transform: rotate(-8deg)">
+          <span class="nub"
+            ><i></i><b></b
+            ><u
+              style="
+                background: radial-gradient(ellipse at 49% 100%, #ff7980 33%, #492138 37%);
+                border: none;
+                width: 27%;
+                left: 36%;
+                height: 23%;
+                top: 58%;
+                border-radius: 25% 25% 55% 55%;
+              "
+            ></u
+          ></span>
+        </div>
+        <div
+          class="p toy green ctr"
+          style="
+            width: 74px;
+            height: 74px;
+            --r: 23px;
+            transform: rotate(19deg);
+            left: 503px;
+            top: 85px;
+          "
+        >
+          <svg width="43" height="43" viewBox="0 0 40 40">
+            <path
+              d="M13 27V10l20-4v18"
+              fill="none"
+              stroke="#352347"
+              stroke-width="5"
+              stroke-linejoin="round"
+            />
+            <g fill="#352347">
+              <circle cx="9" cy="28" r="7" />
+              <circle cx="29" cy="24" r="7" />
+            </g>
+          </svg>
+        </div>
+        <div
+          class="p toy"
+          style="
+            width: 92px;
+            height: 84px;
+            padding: 7px;
+            --r: 21px;
+            transform: rotate(-22deg);
+            left: 132px;
+            top: 58px;
+          "
+        >
+          <div class="art" style="background: linear-gradient(#77cbff, #fdf1aa); --curve: 14px">
+            <svg viewBox="0 0 78 70" width="100%" height="100%">
+              <circle cx="55" cy="19" r="10" fill="#ffed73" />
+              <path d="M-5 50q27-52 68 20H0" fill="#1aab6c" />
+              <path d="M12 72Q65 22 83 42V72" fill="#a2df55" />
+            </svg>
+          </div>
+        </div>
+        <div
+          class="p toy pink ctr"
+          style="
+            width: 55px;
+            height: 55px;
+            --r: 16px;
+            transform: rotate(10deg);
+            left: 303px;
+            top: -30px;
+          "
+        >
+          <h2>A</h2>
+        </div>
+        <svg class="p" style="inset: 0" width="720" height="280">
+          <g stroke="#8163bb" stroke-width="6" stroke-linecap="round">
+            <path d="M203 177l21 3m-19 25 21-10M478 44l9-19m8 29 18-12M398 18h17m-8-9v17" />
+          </g>
+        </svg>
+      </div>
+      <h1 style="font-size: 64px">Feed me a file.</h1>
+      <p style="font-size: 21px; margin: 12px 0 28px">
+        Drop a photo anywhere or paste a link.<br />I’ll keep it right where it lands.
+      </p>
+      <button class="key orange" style="font-size: 20px; height: 59px; padding: 0 25px">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M4 16v3q0 2 2 2h12q2 0 2-2v-3M12 15V3M6 9l6-6 6 6" /></svg
+        >Choose a file
+      </button>
+    </main>
+    <footer
+      class="p row"
+      style="bottom: 32px; left: 0; right: 0; justify-content: center; gap: 14px"
+    >
+      <button class="key orange" style="height: 60px; padding: 0 26px; font-size: 21px">
+        <svg
+          width="27"
+          height="27"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M12 4v16M4 12h16" /></svg
+        >Add
+      </button>
+      <button aria-label="Write a note" class="key circle">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M5 3h14q2 0 2 2v9l-7 7H5q-2 0-2-2V5q0-2 2-2M14 21v-5q0-2 2-2h5M8 9h7" />
+        </svg></button
+      ><button aria-label="Add an image" class="key circle">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M6 3h12q3 0 3 3v12q0 3-3 3H6q-3 0-3-3V6q0-3 3-3M3 17l5-5 4 4 4-5 5 6M9 8h.1" />
+        </svg></button
+      ><button aria-label="Record" class="key circle">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v4" />
+        </svg>
+      </button>
+    </footer>
+    <aside
+      class="p key"
+      style="right: 38px; bottom: 36px; height: 46px; gap: 18px; font-size: 16px"
+    >
+      <svg
+        width="19"
+        height="19"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M5 12h14" /></svg
+      >100%<svg
+        width="19"
+        height="19"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M5 12h14M12 5v14" />
+      </svg>
+    </aside>
+  </body>
+</html>

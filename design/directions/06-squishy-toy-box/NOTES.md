@@ -8,12 +8,12 @@ At 200 items, render only nearby tiles. At low zoom, replace shadows and details
 
 [Doop page](https://doop.design/c/qIBxSW5sOx?page=rE1swoal18)
 
-| Frame | ID |
-| --- | --- |
-| Brand | `cbx8tZHC8K` |
+| Frame  | ID           |
+| ------ | ------------ |
+| Brand  | `cbx8tZHC8K` |
 | Canvas | `6laeOaitXM` |
-| Drop | `nuOfkJvmvR` |
-| Open | `Ivv89m4Js3` |
-| Empty | `v50dU4gKf_` |
-| Phone | `leXwQV1wOc` |
+| Drop   | `nuOfkJvmvR` |
+| Open   | `Ivv89m4Js3` |
+| Empty  | `v50dU4gKf_` |
+| Phone  | `leXwQV1wOc` |
 | Motion | `suxCDNa-we` |

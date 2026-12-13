@@ -8,12 +8,12 @@ Nunito for Vietnamese text, JetBrains Mono for metadata. Ink `#282544` on sky `#
 
 At 200 items, zoom out to icons, collapse groups into folders and search to jump back. Overlaps can hide details. Small screens need more panning.
 
-| Frame | Doop ID |
-|---|---|
-| Brand | `2vbKgm5bYg` |
+| Frame  | Doop ID      |
+| ------ | ------------ |
+| Brand  | `2vbKgm5bYg` |
 | Canvas | `sdSPW5MY8H` |
-| Drop | `PUC4VADjzF` |
-| Open | `jTqr32Be7r` |
-| Empty | `mjPisfiF8X` |
-| Phone | `0xnxJUxxN-` |
+| Drop   | `PUC4VADjzF` |
+| Open   | `jTqr32Be7r` |
+| Empty  | `mjPisfiF8X` |
+| Phone  | `0xnxJUxxN-` |
 | Motion | `efdr1M01Gh` |

@@ -8,12 +8,12 @@ At 200 items, render only visible frames. Zoom out to hide labels and simplify s
 
 [Doop page](https://doop.design/c/qIBxSW5sOx?page=DXbMVaj-oG) · Static studies
 
-| Frame | ID |
-| --- | --- |
-| Brand | `URTMPwjFlc` |
+| Frame  | ID           |
+| ------ | ------------ |
+| Brand  | `URTMPwjFlc` |
 | Canvas | `uHao-NlWCy` |
-| Drop | `PqugEeHTy-` |
-| Open | `e9UuoxWtOr` |
-| Empty | `Esytyt-wsq` |
-| Phone | `HYDV2stYoQ` |
+| Drop   | `PqugEeHTy-` |
+| Open   | `e9UuoxWtOr` |
+| Empty  | `Esytyt-wsq` |
+| Phone  | `HYDV2stYoQ` |
 | Motion | `7JtWSyQkE5` |

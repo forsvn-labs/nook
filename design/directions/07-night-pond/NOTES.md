@@ -8,12 +8,12 @@ At 200 items, render only visible previews. Zooming out merges glows and hides t
 
 These are static frames. Motion and optional sounds are annotated.
 
-| Frame | Doop ID |
-|---|---|
-| Brand | `jHJh7lRVBx` |
+| Frame  | Doop ID      |
+| ------ | ------------ |
+| Brand  | `jHJh7lRVBx` |
 | Canvas | `3SyjzrHUhz` |
-| Drop | `FFN_kjnqQD` |
-| Open | `OQ-_m0qhit` |
-| Empty | `k8MhcNftkC` |
-| Phone | `C-relERec5` |
+| Drop   | `FFN_kjnqQD` |
+| Open   | `OQ-_m0qhit` |
+| Empty  | `k8MhcNftkC` |
+| Phone  | `C-relERec5` |
 | Motion | `OgEmU0zyQw` |

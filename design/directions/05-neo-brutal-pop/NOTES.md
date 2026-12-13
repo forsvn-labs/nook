@@ -6,12 +6,12 @@ Be Vietnam Pro carries Vietnamese text and heavy headlines. Source Code Pro labe
 
 At 200 items, draw only visible cards. Zoom out to silhouettes, then use search and the minimap to return. Heavy shadows can crowd dense groups. These are static studies.
 
-| Frame | ID |
-| --- | --- |
-| Brand | tyFTyENbbC |
+| Frame  | ID         |
+| ------ | ---------- |
+| Brand  | tyFTyENbbC |
 | Canvas | SGJLmKvtOX |
-| Drop | y8gFXvDR2x |
-| Open | 8GUqCt87B2 |
-| Empty | 7EjsTkwnes |
-| Phone | 3thvDmxcT0 |
+| Drop   | y8gFXvDR2x |
+| Open   | 8GUqCt87B2 |
+| Empty  | 7EjsTkwnes |
+| Phone  | 3thvDmxcT0 |
 | Motion | ysc73gIPjY |

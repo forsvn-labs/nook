@@ -6,12 +6,12 @@ Fluorescent pink, cobalt and yellow sit on warm paper with black ink. Anton lead
 
 At 200 items, render only visible scraps. Zoom out to covers and silhouettes. Search jumps to the original spot. Dense overlaps can hide text. Keep controls level and offer reduced motion. These are static studies; Google Fonts needs a connection.
 
-| Doop frame | ID |
-|---|---|
-| Brand | `BqkdKGkOP7` |
-| Canvas | `4UTauRslED` |
-| Drop | `hJkYWewbQk` |
-| Open | `IShT74FQO0` |
-| Empty | `N1s3tJ6My-` |
-| Phone | `d9KIUpusQ7` |
-| Motion | `TWvH-YM67J` |
+| Doop frame | ID           |
+| ---------- | ------------ |
+| Brand      | `BqkdKGkOP7` |
+| Canvas     | `4UTauRslED` |
+| Drop       | `hJkYWewbQk` |
+| Open       | `IShT74FQO0` |
+| Empty      | `N1s3tJ6My-` |
+| Phone      | `d9KIUpusQ7` |
+| Motion     | `TWvH-YM67J` |
