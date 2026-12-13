@@ -23,6 +23,7 @@ import { BulkActionToolbar } from "../notes/BulkActionToolbar";
 import { CanvasControls } from "./CanvasControls";
 import type { BoardChoice } from "./CanvasCommandPalette";
 import { GroupFrame } from "./GroupFrame";
+import { landCard } from "./land-card";
 import { DropOverlay } from "../ingest/DropOverlay";
 import { PasteCaptureDialog } from "../ingest/PasteCaptureDialog";
 import {
@@ -102,23 +103,6 @@ interface NoteContainerProps {
   onFetchLink: (noteId: string, url: string) => void;
   onPatch: (noteId: string, updates: NoteUpdates) => void;
   isGuest: boolean;
-}
-
-// A landing belongs to one placement, not to the lifetime of a mounted card.
-// Animate the inner layer so the shell keeps its saved translate3d coordinates.
-function landCard(shell: Element | null | undefined) {
-  const layer = shell?.firstElementChild;
-  if (!layer || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  layer.classList.add("note-pop-in");
-  const clear = () => layer.classList.remove("note-pop-in");
-  // Bringing a lower card forward moves its DOM node. The browser cancels
-  // the old animation and creates a replacement on the reinserted layer.
-  const trackLanding = () => {
-    const landing = layer.getAnimations().find((animation) => animation instanceof CSSAnimation);
-    if (landing) void landing.finished.then(clear, trackLanding);
-    else clear();
-  };
-  trackLanding();
 }
 
 const NoteContainer = React.memo(
