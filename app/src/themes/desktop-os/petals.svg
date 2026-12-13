@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 125" stroke-linejoin="round" stroke-linecap="round">
+  <rect x="0" y="0" width="320" height="125" fill="#155D47" />
+  <g transform="translate(13 60) scale(1.12)">
+    <ellipse rx="15" ry="30" cy="-24" fill="#FFACCE" transform="rotate(0)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#FFACCE" transform="rotate(45)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#FFACCE" transform="rotate(90)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#FFACCE" transform="rotate(135)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#FFACCE" transform="rotate(180)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#FFACCE" transform="rotate(225)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#FFACCE" transform="rotate(270)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#FFACCE" transform="rotate(315)" />
+    <circle cx="0" cy="0" r="18" fill="#FFDA3A" />
+    <circle cx="-5" cy="-3" r="2.4" fill="#282544" />
+    <circle cx="5" cy="-3" r="2.4" fill="#282544" />
+    <path d="M-6 4Q0 12 6 4" fill="none" stroke="#282544" stroke-width="2" />
+  </g>
+  <g transform="translate(107 6) scale(0.85)">
+    <ellipse rx="15" ry="30" cy="-24" fill="#FF8650" transform="rotate(0)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#FF8650" transform="rotate(45)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#FF8650" transform="rotate(90)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#FF8650" transform="rotate(135)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#FF8650" transform="rotate(180)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#FF8650" transform="rotate(225)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#FF8650" transform="rotate(270)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#FF8650" transform="rotate(315)" />
+    <circle cx="0" cy="0" r="18" fill="#FFDA3A" />
+    <circle cx="-5" cy="-3" r="2.4" fill="#282544" />
+    <circle cx="5" cy="-3" r="2.4" fill="#282544" />
+    <path d="M-6 4Q0 12 6 4" fill="none" stroke="#282544" stroke-width="2" />
+  </g>
+  <g transform="translate(133 107) scale(1.16)">
+    <ellipse rx="15" ry="30" cy="-24" fill="#F9F2CF" transform="rotate(0)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#F9F2CF" transform="rotate(45)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#F9F2CF" transform="rotate(90)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#F9F2CF" transform="rotate(135)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#F9F2CF" transform="rotate(180)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#F9F2CF" transform="rotate(225)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#F9F2CF" transform="rotate(270)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#F9F2CF" transform="rotate(315)" />
+    <circle cx="0" cy="0" r="18" fill="#FFDA3A" />
+    <circle cx="-5" cy="-3" r="2.4" fill="#282544" />
+    <circle cx="5" cy="-3" r="2.4" fill="#282544" />
+    <path d="M-6 4Q0 12 6 4" fill="none" stroke="#282544" stroke-width="2" />
+  </g>
+  <g transform="translate(224 46) scale(1.07)">
+    <ellipse rx="15" ry="30" cy="-24" fill="#CAB9FF" transform="rotate(0)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#CAB9FF" transform="rotate(45)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#CAB9FF" transform="rotate(90)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#CAB9FF" transform="rotate(135)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#CAB9FF" transform="rotate(180)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#CAB9FF" transform="rotate(225)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#CAB9FF" transform="rotate(270)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#CAB9FF" transform="rotate(315)" />
+    <circle cx="0" cy="0" r="18" fill="#FFDA3A" />
+    <circle cx="-5" cy="-3" r="2.4" fill="#282544" />
+    <circle cx="5" cy="-3" r="2.4" fill="#282544" />
+    <path d="M-6 4Q0 12 6 4" fill="none" stroke="#282544" stroke-width="2" />
+  </g>
+  <g transform="translate(316 106) scale(1.15)">
+    <ellipse rx="15" ry="30" cy="-24" fill="#FFACCE" transform="rotate(0)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#FFACCE" transform="rotate(45)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#FFACCE" transform="rotate(90)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#FFACCE" transform="rotate(135)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#FFACCE" transform="rotate(180)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#FFACCE" transform="rotate(225)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#FFACCE" transform="rotate(270)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#FFACCE" transform="rotate(315)" />
+    <circle cx="0" cy="0" r="18" fill="#FFDA3A" />
+    <circle cx="-5" cy="-3" r="2.4" fill="#282544" />
+    <circle cx="5" cy="-3" r="2.4" fill="#282544" />
+    <path d="M-6 4Q0 12 6 4" fill="none" stroke="#282544" stroke-width="2" />
+  </g>
+  <g transform="translate(307 0) scale(0.6)">
+    <ellipse rx="15" ry="30" cy="-24" fill="#FF824C" transform="rotate(0)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#FF824C" transform="rotate(45)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#FF824C" transform="rotate(90)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#FF824C" transform="rotate(135)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#FF824C" transform="rotate(180)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#FF824C" transform="rotate(225)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#FF824C" transform="rotate(270)" />
+    <ellipse rx="15" ry="30" cy="-24" fill="#FF824C" transform="rotate(315)" />
+    <circle cx="0" cy="0" r="18" fill="#FFDA3A" />
+    <circle cx="-5" cy="-3" r="2.4" fill="#282544" />
+    <circle cx="5" cy="-3" r="2.4" fill="#282544" />
+    <path d="M-6 4Q0 12 6 4" fill="none" stroke="#282544" stroke-width="2" />
+  </g>
+</svg>
