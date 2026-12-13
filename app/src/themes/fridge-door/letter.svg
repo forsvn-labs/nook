@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44">
+  <linearGradient id="fridge-blue" x2="0" y2="1">
+    <stop stop-color="#477bff" />
+    <stop offset=".32" stop-color="#2255f1" />
+    <stop offset="1" stop-color="#1540d2" />
+  </linearGradient>
+  <path d="M8 36V8L35 35V8" fill="none" stroke="url(#fridge-blue)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 122">
+  <g fill="none" stroke-width="21" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(10 18) rotate(-8 36 45)">
+      <path stroke="#1849d7" d="M10 74V9H57M11 41H47" />
+      <path stroke="#fff3" stroke-width="3" transform="translate(-3 -5)" d="M10 74V9H57M11 41H47" />
+    </g>
+    <g transform="translate(100 12) rotate(6 36 45)">
+      <path stroke="#a5191c" d="M58 10H10V73H59M10 41H47" />
+      <path stroke="#fff3" stroke-width="3" transform="translate(-3 -5)" d="M58 10H10V73H59M10 41H47" />
+    </g>
+    <g transform="translate(190 21) rotate(-5 36 45)">
+      <path stroke="#125e3e" d="M58 10H10V73H59M10 41H47" />
+      <path stroke="#fff3" stroke-width="3" transform="translate(-3 -5)" d="M58 10H10V73H59M10 41H47" />
+    </g>
+    <g transform="translate(280 17) rotate(5 36 45)">
+      <path stroke="#1849d7" d="M10 10V73C91 80 91 1 10 10Z" />
+      <path stroke="#fff3" stroke-width="3" transform="translate(-3 -5)" d="M10 10V73C91 80 91 1 10 10Z" />
+    </g>
+    <g transform="translate(402 18) rotate(-8 36 45)">
+      <path stroke="#a5191c" d="M10 74V9L43 53L76 9V74" />
+      <path stroke="#fff3" stroke-width="3" transform="translate(-3 -5)" d="M10 74V9L43 53L76 9V74" />
+    </g>
+    <g transform="translate(512 23) rotate(5 36 45)">
+      <path stroke="#1849d7" d="M58 10H10V73H59M10 41H47" />
+      <path stroke="#fff3" stroke-width="3" transform="translate(-3 -5)" d="M58 10H10V73H59M10 41H47" />
+    </g>
+    <g transform="translate(602 10) rotate(12 36 45)">
+      <path stroke="#125e3e" d="M12 8V45M12 73V74" />
+      <path stroke="#fff3" stroke-width="3" transform="translate(-3 -5)" d="M12 8V45M12 73V74" />
+    </g>
+  </g>
+</svg>
