@@ -45,6 +45,20 @@ jobs:
       run:
         working-directory: app
     steps:
+      # Overlap the cold image pull with checkout and dependency setup. Both
+      # steps count as setup; the build starts only after a successful pull.
+      - name: Pull browser image (start)
+        if: startsWith(matrix.task, 'browser-webkit')
+        working-directory: .
+        run: |
+          mkfifo "$RUNNER_TEMP/webkit-result"
+          (
+            if docker pull "$PLAYWRIGHT_IMAGE"; then
+              echo success > "$RUNNER_TEMP/webkit-result"
+            else
+              echo failure > "$RUNNER_TEMP/webkit-result"
+            fi
+          ) > "$RUNNER_TEMP/webkit-pull.log" 2>&1 < /dev/null &
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           filter: blob:none
@@ -58,6 +72,12 @@ jobs:
           path: app/node_modules
           key: modules-${{ runner.os }}-${{ runner.arch }}-bun-1.4.3-${{ hashFiles('app/bun.lock', 'app/package.json') }}
       - run: bun install --frozen-lockfile
+      - name: Pull browser image (finish)
+        if: startsWith(matrix.task, 'browser-webkit')
+        run: |
+          result=$(timeout 55 cat "$RUNNER_TEMP/webkit-result")
+          cat "$RUNNER_TEMP/webkit-pull.log"
+          test "$result" = success
       - name: Record dependency cache result
         run: echo "node_modules exact cache hit=${{ steps.dependencies.outputs.cache-hit }}" >> "$GITHUB_STEP_SUMMARY"
       - name: Set random seed
@@ -118,15 +138,13 @@ jobs:
             *) args=(--project="$project") ;;
           esac
           bun ../scripts/ci/budget.ts run 60 bun run test:e2e -- "${args[@]}"
-      - name: Pull browser image
-        if: startsWith(matrix.task, 'browser-webkit')
-        run: docker pull "$PLAYWRIGHT_IMAGE"
       - name: Run browser tests
         if: startsWith(matrix.task, 'browser-webkit')
         run: |
           mkdir -p "${{ runner.temp }}/nook-e2e"
-          shard=1/2
-          if [[ "$CI_TASK" == browser-webkit-2 ]]; then shard=2/2; fi
+          args=(--shard=1/2)
+          # The two 50-card import races saturate a 2-core WebKit runner together.
+          if [[ "$CI_TASK" == browser-webkit-2 ]]; then args=(--shard=2/2 --workers=1); fi
           bun ../scripts/ci/budget.ts run 60 docker run --rm --init --ipc=host \
             --name "nook-$CI_TASK-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
             -v "$PWD:/work" \
@@ -135,7 +153,7 @@ jobs:
             -w /work -e CI=true \
             -e NOOK_TEST_REPORT=/results/results.json \
             -e NOOK_TEST_OUTPUT=/results/artifacts \
-            "$PLAYWRIGHT_IMAGE" bun run test:e2e -- --project=webkit --shard="$shard"
+            "$PLAYWRIGHT_IMAGE" bun run test:e2e -- --project=webkit "${args[@]}"
       - name: Remove this job's browser container
         if: always() && startsWith(matrix.task, 'browser-webkit')
         run: |
