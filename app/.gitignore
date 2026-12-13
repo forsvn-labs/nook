@@ -10,6 +10,7 @@ dist
 *.tgz
 
 # code coverage
+.tear-failures/
 coverage
 *.lcov
 

@@ -1,4 +1,6 @@
 import { expect, test } from "bun:test";
+import { gen, property } from "@anomaly/tear/pbt";
+import { propTest } from "@anomaly/tear/pbt/bun";
 import { buildBoardPack, parseBoardPack } from "../lib/board-pack";
 import { resolveTheme, themes } from "../themes";
 import { readChoice, saveChoice } from "../themes/preferences";
@@ -69,18 +71,23 @@ function luminance(hex: string) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-test("all registered text and surface combinations meet WCAG AA", () => {
-  for (const { id, tokens: t } of themes) {
-    const pairs = [
-      [t.actionInk, t.action],
-      [t.errorInk, t.error],
-    ];
-    for (const surface of [t.canvas, t.panel, t.muted, ...Object.values(t.notes)]) {
-      for (const text of [t.ink, t.secondary]) pairs.push([text, surface]);
-    }
-    for (const [ink, surface] of pairs) {
-      const [a, b] = [luminance(ink), luminance(surface)].sort((x, y) => x - y);
-      expect((b + 0.05) / (a + 0.05), `${id}: ${ink} on ${surface}`).toBeGreaterThanOrEqual(4.5);
-    }
+for (const { id, tokens: t } of themes) {
+  const pairs = [
+    [t.actionInk, t.action],
+    [t.errorInk, t.error],
+  ];
+  for (const surface of [t.canvas, t.panel, t.muted, ...Object.values(t.notes)]) {
+    for (const text of [t.ink, t.secondary]) pairs.push([text, surface]);
   }
-});
+  const contrast = property(gen.int({ min: 0, max: pairs.length - 1 }), (index) => {
+    const [ink, surface] = pairs[index];
+    const [a, b] = [luminance(ink), luminance(surface)].sort((x, y) => x - y);
+    expect((b + 0.05) / (a + 0.05), `${id}: ${ink} on ${surface}`).toBeGreaterThanOrEqual(4.5);
+  });
+  // Enumerate every pair even when the random budget is small.
+  propTest(
+    `${id} text and surfaces meet WCAG AA`,
+    { seed: 20261213, maxRuns: 24 },
+    pairs.reduce((prop, _, i) => prop.example([i]), contrast),
+  );
+}

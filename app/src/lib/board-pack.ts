@@ -141,17 +141,17 @@ export function fileLooksLikeBoardPack(file: File): boolean {
 function fieldsFromNote(note: NoteData): CardFields {
   const fields: CardFields = {};
   if (note.kind) fields.kind = note.kind;
-  if (note.mime) fields.mime = note.mime;
-  if (note.fileName) fields.fileName = note.fileName;
+  if (note.mime !== undefined) fields.mime = note.mime;
+  if (note.fileName !== undefined) fields.fileName = note.fileName;
   if (note.fileSize !== undefined) fields.fileSize = note.fileSize;
-  if (note.href) fields.href = note.href;
-  if (note.htmlAlt) fields.htmlAlt = note.htmlAlt;
-  if (note.unfurlTitle) fields.unfurlTitle = note.unfurlTitle;
-  if (note.unfurlDescription) fields.unfurlDescription = note.unfurlDescription;
-  if (note.unfurlImage) fields.unfurlImage = note.unfurlImage;
-  if (note.unfurlFavicon) fields.unfurlFavicon = note.unfurlFavicon;
+  if (note.href !== undefined) fields.href = note.href;
+  if (note.htmlAlt !== undefined) fields.htmlAlt = note.htmlAlt;
+  if (note.unfurlTitle !== undefined) fields.unfurlTitle = note.unfurlTitle;
+  if (note.unfurlDescription !== undefined) fields.unfurlDescription = note.unfurlDescription;
+  if (note.unfurlImage !== undefined) fields.unfurlImage = note.unfurlImage;
+  if (note.unfurlFavicon !== undefined) fields.unfurlFavicon = note.unfurlFavicon;
   if (note.aspectRatio !== undefined) fields.aspectRatio = note.aspectRatio;
-  if (note.textPreview) fields.textPreview = note.textPreview;
+  if (note.textPreview !== undefined) fields.textPreview = note.textPreview;
   return fields;
 }
 
@@ -329,14 +329,14 @@ export function materializeBoardPack(
       _creationTime: Number.isFinite(packed.createdAt) ? packed.createdAt : Date.now(),
       userId: "guest",
       boardId,
-      title: packed.title || "untitled",
+      title: packed.title,
       description: packed.description,
       color: packed.color || "yellow",
       x: packed.x + offsetX,
       y: packed.y + offsetY,
       width: packed.width || DEFAULT_NOTE_WIDTH,
       height: packed.height || DEFAULT_NOTE_HEIGHT,
-      zIndex: packed.zIndex || notes.length + 1,
+      zIndex: packed.zIndex,
       trashed: false,
       ...packed.fields,
       storageId: undefined,
