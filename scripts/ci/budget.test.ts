@@ -85,15 +85,17 @@ test("every WebKit shard is required and shares the Linux dependency setup budge
   );
 });
 
-test("phone tests split across two required jobs", () => {
-  // 45 phone tests took 41-56 s of a 60 s budget in one job.
-  expect(taskLimits).toHaveProperty("browser-mobile", 75);
-  expect(taskLimits).toHaveProperty("browser-mobile-2", 75);
+test("desktop and phone tests each split across two required jobs", () => {
+  // 45 tests per viewport took 42-59 s of a 60 s budget in one job.
+  for (const viewport of ["desktop", "mobile"]) {
+    expect(taskLimits).toHaveProperty(`browser-${viewport}`, 75);
+    expect(taskLimits).toHaveProperty(`browser-${viewport}-2`, 75);
+  }
   const workflow = readFileSync(
     resolve(import.meta.dir, "../../.github/workflows/review-checks.yml"),
     "utf8",
   );
-  expect(workflow).toContain('--shard="${shard}/2"');
+  expect(workflow).toContain('--project="$viewport" --grep-invert "$themes" --shard="${shard}/2"');
 });
 
 test("lint has room for slow shared runners", () => {
