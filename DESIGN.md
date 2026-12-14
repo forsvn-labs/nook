@@ -99,6 +99,18 @@ buttons, labels, keyboard behavior and focus indicators.
 **Follow system** selects 06 in light mode and 07 in dark mode. A board can pin
 any theme. The theme folder owns the exact values.
 
+### Theme decisions (2026-12-14)
+
+Hung delegated these six choices. Each keeps the live build, which uses the
+shared, tested controls and follows the taste rules.
+
+- Fridge Door: the shared Add bar, not a top-right Add button.
+- Scrapbook Zine: the shared file-type marks and the provider's own video controls.
+- Salon Wall: overlapping cards may cover museum labels. People choose placement.
+- Neo-Brutal Pop: the hex label sits on a paper backing. Phones use Nook's buttons, not share-sheet steps.
+- Desktop OS: shared file buttons. Windows open without sound or animation.
+- Sticker Bomb: swatch labels sit on a white backing. The mascot stays on the drop screen.
+
 ### Direction contract
 
 **Thesis.** Let each saved thing look like itself, even in a crowded corner.
