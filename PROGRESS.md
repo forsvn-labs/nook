@@ -7,15 +7,16 @@
 - Eight [board themes](docs/themes.md) are live. New visitors pick one on their first board visit.
 - Internal build: Cloudflare Workers Builds builds from `app/`. A merge to `main` deploys production; other branches get preview versions.
 - Local CI: `bun run ci` from `app/` runs every review check in about 2.5 min.
+- Internal CI: the repository is public, so GitHub review checks run without cost.
 - Records maintenance: Horsemen v3 records (FEATURES, BINARY, design tokens).
 
 **For people:** Visitors can [choose a board theme](FEATURES.md#themes) and change it any time with the palette button.
 
 **Next:** The authorized owners run real sign-in checks.
 
-**Blocked:** GitHub Actions cannot start jobs on private repos: the free minutes are used and the spending limit is $0. Hung decides between a spending limit and waiting for the 2027-01-01 reset. Until then, merge on a green `bun run ci` table. Real signed-in use needs an authorized Convex backend and provider setup by Hung.
+**Blocked:** Real signed-in use needs an authorized Convex backend and provider setup by Hung. GitHub Actions minutes: resolved on 2026-12-14 by making the repository public, so review checks run free.
 
-**Proof:** [Themes #54](https://github.com/forsvn-labs/nook/pull/54) · [Workers Builds root](ANATOMY.md#run) · [Local CI #55](https://github.com/forsvn-labs/nook/pull/55) · [Records](FEATURES.md) · [Try it](https://nook.forsvn.com)
+**Proof:** [Themes #54](https://github.com/forsvn-labs/nook/pull/54) · [Workers Builds root](ANATOMY.md#run) · [Local CI #55](https://github.com/forsvn-labs/nook/pull/55) · [Records](FEATURES.md) · [Public repository](https://github.com/forsvn-labs/nook) · [Try it](https://nook.forsvn.com)
 
 ### Shipping
 
