@@ -101,13 +101,15 @@ jobs:
         if: matrix.task == 'browser-firefox' && steps.playwright-firefox.outputs.cache-hit != 'true'
         run: bunx playwright install firefox
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        id: playwright-webkit
         if: matrix.task == 'browser-webkit'
         with:
-          path: ~/.cache/ms-playwright
+          # macOS keeps Playwright browsers here, not in ~/.cache.
+          path: ~/Library/Caches/ms-playwright
           key: playwright-webkit-${{ runner.os }}-${{ runner.arch }}-1.64.0
       - name: Install browser dependencies
-        if: matrix.task == 'browser-webkit'
-        run: bunx playwright install --with-deps webkit
+        if: matrix.task == 'browser-webkit' && steps.playwright-webkit.outputs.cache-hit != 'true'
+        run: bunx playwright install webkit
       - name: Run Tear canvas model
         if: matrix.task == 'browser-model'
         run: bun ../scripts/ci/budget.ts run 60 bun run test:model

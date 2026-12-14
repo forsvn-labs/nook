@@ -93,6 +93,20 @@ test("WebKit runs in one macOS job with the standard setup budget", () => {
   expect(workflow).toContain("webkit) args=(--project=webkit) ;;");
 });
 
+test("macOS WebKit restores Playwright from the folder Playwright uses there", () => {
+  // On macOS Playwright stores browsers in ~/Library/Caches, so a ~/.cache key never
+  // hit, and each run downloaded WebKit again: setup reached 31 s on 2026-12-14.
+  const workflow = readFileSync(
+    resolve(import.meta.dir, "../../.github/workflows/review-checks.yml"),
+    "utf8",
+  );
+  const webkit = workflow.slice(workflow.indexOf("id: playwright-webkit"));
+  expect(webkit).toContain("path: ~/Library/Caches/ms-playwright");
+  expect(webkit).toContain(
+    "if: matrix.task == 'browser-webkit' && steps.playwright-webkit.outputs.cache-hit != 'true'",
+  );
+});
+
 test("desktop and phone tests each split across two required jobs", () => {
   // 45 tests per viewport took 42-59 s of a 60 s budget in one job.
   for (const viewport of ["desktop", "mobile"]) {
