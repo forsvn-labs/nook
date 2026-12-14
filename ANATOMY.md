@@ -9,7 +9,7 @@ A Bun and React single-page app, served as static files by a Cloudflare Worker. 
 - Optional backend: Convex 1 for accounts, sync, and media; Better Auth 1 for magic-link and Google sessions; Resend for email. See `app/convex/README.md`.
 - Hosting: Cloudflare Workers Static Assets, Worker `nook`, assets-only (`app/wrangler.jsonc`). The Vercel project stays as a rollback.
 - Checks: Bun, `tsc`, Oxlint, [Tear properties and canvas model](docs/themes.md#verify-from-app), and Playwright in Chromium, Firefox, and WebKit.
-- Local CI: `bun run ci` from `app/` runs every GitHub review check on this Mac in about 2.5 min. Firefox runs in the Linux Playwright image through Docker, because Playwright's Firefox does not start on recent macOS. Use it while GitHub Actions minutes are exhausted, and paste its table into the PR.
+- Local CI: `bun run ci` from `app/` runs every GitHub review check on this Mac in about 2.5 min. Firefox runs in the Linux Playwright image through Docker, because Playwright's Firefox does not start on recent macOS. Use it before a push. GitHub runs the same checks free because the repository is public.
 
 Lock inventory: [app/bun.lock](app/bun.lock). CI pins Bun 1.4.3. Use the ranges in
 [app/package.json](app/package.json) for dependencies.

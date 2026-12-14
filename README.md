@@ -35,4 +35,5 @@ into a pull request against `main`.
 
 ## License
 
-This private project has no published license. Ask the owner before reuse.
+The source is public to read. No license is granted: all rights reserved.
+Ask the owner before reuse.

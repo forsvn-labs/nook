@@ -16,6 +16,16 @@ typography:
     fontFamily: Be Vietnam Pro
   mono:
     fontFamily: Source Code Pro
+  theme-rounded:
+    fontFamily: Baloo 2
+  theme-friendly:
+    fontFamily: Nunito
+  theme-handwritten:
+    fontFamily: Patrick Hand
+  theme-poster:
+    fontFamily: Anton
+  theme-serif:
+    fontFamily: EB Garamond
 rounded:
   sm: 6px
   md: 8px
