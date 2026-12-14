@@ -1,30 +1,100 @@
 # Progress
 
-Next action: The authorized owners run real sign-in checks.
+## 2026-12-14
 
-## Shipping
+**Shipped:**
+
+- Eight [board themes](docs/themes.md) are live. New visitors pick one on their first board visit.
+- Internal build: Cloudflare Workers Builds builds from `app/`. A merge to `main` deploys production; other branches get preview versions.
+- Local CI: `bun run ci` from `app/` runs every review check in about 2.5 min.
+- Records maintenance: Horsemen v3 records (FEATURES, BINARY, design tokens).
+
+**For people:** Visitors can [choose a board theme](FEATURES.md#themes) and change it any time with the palette button.
+
+**Next:** The authorized owners run real sign-in checks.
+
+**Blocked:** GitHub Actions cannot start jobs on private repos: the free minutes are used and the spending limit is $0. Hung decides between a spending limit and waiting for the 2027-01-01 reset. Until then, merge on a green `bun run ci` table. Real signed-in use needs an authorized Convex backend and provider setup by Hung.
+
+**Proof:** [Themes #54](https://github.com/forsvn-labs/nook/pull/54) · [Workers Builds root](ANATOMY.md#run) · [Local CI #55](https://github.com/forsvn-labs/nook/pull/55) · [Records](FEATURES.md) · [Try it](https://nook.forsvn.com)
+
+### Shipping
 
 - Real signed-in use: email delivery, Google OAuth, and cross-device sync need an authorized Convex backend and provider setup. Blocked by Hung.
 
-## Next
+### Next
 
 - Device checks: deferred by Hung. Physical devices, physical Safari, and native screen readers are not tested.
+- Six theme detail questions wait for Hung (Fridge Door Add button, Zine file marks and video controls, Salon Wall labels, Neo-Brutal hex label and phone buttons, Desktop OS buttons and silent windows, Sticker Bomb swatch labels and mascot). The current choices stay live.
 
-## Backlog
+### Backlog
 
 - Collaboration or complete offline behavior. Needs a product decision by Hung.
 
-## Shipped
+## 2026-12-04
 
-- 2026-12-14: Eight [board themes](docs/themes.md). New visitors pick one on their first board visit. [PR #54](https://github.com/forsvn-labs/nook/pull/54)
-- 2026-12-14: Cloudflare Workers Builds builds from `app/`. A merge to `main` deploys production; other branches get preview versions.
-- 2026-12-04: Design home: DESIGN.md tokens, TASTE.md (from `brand/BRAND.md` and `brand/DESIGN.md`), designs on the Doop canvas.
-- 2026-12-01: The guest board starts faster. The first pasted card appears 142 ms sooner in a cold mobile test. [PR #31](https://github.com/forsvn-labs/nook/pull/31)
-- 2026-11-11: Media bytes and file types survive import, reload, and export in WebKit. Selecting the title keeps typing there. [PR #18](https://github.com/forsvn-labs/nook/pull/18)
-- 2026-11-11: A disposable local Convex backend passes real magic-link, session, concurrency, upload, and scheduler checks. [PR #18](https://github.com/forsvn-labs/nook/pull/18)
-- 2026-11-11: Cards from two tabs survive reload. An editor reload recovers the latest change. The optional support link is live. [PR #16](https://github.com/forsvn-labs/nook/pull/16)
-- 2026-11-11: Media imports save as one batch. A missing original file stops a board download. [PR #14](https://github.com/forsvn-labs/nook/pull/14)
-- 2026-11-09: Vietnamese text renders in one face. Card chips no longer cover the timestamp. [PR #13](https://github.com/forsvn-labs/nook/pull/13)
-- 2026-11-09: A click or tap opens the existing note. Double-click no longer makes a blank card. [PR #11](https://github.com/forsvn-labs/nook/pull/11)
-- 2026-11-09: People can paste into free space, drag, resize, select with the keyboard, and undo. [PR #9](https://github.com/forsvn-labs/nook/pull/9)
-- 2026-10-23: People can collect cards and save portable boards in the guest app. [PR #6](https://github.com/forsvn-labs/nook/pull/6)
+**Shipped:** Internal design home: [DESIGN.md](DESIGN.md) tokens and [taste](DESIGN.md#taste-and-rationale) (from `brand/BRAND.md` and `brand/DESIGN.md`), designs on the [Doop canvas](BINARY.md#nook).
+
+**For people:** Not recorded
+
+**Next:** Not recorded
+
+**Blocked:** Not recorded
+
+**Proof:** [Design home #34](https://github.com/forsvn-labs/nook/pull/34)
+
+## 2026-12-01
+
+**Shipped:** The guest board starts faster. The first pasted card appears 142 ms sooner in a cold mobile test.
+
+**For people:** Not recorded
+
+**Next:** Not recorded
+
+**Blocked:** Not recorded
+
+**Proof:** [PR #31](https://github.com/forsvn-labs/nook/pull/31) · [Try it](https://nook.forsvn.com)
+
+## 2026-11-11
+
+**Shipped:**
+
+- Media bytes and file types survive import, reload, and export in WebKit. Selecting the title keeps typing there.
+- Internal: a disposable local Convex backend passes real magic-link, session, concurrency, upload, and scheduler checks.
+- Cards from two tabs survive reload. An editor reload recovers the latest change. The optional support link is live.
+- Media imports save as one batch. A missing original file stops a board download.
+
+**For people:** Not recorded
+
+**Next:** Not recorded
+
+**Blocked:** Not recorded
+
+**Proof:** [PR #18](https://github.com/forsvn-labs/nook/pull/18) · [PR #18](https://github.com/forsvn-labs/nook/pull/18) · [PR #16](https://github.com/forsvn-labs/nook/pull/16) · [PR #14](https://github.com/forsvn-labs/nook/pull/14) · [Try it](https://nook.forsvn.com) · [Try it](FEATURES.md#portable-boards) · [Try it](FEATURES.md#notes-with-rich-text)
+
+## 2026-11-09
+
+**Shipped:**
+
+- Vietnamese text renders in one face. Card chips no longer cover the timestamp.
+- A click or tap opens the existing note. Double-click no longer makes a blank card.
+- People can paste into free space, drag, resize, select with the keyboard, and undo.
+
+**For people:** Not recorded
+
+**Next:** Not recorded
+
+**Blocked:** Not recorded
+
+**Proof:** [PR #13](https://github.com/forsvn-labs/nook/pull/13) · [PR #11](https://github.com/forsvn-labs/nook/pull/11) · [PR #9](https://github.com/forsvn-labs/nook/pull/9) · [Try it](https://nook.forsvn.com) · [Try it](FEATURES.md#notes-with-rich-text) · [Try it](FEATURES.md#arrange-the-canvas)
+
+## 2026-10-23
+
+**Shipped:** People can collect cards and save portable boards in the guest app.
+
+**For people:** Not recorded
+
+**Next:** Not recorded
+
+**Blocked:** Not recorded
+
+**Proof:** [PR #6](https://github.com/forsvn-labs/nook/pull/6) · [Try it](https://nook.forsvn.com)

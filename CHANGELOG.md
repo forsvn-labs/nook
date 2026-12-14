@@ -1,5 +1,17 @@
 # Nook changelog
 
+## Unreleased
+
+Nothing yet.
+
+## 2026-12-14 — Eight board themes
+
+Boards can use eight themes: Fridge Door, Sticker Bomb, Scrapbook Zine, Salon
+Wall, Neo-Brutal Pop, Squishy Toy Box, Night Pond and Desktop OS. New visitors
+pick one on their first board visit and can [change it any time](FEATURES.md#themes).
+A merge to `main` now deploys production through Cloudflare Workers Builds.
+[Themes #39](https://github.com/forsvn-labs/nook/pull/39) · [First-visit picker #54](https://github.com/forsvn-labs/nook/pull/54) · [Sticker Bomb #49](https://github.com/forsvn-labs/nook/pull/49).
+
 ## 2026-12-01 — Faster guest board startup
 
 The guest board now requests its 15 required scripts alongside its entry script.
@@ -79,6 +91,7 @@ public hosts fetched each script once and restored the pasted card after reload.
 - Cut the custom domain over to the static Worker, version `bb921062`.
   SPA routes and immutable asset headers were verified. Vercel was retained
   as rollback. Production remained guest-only.
+  [Cutover commit](https://github.com/forsvn-labs/nook/commit/5fbf879).
 
 ## 2026-09-19
 
@@ -90,10 +103,11 @@ public hosts fetched each script once and restored the pasted card after reload.
 
 - Restored the guest pasteboard at the public hostname on Vercel.
   No Convex backend or live share links were enabled.
+  [PR #2](https://github.com/forsvn-labs/nook/pull/2).
 
-## September 2026
+## 2026-09-17
 
 - Established the free spatial pasteboard, typed cards, copy/save,
   search, multiple boards, themes, and browser-local guest storage.
   Retired paid plans, goals, connections, and desktop upgrade claims.
-  Exact dated source changes remain in Git history.
+  [PR #1](https://github.com/forsvn-labs/nook/pull/1). Earlier source changes remain in Git history.
