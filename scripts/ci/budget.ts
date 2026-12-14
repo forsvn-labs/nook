@@ -96,6 +96,24 @@ export function feedbackStart(run: { created_at: string; run_started_at?: string
   return run.run_started_at ?? run.created_at;
 }
 
+/**
+ * GitHub can list a job's finished steps a few seconds late. Read again until
+ * the data is ready, then return the last read; the caller still fails closed.
+ */
+export async function readUntil<T>(
+  read: () => Promise<T>,
+  ready: (value: T) => boolean,
+  attempts: number,
+  delayMs: number,
+): Promise<T> {
+  let value = await read();
+  for (let attempt = 1; attempt < attempts && !ready(value); attempt++) {
+    await Bun.sleep(delayMs);
+    value = await read();
+  }
+  return value;
+}
+
 async function readApi<T>(path: string): Promise<T> {
   const token = process.env.GH_TOKEN;
   if (!token) throw new Error("GH_TOKEN is required to measure queue and setup time");
@@ -116,9 +134,23 @@ if (import.meta.main) {
     throw new Error("Unknown budget mode");
   const id = process.env.GITHUB_RUN_ID;
   if (!id || !process.env.GITHUB_REPOSITORY) throw new Error("Actions context is required");
+  const task = process.env.CI_TASK;
+  const hasSetup = (jobs: Job[]) =>
+    mode === "suite" ||
+    jobs.some(
+      (job) =>
+        job.name === task &&
+        job.steps.some((step) => step.name.includes("setup-bun") && step.completed_at),
+    );
   const [result, run] = await Promise.all([
-    readApi<{ total_count: number; jobs: Job[] }>(
-      `actions/runs/${id}/jobs?filter=latest&per_page=100`,
+    readUntil(
+      () =>
+        readApi<{ total_count: number; jobs: Job[] }>(
+          `actions/runs/${id}/jobs?filter=latest&per_page=100`,
+        ),
+      (page) => hasSetup(page.jobs),
+      6,
+      2000,
     ),
     readApi<{ created_at: string; run_started_at?: string; run_attempt?: number }>(
       `actions/runs/${id}`,
@@ -134,7 +166,6 @@ if (import.meta.main) {
     earlier.push(...page.jobs);
   }
   result.jobs = restoreCopiedQueue(result.jobs, earlier);
-  const task = process.env.CI_TASK;
   const current = result.jobs.filter((job) => job.name === task);
   if (current.length !== 1) throw new Error(`Missing or ambiguous job timing: ${task}`);
   const now = new Date().toISOString();
