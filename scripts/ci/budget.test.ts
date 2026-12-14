@@ -1,7 +1,16 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { requireBelow, runWithinBudget, elapsedSetup, setupLimit, taskLimits } from "./budget";
+import { summarizeJob } from "./audit";
+import {
+  requireBelow,
+  runWithinBudget,
+  elapsedSetup,
+  setupLimit,
+  taskLimits,
+  restoreCopiedQueue,
+  feedbackStart,
+} from "./budget";
 
 test("a budget is strict and missing measurements fail closed", () => {
   expect(() => requireBelow(4.99, 5, "lint")).not.toThrow();
@@ -84,6 +93,20 @@ test("WebKit runs in one macOS job with the standard setup budget", () => {
   expect(workflow).toContain("webkit) args=(--project=webkit) ;;");
 });
 
+test("macOS WebKit restores Playwright from the folder Playwright uses there", () => {
+  // On macOS Playwright stores browsers in ~/Library/Caches, so a ~/.cache key never
+  // hit, and each run downloaded WebKit again: setup reached 31 s on 2026-12-14.
+  const workflow = readFileSync(
+    resolve(import.meta.dir, "../../.github/workflows/review-checks.yml"),
+    "utf8",
+  );
+  const webkit = workflow.slice(workflow.indexOf("id: playwright-webkit"));
+  expect(webkit).toContain("path: ~/Library/Caches/ms-playwright");
+  expect(webkit).toContain(
+    "if: matrix.task == 'browser-webkit' && steps.playwright-webkit.outputs.cache-hit != 'true'",
+  );
+});
+
 test("desktop and phone tests each split across two required jobs", () => {
   // 45 tests per viewport took 42-59 s of a 60 s budget in one job.
   for (const viewport of ["desktop", "mobile"]) {
@@ -105,4 +128,52 @@ test("lint has room for slow shared runners", () => {
     "utf8",
   );
   expect(workflow).toContain("budget.ts run 10 bun run lint");
+});
+
+test("a rerun restores the queue time of jobs GitHub copied from an earlier attempt", () => {
+  const original = {
+    id: 1,
+    name: "lint",
+    conclusion: "success",
+    steps: [],
+    created_at: "2026-12-14T05:01:41Z",
+    started_at: "2026-12-14T05:01:43Z",
+    completed_at: "2026-12-14T05:01:59Z",
+  };
+  const copied = { ...original, id: 2, created_at: "2026-12-14T05:03:54Z" };
+  const rerun = {
+    ...original,
+    id: 3,
+    name: "unit",
+    created_at: "2026-12-14T05:03:54Z",
+    started_at: "2026-12-14T05:03:56Z",
+    completed_at: "2026-12-14T05:04:20Z",
+  };
+  const [lint, unit] = restoreCopiedQueue([copied, rerun], [original]);
+  expect(summarizeJob(lint!).waiting).toBe(2);
+  expect(unit).toBe(rerun);
+});
+
+test("a copied job without its original attempt still fails closed", () => {
+  const copied = {
+    id: 2,
+    name: "lint",
+    conclusion: "success",
+    steps: [],
+    created_at: "2026-12-14T05:03:54Z",
+    started_at: "2026-12-14T05:01:43Z",
+    completed_at: "2026-12-14T05:01:59Z",
+  };
+  const [lint] = restoreCopiedQueue(
+    [copied],
+    [{ ...copied, id: 1, started_at: "2026-12-14T05:01:40Z" }],
+  );
+  expect(() => summarizeJob(lint!)).toThrow();
+});
+
+test("feedback time counts from the latest attempt", () => {
+  expect(
+    feedbackStart({ created_at: "2026-12-14T05:01:41Z", run_started_at: "2026-12-14T05:03:53Z" }),
+  ).toBe("2026-12-14T05:03:53Z");
+  expect(feedbackStart({ created_at: "2026-12-14T05:01:41Z" })).toBe("2026-12-14T05:01:41Z");
 });
