@@ -100,8 +100,14 @@ test("macOS WebKit restores Playwright from the folder Playwright uses there", (
     resolve(import.meta.dir, "../../.github/workflows/review-checks.yml"),
     "utf8",
   );
-  const webkit = workflow.slice(workflow.indexOf("id: playwright-webkit"));
+  const webkit = workflow.slice(
+    workflow.lastIndexOf("- uses:", workflow.indexOf("id: playwright-webkit")),
+  );
   expect(webkit).toContain("path: ~/Library/Caches/ms-playwright");
+  // A cold download breaks the setup budget, so a post-job save never ran and main
+  // never got the cache. Save right after the install, before the budget check.
+  expect(webkit).toContain("uses: actions/cache/restore@");
+  expect(webkit).toContain("uses: actions/cache/save@");
   expect(webkit).toContain(
     "if: matrix.task == 'browser-webkit' && steps.playwright-webkit.outputs.cache-hit != 'true'",
   );
