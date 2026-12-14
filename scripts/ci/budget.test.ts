@@ -10,6 +10,7 @@ import {
   taskLimits,
   restoreCopiedQueue,
   readUntil,
+  enforceJob,
   feedbackStart,
 } from "./budget";
 
@@ -213,4 +214,27 @@ test("the budget still fails when GitHub never publishes the setup steps", async
   );
   expect(result).toEqual([]);
   expect(reads).toBe(3);
+});
+
+test("a job check defers setup and execution to the full-suite gate when GitHub lists no steps yet", () => {
+  // browser-desktop ran its check 24 s after setup-bun, and GitHub still had not
+  // listed the step after 14 s of reads (2026-12-14). The full-suite gate rechecks
+  // every job's setup and execution from finished data.
+  const stale = { waiting: 2, setup: 0, running: 0 };
+  expect(enforceJob("browser-desktop", stale, false)).toBe("deferred");
+  expect(() => enforceJob("browser-desktop", { ...stale, waiting: 16 }, false)).toThrow(
+    "browser-desktop waiting: 16s is not below 10s",
+  );
+});
+
+test("a job check enforces setup and execution once GitHub lists its steps", () => {
+  const done = { waiting: 2, setup: 24, running: 40 };
+  expect(enforceJob("browser-webkit", done, true)).toBe("checked");
+  expect(() => enforceJob("browser-webkit", { ...done, setup: 31 }, true)).toThrow(
+    "browser-webkit setup (including browser dependencies): 31s is not below 30s",
+  );
+  expect(() => enforceJob("browser-webkit", { ...done, running: 80 }, true)).toThrow(
+    "browser-webkit execution: 80s is not below 75s",
+  );
+  expect(() => enforceJob("unknown-task", done, true)).toThrow("No execution budget");
 });
