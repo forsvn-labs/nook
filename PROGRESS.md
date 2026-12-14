@@ -12,15 +12,11 @@
 
 **For people:** Visitors can [choose a board theme](FEATURES.md#themes) and change it any time with the palette button.
 
-**Next:** The authorized owners run real sign-in checks.
+**Next:** Share [nook.forsvn.com](https://nook.forsvn.com) and watch weekly Worker requests in the Cloudflare dashboard. Portable board files cover moving between devices for now.
 
-**Blocked:** Real signed-in use needs an authorized Convex backend and provider setup by Hung. GitHub Actions minutes: resolved on 2026-12-14 by making the repository public, so review checks run free.
+**Blocked:** None. Sign-in is resolved as deferred: on 2026-12-14 Hung delegated the choice, and Nook stays guest-only until people show they need sync. GitHub Actions minutes: resolved on 2026-12-14 by making the repository public, so review checks run free.
 
 **Proof:** [Themes #54](https://github.com/forsvn-labs/nook/pull/54) · [Workers Builds root](ANATOMY.md#run) · [Local CI #55](https://github.com/forsvn-labs/nook/pull/55) · [Records](FEATURES.md) · [Public repository](https://github.com/forsvn-labs/nook) · [Try it](https://nook.forsvn.com)
-
-### Shipping
-
-- Real signed-in use: email delivery, Google OAuth, and cross-device sync need an authorized Convex backend and provider setup. Blocked by Hung.
 
 ### Next
 
@@ -28,6 +24,7 @@
 
 ### Backlog
 
+- Sign-in and cross-device sync (deferred 2026-12-14). Start when 3 people ask for sync, or Cloudflare shows 500 or more weekly visits. It then needs a Convex production backend, a Google OAuth client, an email sender and a privacy notice. The code is in `app/convex/`.
 - Collaboration or complete offline behavior. Needs a product decision by Hung.
 
 ## 2026-12-04
