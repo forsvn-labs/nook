@@ -9,6 +9,7 @@ import {
   setupLimit,
   taskLimits,
   restoreCopiedQueue,
+  readUntil,
   feedbackStart,
 } from "./budget";
 
@@ -182,4 +183,34 @@ test("feedback time counts from the latest attempt", () => {
     feedbackStart({ created_at: "2026-12-14T05:01:41Z", run_started_at: "2026-12-14T05:03:53Z" }),
   ).toBe("2026-12-14T05:03:53Z");
   expect(feedbackStart({ created_at: "2026-12-14T05:01:41Z" })).toBe("2026-12-14T05:01:41Z");
+});
+
+test("the budget reads GitHub again until it publishes the setup steps", async () => {
+  // A 1 s build job ran its budget check before GitHub listed setup-bun (2026-12-14).
+  const pages = [[], [], ["Run oven-sh/setup-bun"]];
+  let reads = 0;
+  const result = await readUntil(
+    async () => pages[reads++]!,
+    (names) => names.length > 0,
+    5,
+    0,
+  );
+  expect(result).toEqual(["Run oven-sh/setup-bun"]);
+  expect(reads).toBe(3);
+});
+
+test("the budget still fails when GitHub never publishes the setup steps", async () => {
+  let reads = 0;
+  const result = await readUntil(
+    async () => {
+      reads++;
+      const none: string[] = [];
+      return none;
+    },
+    (names) => names.length > 0,
+    3,
+    0,
+  );
+  expect(result).toEqual([]);
+  expect(reads).toBe(3);
 });
