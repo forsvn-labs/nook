@@ -52,8 +52,8 @@ From `app/`:
 
 ## Sources
 
-- Drive folder [HQ/FORSVN/nook](https://drive.google.com/drive/folders/1KEGgHtHbaWc852PsJwTwkUkuRhUfSgf4): empty since the 2026-12-02 cleanup; the key stays for new originals. Access: Hung's personal Google account.
-- Doop canvas [Nook](https://doop.design/c/qIBxSW5sOx) (Executor `executor-forsvn`, app `doop-design`): brand and marketing designs. Tokens and judgment live in [DESIGN.md](DESIGN.md) and [TASTE.md](TASTE.md).
+- Drive folder [HQ/FORSVN/nook](BINARY.md#hq-forsvn-nook): empty since the 2026-12-02 cleanup; the key stays for new originals. Access: Hung's personal Google account.
+- Doop canvas [Nook](BINARY.md#nook) (Executor `executor-forsvn`, app `doop-design`): brand and marketing designs. Tokens and judgment live in [DESIGN.md](DESIGN.md) and [DESIGN.md#taste-and-rationale](DESIGN.md#taste-and-rationale).
 - Hosts: [nook.forsvn.com](https://nook.forsvn.com) and [nook.levinhhungg.workers.dev](https://nook.levinhhungg.workers.dev). Access: the Cloudflare account that owns Worker `nook`.
 - Cloudflare API token: vault credential. It allows deploy and DNS read only.
 - Drive path lookup: `python3 drive_projects.py forsvn/nook` in the private `hungv47/tools` repo.
@@ -66,3 +66,7 @@ From `app/`:
 - Passing tests or a merged commit is not a release. Confirm both live hosts.
 - Fetch-guard tests use literal hosts. They do not prove DNS-rebinding or egress safety. Review this before a live backend.
 - Local Playwright uses installed Google Chrome. CI installs Chromium, Firefox, and WebKit first.
+
+## Accounts
+
+Unknown

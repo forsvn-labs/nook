@@ -1,5 +1,9 @@
 # Nook changelog
 
+## Unreleased
+
+Unknown
+
 ## 2026-12-01 — Faster guest board startup
 
 The guest board now requests its 15 required scripts alongside its entry script.

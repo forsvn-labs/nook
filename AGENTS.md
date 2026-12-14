@@ -8,7 +8,7 @@ reviewable pull requests. A source commit or test pass does not establish a rele
 ## Project records
 
 - [VISION.md](VISION.md): direction and boundaries
-- [USAGE.md](USAGE.md): what people can do and how
+- [FEATURES.md](FEATURES.md): what people can do and how
 - [PROGRESS.md](PROGRESS.md): current state and next steps
 - [ANATOMY.md](ANATOMY.md): architecture, commands, and sources
 - [DESIGN.md](DESIGN.md): visual standards
