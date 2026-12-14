@@ -75,16 +75,16 @@ buttons, labels, keyboard behavior and focus indicators.
 
 ## Boards
 
-| Theme | Surface | Controls and type | Signature |
-| --- | --- | --- | --- |
-| [01 Fridge Door](app/src/themes/fridge-door/) | Mint `#C9EFE6`, panel `#FFFEFB`, ink `#182D44` | Blue `#2255F1`, Patrick Hand and Nunito | Magnets and tape on a fridge |
-| [02 Sticker Bomb](app/src/themes/sticker-bomb/) | Periwinkle `#A3AEFF`, white panel, ink `#161326` | Lime `#DDFF38`, Be Vietnam Pro | Die-cut stickers, 180 ms bounce |
-| [03 Scrapbook Zine](app/src/themes/scrapbook-zine/) | Paper `#F3F0E6`, panel `#FFFEF6`, ink `#151516` | Black `#151516`, Anton and Be Vietnam Pro | Cut-and-paste pages, 180 ms fade |
-| [04 Salon Wall](app/src/themes/salon-wall/) | Green wall `#123C31`, panel `#16372F`, cream `#FFF1D5` | Gold `#F4CB82`, EB Garamond and Be Vietnam Pro | Framed pictures on a dark wall |
-| [05 Neo-Brutal Pop](app/src/themes/neo-brutal-pop/) | Paper `#FFFDF6`, ink `#111115` | Lime `#C2FF35`, Be Vietnam Pro | Hard outlines and offset shadows, 140 ms fade |
-| [06 Squishy Toy Box](app/src/themes/squishy-toy-box/) | Lilac foam `#EDEAFA`, taro `#352347`, milk `#FFFDF6` | Citrus `#FF944B`, Baloo 2 and Nunito | Smiling arch, rounded edges, one 320 ms squash and bounce |
-| [07 Night Pond](app/src/themes/night-pond/) | Deep water `#061923`, mist `#F4FFF5`, panel `#103341` | Mint `#ACFFCE`, Baloo 2 and Be Vietnam Pro | Frog, pads, colored light and one 380 ms ripple |
-| [08 Desktop OS](app/src/themes/desktop-os/) | Sky `#94D6FF`, panel `#FFFDF9`, ink `#282544` | Yellow `#FFDA50`, Nunito | Cards as windows on a desktop, 260 ms bounce |
+| Theme                                                 | Surface                                                | Controls and type                              | Signature                                                 |
+| ----------------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------- | --------------------------------------------------------- |
+| [01 Fridge Door](app/src/themes/fridge-door/)         | Mint `#C9EFE6`, panel `#FFFEFB`, ink `#182D44`         | Blue `#2255F1`, Patrick Hand and Nunito        | Magnets and tape on a fridge                              |
+| [02 Sticker Bomb](app/src/themes/sticker-bomb/)       | Periwinkle `#A3AEFF`, white panel, ink `#161326`       | Lime `#DDFF38`, Be Vietnam Pro                 | Die-cut stickers, 180 ms bounce                           |
+| [03 Scrapbook Zine](app/src/themes/scrapbook-zine/)   | Paper `#F3F0E6`, panel `#FFFEF6`, ink `#151516`        | Black `#151516`, Anton and Be Vietnam Pro      | Cut-and-paste pages, 180 ms fade                          |
+| [04 Salon Wall](app/src/themes/salon-wall/)           | Green wall `#123C31`, panel `#16372F`, cream `#FFF1D5` | Gold `#F4CB82`, EB Garamond and Be Vietnam Pro | Framed pictures on a dark wall                            |
+| [05 Neo-Brutal Pop](app/src/themes/neo-brutal-pop/)   | Paper `#FFFDF6`, ink `#111115`                         | Lime `#C2FF35`, Be Vietnam Pro                 | Hard outlines and offset shadows, 140 ms fade             |
+| [06 Squishy Toy Box](app/src/themes/squishy-toy-box/) | Lilac foam `#EDEAFA`, taro `#352347`, milk `#FFFDF6`   | Citrus `#FF944B`, Baloo 2 and Nunito           | Smiling arch, rounded edges, one 320 ms squash and bounce |
+| [07 Night Pond](app/src/themes/night-pond/)           | Deep water `#061923`, mist `#F4FFF5`, panel `#103341`  | Mint `#ACFFCE`, Baloo 2 and Be Vietnam Pro     | Frog, pads, colored light and one 380 ms ripple           |
+| [08 Desktop OS](app/src/themes/desktop-os/)           | Sky `#94D6FF`, panel `#FFFDF9`, ink `#282544`          | Yellow `#FFDA50`, Nunito                       | Cards as windows on a desktop, 260 ms bounce              |
 
 **Follow system** selects 06 in light mode and 07 in dark mode. A board can pin
 any theme. The theme folder owns the exact values.
@@ -108,18 +108,18 @@ their frames. Verify motion, contrast, keyboard use and saved data.
 
 ## Versions
 
-| Version | Surface | Status | Evidence |
-| --- | --- | --- | --- |
-| Eight themes | Board | production | [PR #54](https://github.com/forsvn-labs/nook/pull/54) |
-| Warm base tokens | Site | production | [Design home #34](https://github.com/forsvn-labs/nook/pull/34) |
-| `og-image.png` | Social card | production | [Frame](BINARY.md#social-cards) |
+| Version          | Surface     | Status     | Evidence                                                       |
+| ---------------- | ----------- | ---------- | -------------------------------------------------------------- |
+| Eight themes     | Board       | production | [PR #54](https://github.com/forsvn-labs/nook/pull/54)          |
+| Warm base tokens | Site        | production | [Design home #34](https://github.com/forsvn-labs/nook/pull/34) |
+| `og-image.png`   | Social card | production | [Frame](BINARY.md#social-cards)                                |
 
 ## Surface map
 
-| Surface | Source | Notes |
-| --- | --- | --- |
-| Board | `app/src/themes/` | Registry, picker and per-board preference |
-| Site | `app/src/styles/globals.css` | Home page and dialogs outside a board |
+| Surface     | Source                          | Notes                                                                                        |
+| ----------- | ------------------------------- | -------------------------------------------------------------------------------------------- |
+| Board       | `app/src/themes/`               | Registry, picker and per-board preference                                                    |
+| Site        | `app/src/styles/globals.css`    | Home page and dialogs outside a board                                                        |
 | Social card | [Frame](BINARY.md#social-cards) | The [arch mark](app/src/components/shared/LogoMark.tsx) is also the PWA and site icon source |
 
 ## Taste and rationale

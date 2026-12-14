@@ -3,6 +3,7 @@
 ## 2026-12-14
 
 **Shipped:**
+
 - Eight [board themes](docs/themes.md) are live. New visitors pick one on their first board visit.
 - Internal build: Cloudflare Workers Builds builds from `app/`. A merge to `main` deploys production; other branches get preview versions.
 - Local CI: `bun run ci` from `app/` runs every review check in about 2.5 min.
@@ -56,6 +57,7 @@
 ## 2026-11-11
 
 **Shipped:**
+
 - Media bytes and file types survive import, reload, and export in WebKit. Selecting the title keeps typing there.
 - Internal: a disposable local Convex backend passes real magic-link, session, concurrency, upload, and scheduler checks.
 - Cards from two tabs survive reload. An editor reload recovers the latest change. The optional support link is live.
@@ -72,6 +74,7 @@
 ## 2026-11-09
 
 **Shipped:**
+
 - Vietnamese text renders in one face. Card chips no longer cover the timestamp.
 - A click or tap opens the existing note. Double-click no longer makes a blank card.
 - People can paste into free space, drag, resize, select with the keyboard, and undo.
