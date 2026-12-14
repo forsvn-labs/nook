@@ -1,5 +1,9 @@
 # Binary
 
+Use the [account aliases](ANATOMY.md#accounts). Keep these files in their
+source stores. Drive revisions are file versions. Doop revisions are the
+canvas or frame modification times. Verification used metadata only.
+
 ## Assets
 
 ### hq-forsvn-nook
@@ -9,13 +13,13 @@
 - **Store:** drive
 - **Locator:** `{"fileId":"1KEGgHtHbaWc852PsJwTwkUkuRhUfSgf4"}`
 - **Open:** https://drive.google.com/drive/folders/1KEGgHtHbaWc852PsJwTwkUkuRhUfSgf4
-- **Owner:** Unknown
-- **Account:** Unknown
-- **Access:** Unknown
-- **Purpose:** Unknown
+- **Owner:** Hung
+- **Account:** product-drive
+- **Access:** owner
+- **Purpose:** Hold new original files. Empty since the 2026-12-02 cleanup.
 - **Used by:** [Anatomy](ANATOMY.md)
-- **Verified:** never
-- **Revision:** `unknown`
+- **Verified:** 2026-12-14
+- **Revision:** `7`
 
 ### nook
 
@@ -24,13 +28,13 @@
 - **Store:** doop
 - **Locator:** `{"canvasId":"qIBxSW5sOx"}`
 - **Open:** https://doop.design/c/qIBxSW5sOx
-- **Owner:** Unknown
-- **Account:** Unknown
-- **Access:** Unknown
-- **Purpose:** Unknown
+- **Owner:** Hung
+- **Account:** product-design
+- **Access:** restricted
+- **Purpose:** Inspect brand, marketing and the eight theme direction frames.
 - **Used by:** [Anatomy](ANATOMY.md) · [Design](DESIGN.md)
-- **Verified:** never
-- **Revision:** `unknown`
+- **Verified:** 2026-12-14
+- **Revision:** `2026-12-13T07:36:29.348Z`
 
 ### social-cards
 
@@ -39,10 +43,10 @@
 - **Store:** doop
 - **Locator:** `{"canvasId":"qIBxSW5sOx","frameId":"bPED84mwUK"}`
 - **Open:** https://doop.design/c/qIBxSW5sOx?frame=bPED84mwUK
-- **Owner:** Unknown
-- **Account:** Unknown
-- **Access:** Unknown
-- **Purpose:** Unknown
+- **Owner:** Hung
+- **Account:** product-design
+- **Access:** restricted
+- **Purpose:** Edit the link preview image (`og-image.png`).
 - **Used by:** [Design](DESIGN.md)
-- **Verified:** never
-- **Revision:** `unknown`
+- **Verified:** 2026-12-14
+- **Revision:** `2026-12-04T04:53:33.607Z`

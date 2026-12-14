@@ -11,6 +11,84 @@ A Bun and React single-page app, served as static files by a Cloudflare Worker. 
 - Checks: Bun, `tsc`, Oxlint, [Tear properties and canvas model](docs/themes.md#verify-from-app), and Playwright in Chromium, Firefox, and WebKit.
 - Local CI: `bun run ci` from `app/` runs every GitHub review check on this Mac in about 2.5 min. Firefox runs in the Linux Playwright image through Docker, because Playwright's Firefox does not start on recent macOS. Use it while GitHub Actions minutes are exhausted, and paste its table into the PR.
 
+Lock inventory: [app/bun.lock](app/bun.lock). CI pins Bun 1.4.3. Use the ranges in
+[app/package.json](app/package.json) for dependencies.
+
+### Runtime and services
+
+| ID | Version | Job | Source |
+| --- | --- | --- | --- |
+| `runtime:bun` | 1.4 | Run dev server, build, tests and scripts | [CI](.github/workflows/review-checks.yml) |
+| `manager:bun` | 1.4 | Install the locked packages | [CI](.github/workflows/review-checks.yml) |
+| `service:cloudflare-workers` | managed | Serve the app as Worker `nook` | [Worker](app/wrangler.jsonc) |
+| `service:cloudflare-assets` | managed | Deliver the static build | [Worker](app/wrangler.jsonc) |
+| `service:vercel` | managed | Rollback host | [Config](app/vercel.json) |
+| `service:drive` | managed | Hold original files | [Binary](BINARY.md#hq-forsvn-nook) |
+| `service:doop` | managed | Hold brand and theme frames | [Binary](BINARY.md#nook) |
+| `service:github` | managed | Store source and run review checks | [Workflow](.github/workflows/review-checks.yml) |
+| `cli:portless` | managed | Serve `https://nook-web.localhost` in dev | [Scripts](app/package.json) |
+| `cli:git` | managed | Install hooks and read history | [Scripts](app/package.json) |
+| `cli:tear` | 0.3 | Run the canvas model test | [Scripts](app/package.json) |
+| `cli:mkdir` | managed | Create the browser report folder | [Workflow](.github/workflows/review-checks.yml) |
+| `action:actions/checkout` | 4 | Fetch the revision under test | [Workflow](.github/workflows/review-checks.yml) |
+| `action:oven-sh/setup-bun` | 2 | Install Bun 1.4.3 | [Workflow](.github/workflows/review-checks.yml) |
+| `action:actions/cache` | 4 | Reuse packages and browsers | [Workflow](.github/workflows/review-checks.yml) |
+| `action:actions/upload-artifact` | 4 | Keep failed browser reports | [Workflow](.github/workflows/review-checks.yml) |
+
+### Packages
+
+| ID | Version | Job | Source |
+| --- | --- | --- | --- |
+| `npm:@convex-dev/better-auth` | 0.13 | Bridge Better Auth to Convex | [Manifest](app/package.json) |
+| `npm:@radix-ui/react-context-menu` | 2 | Open card context menus | [Manifest](app/package.json) |
+| `npm:@radix-ui/react-dialog` | 1 | Open dialogs and sheets | [Manifest](app/package.json) |
+| `npm:@radix-ui/react-dropdown-menu` | 2 | Open dropdown menus | [Manifest](app/package.json) |
+| `npm:@radix-ui/react-menubar` | 1 | Draw the board menu bar | [Manifest](app/package.json) |
+| `npm:@radix-ui/react-popover` | 1 | Open the theme picker and popovers | [Manifest](app/package.json) |
+| `npm:@radix-ui/react-scroll-area` | 1 | Scroll long panels | [Manifest](app/package.json) |
+| `npm:@radix-ui/react-separator` | 1 | Divide menu groups | [Manifest](app/package.json) |
+| `npm:@radix-ui/react-slot` | 1 | Compose button elements | [Manifest](app/package.json) |
+| `npm:@radix-ui/react-tabs` | 1 | Switch panel tabs | [Manifest](app/package.json) |
+| `npm:@radix-ui/react-tooltip` | 1 | Show control tooltips | [Manifest](app/package.json) |
+| `npm:@tabler/icons-react` | 3 | Draw control icons | [Manifest](app/package.json) |
+| `npm:@tiptap/extension-placeholder` | 3 | Show empty note hints | [Manifest](app/package.json) |
+| `npm:@tiptap/extension-task-item` | 3 | Edit task items in notes | [Manifest](app/package.json) |
+| `npm:@tiptap/extension-task-list` | 3 | Edit task lists in notes | [Manifest](app/package.json) |
+| `npm:@tiptap/extension-typography` | 3 | Apply smart punctuation | [Manifest](app/package.json) |
+| `npm:@tiptap/pm` | 3 | Supply the ProseMirror core | [Manifest](app/package.json) |
+| `npm:@tiptap/react` | 3 | Mount the note editor | [Manifest](app/package.json) |
+| `npm:@tiptap/starter-kit` | 3 | Supply basic rich-text marks | [Manifest](app/package.json) |
+| `npm:better-auth` | 1 | Run magic-link and Google sessions (backend off) | [Manifest](app/package.json) |
+| `npm:bun-plugin-tailwind` | 0.1 | Compile Tailwind in Bun builds | [Manifest](app/package.json) |
+| `npm:class-variance-authority` | 0.7 | Define component variants | [Manifest](app/package.json) |
+| `npm:clsx` | 2 | Join class names | [Manifest](app/package.json) |
+| `npm:cmdk` | 1 | Run the command palette | [Manifest](app/package.json) |
+| `npm:convex` | 1 | Optional backend client and functions | [Manifest](app/package.json) |
+| `npm:motion` | 13 | Animate landing and lift | [Manifest](app/package.json) |
+| `npm:pdfjs-dist` | 6.5.438 | Draw PDF thumbnails on demand | [Manifest](app/package.json) |
+| `npm:react` | 19 | Render UI components | [Manifest](app/package.json) |
+| `npm:react-dom` | 19 | Render into the browser | [Manifest](app/package.json) |
+| `npm:sonner` | 2 | Show toasts with undo | [Manifest](app/package.json) |
+| `npm:tailwind-merge` | 3 | Merge Tailwind classes | [Manifest](app/package.json) |
+| `npm:tailwindcss` | 4 | Style the app | [Manifest](app/package.json) |
+| `npm:tw-animate-css` | 1 | Supply enter and exit animations | [Manifest](app/package.json) |
+| `npm:zustand` | 5 | Hold board state | [Manifest](app/package.json) |
+| `npm:@anomaly/tear` | 0.3 | Run property and canvas model tests | [Manifest](app/package.json) |
+| `npm:@axe-core/playwright` | 4.11.1 | Check accessibility in browser tests | [Manifest](app/package.json) |
+| `npm:@oxlint/plugins` | 1.81.0 | Run project lint rules | [Manifest](app/package.json) |
+| `npm:@playwright/test` | 1.64.0 | Drive browser tests | [Manifest](app/package.json) |
+| `npm:@types/bun` | 1 | Check Bun calls | [Manifest](app/package.json) |
+| `npm:@types/react` | 19 | Check components | [Manifest](app/package.json) |
+| `npm:@types/react-dom` | 19 | Check DOM rendering | [Manifest](app/package.json) |
+| `npm:bun` | 1.4.3 | Pin the Bun version for tools | [Manifest](app/package.json) |
+| `npm:convex-test` | 0.0.38 | Test backend functions | [Manifest](app/package.json) |
+| `npm:fake-indexeddb` | 6 | Test guest storage without a browser | [Manifest](app/package.json) |
+| `npm:happy-dom` | 21 | Supply a DOM to unit tests | [Manifest](app/package.json) |
+| `npm:oxfmt` | 0.78.0 | Format source | [Manifest](app/package.json) |
+| `npm:oxlint` | 1.81.0 | Lint source | [Manifest](app/package.json) |
+| `npm:tsrs` | 0.25.0-ts7.1.0-beta | Run the fast local type check | [Manifest](app/package.json) |
+| `npm:typescript` | 5.9.3 | Check types (reference) | [Manifest](app/package.json) |
+
 ## Map
 
 - `app/src/components/`: canvas, typed cards, note editor, auth, and pages.
@@ -69,4 +147,23 @@ From `app/`:
 
 ## Accounts
 
-Unknown
+Use these role aliases to request access. The last column gives credential
+names only. Keep values in the operator's vault.
+
+| Alias | Service ID | Environment | Owner and role | Access route | Credential name |
+| --- | --- | --- | --- | --- | --- |
+| edge | `service:cloudflare-workers` | Production | Hung, release | Cloudflare dashboard or Wrangler | Vault Cloudflare API token (deploy and DNS read) |
+| assets | `service:cloudflare-assets` | Production | Hung, release | Wrangler assets directory | Vault Cloudflare API token |
+| rollback | `service:vercel` | Rollback | Hung, owner | Vercel dashboard | Vercel login |
+| product-drive | `service:drive` | Originals | Hung, file steward | Executor Google Drive | Hung's personal Google account |
+| product-design | `service:doop` | Design | Hung, canvas editor | Executor `doop-design` on `executor-forsvn` | Doop authorization |
+| ci | `service:github` | CI | Repository, read source | GitHub Actions | `GITHUB_TOKEN` |
+
+## Detection notes
+
+| Source | Token | Mapped ID or non-tool | Reason |
+| --- | --- | --- | --- |
+| [Browser job](.github/workflows/review-checks.yml) | `themes` | `non-tool` | Shell case label for a browser job name. |
+| [Browser job](.github/workflows/review-checks.yml) | `desktop` | `non-tool` | Shell case label for a browser job name. |
+| [Browser job](.github/workflows/review-checks.yml) | `desktop-2` | `non-tool` | Shell case label for a browser job name. |
+| [Browser job](.github/workflows/review-checks.yml) | `mobile` | `non-tool` | Shell case label for a browser job name. |

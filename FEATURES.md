@@ -10,83 +10,116 @@ Open [nook.forsvn.com](https://nook.forsvn.com). No account is needed. Cards sta
 
 ### Cards from paste and drop
 
-Paste or drop text, links, images, video, audio, documents, or data. Nook picks the card type. Press `N` to add a blank note. Limit: 50 cards per board.
+1. Open a board. Copy a link, an image or some text in another app.
+2. Click empty canvas and press `Cmd/Ctrl+V`, or drop files onto the canvas.
+3. Press `N` to add a blank note where you are.
 
-1. Unknown
-**Result:** Unknown
-**Example:** Unknown
-**Tip:** Unknown
-**Limits:** Unknown
+**Result:** Each item becomes a typed card (note, link, image, video, audio, file, color, code or checklist) at the place you pasted or dropped it.
+
+**Example:** Paste `https://www.youtube.com/watch?v=dQw4w9WgXcQ` to get a video card.
+
+**Tip:** Paste into free space. Pasting while a note is open adds the text to that note.
+
+**Limits:** 50 cards per board and 3 boards. Images up to 12 MB, video and audio up to 25 MB, other files up to 10 MB. Nook says why it refuses a larger file.
+
 ### Notes with rich text
 
-Click or tap a note to open the editor. It supports bold, italic, lists, tasks, code, and links (`Cmd/Ctrl+K`). `Cmd/Ctrl+S` saves.
+1. Click or tap a note to open the editor.
+2. Type. Use the toolbar or shortcuts for bold, italic, lists, tasks and code. `Cmd/Ctrl+K` adds a link.
+3. Press `Cmd/Ctrl+S` or close the editor.
 
-1. Unknown
-**Result:** Unknown
-**Example:** Unknown
-**Tip:** Unknown
-**Limits:** Unknown
+**Result:** The note card shows the new text. A reload restores the latest change.
+
+**Example:** Type `- [ ] buy milk` to start a task list.
+
+**Tip:** A single click opens the existing note. Double-click does not make a blank card.
+
+**Limits:** Notes hold rich text only. Images go on their own cards.
+
 ### Arrange the canvas
 
-- Drag cards and use the corner grip to resize.
-- Pan the canvas. Zoom with `Cmd/Ctrl` + scroll, or with `+` and `-`.
-- Drag a box to select many cards. `Cmd/Ctrl+A` selects all.
-- Arrow keys nudge the selection. `Delete` removes it, and the toast offers one undo. `Escape` clears it.
-- `Cmd/Ctrl+G` groups the selection in a space. `Cmd/Ctrl+Shift+G` ungroups.
+1. Drag a card to move it. Drag its corner grip to resize it.
+2. Drag empty canvas to pan. Zoom with `Cmd/Ctrl` + scroll, or `+` and `-`.
+3. Drag a box to select many cards, or press `Cmd/Ctrl+A`. Use arrow keys to nudge them.
+4. Press `Cmd/Ctrl+G` to group the selection in a space. `Cmd/Ctrl+Shift+G` ungroups.
 
-1. Unknown
-**Result:** Unknown
-**Example:** Unknown
-**Tip:** Unknown
-**Limits:** Unknown
+**Result:** Cards stay where you put them after a reload.
+
+**Example:** Select three cards, press `Cmd/Ctrl+G`, then drag the space to move all three.
+
+**Tip:** `Delete` removes the selection. The toast offers one undo. `Escape` clears the selection.
+
+**Limits:** Undo covers the last delete only.
+
 ### Command palette
 
-Select **Search** or press `Cmd/Ctrl+K` on the canvas to find a card or run a command.
+1. Select **Search** or press `Cmd/Ctrl+K` on the canvas.
+2. Type part of a card's text or a command name.
+3. Press `Enter` on a result.
 
-1. Unknown
-**Result:** Unknown
-**Example:** Unknown
-**Tip:** Unknown
-**Limits:** Unknown
+**Result:** The canvas moves to the card, or the command runs.
+
+**Example:** Press `Cmd/Ctrl+K` and type `ferry` to find the ferry ticket card.
+
+**Tip:** Use it to bring back a card that is far off screen.
+
+**Limits:** Search covers the current board only.
+
 ### Copy and export
 
-Select cards and press `Cmd/Ctrl+C` to copy them. Cards can copy rich HTML or CSV where it fits.
+1. Select one or more cards.
+2. Press `Cmd/Ctrl+C`.
+3. Paste into another app.
 
-1. Unknown
-**Result:** Unknown
-**Example:** Unknown
-**Tip:** Unknown
-**Limits:** Unknown
+**Result:** The other app receives text, rich HTML, or CSV for table data.
+
+**Example:** Copy a data card and paste it into a spreadsheet as `CSV` rows.
+
+**Tip:** Copy a single image card to paste the picture itself.
+
+**Limits:** The format depends on what the other app accepts.
+
 ### Portable boards
 
-Download the board as a `.nook.json` file, with original media. Open the file in another browser to continue. The download stops if an original media file is missing.
+1. Right-click empty canvas and choose **download this nook**.
+2. Keep the `.nook.json` file.
+3. In another browser, open Nook. Right-click empty canvas and choose **open a nook file**, or use the command palette.
 
-1. Unknown
-**Result:** Unknown
-**Example:** Unknown
-**Tip:** Unknown
-**Limits:** Unknown
+**Result:** The board opens with its cards, positions, groups and original media.
+
+**Example:** Download `trip.nook.json`, then import it on a second computer.
+
+**Tip:** Download a copy before you clear site data or change browsers.
+
+**Limits:** The download stops if an original media file is missing. Nook names the card.
+
 ### Themes
 
-Select the palette beside **Search**. Choose a board theme or **Follow system**.
-The choice applies to this board in this browser. It
-does not move or edit cards. Sound is off until you turn it on for this tab.
-Opening a file with a theme on an empty board restores its look. Adding cards
-to a board that already has cards keeps its current theme.
+1. Open a board. On your first visit, the theme picker opens.
+2. Choose one of the eight board themes, or **Follow system**.
+3. To change it later, select the palette beside **Search**.
 
-1. Unknown
-**Result:** Unknown
-**Example:** Unknown
-**Tip:** Unknown
-**Limits:** Unknown
+**Result:** The board changes its look. Cards do not move or change.
+
+**Example:** Choose `Night Pond` for a dark pond with a ripple when a card lands. See [board themes](docs/themes.md).
+
+**Tip:** **Follow system** uses Squishy Toy Box in light mode and Night Pond in dark mode. Sound is off until you turn it on for this tab.
+
+**Limits:** The choice applies to this board in this browser. Opening a file with a theme on an empty board restores its look. Adding cards to a board that already has cards keeps its current theme.
+
 ### Support
 
-The home page links to optional GitHub Sponsors support. Nook stays free.
-1. Unknown
-**Result:** Unknown
-**Example:** Unknown
-**Tip:** Unknown
-**Limits:** Unknown
+1. Open the [home page](https://nook.forsvn.com).
+2. Select the GitHub Sponsors link.
+
+**Result:** GitHub Sponsors opens in a new tab.
+
+**Example:** Open `https://github.com/sponsors/hungv47`.
+
+**Tip:** Support is optional.
+
+**Limits:** Nook stays free. Support unlocks nothing.
+
 ## Limits
 
 - No sign-in or sync on the live site. The backend code exists but is not live.

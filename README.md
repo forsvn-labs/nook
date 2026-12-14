@@ -3,36 +3,36 @@
 A free spatial pasteboard. Drop or paste content to make cards on a canvas.
 The live guest product is [nook.forsvn.com](https://nook.forsvn.com).
 
+## Quick start
+
+1. Open [nook.forsvn.com](https://nook.forsvn.com). No account is needed.
+2. Pick a board theme, then paste a link, an image or some text.
+3. Right-click empty canvas and choose **download this nook** to keep a copy.
+
+## Install
+
+Needs [Bun](https://bun.sh) 1.4 or later.
+
 ```sh
 cd app
 bun install
-bun run dev:app
+bun run dev:app   # guest canvas on port 3002, no credentials
+bun run ci        # every review check, about 2.5 min (Docker for Firefox)
 ```
-
-- [FEATURES.md](FEATURES.md): what you can do and how.
-- [VISION.md](VISION.md): users, outcomes, and boundaries.
-- [ANATOMY.md](ANATOMY.md): how it is built, run, and shipped.
-- [PROGRESS.md](PROGRESS.md): live state, blockers, and next steps.
-- [DESIGN.md](DESIGN.md): visual standards. [CHANGELOG.md](CHANGELOG.md): delivery history.
-
-## Quick start
-
-Unknown
 
 ## Explore
 
-- [Vision](VISION.md)
-- [Anatomy](ANATOMY.md)
-- [Binary](BINARY.md)
-- [Design](DESIGN.md)
-- [Features](FEATURES.md)
-- [Progress](PROGRESS.md)
-- [Changelog](CHANGELOG.md)
+- [Features](FEATURES.md): what you can do and how.
+- [Vision](VISION.md): users, outcomes, and boundaries.
+- [Anatomy](ANATOMY.md): how it is built, run, and shipped.
+- [Progress](PROGRESS.md): live state, blockers, and next steps.
+- [Design](DESIGN.md), [original files](BINARY.md) and [release notes](CHANGELOG.md).
 
 ## Contributing
 
-Unknown
+Read [AGENTS.md](AGENTS.md). Run `bun run ci` from `app/` and paste its table
+into a pull request against `main`.
 
 ## License
 
-Unknown
+This private project has no published license. Ask the owner before reuse.
