@@ -97,8 +97,27 @@ export function feedbackStart(run: { created_at: string; run_started_at?: string
 }
 
 /**
- * GitHub can list a job's finished steps a few seconds late. Read again until
- * the data is ready, then return the last read; the caller still fails closed.
+ * In-job budget check. GitHub can list a running job's steps late, so without
+ * them only the queue time is checked here; the full-suite gate rechecks setup
+ * and execution for every job from finished data.
+ */
+export function enforceJob(
+  task: string,
+  measured: { waiting: number; setup: number; running: number },
+  stepsListed: boolean,
+): "checked" | "deferred" {
+  requireBelow(measured.waiting, 10, `${task} waiting`);
+  if (!stepsListed) return "deferred";
+  requireBelow(measured.setup, setupLimit, `${task} setup (including browser dependencies)`);
+  const limit = taskLimits[task];
+  if (!limit) throw new Error(`No execution budget for ${task}`);
+  requireBelow(measured.running, limit, `${task} execution`);
+  return "checked";
+}
+
+/**
+ * GitHub can list a job's finished steps late. Read again until the data is
+ * ready, then return the last read.
  */
 export async function readUntil<T>(
   read: () => Promise<T>,
@@ -149,8 +168,9 @@ if (import.meta.main) {
           `actions/runs/${id}/jobs?filter=latest&per_page=100`,
         ),
       (page) => hasSetup(page.jobs),
-      6,
-      2000,
+      // Each read counts toward the job's execution time, so keep waiting short.
+      3,
+      1000,
     ),
     readApi<{ created_at: string; run_started_at?: string; run_attempt?: number }>(
       `actions/runs/${id}`,
@@ -179,14 +199,15 @@ if (import.meta.main) {
   if (mode === "suite") {
     measured.setup = elapsedSetup(current[0]!.started_at, process.env.NOOK_SETUP_COMPLETED_AT);
   }
-  requireBelow(measured.waiting, 10, `${task} waiting`);
-  requireBelow(measured.setup, setupLimit, `${task} setup (including browser dependencies)`);
-  if (mode !== "suite" && !measured.steps.some((step) => step.name.includes("setup-bun")))
-    throw new Error("Setup timing is incomplete");
-  if (mode === "finish") {
-    const limit = taskLimits[task ?? ""];
-    if (!limit) throw new Error(`No execution budget for ${task}`);
-    requireBelow(measured.running, limit, `${task} execution`);
+  let check = "checked";
+  if (mode === "suite") {
+    requireBelow(measured.waiting, 10, `${task} waiting`);
+    requireBelow(measured.setup, setupLimit, `${task} setup (including browser dependencies)`);
+  } else {
+    if (!task) throw new Error("CI_TASK is required");
+    check = enforceJob(task, measured, hasSetup(result.jobs));
+    if (check === "deferred")
+      console.log("GitHub has not listed this job's steps; the full-suite gate checks them.");
   }
   if (mode === "suite") {
     for (const name of Object.keys(taskLimits)) {
@@ -205,6 +226,7 @@ if (import.meta.main) {
     JSON.stringify({
       mode,
       task,
+      check,
       waiting: measured.waiting,
       setup: measured.setup,
       running: measured.running,
