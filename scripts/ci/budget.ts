@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { summarizeJob } from "./audit";
+import { summarizeJob, type Job } from "./audit";
 
 export function requireBelow(value: number, limit: number, label: string) {
   if (!Number.isFinite(value) || value < 0 || value >= limit) {
@@ -48,7 +48,6 @@ export async function runWithinBudget(limit: number, command: string[]): Promise
   });
 }
 
-type Job = Parameters<typeof summarizeJob>[0];
 export const taskLimits = {
   lint: 10,
   typecheck: 5,
@@ -71,6 +70,31 @@ export const taskLimits = {
 } satisfies Record<string, number>;
 
 export const setupLimit = 30;
+
+/**
+ * When failed jobs are re-run, GitHub copies the passed jobs into the new attempt
+ * with a new created_at but their original start and finish. Restore the original
+ * queue time from the attempt that ran them. Unmatched jobs keep their timestamps
+ * and still fail the timing check.
+ */
+export function restoreCopiedQueue<T extends Job>(latest: T[], earlier: Job[]): T[] {
+  return latest.map((job) => {
+    if (!(Date.parse(job.created_at ?? "") > Date.parse(job.started_at ?? ""))) return job;
+    const original = earlier.find(
+      (e) =>
+        e.name === job.name &&
+        e.started_at === job.started_at &&
+        e.completed_at === job.completed_at &&
+        Date.parse(e.created_at ?? "") <= Date.parse(e.started_at ?? ""),
+    );
+    return original ? { ...job, created_at: original.created_at } : job;
+  });
+}
+
+/** A re-run gives feedback from when that attempt started, not from the first attempt. */
+export function feedbackStart(run: { created_at: string; run_started_at?: string }): string {
+  return run.run_started_at ?? run.created_at;
+}
 
 async function readApi<T>(path: string): Promise<T> {
   const token = process.env.GH_TOKEN;
@@ -96,9 +120,20 @@ if (import.meta.main) {
     readApi<{ total_count: number; jobs: Job[] }>(
       `actions/runs/${id}/jobs?filter=latest&per_page=100`,
     ),
-    readApi<{ created_at: string }>(`actions/runs/${id}`),
+    readApi<{ created_at: string; run_started_at?: string; run_attempt?: number }>(
+      `actions/runs/${id}`,
+    ),
   ]);
   if (result.total_count > result.jobs.length) throw new Error("Incomplete timing page");
+  const earlier: Job[] = [];
+  for (let attempt = 1; attempt < (run.run_attempt ?? 1); attempt++) {
+    const page = await readApi<{ total_count: number; jobs: Job[] }>(
+      `actions/runs/${id}/attempts/${attempt}/jobs?per_page=100`,
+    );
+    if (page.total_count > page.jobs.length) throw new Error("Incomplete timing page");
+    earlier.push(...page.jobs);
+  }
+  result.jobs = restoreCopiedQueue(result.jobs, earlier);
   const task = process.env.CI_TASK;
   const current = result.jobs.filter((job) => job.name === task);
   if (current.length !== 1) throw new Error(`Missing or ambiguous job timing: ${task}`);
@@ -133,7 +168,7 @@ if (import.meta.main) {
       requireBelow(finished.setup, setupLimit, `${name} final setup`);
       requireBelow(finished.running, taskLimits[name]!, `${name} final execution`);
     }
-    requireBelow((Date.now() - Date.parse(run.created_at)) / 1000, 180, "Full-suite feedback");
+    requireBelow((Date.now() - Date.parse(feedbackStart(run))) / 1000, 180, "Full-suite feedback");
   }
   console.log(
     JSON.stringify({

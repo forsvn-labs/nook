@@ -2,7 +2,7 @@ import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 
 type Step = { name: string; conclusion: string | null; started_at?: string; completed_at?: string };
-type Job = Step & { id: number; created_at?: string; steps: Step[] };
+export type Job = Step & { id: number; created_at?: string; steps: Step[] };
 type Run = { id: number; conclusion: string | null; created_at: string; run_attempt: number };
 
 export function percentile(values: number[], rank: number): number | null {
