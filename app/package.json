@@ -20,6 +20,7 @@
     "hooks:install": "git config core.hooksPath .githooks",
     "verify": "bun run typecheck && bun run lint && bun test --preload ./tools/preload-dom.mjs",
     "deploy:convex": "bunx convex deploy",
+    "ci": "bun ../scripts/ci/local.ts",
     "test:e2e": "playwright test",
     "test:model": "tear test e2e/canvas.tear.ts --seed 20261213 --runs 2 --jobs 1 --no-shrink"
   },
