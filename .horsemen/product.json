@@ -1,0 +1,11 @@
+{
+  "version": 3,
+  "id": "nook",
+  "name": "Nook",
+  "workspace": {
+    "id": "forsvn",
+    "name": "FORSVN",
+    "owner": "forsvn-labs"
+  },
+  "color": "#0b3cc9"
+}
