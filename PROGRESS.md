@@ -25,7 +25,6 @@
 ### Next
 
 - Device checks: deferred by Hung. Physical devices, physical Safari, and native screen readers are not tested.
-- Six theme detail questions wait for Hung (Fridge Door Add button, Zine file marks and video controls, Salon Wall labels, Neo-Brutal hex label and phone buttons, Desktop OS buttons and silent windows, Sticker Bomb swatch labels and mascot). The current choices stay live.
 
 ### Backlog
 
