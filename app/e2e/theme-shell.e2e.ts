@@ -83,16 +83,22 @@ for (const id of ids) {
         shells.flatMap((shell) => {
           const title = shell.querySelector("h3");
           if (!title) return ["no title"];
-          const text = document.createRange();
-          text.selectNodeContents(title);
-          const box = text.getClientRects()[0];
-          if (!box) return ["no text"];
-          const hits = [box.left + 3, box.right - 3].map((x) =>
-            title.contains(document.elementFromPoint(x, box.top + box.height * 0.4)),
-          );
+          const node = document.createTreeWalker(title, NodeFilter.SHOW_TEXT).nextNode();
+          const length = node?.textContent?.length;
+          if (!node || !length) return ["no text"];
+          // Notes tilt by a random angle, so press the letters, not the corners of the line.
+          const hits = [0, length - 1].map((at) => {
+            const letter = document.createRange();
+            letter.setStart(node, at);
+            letter.setEnd(node, at + 1);
+            const box = letter.getBoundingClientRect();
+            return title.contains(
+              document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2),
+            );
+          });
           let opacity = 1;
-          for (let node: Element | null = title; node && node !== shell; node = node.parentElement)
-            opacity *= Number(getComputedStyle(node).opacity);
+          for (let at: Element | null = title; at && at !== shell; at = at.parentElement)
+            opacity *= Number(getComputedStyle(at).opacity);
           return hits.every(Boolean) && opacity > 0.9
             ? []
             : [`${title.textContent}: ${hits.join()} ${opacity}`];
