@@ -11,8 +11,7 @@ import {
   setupLimit,
   taskLimits,
   restoreCopiedQueue,
-  readUntil,
-  enforceJob,
+  checkJob,
   feedbackStart,
 } from "./budget";
 
@@ -60,7 +59,7 @@ test("the canvas model has its own bounded Chromium job", () => {
 test("every check runs on Linux, where a runner starts in seconds", () => {
   // On 2026-12-22 macOS jobs waited more than 15 min for a runner. Linux WebKit was
   // too slow on 2 CPUs. On 4 CPUs all of its tests pass inside the same limits.
-  expect(groups.webkit.shards).toBe(3);
+  expect(groups.webkit.shards).toBe(4);
   expect(setupLimit).toBe(30);
   const workflow = readFileSync(
     resolve(import.meta.dir, "../../.github/workflows/review-checks.yml"),
@@ -147,55 +146,41 @@ test("feedback time counts from the latest attempt", () => {
   expect(feedbackStart({ created_at: "2026-12-14T05:01:41Z" })).toBe("2026-12-14T05:01:41Z");
 });
 
-test("the budget reads GitHub again until it publishes the setup steps", async () => {
-  // A 1 s build job ran its budget check before GitHub listed setup-bun (2026-12-14).
-  const pages = [[], [], ["Run oven-sh/setup-bun"]];
-  let reads = 0;
-  const result = await readUntil(
-    async () => pages[reads++]!,
-    (names) => names.length > 0,
-    5,
-    0,
-  );
-  expect(result).toEqual(["Run oven-sh/setup-bun"]);
-  expect(reads).toBe(3);
-});
-
-test("the budget still fails when GitHub never publishes the setup steps", async () => {
-  let reads = 0;
-  const result = await readUntil(
-    async () => {
-      reads++;
-      const none: string[] = [];
-      return none;
-    },
-    (names) => names.length > 0,
-    3,
-    0,
-  );
-  expect(result).toEqual([]);
-  expect(reads).toBe(3);
-});
-
-test("a job check defers setup and execution to the full-suite gate when GitHub lists no steps yet", () => {
-  // browser-desktop ran its check 24 s after setup-bun, and GitHub still had not
-  // listed the step after 14 s of reads (2026-12-14). The full-suite gate rechecks
-  // every job's setup and execution from finished data.
-  const stale = { waiting: 2, setup: 0, running: 0 };
-  expect(enforceJob("browser-chromium-1", stale, false)).toBe("deferred");
-  expect(() => enforceJob("browser-chromium-1", { ...stale, waiting: 16 }, false)).toThrow(
-    "browser-chromium-1 waiting: 16s is not below 10s",
-  );
-});
-
-test("a job check enforces setup and execution once GitHub lists its steps", () => {
-  const done = { waiting: 2, setup: 24, running: 40 };
-  expect(enforceJob("browser-webkit-1", done, true)).toBe("checked");
-  expect(() => enforceJob("browser-webkit-1", { ...done, setup: 31 }, true)).toThrow(
+test("the gate checks that each job ran once, passed, and kept every budget", () => {
+  const at = (seconds: number) => new Date(seconds * 1000).toISOString();
+  const job = ({ waiting = 2, setup = 24, running = 40, conclusion = "success" } = {}) => {
+    const start = waiting;
+    const ready = start + setup;
+    const end = ready + running;
+    const step = (name: string, from: number, to: number) => ({
+      name,
+      conclusion,
+      started_at: at(from),
+      completed_at: at(to),
+    });
+    return {
+      id: 1,
+      name: "browser-webkit-1",
+      conclusion,
+      created_at: at(0),
+      started_at: at(start),
+      completed_at: at(end),
+      steps: [
+        step("Install browser dependencies", start, ready),
+        step("Run browser tests", ready, end),
+      ],
+    };
+  };
+  const check = (...jobs: ReturnType<typeof job>[]) => checkJob("browser-webkit-1", jobs);
+  expect(() => check(job())).not.toThrow();
+  expect(() => check()).toThrow("browser-webkit-1 did not succeed");
+  expect(() => check(job(), job())).toThrow("did not succeed");
+  expect(() => check(job({ conclusion: "failure" }))).toThrow("did not succeed");
+  expect(() => check(job({ conclusion: "cancelled" }))).toThrow("did not succeed");
+  expect(() => check(job({ waiting: 16 }))).toThrow("waiting: 16s is not below 10s");
+  expect(() => check(job({ setup: 31 }))).toThrow(
     "browser-webkit-1 setup (including browser dependencies): 31s is not below 30s",
   );
-  expect(() => enforceJob("browser-webkit-1", { ...done, running: 80 }, true)).toThrow(
-    "browser-webkit-1 execution: 80s is not below 75s",
-  );
-  expect(() => enforceJob("unknown-task", done, true)).toThrow("No execution budget");
+  expect(() => check(job({ running: 80 }))).toThrow("execution: 80s is not below 75s");
+  expect(() => checkJob("unknown-task", [job()])).toThrow("No execution budget");
 });
