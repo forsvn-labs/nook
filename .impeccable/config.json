@@ -6,42 +6,54 @@
       {
         "rule": "dark-glow",
         "value": "*",
-        "files": ["design/directions/07-night-pond/1-Canvas-messy.html"],
+        "files": [
+          "design/directions/07-night-pond/1-Canvas-messy.html"
+        ],
         "createdAt": "2026-12-13T10:43:50.882Z",
         "reason": "Owner approved the Night Pond direction (bioluminescent pond glow) on 2026-12-13 and asked for all 8 directions as themes; static reference mockup"
       },
       {
         "rule": "dark-glow",
         "value": "*",
-        "files": ["design/directions/07-night-pond/2-Drop-moment.html"],
+        "files": [
+          "design/directions/07-night-pond/2-Drop-moment.html"
+        ],
         "createdAt": "2026-12-13T10:43:50.896Z",
         "reason": "Owner approved the Night Pond direction (bioluminescent pond glow) on 2026-12-13 and asked for all 8 directions as themes; static reference mockup"
       },
       {
         "rule": "dark-glow",
         "value": "*",
-        "files": ["design/directions/07-night-pond/3-Open-item.html"],
+        "files": [
+          "design/directions/07-night-pond/3-Open-item.html"
+        ],
         "createdAt": "2026-12-13T10:43:50.908Z",
         "reason": "Owner approved the Night Pond direction (bioluminescent pond glow) on 2026-12-13 and asked for all 8 directions as themes; static reference mockup"
       },
       {
         "rule": "dark-glow",
         "value": "*",
-        "files": ["design/directions/07-night-pond/4-Empty-canvas.html"],
+        "files": [
+          "design/directions/07-night-pond/4-Empty-canvas.html"
+        ],
         "createdAt": "2026-12-13T10:43:50.920Z",
         "reason": "Owner approved the Night Pond direction (bioluminescent pond glow) on 2026-12-13 and asked for all 8 directions as themes; static reference mockup"
       },
       {
         "rule": "dark-glow",
         "value": "*",
-        "files": ["design/directions/07-night-pond/5-Phone.html"],
+        "files": [
+          "design/directions/07-night-pond/5-Phone.html"
+        ],
         "createdAt": "2026-12-13T10:43:50.932Z",
         "reason": "Owner approved the Night Pond direction (bioluminescent pond glow) on 2026-12-13 and asked for all 8 directions as themes; static reference mockup"
       },
       {
         "rule": "dark-glow",
         "value": "*",
-        "files": ["design/directions/07-night-pond/6-Motion.html"],
+        "files": [
+          "design/directions/07-night-pond/6-Motion.html"
+        ],
         "createdAt": "2026-12-13T10:43:50.944Z",
         "reason": "Owner approved the Night Pond direction (bioluminescent pond glow) on 2026-12-13 and asked for all 8 directions as themes; static reference mockup"
       },
@@ -62,7 +74,7 @@
       },
       {
         "rule": "design-system-font",
-        "value": "&Quot",
+        "value": "&quot",
         "files": [
           "design/directions/07-night-pond/1-Canvas-messy.html",
           "design/directions/07-night-pond/2-Drop-moment.html",
@@ -74,6 +86,21 @@
         ],
         "createdAt": "2026-12-14T00:00:00.000Z",
         "reason": "Parser false positive: Doop export escapes quotes in font-family (&quot;Be Vietnam Pro&quot;). Be Vietnam Pro is a documented DESIGN.md font."
+      },
+      {
+        "rule": "design-system-font",
+        "value": "pop black",
+        "createdAt": "2026-12-22T15:14:35.390Z",
+        "reason": "Agent decision: alias for bundled Be Vietnam Pro 900, the headline weight in the approved Neo-Brutal Pop Brand frame (PR #44)"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "roboto",
+        "files": [
+          "app/test-results/storage-fixture.js"
+        ],
+        "createdAt": "2026-12-22T15:14:35.456Z",
+        "reason": "Agent decision: git-ignored test bundle; the font comes from the sonner library CSS"
       }
     ]
   }
