@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useRef } from 'react';
-import { useUIStore } from '@/lib/store';
-import { MARQUEE_ACTIVATION_DIST_SQ } from '@/lib/constants';
-import { cardsInBounds } from '@/lib/canvas-geometry';
-import type { NoteData } from '@/lib/note-context';
+import { useCallback, useEffect, useRef } from "react";
+import { useUIStore } from "@/lib/store";
+import { MARQUEE_ACTIVATION_DIST_SQ } from "@/lib/constants";
+import { cardsInBounds } from "@/lib/canvas-geometry";
+import type { NoteData } from "@/lib/note-context";
 
 function setsEqual(a: Set<string>, b: Set<string>): boolean {
   if (a.size !== b.size) return false;
@@ -17,11 +17,13 @@ export function useMarqueeSelection(
   notes: NoteData[],
   canvasContainerRef: React.RefObject<HTMLDivElement | null>,
 ) {
-  const clearSelection = useUIStore(state => state.clearSelection);
-  const setSelectedNoteIds = useUIStore(state => state.setSelectedNoteIds);
+  const clearSelection = useUIStore((state) => state.clearSelection);
+  const setSelectedNoteIds = useUIStore((state) => state.setSelectedNoteIds);
 
   const isMarqueeRef = useRef(false);
-  const marqueeStartRef = useRef<{ x: number; y: number; clientX: number; clientY: number } | null>(null);
+  const marqueeStartRef = useRef<{ x: number; y: number; clientX: number; clientY: number } | null>(
+    null,
+  );
   const restoreRef = useRef<Set<string>>(new Set());
   const marqueePreSelectionRef = useRef<Set<string>>(new Set());
   const prevBoundsRef = useRef({ minX: 0, minY: 0, maxX: 0, maxY: 0 });
@@ -32,9 +34,9 @@ export function useMarqueeSelection(
 
   const getOrCreateMarqueeDiv = useCallback(() => {
     if (marqueeDivRef.current) return marqueeDivRef.current;
-    const div = document.createElement('div');
-    div.className = 'canvas-marquee pointer-events-none absolute';
-    div.style.display = 'none';
+    const div = document.createElement("div");
+    div.className = "canvas-marquee pointer-events-none absolute";
+    div.style.display = "none";
     canvasContainerRef.current?.appendChild(div);
     marqueeDivRef.current = div;
     return div;
@@ -47,19 +49,22 @@ export function useMarqueeSelection(
     }
   }, []);
 
-  const startMarquee = useCallback((e: React.MouseEvent) => {
-    const pos = screenToCanvas(e.clientX, e.clientY);
-    marqueeStartRef.current = { ...pos, clientX: e.clientX, clientY: e.clientY };
-    restoreRef.current = useUIStore.getState().selectedNoteIds;
-    isMarqueeRef.current = false;
+  const startMarquee = useCallback(
+    (e: React.MouseEvent) => {
+      const pos = screenToCanvas(e.clientX, e.clientY);
+      marqueeStartRef.current = { ...pos, clientX: e.clientX, clientY: e.clientY };
+      restoreRef.current = useUIStore.getState().selectedNoteIds;
+      isMarqueeRef.current = false;
 
-    if (e.shiftKey) {
-      marqueePreSelectionRef.current = new Set(useUIStore.getState().selectedNoteIds);
-    } else {
-      marqueePreSelectionRef.current = new Set();
-      clearSelection();
-    }
-  }, [screenToCanvas, clearSelection]);
+      if (e.shiftKey) {
+        marqueePreSelectionRef.current = new Set(useUIStore.getState().selectedNoteIds);
+      } else {
+        marqueePreSelectionRef.current = new Set();
+        clearSelection();
+      }
+    },
+    [screenToCanvas, clearSelection],
+  );
 
   useEffect(() => {
     // We check marqueeStartRef in the handlers — effect always runs
@@ -100,14 +105,18 @@ export function useMarqueeSelection(
 
         // Skip hit-test if bounds haven't changed meaningfully
         const pb = prevBoundsRef.current;
-        const boundsChanged = Math.abs(minX - pb.minX) > 2 || Math.abs(minY - pb.minY) > 2 ||
-          Math.abs(maxX - pb.maxX) > 2 || Math.abs(maxY - pb.maxY) > 2;
+        const boundsChanged =
+          Math.abs(minX - pb.minX) > 2 ||
+          Math.abs(minY - pb.minY) > 2 ||
+          Math.abs(maxX - pb.maxX) > 2 ||
+          Math.abs(maxY - pb.maxY) > 2;
         if (!boundsChanged) return;
         prevBoundsRef.current = { minX, minY, maxX, maxY };
 
         const hits = new Set(marqueePreSelectionRef.current);
         if (isMarqueeRef.current) {
-          for (const id of cardsInBounds(notesRef.current, { minX, minY, maxX, maxY })) hits.add(id);
+          for (const id of cardsInBounds(notesRef.current, { minX, minY, maxX, maxY }))
+            hits.add(id);
         }
         const currentSelection = useUIStore.getState().selectedNoteIds;
         if (!setsEqual(hits, currentSelection)) {
@@ -118,28 +127,31 @@ export function useMarqueeSelection(
 
     const handleWindowMouseUp = () => {
       if (!marqueeStartRef.current) return;
-      if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
       marqueeStartRef.current = null;
       isMarqueeRef.current = false;
       removeMarqueeDiv();
     };
 
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || !isMarqueeRef.current) return;
+      if (e.key !== "Escape" || !isMarqueeRef.current) return;
       e.preventDefault();
       e.stopPropagation();
       setSelectedNoteIds(restoreRef.current);
       handleWindowMouseUp();
     };
 
-    window.addEventListener('keydown', handleKey, true);
-    window.addEventListener('mousemove', handleWindowMouseMove);
-    window.addEventListener('mouseup', handleWindowMouseUp);
+    window.addEventListener("keydown", handleKey, true);
+    window.addEventListener("mousemove", handleWindowMouseMove);
+    window.addEventListener("mouseup", handleWindowMouseUp);
     return () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
-      window.removeEventListener('keydown', handleKey, true);
-      window.removeEventListener('mousemove', handleWindowMouseMove);
-      window.removeEventListener('mouseup', handleWindowMouseUp);
+      window.removeEventListener("keydown", handleKey, true);
+      window.removeEventListener("mousemove", handleWindowMouseMove);
+      window.removeEventListener("mouseup", handleWindowMouseUp);
       removeMarqueeDiv();
     };
   }, [screenToCanvas, setSelectedNoteIds, getOrCreateMarqueeDiv, removeMarqueeDiv]);

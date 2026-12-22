@@ -1,8 +1,8 @@
-import { cn } from '@/lib/utils';
-import { LogoMark } from './LogoMark';
+import { cn } from "@/lib/utils";
+import { LogoMark } from "./LogoMark";
 
 type ChibiSize = 40 | 80 | 120 | 160;
-type ChibiVariant = 'default' | 'holding-notes' | 'peeking' | 'waving';
+type ChibiVariant = "default" | "holding-notes" | "peeking" | "waving";
 
 interface ChibiTigerMarkProps {
   size?: ChibiSize;
@@ -17,17 +17,17 @@ interface ChibiTigerMarkProps {
  */
 export function ChibiTigerMark({
   size = 80,
-  variant = 'default',
+  variant = "default",
   className,
-  alt = 'Nook',
+  alt = "Nook",
 }: ChibiTigerMarkProps) {
   return (
     <span
       data-variant={variant}
       className={cn(
-        'inline-flex items-center justify-center rounded-[18%] border-[1.5px] border-border bg-card text-foreground shadow-xs',
-        variant === 'waving' &&
-          'origin-bottom motion-safe:animate-[tiger-wave_2.4s_ease-in-out_infinite]',
+        "inline-flex items-center justify-center rounded-[18%] border-[1.5px] border-border bg-card text-foreground shadow-xs",
+        variant === "waving" &&
+          "origin-bottom motion-safe:animate-[tiger-wave_2.4s_ease-in-out_infinite]",
         className,
       )}
       style={{ width: size, height: size }}

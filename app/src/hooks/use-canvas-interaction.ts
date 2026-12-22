@@ -1,22 +1,19 @@
-import { useCallback, useEffect, useRef, type RefObject } from 'react';
-import {
-  getLiveViewport,
-  useCanvasStore,
-} from '@/lib/canvas-store';
-import { zoomAnchoredPan } from '@/lib/utils';
-import { clampZoom, wheelZoomPixels, zoomByWheelPixels } from '@/lib/canvas-viewport';
-import { focusCameFromPointer, suppressNextClick } from '@/lib/canvas-pointer';
+import { useCallback, useEffect, useRef, type RefObject } from "react";
+import { getLiveViewport, useCanvasStore } from "@/lib/canvas-store";
+import { zoomAnchoredPan } from "@/lib/utils";
+import { clampZoom, wheelZoomPixels, zoomByWheelPixels } from "@/lib/canvas-viewport";
+import { focusCameFromPointer, suppressNextClick } from "@/lib/canvas-pointer";
 
 /** Walk up from target — if we hit an interactive element before the canvas root, it's not background.
  *  Single walk replaces 5 separate `.closest()` DOM traversals. */
 function isInteractiveSurface(el: HTMLElement): boolean {
   // Pointer capture and card borders can target the shell rather than its face.
-  if (el.hasAttribute('data-note-id')) return true;
+  if (el.hasAttribute("data-note-id")) return true;
   const tag = el.tagName;
-  if (tag === 'BUTTON' || tag === 'INPUT' || tag === 'TEXTAREA') return true;
-  if (el.dataset.groupChrome === 'true' || el.dataset.handle) return true;
-  if (el.classList.contains('sticky-note') || el.classList.contains('note-edit-popup')) return true;
-  if (el.classList.contains('canvas-card-face')) return true;
+  if (tag === "BUTTON" || tag === "INPUT" || tag === "TEXTAREA") return true;
+  if (el.dataset.groupChrome === "true" || el.dataset.handle) return true;
+  if (el.classList.contains("sticky-note") || el.classList.contains("note-edit-popup")) return true;
+  if (el.classList.contains("canvas-card-face")) return true;
   if (el.isContentEditable) return true;
   return false;
 }
@@ -24,7 +21,7 @@ function isInteractiveSurface(el: HTMLElement): boolean {
 export function isCanvasBackground(target: EventTarget | null): boolean {
   let el: HTMLElement | null = target instanceof HTMLElement ? target : null;
   while (el) {
-    if (el.classList.contains('canvas-grid')) return true;
+    if (el.classList.contains("canvas-grid")) return true;
     if (isInteractiveSurface(el)) return false;
     el = el.parentElement;
   }
@@ -36,7 +33,7 @@ export function isMarqueeBackground(target: EventTarget | null): boolean {
   let el: HTMLElement | null = target instanceof HTMLElement ? target : null;
   while (el) {
     if (el.dataset.groupId) return false;
-    if (el.classList.contains('canvas-grid')) return true;
+    if (el.classList.contains("canvas-grid")) return true;
     if (isInteractiveSurface(el)) return false;
     el = el.parentElement;
   }
@@ -44,13 +41,25 @@ export function isMarqueeBackground(target: EventTarget | null): boolean {
 }
 
 /** True when the wheel should scroll card content (for example a data preview) instead of the canvas. */
-function canScrollInside(target: EventTarget | null, root: HTMLElement, dx: number, dy: number): boolean {
+function canScrollInside(
+  target: EventTarget | null,
+  root: HTMLElement,
+  dx: number,
+  dy: number,
+): boolean {
   let el: HTMLElement | null = target instanceof HTMLElement ? target : null;
   while (el && el !== root) {
-    if (el.dataset.wheelScroll !== undefined || el.hasAttribute('data-radix-scroll-area-viewport')) {
-      const canY = dy !== 0 && el.scrollHeight > el.clientHeight + 1 &&
+    if (
+      el.dataset.wheelScroll !== undefined ||
+      el.hasAttribute("data-radix-scroll-area-viewport")
+    ) {
+      const canY =
+        dy !== 0 &&
+        el.scrollHeight > el.clientHeight + 1 &&
         (dy < 0 ? el.scrollTop > 0 : el.scrollTop + el.clientHeight < el.scrollHeight - 1);
-      const canX = dx !== 0 && el.scrollWidth > el.clientWidth + 1 &&
+      const canX =
+        dx !== 0 &&
+        el.scrollWidth > el.clientWidth + 1 &&
         (dx < 0 ? el.scrollLeft > 0 : el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
       if (canY || canX) return true;
     }
@@ -63,8 +72,11 @@ function canScrollInside(target: EventTarget | null, root: HTMLElement, dx: numb
 function spacePans(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return true;
   if (target.isContentEditable) return false;
-  if (target.hasAttribute('data-item') || target.classList.contains('distant-card')) return focusCameFromPointer();
-  return !target.closest('button, a, input, textarea, select, video, audio, [role="button"], [role="tab"], [role="menuitem"], [role="option"], [role="dialog"], [tabindex]:not(.canvas-grid)');
+  if (target.hasAttribute("data-item") || target.classList.contains("distant-card"))
+    return focusCameFromPointer();
+  return !target.closest(
+    'button, a, input, textarea, select, video, audio, [role="button"], [role="tab"], [role="menuitem"], [role="option"], [role="dialog"], [tabindex]:not(.canvas-grid)',
+  );
 }
 
 export function useCanvasInteraction(canvasRef: RefObject<HTMLDivElement | null>) {
@@ -74,44 +86,53 @@ export function useCanvasInteraction(canvasRef: RefObject<HTMLDivElement | null>
   const wheelRafRef = useRef<number | null>(null);
   const wheelIdleRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wheelDeltaRef = useRef({
-    panDeltaX: 0, panDeltaY: 0,
-    zoomPixels: 0, zoomClientX: 0, zoomClientY: 0,
+    panDeltaX: 0,
+    panDeltaY: 0,
+    zoomPixels: 0,
+    zoomClientX: 0,
+    zoomClientY: 0,
   });
   const touchPointsRef = useRef(new Map<number, { x: number; y: number }>());
   const touchGestureRef = useRef<
-    | { type: 'pan'; startX: number; startY: number; panX: number; panY: number }
-    | { type: 'pinch'; distance: number; worldX: number; worldY: number; zoom: number }
+    | { type: "pan"; startX: number; startY: number; panX: number; panY: number }
+    | { type: "pinch"; distance: number; worldX: number; worldY: number; zoom: number }
     | null
   >(null);
 
-  const screenToCanvas = useCallback((clientX: number, clientY: number) => {
-    const rect = canvasRef.current?.getBoundingClientRect();
-    if (!rect) return { x: 0, y: 0 };
-    const { panX, panY, zoom } = getLiveViewport();
-    return {
-      x: (clientX - rect.left) / zoom - panX,
-      y: (clientY - rect.top) / zoom - panY,
-    };
-  }, [canvasRef]);
+  const screenToCanvas = useCallback(
+    (clientX: number, clientY: number) => {
+      const rect = canvasRef.current?.getBoundingClientRect();
+      if (!rect) return { x: 0, y: 0 };
+      const { panX, panY, zoom } = getLiveViewport();
+      return {
+        x: (clientX - rect.left) / zoom - panX,
+        y: (clientY - rect.top) / zoom - panY,
+      };
+    },
+    [canvasRef],
+  );
 
   const updateCursor = useCallback(() => {
     const el = canvasRef.current;
     if (!el) return;
     if (isPanningRef.current || isSpacePanningRef.current) {
-      el.classList.add('cursor-grabbing');
-      el.classList.remove('cursor-default');
+      el.classList.add("cursor-grabbing");
+      el.classList.remove("cursor-default");
     } else {
-      el.classList.remove('cursor-grabbing');
-      el.classList.add('cursor-default');
+      el.classList.remove("cursor-grabbing");
+      el.classList.add("cursor-default");
     }
   }, [canvasRef]);
 
-  const setInteracting = useCallback((active: boolean) => {
-    const el = canvasRef.current;
-    if (!el) return;
-    if (active) el.classList.add('canvas-interacting');
-    else el.classList.remove('canvas-interacting');
-  }, [canvasRef]);
+  const setInteracting = useCallback(
+    (active: boolean) => {
+      const el = canvasRef.current;
+      if (!el) return;
+      if (active) el.classList.add("canvas-interacting");
+      else el.classList.remove("canvas-interacting");
+    },
+    [canvasRef],
+  );
 
   const stopPanning = useCallback(() => {
     isPanningRef.current = false;
@@ -121,17 +142,20 @@ export function useCanvasInteraction(canvasRef: RefObject<HTMLDivElement | null>
     useCanvasStore.getState().commitCanvas();
   }, [updateCursor, setInteracting]);
 
-  const handleCanvasMouseDown = useCallback((e: React.MouseEvent) => {
-    if (e.button === 1 || (e.button === 0 && isSpacePanningRef.current)) {
-      e.preventDefault();
-      isPanningRef.current = true;
+  const handleCanvasMouseDown = useCallback(
+    (e: React.MouseEvent) => {
+      if (e.button === 1 || (e.button === 0 && isSpacePanningRef.current)) {
+        e.preventDefault();
+        isPanningRef.current = true;
         updateCursor();
-      setInteracting(true);
-      panStartRef.current = { x: e.clientX, y: e.clientY };
-      return true;
-    }
-    return false;
-  }, [updateCursor, setInteracting]);
+        setInteracting(true);
+        panStartRef.current = { x: e.clientX, y: e.clientY };
+        return true;
+      }
+      return false;
+    },
+    [updateCursor, setInteracting],
+  );
 
   useEffect(() => {
     const onMove = (e: PointerEvent | MouseEvent) => {
@@ -153,15 +177,15 @@ export function useCanvasInteraction(canvasRef: RefObject<HTMLDivElement | null>
       stopPanning();
     };
 
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onUp);
-    window.addEventListener('mouseup', onUp);
-    window.addEventListener('pointercancel', onUp);
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("mouseup", onUp);
+    window.addEventListener("pointercancel", onUp);
     return () => {
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-      window.removeEventListener('mouseup', onUp);
-      window.removeEventListener('pointercancel', onUp);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("mouseup", onUp);
+      window.removeEventListener("pointercancel", onUp);
     };
   }, [stopPanning]);
 
@@ -170,7 +194,7 @@ export function useCanvasInteraction(canvasRef: RefObject<HTMLDivElement | null>
     const { panX, panY, zoom } = getLiveViewport();
     if (points.length === 1) {
       touchGestureRef.current = {
-        type: 'pan',
+        type: "pan",
         startX: points[0].x,
         startY: points[0].y,
         panX,
@@ -181,7 +205,7 @@ export function useCanvasInteraction(canvasRef: RefObject<HTMLDivElement | null>
       const midpointX = (first.x + second.x) / 2;
       const midpointY = (first.y + second.y) / 2;
       touchGestureRef.current = {
-        type: 'pinch',
+        type: "pinch",
         distance: Math.hypot(second.x - first.x, second.y - first.y),
         worldX: midpointX / zoom - panX,
         worldY: midpointY / zoom - panY,
@@ -195,29 +219,33 @@ export function useCanvasInteraction(canvasRef: RefObject<HTMLDivElement | null>
    * canvas only. A second finger starts a pinch anywhere; `true` tells the
    * caller to drop a card drag the first finger may have started.
    */
-  const handleCanvasPointerDown = useCallback((event: React.PointerEvent) => {
-    if (event.pointerType !== 'touch') return false;
-    // React also bubbles events here from a card's open dialog.
-    if (!(event.target instanceof Node) || !event.currentTarget.contains(event.target)) return false;
-    const rect = event.currentTarget.getBoundingClientRect();
-    touchPointsRef.current.set(event.pointerId, {
-      x: event.clientX - rect.left,
-      y: event.clientY - rect.top,
-    });
-    const pinch = touchPointsRef.current.size >= 2;
-    if (!pinch && !isCanvasBackground(event.target)) return false;
-    event.preventDefault();
-    for (const pointerId of touchPointsRef.current.keys()) {
-      try {
-        event.currentTarget.setPointerCapture(pointerId);
-      } catch {
-        /* the finger already left */
+  const handleCanvasPointerDown = useCallback(
+    (event: React.PointerEvent) => {
+      if (event.pointerType !== "touch") return false;
+      // React also bubbles events here from a card's open dialog.
+      if (!(event.target instanceof Node) || !event.currentTarget.contains(event.target))
+        return false;
+      const rect = event.currentTarget.getBoundingClientRect();
+      touchPointsRef.current.set(event.pointerId, {
+        x: event.clientX - rect.left,
+        y: event.clientY - rect.top,
+      });
+      const pinch = touchPointsRef.current.size >= 2;
+      if (!pinch && !isCanvasBackground(event.target)) return false;
+      event.preventDefault();
+      for (const pointerId of touchPointsRef.current.keys()) {
+        try {
+          event.currentTarget.setPointerCapture(pointerId);
+        } catch {
+          /* the finger already left */
+        }
       }
-    }
-    startTouchGesture();
-    setInteracting(true);
-    return pinch;
-  }, [setInteracting, startTouchGesture]);
+      startTouchGesture();
+      setInteracting(true);
+      return pinch;
+    },
+    [setInteracting, startTouchGesture],
+  );
 
   const handleCanvasPointerMove = useCallback((event: React.PointerEvent<HTMLDivElement>) => {
     if (!touchPointsRef.current.has(event.pointerId)) return;
@@ -230,18 +258,18 @@ export function useCanvasInteraction(canvasRef: RefObject<HTMLDivElement | null>
     const gesture = touchGestureRef.current;
     if (!gesture) return;
 
-    if (gesture.type === 'pan' && points.length === 1) {
+    if (gesture.type === "pan" && points.length === 1) {
       const { zoom } = getLiveViewport();
       useCanvasStore.getState().setCanvasLive({
         panX: gesture.panX + (points[0].x - gesture.startX) / zoom,
         panY: gesture.panY + (points[0].y - gesture.startY) / zoom,
       });
-    } else if (gesture.type === 'pinch' && points.length >= 2) {
+    } else if (gesture.type === "pinch" && points.length >= 2) {
       const [first, second] = points;
       const midpointX = (first.x + second.x) / 2;
       const midpointY = (first.y + second.y) / 2;
       const distance = Math.max(1, Math.hypot(second.x - first.x, second.y - first.y));
-      const zoom = clampZoom(gesture.zoom * distance / Math.max(1, gesture.distance));
+      const zoom = clampZoom((gesture.zoom * distance) / Math.max(1, gesture.distance));
       useCanvasStore.getState().setCanvasLive({
         zoom,
         panX: midpointX / zoom - gesture.worldX,
@@ -250,20 +278,23 @@ export function useCanvasInteraction(canvasRef: RefObject<HTMLDivElement | null>
     }
   }, []);
 
-  const handleCanvasPointerUp = useCallback((event: React.PointerEvent<HTMLDivElement>) => {
-    if (!touchPointsRef.current.delete(event.pointerId)) return;
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-    if (!touchGestureRef.current) return;
-    if (touchPointsRef.current.size === 0) {
-      touchGestureRef.current = null;
-      setInteracting(false);
-      useCanvasStore.getState().commitCanvas();
-    } else {
-      startTouchGesture();
-    }
-  }, [setInteracting, startTouchGesture]);
+  const handleCanvasPointerUp = useCallback(
+    (event: React.PointerEvent<HTMLDivElement>) => {
+      if (!touchPointsRef.current.delete(event.pointerId)) return;
+      if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+        event.currentTarget.releasePointerCapture(event.pointerId);
+      }
+      if (!touchGestureRef.current) return;
+      if (touchPointsRef.current.size === 0) {
+        touchGestureRef.current = null;
+        setInteracting(false);
+        useCanvasStore.getState().commitCanvas();
+      } else {
+        startTouchGesture();
+      }
+    },
+    [setInteracting, startTouchGesture],
+  );
 
   useEffect(() => {
     const el = canvasRef.current;
@@ -282,7 +313,7 @@ export function useCanvasInteraction(canvasRef: RefObject<HTMLDivElement | null>
     const onCanvas = (target: EventTarget | null) => target instanceof Node && el.contains(target);
     // A pinch over the search or zoom controls must not zoom the whole page.
     const onChrome = (target: EventTarget | null) =>
-      target instanceof Element && target.closest('[data-canvas-chrome]') !== null;
+      target instanceof Element && target.closest("[data-canvas-chrome]") !== null;
 
     const onWheel = (e: WheelEvent) => {
       const zooming = e.ctrlKey || e.metaKey;
@@ -314,7 +345,12 @@ export function useCanvasInteraction(canvasRef: RefObject<HTMLDivElement | null>
           const rect = el.getBoundingClientRect();
           zoom = zoomByWheelPixels(from.zoom, p.zoomPixels);
           ({ panX, panY } = zoomAnchoredPan(
-            p.zoomClientX - rect.left, p.zoomClientY - rect.top, from.zoom, zoom, panX, panY,
+            p.zoomClientX - rect.left,
+            p.zoomClientY - rect.top,
+            from.zoom,
+            zoom,
+            panX,
+            panY,
           ));
         }
         live({ zoom, panX: panX - p.panDeltaX / zoom, panY: panY - p.panDeltaY / zoom });
@@ -328,29 +364,34 @@ export function useCanvasInteraction(canvasRef: RefObject<HTMLDivElement | null>
     let gestureZoom = 1;
     const onGesture = (e: Event) => {
       if (!onCanvas(e.target) && !onChrome(e.target)) return;
-      if (!('scale' in e && 'clientX' in e && 'clientY' in e)) return;
+      if (!("scale" in e && "clientX" in e && "clientY" in e)) return;
       e.preventDefault();
       // iPhone and iPad also send these for fingers. The pointer code handles those.
       if (touchPointsRef.current.size > 0) return;
       const from = getLiveViewport();
-      if (e.type === 'gesturestart') gestureZoom = from.zoom;
+      if (e.type === "gesturestart") gestureZoom = from.zoom;
       const rect = el.getBoundingClientRect();
       const zoom = clampZoom(gestureZoom * Number(e.scale));
       live({
         zoom,
         ...zoomAnchoredPan(
-          Number(e.clientX) - rect.left, Number(e.clientY) - rect.top, from.zoom, zoom, from.panX, from.panY,
+          Number(e.clientX) - rect.left,
+          Number(e.clientY) - rect.top,
+          from.zoom,
+          zoom,
+          from.panX,
+          from.panY,
         ),
       });
     };
 
-    window.addEventListener('wheel', onWheel, { passive: false });
-    window.addEventListener('gesturestart', onGesture, { passive: false });
-    window.addEventListener('gesturechange', onGesture, { passive: false });
+    window.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("gesturestart", onGesture, { passive: false });
+    window.addEventListener("gesturechange", onGesture, { passive: false });
     return () => {
-      window.removeEventListener('wheel', onWheel);
-      window.removeEventListener('gesturestart', onGesture);
-      window.removeEventListener('gesturechange', onGesture);
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("gesturestart", onGesture);
+      window.removeEventListener("gesturechange", onGesture);
       if (wheelRafRef.current !== null) cancelAnimationFrame(wheelRafRef.current);
       if (wheelIdleRef.current) clearTimeout(wheelIdleRef.current);
     };
@@ -364,7 +405,7 @@ export function useCanvasInteraction(canvasRef: RefObject<HTMLDivElement | null>
       else updateCursor();
     };
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.code !== 'Space' || e.defaultPrevented) return;
+      if (e.code !== "Space" || e.defaultPrevented) return;
       if (isSpacePanningRef.current) {
         e.preventDefault();
         return;
@@ -375,16 +416,16 @@ export function useCanvasInteraction(canvasRef: RefObject<HTMLDivElement | null>
       updateCursor();
     };
     const handleKeyUp = (e: KeyboardEvent) => {
-      if (e.code === 'Space') release();
+      if (e.code === "Space") release();
     };
-    window.addEventListener('keydown', handleKeyDown);
-    window.addEventListener('keyup', handleKeyUp);
+    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("keyup", handleKeyUp);
     // The key-up goes to the other window after Cmd-Tab. Do not stay in pan mode.
-    window.addEventListener('blur', release);
+    window.addEventListener("blur", release);
     return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      window.removeEventListener('keyup', handleKeyUp);
-      window.removeEventListener('blur', release);
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("keyup", handleKeyUp);
+      window.removeEventListener("blur", release);
     };
   }, [updateCursor, stopPanning]);
 

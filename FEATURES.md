@@ -56,17 +56,17 @@ Open [nook.forsvn.com](https://nook.forsvn.com). No account is needed. Cards sta
 
 Press `?` on a board to see the full list.
 
-| Key | Action |
-| --- | --- |
-| `N` or `T` | New text card |
-| `F` | New drop space |
-| `Enter` | Open the selected card |
-| `Escape` | Close the card, or clear the selection |
-| `Backspace` or `Delete` | Delete the selection |
-| `Cmd/Ctrl+Z`, `Cmd/Ctrl+Shift+Z` | Undo, redo |
-| `Cmd/Ctrl+D`, `C`, `X`, `A` | Duplicate, copy, cut, select all |
-| Arrow keys | Move the selection. Add `Shift` for a larger step |
-| `0`, `Shift+2`, `Cmd/Ctrl+0` | Fit the board, zoom to the selection, 100% |
+| Key                              | Action                                            |
+| -------------------------------- | ------------------------------------------------- |
+| `N` or `T`                       | New text card                                     |
+| `F`                              | New drop space                                    |
+| `Enter`                          | Open the selected card                            |
+| `Escape`                         | Close the card, or clear the selection            |
+| `Backspace` or `Delete`          | Delete the selection                              |
+| `Cmd/Ctrl+Z`, `Cmd/Ctrl+Shift+Z` | Undo, redo                                        |
+| `Cmd/Ctrl+D`, `C`, `X`, `A`      | Duplicate, copy, cut, select all                  |
+| Arrow keys                       | Move the selection. Add `Shift` for a larger step |
+| `0`, `Shift+2`, `Cmd/Ctrl+0`     | Fit the board, zoom to the selection, 100%        |
 
 **Limits:** Hotkeys pause while you type in a field or a card.
 

@@ -1,8 +1,14 @@
 /* Purposeful motion for handled paper objects and small overlays. */
 
 @keyframes dropdown-slide {
-  from { opacity: 0; transform: translateY(-4px) scale(0.96); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .animate-dropdown {
@@ -109,7 +115,7 @@
 }
 
 .note-pushpin::after {
-  content: '';
+  content: "";
   position: absolute;
   left: 50%;
   top: 12px;
@@ -472,9 +478,18 @@
 }
 
 @keyframes note-pop-in {
-  0% { opacity: 0; transform: scale(0.6) rotate(-2deg); }
-  60% { opacity: 1; transform: scale(1.03) rotate(0.5deg); }
-  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+  0% {
+    opacity: 0;
+    transform: scale(0.6) rotate(-2deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.03) rotate(0.5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
 }
 
 .note-pop-in {
@@ -498,8 +513,14 @@
 }
 
 @keyframes note-delete {
-  from { opacity: 1; transform: scale(1) rotate(var(--note-jitter, 0deg)); }
-  to { opacity: 0; transform: translate(8px, 18px) scale(0.92) rotate(-6deg); }
+  from {
+    opacity: 1;
+    transform: scale(1) rotate(var(--note-jitter, 0deg));
+  }
+  to {
+    opacity: 0;
+    transform: translate(8px, 18px) scale(0.92) rotate(-6deg);
+  }
 }
 
 .note-tearing {
@@ -534,9 +555,16 @@
 }
 
 @keyframes tiger-wave {
-  0%, 100% { transform: rotate(0deg) translateY(0); }
-  35% { transform: rotate(-2deg) translateY(-2px); }
-  65% { transform: rotate(1deg) translateY(0); }
+  0%,
+  100% {
+    transform: rotate(0deg) translateY(0);
+  }
+  35% {
+    transform: rotate(-2deg) translateY(-2px);
+  }
+  65% {
+    transform: rotate(1deg) translateY(0);
+  }
 }
 
 @media (pointer: coarse) {
@@ -563,7 +591,9 @@
   .is-live-dragging .sticky-note,
   .is-live-dragging .canvas-card-face {
     transform: none !important;
-    transition: opacity var(--duration-instant) linear, box-shadow var(--duration-instant) linear !important;
+    transition:
+      opacity var(--duration-instant) linear,
+      box-shadow var(--duration-instant) linear !important;
   }
 
   .note-tearing {
