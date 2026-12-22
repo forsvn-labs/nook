@@ -6,11 +6,14 @@
 # Run from app/ on a throwaway Linux machine.
 set -euo pipefail
 dir="${WEBKIT_LIBS:-$HOME/.cache/webkit-libs}"
-# The Ubuntu mirror can stop in the middle of a download. Without a limit, one seed
-# hung for 6 min. This retries the download, not a check.
-apt() {
-  sudo DEBIAN_FRONTEND=noninteractive apt-get -qq -o Acquire::http::Timeout=10 \
-    -o Acquire::https::Timeout=10 -o Acquire::Retries=3 "$@" >/dev/null
+# The Ubuntu mirror stops answering in about 1 of 8 downloads, and apt then waits
+# without end. Stop it and connect again. This retries a download, not a check.
+fetch() {
+  for try in 1 2 3; do
+    sudo timeout --kill-after=5 60 apt-get -qq "$@" >/dev/null && return
+    echo "Download $try of 3 failed or took more than 60 s" >&2
+  done
+  return 1
 }
 install() {
   # The dry run exits 1 when packages are missing, and prints one per line.
@@ -19,9 +22,11 @@ install() {
   [ -n "$packages" ] || { echo "Playwright listed no packages" >&2; exit 1; }
   # The manual page index takes longer than the packages. CI does not read it.
   sudo rm -f /var/lib/man-db/auto-update
-  apt update
+  fetch update
   # shellcheck disable=SC2086
-  apt install -y --no-install-recommends $packages
+  fetch install -y --no-install-recommends --download-only $packages
+  # shellcheck disable=SC2086
+  sudo DEBIAN_FRONTEND=noninteractive apt-get -qq install -y --no-install-recommends --no-download $packages >/dev/null
 }
 starts() {
   bun -e 'import { webkit } from "@playwright/test"; await (await webkit.launch()).close(); console.log("WebKit starts")'
