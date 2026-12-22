@@ -294,13 +294,6 @@
   [data-item="short"] {
     --surface-note: var(--note-bg-yellow);
     --radius: 5px;
-    h3 {
-      font-size: clamp(20px, min(14cqw, 21cqh), 48px);
-      line-height: 1.02;
-      text-wrap: wrap;
-      padding-bottom: 0.5em;
-      background: url("./underline.svg") left bottom / 70% 0.45em no-repeat;
-    }
   }
   [data-item="rich"] {
     --surface-note: var(--note-bg-pink);
@@ -309,19 +302,6 @@
   [data-item="checklist"] {
     --surface-note: var(--note-bg-green);
     --radius: 6px;
-  }
-  .task-preview span {
-    border-radius: 4px;
-    background: var(--card);
-    flex: none;
-  }
-  .task-preview span:has(svg) {
-    background: var(--foreground);
-    border-color: var(--foreground);
-    color: var(--primary);
-  }
-  .task-preview li:has(svg) {
-    text-decoration: line-through;
   }
   [data-item="code"] .sticky-note > .flex-1 {
     background: var(--foreground);

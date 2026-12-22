@@ -1,6 +1,8 @@
 import type { BoardTheme, Item, SkinProps } from "../contract";
 import { bubble } from "../sound";
+import { noteVariant } from "@/lib/canvas-viewport";
 import "./style.css";
+import "./cards.css";
 
 function Mark() {
   return <span aria-hidden className="desktop-folder" />;
@@ -14,25 +16,58 @@ function Poster({ item }: { item: Item }) {
   return <i aria-hidden className="item-art desktop-poster" data-poster={item} />;
 }
 
+/** Text notes open in one of four small apps: notepad, sticky, terminal or reminder. */
+const apps = ["Notepad", "", "memo.sh", "Reminder"];
+
+function progress(body = "") {
+  const checks = body.match(/data-checked=["'](?:true|false)["']|\[[ xX]\]/gi) ?? [];
+  const done = checks.filter((check) => /true|x\]/i.test(check)).length;
+  return { done, total: checks.length };
+}
+
 function Window({ item, note, children }: SkinProps) {
+  const variant = noteVariant(note._id);
+  const app = apps[variant];
   const titles: Partial<Record<Item, string>> = {
     image: note.fileName || note.title,
     video: note.unfurlTitle || note.fileName || note.title,
     voice: note.fileName || note.title,
     code: note.title,
-    checklist: note.title,
+    checklist: variant === 1 ? "" : note.title,
     link: "Bookmark",
     map: "Saved place",
-    short: "Note",
-    rich: "Notes",
+    short: app,
+    rich: app,
     song: "On repeat",
     post: "Post",
   };
+  const { done, total } =
+    item === "checklist" ? progress(note.description || note.title) : { done: 0, total: 0 };
   return (
     <>
       <span className="desktop-bar" aria-hidden>
         {titles[item]}
       </span>
+      {variant === 3 && (item === "rich" || item === "short") && (
+        <>
+          <svg className="desktop-bell" viewBox="0 0 40 40" aria-hidden>
+            <path d="M16 32a4.5 4.5 0 0 0 8 0" />
+            <path d="M20 5.500v3M8 29.500c3-3 3.500-6 3.500-11a8.500 8.500 0 0 1 17 0c0 5 .5 8 3.500 11z" />
+            <path d="M16.500 19v2M23.500 19v2M18 24q2 1.800 4 0" />
+          </svg>
+          <span className="desktop-foot" aria-hidden>
+            <b>Open</b>
+          </span>
+        </>
+      )}
+      {total > 0 && (
+        <span className="desktop-foot" aria-hidden>
+          <i>
+            <u style={{ width: `${(done / total) * 100}%` }} />
+          </i>
+          {done} of {total}
+        </span>
+      )}
       {children}
     </>
   );
