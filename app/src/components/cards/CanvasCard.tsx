@@ -27,7 +27,7 @@ import { formatBytes, isDirectFileUrl, youtubeId, vimeoId, labelForMime } from "
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getGuestBlob } from "@/lib/guest-blobs";
-import { noteJitterDegrees } from "@/lib/canvas-viewport";
+import { noteJitterDegrees, noteVariant } from "@/lib/canvas-viewport";
 import { cn } from "@/lib/utils";
 import type { NoteColor } from "@/lib/constants";
 import { CardMedia } from "./CardMedia";
@@ -116,6 +116,8 @@ function TypedCard({
     <div
       className="group relative h-full outline-none"
       data-item={item}
+      data-color={note.color || "default"}
+      data-variant={noteVariant(note._id)}
       tabIndex={0}
       onClick={handleClick}
       onKeyDown={(event) => {

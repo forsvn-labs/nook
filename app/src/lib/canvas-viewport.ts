@@ -1,4 +1,4 @@
-import { DEFAULT_CANVAS, MAX_ZOOM, MIN_ZOOM } from './constants';
+import { DEFAULT_CANVAS, MAX_ZOOM, MIN_ZOOM } from "./constants";
 
 export interface CanvasViewport {
   panX: number;
@@ -59,7 +59,9 @@ export function fitNotesToViewport(
   const usableWidth = Math.max(1, viewportWidth - padding * 2);
   const usableHeight = Math.max(1, viewportHeight - padding * 2);
   // Fit never magnifies past maxZoom: one small card should not fill the screen.
-  const zoom = clampZoom(Math.min(maxZoom, usableWidth / contentWidth, usableHeight / contentHeight));
+  const zoom = clampZoom(
+    Math.min(maxZoom, usableWidth / contentWidth, usableHeight / contentHeight),
+  );
   const centerX = (minX + maxX) / 2;
   const centerY = (minY + maxY) / 2;
 
@@ -83,10 +85,21 @@ export function viewportCenterNotePosition(
   };
 }
 
-export function noteJitterDegrees(noteId: string): number {
+function noteHash(noteId: string): number {
   let hash = 0;
   for (let index = 0; index < noteId.length; index += 1) {
     hash = (hash * 31 + noteId.charCodeAt(index)) >>> 0;
   }
-  return ((hash % 21) - 10) / 10;
+  return hash;
+}
+
+export function noteJitterDegrees(noteId: string): number {
+  return ((noteHash(noteId) % 21) - 10) / 10;
+}
+
+/** Stable look for a card, so two notes in one theme do not have to be twins. */
+export const CARD_VARIANTS = 4;
+export function noteVariant(noteId: string): number {
+  // Use high bits: the jitter already uses the low ones.
+  return (Math.imul(noteHash(noteId), 0x9e3779b1) >>> 16) % CARD_VARIANTS;
 }

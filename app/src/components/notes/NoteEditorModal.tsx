@@ -438,9 +438,10 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
         role="dialog"
         aria-modal="true"
         aria-labelledby="note-editor-heading"
+        data-color={localColor}
         tabIndex={-1}
         className={cn(
-          "modal-panel flex h-dvh w-full flex-col overflow-hidden overscroll-contain bg-card shadow-xl transition-[width,height,max-width] duration-200",
+          "modal-panel note-editor flex h-dvh w-full flex-col overflow-hidden overscroll-contain bg-card shadow-xl transition-[width,height,max-width] duration-200",
           "border-0 sm:h-[min(720px,calc(100dvh-3rem))] sm:rounded-[var(--radius-xl)] sm:border-2 sm:border-border",
           isExpanded ? "sm:h-[calc(100dvh-3rem)] sm:max-w-6xl" : "sm:max-w-[880px]",
         )}

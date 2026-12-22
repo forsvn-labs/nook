@@ -17,7 +17,8 @@ import { DEFAULT_NOTE_TITLE, NOTE_COLORS, parseNoteColor } from "@/lib/constants
 import type { NoteColor } from "@/lib/constants";
 import { noteFieldsEqual, notePreviewText, relativeTime } from "@/lib/utils";
 import { NoteColorPicker } from "./NoteColorPicker";
-import { noteJitterDegrees } from "@/lib/canvas-viewport";
+import { noteJitterDegrees, noteVariant } from "@/lib/canvas-viewport";
+import { notePreviewHtml } from "./note-preview";
 import { CardExportActions } from "@/components/cards/CardExportActions";
 import { Skin } from "@/themes/appearance";
 import { itemType } from "@/themes/items";
@@ -110,12 +111,9 @@ export const StickyNote = React.memo(
 
     // The meta actions (rich HTML / copy CSV) are secondary. Keep them out of
     // short cards instead of letting the row overflow into the footer.
+    // `data-overflow` lets the card fade a cut-off last line instead of slicing it.
     const hasMetaActions = Boolean(note.htmlAlt || note.textPreview);
     useLayoutEffect(() => {
-      if (!hasMetaActions) {
-        setShowMetaActions(false);
-        return;
-      }
       const content = contentRef.current;
       const title = titleRef.current;
       const preview = previewRef.current;
@@ -128,8 +126,9 @@ export const StickyNote = React.memo(
           Number.parseFloat(style.paddingTop) -
           Number.parseFloat(style.paddingBottom);
         // The floating footer must still fit when revealed on hover or focus.
-        const needed = title.offsetHeight + 8 + preview.offsetHeight + 30 + 46;
-        setShowMetaActions(innerHeight >= needed);
+        const text = title.offsetHeight + 8 + preview.offsetHeight;
+        content.toggleAttribute("data-overflow", text > innerHeight + 2);
+        setShowMetaActions(hasMetaActions && innerHeight >= text + 30 + 46);
       };
 
       measure();
@@ -204,6 +203,8 @@ export const StickyNote = React.memo(
       <div
         className={wrapperClassName}
         data-item={item}
+        data-color={localColor}
+        data-variant={noteVariant(note._id)}
         aria-hidden={isHidden || undefined}
         onClick={handleClick}
         onKeyDown={handleKeyDown}
@@ -393,8 +394,11 @@ function NotePreview({ note, item, text }: { note: NoteData; item: Item; text: s
     );
   }
   return (
-    <p className="pointer-events-none line-clamp-5 whitespace-pre-line text-sm leading-6 text-foreground">
-      {text}
-    </p>
+    // `inert` keeps preview links out of the tab order. Open the note to use them.
+    <div
+      inert
+      className="note-rich pointer-events-none text-sm leading-6 text-foreground"
+      dangerouslySetInnerHTML={{ __html: notePreviewHtml(note.title, note.description) }}
+    />
   );
 }
