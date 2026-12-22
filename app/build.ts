@@ -4,6 +4,7 @@ import plugin from "bun-plugin-tailwind";
 import { existsSync, readdirSync } from "fs";
 import { cp, mkdir, rm } from "fs/promises";
 import path from "path";
+import { CSS_GZIP_LIMIT, splitCssAssets } from "./tools/css-assets";
 
 // Print help text if requested
 if (process.argv.includes("--help") || process.argv.includes("-h")) {
@@ -167,6 +168,23 @@ if (jsEntries.length !== 1) {
     .join("");
   const script = match[0].replace(currentSrc, entrySrc);
   await Bun.write(htmlPath, html.replace(match[0], script + hints));
+}
+
+// Give the fonts and pictures of the themes their own files.
+for (const { path: file } of result.outputs.filter((output) => output.path.endsWith(".css"))) {
+  const { css, files } = splitCssAssets(await Bun.file(file).text());
+  await Promise.all([
+    Bun.write(file, css),
+    ...[...files].map(([name, bytes]) => Bun.write(path.join(outdir, name), bytes)),
+  ]);
+  const size = Bun.gzipSync(css).length;
+  if (size > CSS_GZIP_LIMIT) {
+    console.error(`${path.basename(file)} is ${size} bytes after gzip. Limit: ${CSS_GZIP_LIMIT}`);
+    process.exit(1);
+  }
+  console.log(
+    `🎨 ${path.basename(file)}: ${files.size} assets moved out, ${formatFileSize(size)} gzip`,
+  );
 }
 
 // Copy public/ assets (videos, images, etc.) that aren't ESM-imported
