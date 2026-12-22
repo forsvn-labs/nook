@@ -266,7 +266,13 @@ html[data-theme]
   .canvas-card-shell.is-selected:not(.is-live-dragging)
   :is(.sticky-note, .canvas-card-face) {
   transform: none;
-  rotate: none;
+}
+/* Its own rule, with an angle: the build folds "rotate: none" into transform. */
+html[data-theme] .canvas-card-shell.is-selected:not(.is-live-dragging) [data-item],
+html[data-theme]
+  .canvas-card-shell.is-selected:not(.is-live-dragging)
+  :is(.sticky-note, .canvas-card-face) {
+  rotate: 0deg;
 }
 html[data-theme] .canvas-container[data-low-zoom] .canvas-card-shell *,
 html[data-theme] .canvas-container[data-low-zoom] .canvas-card-shell *::after {

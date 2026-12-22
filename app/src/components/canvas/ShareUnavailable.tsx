@@ -9,7 +9,7 @@ export function ShareUnavailable() {
     <ScreenShell
       header={
         <>
-          <LogoMark className="h-8 w-8 text-foreground" />
+          <LogoMark className="h-8 w-8" />
           <span className="font-[family-name:var(--font-display)] text-base text-foreground">Nook</span>
         </>
       }

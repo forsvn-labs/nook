@@ -15,15 +15,6 @@
     box-shadow: none;
   }
 
-  /* The build drops "rotate: none" from the shared rule that straightens a
-     selected card, so its frame would not match. Say it again with an angle. */
-  .canvas-card-shell.is-selected:not(.is-live-dragging) [data-item] {
-    &,
-    :is(.sticky-note, .canvas-card-face) {
-      rotate: 0deg;
-    }
-  }
-
   [data-item] {
     --paper: var(--note-bg-default);
     --biro: #173ebc;

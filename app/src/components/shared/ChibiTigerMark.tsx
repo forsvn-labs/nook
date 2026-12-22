@@ -13,15 +13,13 @@ interface ChibiTigerMarkProps {
 }
 
 /**
- * The cozy Nook mark as a handled mascot tile. The raster tiger lives in
- * gitignored public PNGs; this SVG is the committed stand-in so empty states
- * and the landing hero never show a broken image.
+ * The Nook mark as a mascot tile, for empty states.
  */
 export function ChibiTigerMark({
   size = 80,
   variant = 'default',
   className,
-  alt = 'Nook tiger mark',
+  alt = 'Nook',
 }: ChibiTigerMarkProps) {
   return (
     <span

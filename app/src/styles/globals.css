@@ -314,6 +314,12 @@
     outline-offset: 2px;
     box-shadow: 0 0 0 1px var(--foreground);
   }
+  /* The caret shows focus in the editor. A card's shell draws its own frame. */
+  .tiptap:focus-visible,
+  .canvas-card-shell [data-item]:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
   html,
   body {
     @apply bg-background text-foreground;

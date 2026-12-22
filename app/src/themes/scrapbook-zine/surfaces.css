@@ -227,10 +227,6 @@ html[data-theme="scrapbook-zine"] {
     border-radius: 0;
     background: var(--foreground);
     color: #fffef6;
-    @media (min-width: 951px) {
-      /* This theme keeps its keys along the top, so the strip goes under them. */
-      margin-top: 66px;
-    }
     > span:first-child {
       margin-right: 3px;
       padding: 6px 11px;
