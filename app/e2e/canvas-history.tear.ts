@@ -237,7 +237,7 @@ export default test<{ board: Action }, State, { board: typeof board }>({
     w.hosts.board.send(action);
   },
   check(w) {
-    const { visible, stored } = w.snapshots.board;
+    const { visible } = w.snapshots.board;
     const { action } = w.state;
     const { past, at } = fold(w.state, visible);
     expect([...visible], `board after ${action?.kind}`).toEqual([...past[at]!]);
