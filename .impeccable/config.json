@@ -83,6 +83,12 @@
       },
       {
         "rule": "design-system-font",
+        "value": "sticker black",
+        "createdAt": "2026-12-22T17:40:00.000Z",
+        "reason": "Agent decision: alias for bundled Be Vietnam Pro 900, the headline weight in the Sticker Bomb theme (PR #49)"
+      },
+      {
+        "rule": "design-system-font",
         "value": "roboto",
         "files": ["app/test-results/storage-fixture.js"],
         "createdAt": "2026-12-22T15:14:35.456Z",

@@ -60,8 +60,8 @@ ink, action and eight note colors. See [Boards](#boards).
 ## Typography
 
 Base site: Fraunces display, Be Vietnam Pro body and Source Code Pro for code.
-Themes add Baloo 2, Nunito, Patrick Hand, Anton and EB Garamond. All fonts are
-local, render Vietnamese without fallback letters, and ship with OFL notices.
+Themes add Baloo 2, Nunito, Patrick Hand, Anton, EB Garamond and JetBrains
+Mono. All fonts are local, render Vietnamese without fallback letters, and ship with OFL notices.
 
 ## Layout
 
