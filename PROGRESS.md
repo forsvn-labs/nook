@@ -2,16 +2,16 @@
 
 ## 2026-12-22
 
-**Shipped:** Nook opens faster on slow connections. The first download of styles fell from 586 KB to 44 KB, because each theme loads only its own fonts and pictures ([#70](https://github.com/forsvn-labs/nook/pull/70)).
+**Shipped:**
 
-**In review:** Canvas overhaul on branch `feat/canvas-overhaul`. It is not live.
-
-- The canvas works like Excalidraw: click selects, double-click opens, every card and drop space resizes from all sides, and undo covers all board changes.
+- The canvas works like Excalidraw: click selects, double-click or Enter opens, every card and drop space resizes from all sides, and undo covers all board changes ([#68](https://github.com/forsvn-labs/nook/pull/68)).
 - [Hotkeys](FEATURES.md#hotkeys), with a list on `?`.
 - Text notes have four objects per theme, and all eight themes style the inside of their cards.
 - The approved tangerine is the site and app icon. The tab icon follows the board theme.
+- Nook opens faster on slow connections. The first download of styles fell from 586 KB to 44 KB, because each theme loads only its own fonts and pictures ([#70](https://github.com/forsvn-labs/nook/pull/70)).
+- Internal CI: a typical run takes about 67 s, down from about 100 s, and no job waits for a Mac ([#69](https://github.com/forsvn-labs/nook/pull/69)).
 
-**Next:** Hung reviews the preview and approves the merge.
+**Next:** Replace the social preview image. It still shows the old arch.
 
 **Blocked:** None.
 
