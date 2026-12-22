@@ -1,5 +1,7 @@
-import type { BoardTheme, Cue, Item } from "../contract";
+import type { BoardTheme, Cue, Item, SkinProps } from "../contract";
 import "./style.css";
+import "./notes.css";
+import "./surfaces.css";
 
 function Mark() {
   return <span aria-hidden className="fridge-sun" />;
@@ -7,6 +9,17 @@ function Mark() {
 
 function Poster({ item }: { item: Item }) {
   return <i aria-hidden className="item-art fridge-poster" data-cover={item} />;
+}
+
+/** Marks how much a note says, so short words can be big and long ones still fit. */
+function Note({ note, children }: SkinProps) {
+  const size = note.title.length + (note.description ? 12 : 0);
+  const fit = size <= 16 ? 1 : size <= 32 ? 2 : size <= 60 ? 3 : 4;
+  return (
+    <div className="fridge-note" data-fit={fit}>
+      {children}
+    </div>
+  );
 }
 
 const snap = 90;
@@ -69,6 +82,9 @@ export default {
   Mark,
   Poster,
   skins: {
+    rich: Note,
+    short: Note,
+    checklist: Note,
     image: ({ note, children }) => (
       <>
         {children}
