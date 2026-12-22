@@ -16,11 +16,13 @@ function decode(url: string) {
   const comma = url.indexOf(",");
   const head = url.slice("data:".length, comma);
   const body = url.slice(comma + 1);
+  // Browsers accept a plain "%" here, as in width='100%'. decodeURIComponent throws on it.
+  const text = body.replace(/\\(["'\\])/g, "$1").replace(/%(?![0-9a-f]{2})/gi, "%25");
   return {
     type: head.split(";")[0]!,
     bytes: head.endsWith(";base64")
       ? new Uint8Array(Buffer.from(body, "base64"))
-      : new TextEncoder().encode(decodeURIComponent(body.replace(/\\(["'\\])/g, "$1"))),
+      : new TextEncoder().encode(decodeURIComponent(text)),
   };
 }
 

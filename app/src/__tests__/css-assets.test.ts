@@ -30,6 +30,26 @@ test("every way to write a data URL is found", () => {
   expect(new TextDecoder().decode([...files.values()][0])).toBe(svg);
 });
 
+test("a plain percent sign in a picture does not stop the build", () => {
+  const wide = svg.replace("<path", "<path width='100%' height='50%'");
+  const { files } = splitCssAssets(
+    `url("data:image/svg+xml,${wide.replaceAll('"', '\\"').replaceAll("#", "%23")}")`,
+  );
+  expect(new TextDecoder().decode([...files.values()][0])).toBe(wide);
+});
+
+test("both hosts keep the split files for a year", async () => {
+  const cache = "public, max-age=31536000, immutable";
+  const root = new URL("../../", import.meta.url);
+  const workers = await Bun.file(new URL("public/_headers", root)).text();
+  const vercel = await Bun.file(new URL("vercel.json", root)).json();
+  expect(workers).toContain(`/asset-*\n  Cache-Control: ${cache}`);
+  expect(vercel.headers).toContainEqual({
+    source: "/asset-(.*)",
+    headers: [{ key: "Cache-Control", value: cache }],
+  });
+});
+
 test("the same picture used twice becomes one file, and other values stay", () => {
   const small = 'url("data:image/svg+xml,%3Csvg/%3E")';
   const { css, files } = splitCssAssets(`a{b:url("${fontUrl}") ${small}}c{d:url("${fontUrl}")}`);
