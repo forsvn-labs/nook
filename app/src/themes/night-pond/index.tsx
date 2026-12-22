@@ -24,6 +24,8 @@ function Background() {
   return (
     <div className="pond-water" aria-hidden>
       <div className="pond-dust" />
+      <i className="pond-ring high" />
+      <i className="pond-ring low" />
       {["left", "right", "bottom", "top"].map((side) => (
         <svg key={side} className={`pond-pad ${side}`} viewBox="0 0 130 94" fill="none">
           <path fill="#175356" d="M64 49L116 21C84-15 0 2 1 47C3 110 148 104 128 34Z" />
@@ -40,68 +42,7 @@ function Background() {
 }
 
 function Poster({ item }: { item: Item }) {
-  if (item === "song")
-    return (
-      <svg className="item-art" aria-hidden viewBox="0 0 100 100">
-        <path fill="#7262a6" d="M0 0h100v100H0z" />
-        <circle cx="46" cy="48" r="34" fill="#ffe79c" />
-        <path d="M0 50Q32 35 60 58T100 52V100H0Z" fill="#213762" />
-        <path d="M0 74Q24 90 59 72T100 82V100H0Z" fill="#59cbbb" />
-        <path d="M10 20h5m60 4h8m-4-4v8M27 60h5" stroke="#fff5bd" strokeWidth="2" />
-      </svg>
-    );
-  if (item === "link")
-    return (
-      <svg
-        className="item-art"
-        aria-hidden
-        viewBox="0 0 260 120"
-        preserveAspectRatio="xMidYMid slice"
-      >
-        <path fill="#734864" d="M0 0h260v120H0z" />
-        <ellipse cx="132" cy="100" rx="101" ry="13" fill="#422f47" />
-        <path d="M55 49Q57 107 130 107Q203 107 205 49Z" fill="#ff927e" />
-        <ellipse cx="130" cy="49" rx="75" ry="24" fill="#ffe59a" />
-        <path
-          d="M84 47q14-22 27 0t31 0t34 0M80 56q14-22 27 0t31 0t34 0"
-          fill="none"
-          stroke="#eb934d"
-          strokeWidth="4"
-        />
-        <path d="M154 46L204 2M166 48L223 6" stroke="#382d49" strokeWidth="6" />
-        <circle cx="109" cy="44" r="17" fill="#fffcdf" />
-        <circle cx="109" cy="44" r="9" fill="#fdae41" />
-      </svg>
-    );
-  return (
-    <svg
-      className="item-art"
-      aria-hidden
-      viewBox="0 0 400 230"
-      preserveAspectRatio="xMidYMid slice"
-    >
-      <path fill="#40417e" d="M0 0h400v230H0z" />
-      <circle cx="247" cy="92" r="65" fill="#ffe299" />
-      <path d="M0 90Q50 50 130 115T400 66V230H0" fill="#71578c" />
-      <path d="M0 82Q150 194 400 102V230H0" fill="#162f50" />
-      <path d="M0 155h400v75H0z" fill="#235369" />
-      <path
-        d="M197 165h88m-64 11h88m-103 14h46m-7 12h24"
-        stroke="#f2ae9b"
-        strokeWidth="5"
-        strokeLinecap="round"
-      />
-      <path d="M0 143h400M60 146v41m263-41v41" stroke="#081e38" strokeWidth="8" />
-      <path d="M22 139v-26h270l33 26Z" fill="#ff947a" />
-      <path d="M28 125h265" stroke="#ffedaf" strokeWidth="11" strokeDasharray="15 5" />
-      <path
-        d="M24 32h2m87 20h2m33-30h2m194 15h2m-295 29h2"
-        stroke="#fffacf"
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
+  return <i aria-hidden className="item-art pond-art" data-poster={item} />;
 }
 
 export default {
@@ -137,9 +78,6 @@ export default {
   Mark,
   Background,
   Poster,
-  skins: {
-    voice: ({ children }) => <div className="pond-voice">{children}</div>,
-  },
   empty: {
     title: "Got a weird little thing?",
     detail: "Drop a file or paste a link anywhere. I’ll keep it here.",
