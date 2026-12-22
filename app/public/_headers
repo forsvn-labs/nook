@@ -4,5 +4,7 @@
 # The _headers file itself is never served.
 /chunk-*
   Cache-Control: public, max-age=31536000, immutable
+/asset-*
+  Cache-Control: public, max-age=31536000, immutable
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
