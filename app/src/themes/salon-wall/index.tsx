@@ -1,5 +1,6 @@
 import type { BoardTheme, Item, SkinProps } from "../contract";
 import "./style.css";
+import "./notes.css";
 
 function Mark() {
   return <span aria-hidden className="salon-cat" />;

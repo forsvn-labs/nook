@@ -1,0 +1,971 @@
+/* Text notes on the lid. Each variant is a different sticker off a different
+   sheet; the vinyl is always the note color. */
+[data-theme="sticker-bomb"] {
+  --sticker-ink: #161326;
+  --sticker-foil: linear-gradient(
+    118deg,
+    #99acff,
+    #90ffeb 18%,
+    #ffecac 34%,
+    #ffbbe6 50%,
+    #a3aeff 64%,
+    #beffea 80%,
+    #ffd8f2
+  );
+  /* --mark is the marker pen: always a loud partner for the vinyl. */
+  .sticky-note {
+    --paper: var(--surface-note);
+    --mark: #ddff38;
+  }
+  [data-color="yellow"] .sticky-note {
+    --paper: var(--note-bg-yellow);
+    --mark: #fff;
+  }
+  [data-color="pink"] .sticky-note {
+    --paper: var(--note-bg-pink);
+  }
+  [data-color="blue"] .sticky-note {
+    --paper: var(--note-bg-blue);
+  }
+  [data-color="green"] .sticky-note {
+    --paper: var(--note-bg-green);
+    --mark: #fff;
+  }
+  [data-color="lavender"] .sticky-note {
+    --paper: var(--note-bg-lavender);
+  }
+  [data-color="peach"] .sticky-note {
+    --paper: var(--note-bg-peach);
+  }
+  [data-color="mint"] .sticky-note {
+    --paper: var(--note-bg-mint);
+    --mark: #ffb3e2;
+  }
+
+  [data-item="rich"] {
+    --surface-note: #ffd8f2;
+  }
+  [data-item="short"] {
+    --surface-note: #ddff38;
+  }
+  [data-item="checklist"] {
+    --surface-note: #ffcc40;
+  }
+
+  /* ── What every text sticker shares ──────────────────────── */
+  :is([data-item="rich"], [data-item="short"], [data-item="checklist"]) {
+    --note-accent: var(--sticker-ink);
+    --title: clamp(16px, calc(11px + 6cqmin), 62px);
+    --body: clamp(13.5px, calc(12.5px + 1.6cqmin), 30px);
+    --pad: clamp(8px, 7.5cqmin, 42px);
+    --edge: clamp(4px, 3cqmin, 9px);
+
+    .sticky-note {
+      border: var(--edge) solid #fff;
+    }
+    .sticky-note > .flex-1 {
+      position: relative;
+      z-index: 1;
+      padding: var(--pad) var(--pad) 0;
+    }
+    .sticky-note > .flex-1[data-overflow] {
+      mask-image: linear-gradient(#000 calc(100% - 26px), transparent calc(100% - 3px));
+    }
+    .sticky-note > div:last-child {
+      background: #fff;
+    }
+    h3 {
+      font: 900 var(--title) / 1.12 var(--sticker-heavy);
+      letter-spacing: -0.035em;
+      white-space: normal;
+      text-wrap: balance;
+      overflow-wrap: anywhere;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      padding-bottom: 0.08em;
+      margin-bottom: 0.22em;
+    }
+    .sticky-note p,
+    .note-rich {
+      color: var(--sticker-ink);
+      font: 500 var(--body) / 1.42 var(--font-body);
+      letter-spacing: -0.02em;
+    }
+    .note-rich {
+      p[data-h] {
+        width: fit-content;
+        max-width: 100%;
+        padding: 0.14em 0.6em 0.18em;
+        border-radius: 0.45em;
+        background: var(--sticker-ink);
+        color: var(--paper);
+        font: 800 0.9em/1.3 var(--font-body);
+      }
+      :is(strong, b) {
+        font-weight: 800;
+        padding: 0 0.2em;
+        margin: 0 -0.1em;
+        border-radius: 0.25em 0.6em 0.3em 0.5em;
+        background: linear-gradient(178deg, transparent 12%, var(--mark) 14% 90%, transparent 92%);
+        box-decoration-break: clone;
+      }
+      ul {
+        list-style: none;
+        padding-left: 1.35em;
+        li {
+          position: relative;
+          &::before {
+            content: "";
+            position: absolute;
+            left: -1.3em;
+            top: 0.22em;
+            width: 0.95em;
+            height: 0.95em;
+            background: currentColor;
+            mask: url("./spark.svg") center / contain no-repeat;
+          }
+        }
+      }
+      ol {
+        list-style: none;
+        counter-reset: sticker-step;
+        padding-left: 1.75em;
+        li {
+          position: relative;
+          counter-increment: sticker-step;
+          &::before {
+            content: counter(sticker-step);
+            position: absolute;
+            left: -1.95em;
+            top: 0.1em;
+            min-width: 1.6em;
+            height: 1.6em;
+            border-radius: 1em;
+            background: var(--sticker-ink);
+            color: var(--paper);
+            font: 700 0.76em/1.6 var(--font-mono);
+            letter-spacing: 0;
+            text-align: center;
+          }
+        }
+      }
+      li {
+        margin-block: 0.18em;
+      }
+      blockquote {
+        border: 0;
+        padding: 0.4em 0.75em;
+        border-radius: 1em 1em 1em 0.15em;
+        background: #fff;
+        width: fit-content;
+        p {
+          font-weight: 700;
+        }
+      }
+      code {
+        font: 600 0.84em/1.4 var(--font-mono);
+        letter-spacing: 0;
+        color: #ddff38;
+        background: var(--sticker-ink);
+        border-radius: 0.35em;
+        padding: 0.05em 0.4em;
+      }
+      a {
+        font-weight: 700;
+        text-decoration-thickness: 2px;
+      }
+      hr {
+        height: 5px;
+        border: 0;
+        background: radial-gradient(circle closest-side, var(--sticker-ink) 80%, transparent) 0 0 /
+          12px 5px round;
+      }
+    }
+  }
+
+  /* Rich 0: kiss-cut vinyl with one corner already lifting. */
+  [data-item="rich"][data-variant="0"] {
+    --peel: clamp(14px, 12cqmin, 54px);
+    .sticky-note::before {
+      content: "";
+      position: absolute;
+      right: calc(var(--edge) * -1);
+      bottom: calc(var(--edge) * -1);
+      width: var(--peel);
+      height: var(--peel);
+      border-radius: 45% 0 var(--radius) 0;
+      background: linear-gradient(135deg, #fff 18%, #e4e0f6 46%, #b9b3d8 62%, #fff 64%);
+      box-shadow: -2px -2px 4px #16132638;
+      pointer-events: none;
+    }
+    .sticky-note > .flex-1 {
+      margin-bottom: calc(var(--peel) * 0.45);
+    }
+  }
+
+  /* Rich 1: name badge. */
+  [data-item="rich"][data-variant="1"] {
+    .sticky-note {
+      border-radius: clamp(12px, 9cqmin, 34px);
+    }
+    .sticky-note > .flex-1 {
+      padding: 0;
+    }
+    h3 {
+      padding: 0.42em var(--pad) 0.48em;
+      margin: 0;
+      color: var(--paper);
+      background: var(--sticker-ink);
+    }
+    h3 + div {
+      padding: calc(var(--pad) * 0.7) var(--pad) 0;
+    }
+  }
+
+  /* Rich 2: freight label with hazard tape. */
+  [data-item="rich"][data-variant="2"] {
+    --tape: clamp(9px, 7cqmin, 32px);
+    .sticky-note {
+      border-radius: 7px;
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto;
+        height: var(--tape);
+        background: repeating-linear-gradient(
+          -45deg,
+          var(--sticker-ink) 0 calc(var(--tape) * 0.7),
+          transparent 0 calc(var(--tape) * 1.4)
+        );
+        border-bottom: 2px solid var(--sticker-ink);
+      }
+    }
+    .sticky-note > .flex-1 {
+      padding-top: calc(var(--tape) + var(--pad) * 0.65);
+    }
+    h3 {
+      text-transform: uppercase;
+      letter-spacing: -0.045em;
+      border-bottom: 2px solid var(--sticker-ink);
+      padding-bottom: 0.2em;
+      margin-bottom: 0.38em;
+      font-size: calc(var(--title) * 0.92);
+    }
+  }
+
+  /* Rich 3: holographic edge. */
+  [data-item="rich"][data-variant="3"] .sticky-note {
+    --foil: clamp(5px, 4.5cqmin, 18px);
+    border-radius: clamp(16px, 15cqmin, 58px);
+    background-image: linear-gradient(var(--paper), var(--paper)), var(--sticker-foil);
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size:
+      0 0,
+      cover;
+    &::before {
+      content: "";
+      position: absolute;
+      inset: var(--foil);
+      border-radius: clamp(10px, 10.5cqmin, 42px);
+      background: var(--paper);
+      box-shadow: 0 0 0 1.5px var(--sticker-ink);
+    }
+    > .flex-1 {
+      margin: var(--foil);
+    }
+  }
+
+  /* ── Short stickers ──────────────────────────────────────── */
+  /* --fit comes from the skin: the biggest size at which the words fill a box
+     of --fw by --fh percent of the card. */
+  [data-item="short"] {
+    .sticky-note > .flex-1 {
+      padding: var(--pad);
+      text-align: center;
+    }
+    h3 {
+      font-size: clamp(14px, var(--fit), 220px);
+      line-height: 1.12;
+      -webkit-line-clamp: 6;
+      margin: 0;
+    }
+    h3:has(+ div:not(:empty)) {
+      margin-bottom: 0.16em;
+    }
+    .sticky-note p {
+      font-weight: 600;
+    }
+  }
+
+  /* The skin reads these two, so they live above it. */
+  [data-item="short"] {
+    --fw: 76;
+    --fh: 66;
+    &:has(h3 + div:not(:empty)) {
+      --fh: 40;
+    }
+    &[data-variant="0"] {
+      --fw: 90;
+      --fh: 88;
+      &:has(h3 + div:not(:empty)) {
+        --fh: 60;
+      }
+    }
+    &[data-variant="1"] {
+      --fw: 60;
+      --fh: 52;
+      &:has(h3 + div:not(:empty)) {
+        --fh: 34;
+      }
+    }
+    &[data-variant="2"] {
+      --fw: 60;
+      --fh: 62;
+      &:has(h3 + div:not(:empty)) {
+        --fh: 40;
+      }
+    }
+    &[data-variant="3"] {
+      --fh: 58;
+      &:has(h3 + div:not(:empty)) {
+        --fh: 36;
+      }
+    }
+  }
+
+  [data-item="short"] .sticky-note > div:last-child {
+    border-radius: 18px;
+  }
+
+  /* Short 0: die-cut lettering, no backing at all. */
+  [data-item="short"][data-variant="0"] {
+    .sticky-note {
+      background: transparent !important;
+      border: 0;
+      box-shadow: none;
+      overflow: visible;
+    }
+    .sticky-note > .flex-1 {
+      overflow: visible;
+      padding: 0;
+      align-items: center;
+    }
+    .sticky-note > .flex-1[data-overflow] {
+      mask-image: none;
+    }
+    h3 {
+      display: block;
+      overflow: visible;
+      max-width: 100%;
+      line-height: 1.08;
+      color: var(--paper);
+      paint-order: stroke;
+      -webkit-text-stroke: 0.17em var(--sticker-ink);
+      /* The white die-cut edge. A text-shadow would paint over the ink. */
+      filter: drop-shadow(0.075em 0 #fff) drop-shadow(-0.075em 0 #fff) drop-shadow(0 0.075em #fff)
+        drop-shadow(0 -0.075em #fff) drop-shadow(0 0.06em 0.03em #0c124e80);
+      transform: skewX(-7deg);
+    }
+    h3:has(+ div:not(:empty)) {
+      margin-bottom: 0.34em;
+    }
+    .note-rich {
+      position: relative;
+      max-width: 96cqw;
+      padding: 0.3em 0.85em;
+      border-radius: 1.2em;
+      background: #fff;
+      box-shadow: var(--shadow-sticky);
+      font-weight: 700;
+    }
+    @media (forced-colors: active) {
+      h3 {
+        -webkit-text-stroke: 0;
+        filter: none;
+      }
+    }
+  }
+
+  /* Short 1: scalloped seal. */
+  [data-item="short"][data-variant="1"] {
+    .sticky-note {
+      background: transparent !important;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      overflow: visible;
+      &::before,
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: #fff;
+        mask: url("./seal.svg") center / 100% 100% no-repeat;
+      }
+      &::after {
+        inset: 4.2cqmin;
+        background:
+          radial-gradient(
+              closest-side,
+              transparent 80.5%,
+              var(--sticker-ink) 81.5% 83%,
+              transparent 84%
+            )
+            center / 100% 100%,
+          var(--paper);
+      }
+    }
+    .sticky-note > .flex-1 {
+      margin: 16cqh 20cqw;
+      padding: 0;
+    }
+    .note-rich {
+      font-size: calc(var(--body) * 0.92);
+      line-height: 1.25;
+      text-wrap: balance;
+    }
+    @container (min-aspect-ratio: 21 / 10) or (max-aspect-ratio: 10 / 21) {
+      .sticky-note {
+        background: var(--paper) !important;
+        border: var(--edge) solid #fff;
+        border-radius: 999px;
+        box-shadow: var(--shadow-sticky);
+        &::before {
+          inset: 3px;
+          mask: none;
+          background: none;
+          border: 1.5px dashed var(--sticker-ink);
+          border-radius: inherit;
+        }
+        &::after {
+          display: none;
+        }
+      }
+    }
+  }
+
+  /* Short 2: gig ticket, punched both sides. */
+  [data-item="short"][data-variant="2"] {
+    --bite: clamp(7px, 6cqmin, 26px);
+    --stub: clamp(18px, 17cqw, 90px);
+    .sticky-note {
+      background: transparent !important;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      overflow: visible;
+      &::before,
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: clamp(8px, 6cqmin, 24px);
+        background: #fff;
+        --notch:
+          radial-gradient(
+              circle at var(--stub) 0,
+              transparent var(--bite),
+              #000 calc(var(--bite) + 0.5px)
+            )
+            top / 100% 51% no-repeat,
+          radial-gradient(
+              circle at var(--stub) 100%,
+              transparent var(--bite),
+              #000 calc(var(--bite) + 0.5px)
+            )
+            bottom / 100% 51% no-repeat;
+        mask: var(--notch);
+      }
+      &::after {
+        --bite: clamp(11px, 9cqmin, 35px);
+        inset: var(--edge);
+        --stub: calc(clamp(18px, 17cqw, 90px) - var(--edge));
+        border-radius: clamp(5px, 4cqmin, 18px);
+        background:
+          linear-gradient(var(--sticker-ink) 58%, transparent 0) calc(var(--stub) - 1px) 0 / 2px 9px
+            repeat-y,
+          linear-gradient(90deg, #ffffff73 var(--stub), transparent 0),
+          var(--paper);
+      }
+    }
+    .sticky-note > .flex-1 {
+      margin-left: var(--stub);
+      padding: var(--pad) calc(var(--pad) + 4px) var(--pad) var(--pad);
+      text-align: left;
+    }
+  }
+
+  /* Short 3: speech bubble. */
+  [data-item="short"][data-variant="3"] {
+    --tail: clamp(10px, 13cqh, 52px);
+    .sticky-note {
+      background: transparent !important;
+      border: 0;
+      box-shadow: none;
+      overflow: visible;
+      border-radius: 0;
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 var(--tail);
+        border: var(--edge) solid #fff;
+        border-radius: clamp(16px, 18cqmin, 80px);
+        background: var(--paper);
+        box-shadow: var(--shadow-sticky);
+      }
+      &::after {
+        content: "";
+        position: absolute;
+        left: clamp(18px, 17cqw, 110px);
+        bottom: 0;
+        width: calc(var(--tail) * 1.7);
+        height: calc(var(--tail) + var(--edge) + 1px);
+        background:
+          linear-gradient(79.7deg, #fff calc(10.5% + var(--edge)), transparent 0),
+          linear-gradient(144deg, var(--paper) calc(52.9% - var(--edge)), #fff 0);
+        clip-path: polygon(0 0, 100% 0, 12% 100%);
+      }
+    }
+    .sticky-note > .flex-1 {
+      margin-bottom: var(--tail);
+    }
+  }
+
+  /* ── Checklists ──────────────────────────────────────────── */
+  [data-item="checklist"] {
+    .task-preview li {
+      gap: 0.6em;
+      margin: 0;
+      padding-block: 0.28em;
+      font: 600 var(--body) / 1.3 var(--font-body);
+      letter-spacing: -0.025em;
+    }
+    .task-preview span {
+      flex: none;
+      width: 1.4em;
+      height: 1.4em;
+      border: 2px solid var(--sticker-ink);
+      border-radius: 0.42em;
+      background: #ffffff8c;
+      svg {
+        width: 1em;
+        height: 1em;
+        stroke-width: 4;
+      }
+    }
+    .task-preview span:has(svg) {
+      background: var(--sticker-ink);
+      color: var(--paper);
+    }
+    .task-preview li:has(svg) {
+      text-decoration: line-through;
+      text-decoration-thickness: 2px;
+    }
+  }
+  /* Checklist 0: taxi label, the plain die cut from the canvas study. */
+  /* Checklist 1: hang tag, punched at the top. */
+  [data-item="checklist"][data-variant="1"] {
+    --hole: clamp(9px, 7.5cqmin, 32px);
+    --chop: clamp(12px, 15cqmin, 70px);
+    .sticky-note {
+      background: transparent !important;
+      border: 0;
+      box-shadow: none;
+      border-radius: 0;
+      overflow: visible;
+      &::before,
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: #fff;
+        clip-path: polygon(
+          var(--chop) 0,
+          calc(100% - var(--chop)) 0,
+          100% calc(var(--chop) * 0.85),
+          100% 100%,
+          0 100%,
+          0 calc(var(--chop) * 0.85)
+        );
+      }
+      &::after {
+        inset: var(--edge);
+        background:
+          radial-gradient(
+              circle,
+              #2f4cdc 0 calc(var(--hole) * 0.42),
+              #fff calc(var(--hole) * 0.45) calc(var(--hole) * 0.74),
+              var(--sticker-ink) calc(var(--hole) * 0.77) calc(var(--hole) * 0.88),
+              transparent calc(var(--hole) * 0.92)
+            )
+            center calc(var(--hole) * 0.35) / calc(var(--hole) * 2) calc(var(--hole) * 2) no-repeat,
+          var(--paper);
+      }
+    }
+    .sticky-note > .flex-1 {
+      padding: calc(var(--hole) * 2.4 + var(--edge)) calc(var(--pad) + var(--edge)) 0;
+    }
+    h3 {
+      text-align: center;
+    }
+  }
+  /* Checklist 2: page from a sticker pad. Graph paper, round boxes. */
+  [data-item="checklist"][data-variant="2"] {
+    .sticky-note {
+      border-radius: clamp(10px, 7cqmin, 28px);
+      background-image:
+        linear-gradient(#ffffff80 1.5px, transparent 0),
+        linear-gradient(90deg, #ffffff80 1.5px, transparent 0);
+      background-size: 15px 15px;
+      background-position: 6px 6px;
+    }
+    h3 {
+      width: fit-content;
+      padding: 0.1em 0.42em 0.14em;
+      margin-left: -0.2em;
+      border-radius: 0.3em;
+      background: #fff;
+      rotate: -2deg;
+    }
+    .task-preview span {
+      border-radius: 50%;
+      background: #fff;
+    }
+    .task-preview span:has(svg) {
+      background: var(--sticker-ink);
+    }
+  }
+  /* Checklist 3: price label with a bar code down the side. */
+  [data-item="checklist"][data-variant="3"] {
+    --code: clamp(12px, 13cqmin, 56px);
+    .sticky-note {
+      border-radius: 9px;
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 0 auto;
+        width: calc(var(--code) + 12px);
+        background: #fff;
+        border-left: 2px dashed var(--sticker-ink);
+      }
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 8px 5px 8px auto;
+        width: var(--code);
+        background: linear-gradient(
+            var(--sticker-ink) 0 3px,
+            transparent 3px 5px,
+            var(--sticker-ink) 5px 6px,
+            transparent 6px 9px,
+            var(--sticker-ink) 9px 13px,
+            transparent 13px 14px,
+            var(--sticker-ink) 14px 16px,
+            transparent 16px 20px,
+            var(--sticker-ink) 20px 21px,
+            transparent 21px 23px
+          )
+          0 0 / 100% 23px;
+      }
+    }
+    .sticky-note > .flex-1 {
+      margin-right: calc(var(--code) + 12px);
+      padding-right: 6px;
+    }
+    h3 {
+      text-transform: uppercase;
+      font-size: calc(var(--title) * 0.92);
+    }
+  }
+
+  @container (max-width: 135px) or (max-height: 125px) {
+    :is([data-item="rich"], [data-item="checklist"]) .sticky-note {
+      --title: 14.5px;
+      --body: 13px;
+      --pad: 7px;
+    }
+    .task-preview li {
+      gap: 0.4em;
+    }
+    :is([data-item="rich"], [data-item="checklist"]) h3 {
+      display: block;
+      white-space: nowrap;
+      margin-bottom: 0.1em;
+    }
+    [data-item="checklist"][data-variant="1"] .sticky-note > .flex-1 {
+      padding-top: 24px;
+    }
+    [data-item="checklist"][data-variant="3"] .sticky-note {
+      &::before,
+      &::after {
+        display: none;
+      }
+      > .flex-1 {
+        margin-right: 0;
+      }
+    }
+  }
+
+  /* Cut shapes have no box to cast a shadow, so they get one small one. */
+  :is(
+      [data-item="short"]:is([data-variant="1"], [data-variant="2"]),
+      [data-item="checklist"][data-variant="1"]
+    )
+    .sticky-note {
+    filter: drop-shadow(0 3px 2px #0c124e59);
+  }
+
+  /* Stickers never jump under the pointer. */
+  .canvas-card-shell:not(.is-live-dragging) [data-item] :is(.sticky-note, .canvas-card-face) {
+    transform: none;
+  }
+  .note-action:not(.bg-primary) {
+    border-color: var(--sticker-ink);
+  }
+
+  /* ── The open note: the same vinyl, still on its white edge ─ */
+  .note-editor {
+    --border: #161326;
+    --muted: #16132617;
+    --muted-foreground: #37314d;
+    --ring: #161326;
+    --green-700: #161326;
+    --destructive: #6d0b2c;
+    background: var(--note-paper);
+    > header,
+    > footer,
+    .rich-text-editor {
+      background: transparent;
+    }
+    > header {
+      border: 0;
+      padding-bottom: 8px;
+      input {
+        font: 900 clamp(22px, 5vw, 30px) / 1.15 var(--sticker-heavy);
+        letter-spacing: -0.04em;
+      }
+    }
+    .rich-text-editor > [role="toolbar"] {
+      border: 0;
+      margin: 0 12px;
+      padding: 4px 8px;
+      border-radius: 18px;
+      background: #fff;
+      button {
+        border-radius: 13px;
+      }
+      > span {
+        background: #16132640;
+      }
+    }
+    > footer {
+      border-top: 2px dashed #16132659;
+      button {
+        border-radius: 999px;
+      }
+      button:last-child {
+        border: 0;
+        background: var(--sticker-ink);
+        color: #fff;
+      }
+    }
+    @media (min-width: 640px) {
+      border: 10px solid #fff;
+      border-radius: 34px;
+      box-shadow:
+        0 3px 3px #11134066,
+        8px 34px 70px #04062299;
+    }
+  }
+  .note-editor[data-color="default"] {
+    --note-paper: #fff;
+    .rich-text-editor > [role="toolbar"] {
+      background: #eeebfc;
+    }
+  }
+  .note-editor .prose-editor {
+    --mark: #ddff38;
+    min-height: 100%;
+    outline: none;
+    color: var(--sticker-ink);
+    caret-color: var(--sticker-ink);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    h1,
+    h2,
+    h3 {
+      width: fit-content;
+      font-family: var(--sticker-heavy);
+      font-weight: 900;
+      letter-spacing: -0.035em;
+    }
+    h2,
+    h3 {
+      padding: 0.12em 0.5em 0.18em;
+      border-radius: 0.4em;
+      background: var(--sticker-ink);
+      color: #fff;
+      font-size: 1.2em;
+    }
+    h3 {
+      font-size: 1em;
+    }
+    strong {
+      font-weight: 800;
+      padding: 0 0.2em;
+      margin: 0 -0.1em;
+      border-radius: 0.25em 0.6em 0.3em 0.5em;
+      background: linear-gradient(178deg, transparent 12%, var(--mark) 14% 90%, transparent 92%);
+      box-decoration-break: clone;
+    }
+    a,
+    .editor-link {
+      color: var(--sticker-ink);
+      font-weight: 700;
+      text-decoration-color: currentColor;
+    }
+    li::marker {
+      color: var(--sticker-ink);
+      font-weight: 800;
+    }
+    s {
+      color: #37314d;
+    }
+    blockquote {
+      width: fit-content;
+      border: 0;
+      padding: 0.55em 1em;
+      border-radius: 1.1em 1.1em 1.1em 0.2em;
+      background: #fff;
+      color: var(--sticker-ink);
+      font-style: normal;
+      font-weight: 700;
+    }
+    code {
+      color: #ddff38;
+      background: var(--sticker-ink);
+      border-radius: 0.35em;
+    }
+    pre {
+      border: 0;
+      border-radius: 16px;
+      background: var(--sticker-ink);
+      code {
+        color: #fff;
+      }
+    }
+    hr {
+      border-top: 3px dotted var(--sticker-ink);
+    }
+    p.is-editor-empty:first-child::before {
+      color: #37314d;
+    }
+    ul[data-type="taskList"] {
+      li > label input[type="checkbox"] {
+        border: 2px solid var(--sticker-ink);
+        border-radius: 0.4em;
+        background: #ffffff8c;
+        &:checked {
+          background: var(--sticker-ink);
+        }
+        &:checked::after {
+          color: #ddff38;
+        }
+      }
+      li[data-checked="true"] > div > p {
+        opacity: 1;
+        text-decoration-thickness: 2px;
+      }
+    }
+  }
+  .note-editor[data-color="default"] .prose-editor blockquote {
+    background: #eeebfc;
+  }
+  .note-editor:is([data-color="yellow"], [data-color="green"]) .prose-editor {
+    --mark: #fff;
+  }
+  .note-editor[data-color="mint"] .prose-editor {
+    --mark: #ffb3e2;
+  }
+  .note-edit-popup {
+    background: #0c1237b8;
+  }
+
+  /* ── Lid furniture ───────────────────────────────────────── */
+  /* A drop space is an empty backing sheet, waiting for stickers. */
+  .canvas-space {
+    border: 3px dashed #ffffffb3;
+    border-radius: 26px;
+    background:
+      radial-gradient(circle, #ffffff40 0 1.4px, transparent 1.8px) 0 0 / 18px 18px,
+      #0f1c7a59;
+    box-shadow: none;
+    > p {
+      padding: 4px 20px;
+      font-weight: 600;
+      font-size: 13px;
+      color: #fff;
+    }
+  }
+  .canvas-space-chrome {
+    padding: 14px 14px 4px;
+    > button:first-child,
+    > input {
+      flex: 0 1 auto;
+      margin-right: auto;
+      padding: 5px 15px 6px;
+      border-radius: 99px;
+      background: #fff;
+      color: var(--sticker-ink);
+      font: 900 17px/1.3 var(--sticker-heavy);
+      letter-spacing: -0.03em;
+    }
+    .notebook-tool {
+      border: 0;
+      border-radius: 99px;
+      color: var(--sticker-ink);
+    }
+  }
+  .canvas-space-hot {
+    border: 4px solid #ddff38;
+    background: linear-gradient(#ddff3824, #ddff3824), #0f1c7a80;
+  }
+  [role="toolbar"].bulk-toolbar-enter {
+    border: 0;
+    border-radius: 99px;
+    padding: 6px 10px;
+    box-shadow: var(--shadow-sticky);
+    > span {
+      font: 900 15px/1 var(--sticker-heavy);
+      letter-spacing: -0.03em;
+    }
+    button {
+      border-radius: 99px;
+      font-weight: 700;
+    }
+  }
+}
+
+html[data-theme="sticker-bomb"]:root {
+  --select: #ddff38;
+  --select-fill: #161326;
+
+  [data-sonner-toast][data-styled="true"] {
+    border: 0;
+    border-radius: 22px;
+    padding: 15px 20px;
+    outline: 2px dashed #16132640;
+    outline-offset: -6px;
+    [data-title] {
+      font:
+        900 16px/1.25 "Sticker Black",
+        var(--font-display);
+      letter-spacing: -0.03em;
+    }
+    [data-button] {
+      border-radius: 99px;
+    }
+  }
+}
