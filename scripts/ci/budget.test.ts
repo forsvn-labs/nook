@@ -57,9 +57,10 @@ test("the canvas model has its own bounded Chromium job", () => {
 });
 
 test("every check runs on Linux, where a runner starts in seconds", () => {
-  // On 2026-12-22 macOS jobs waited more than 15 min for a runner. Linux WebKit was
-  // too slow on 2 CPUs. On 4 CPUs all of its tests pass inside the same limits.
-  expect(groups.webkit.shards).toBe(4);
+  // On 2026-12-22 macOS jobs waited more than 15 min for a runner. Linux WebKit needs
+  // CPU drawing: through a software GPU, tests came near the 30 s limit or passed it.
+  expect(groups.webkit.shards).toBe(2);
+  expect(groups.webkit.env).toEqual({ WEBKIT_SKIA_ENABLE_CPU_RENDERING: "1" });
   expect(setupLimit).toBe(30);
   const workflow = readFileSync(
     resolve(import.meta.dir, "../../.github/workflows/review-checks.yml"),

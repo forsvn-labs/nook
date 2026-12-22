@@ -35,18 +35,21 @@ case "${1:-}" in
   seed)
     mkdir -p "$dir"
     touch "$dir/before"
-    logged=$(wc -l </var/log/dpkg.log)
+    dpkg-query --show --showformat='${Package}\n' | sort -u >"$dir/had"
     sleep 1
     install
-    changed=$(tail -n "+$((logged + 1))" /var/log/dpkg.log | awk '$3 == "status" && $4 == "installed" { print $5 }' | sort -u)
-    [ -n "$changed" ] || { echo "apt installed no packages" >&2; exit 1; }
+    # Skip upgrades of packages that the image has: compilers are half of the size.
+    added=$(dpkg-query --show --showformat='${Package}\n' | sort -u | comm -13 "$dir/had" -)
+    [ -n "$added" ] || { echo "apt installed no packages" >&2; exit 1; }
     # The packages' files, plus the links and the font, schema, and module caches that
     # their install scripts made. A search of all of /usr takes minutes on this image.
     # shellcheck disable=SC2086
     {
-      dpkg --listfiles $changed
-      sudo find /etc /usr/bin /usr/lib/x86_64-linux-gnu /usr/share/fonts /usr/share/glib-2.0 \
-        /usr/share/icons /usr/share/mime /var/cache/fontconfig -xdev -cnewer "$dir/before"
+      dpkg --listfiles $added
+      sudo find /etc /usr/share/fonts /usr/share/glib-2.0 /usr/share/icons /usr/share/mime \
+        /var/cache/fontconfig -xdev -cnewer "$dir/before"
+      sudo find /usr/bin /usr/lib/x86_64-linux-gnu -xdev -cnewer "$dir/before" \
+        \( -lname '/etc/alternatives/*' -o -name '*.cache' \)
     } | sort -u |
       grep -Ev '^/usr/(share/(doc|man|locale)|include|libexec/gcc|lib/gcc)/|\.a$' |
       while IFS= read -r file; do
@@ -54,7 +57,7 @@ case "${1:-}" in
         if [ -L "$file" ] || [ -f "$file" ]; then printf '%s\0' "$file"; fi
       done >"$dir/files"
     sudo tar --create --null --files-from "$dir/files" --absolute-names | zstd -q -T0 -3 -f -o "$dir/files.tar.zst"
-    rm "$dir/before" "$dir/files"
+    rm "$dir/before" "$dir/had" "$dir/files"
     du -h "$dir/files.tar.zst"
     ;;
   use)

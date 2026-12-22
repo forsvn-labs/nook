@@ -34,8 +34,6 @@ jobs:
             browser-firefox-1,
             browser-webkit-1,
             browser-webkit-2,
-            browser-webkit-3,
-            browser-webkit-4,
           ]
     runs-on: ubuntu-24.04
     env:
