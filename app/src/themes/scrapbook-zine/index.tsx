@@ -1,5 +1,7 @@
-import type { BoardTheme, Item } from "../contract";
+import type { BoardTheme, Item, SkinProps } from "../contract";
 import "./style.css";
+import "./notes.css";
+import "./surfaces.css";
 
 const invitation = "FEED ME";
 const scrap =
@@ -47,6 +49,17 @@ function Mark() {
 function Poster({ item }: { item: Item }) {
   const art = item === "link" ? "shell" : item === "song" ? "star" : "gull";
   return <span aria-hidden className={`item-art zine-${art}`} />;
+}
+
+/** Marks how much a note says, so short words can shout and long ones still fit. */
+function Note({ note, children }: SkinProps) {
+  const size = note.title.length + (note.description ? 12 : 0);
+  const fit = size <= 16 ? 1 : size <= 32 ? 2 : size <= 60 ? 3 : 4;
+  return (
+    <div className="zine-note" data-fit={fit}>
+      {children}
+    </div>
+  );
 }
 
 // A rising peel, a fast tape rip and several short folds, only after sound opt-in.
@@ -100,6 +113,7 @@ export default {
   },
   Mark,
   Poster,
+  skins: { rich: Note, short: Note, checklist: Note },
   empty: {
     title: invitation,
     detail: "Drop a photo, a link or a weird little thought anywhere.",
