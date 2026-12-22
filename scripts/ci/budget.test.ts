@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { staticChecks } from "./static";
 import { summarizeJob } from "./audit";
 import {
   requireBelow,
@@ -130,7 +131,7 @@ test("desktop and phone tests each split across two required jobs", () => {
 
 test("lint has room for slow shared runners", () => {
   // Lint takes 1.2-3.2 s, but busy runners hit exactly 5 s three times on 2026-12-13.
-  expect(taskLimits).toHaveProperty("lint", 10);
+  expect(staticChecks("1").find((check) => check.name === "lint")?.limit).toBe(10);
   const workflow = readFileSync(
     resolve(import.meta.dir, "../../.github/workflows/review-checks.yml"),
     "utf8",

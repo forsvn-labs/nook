@@ -19,11 +19,7 @@ jobs:
       matrix:
         task:
           [
-            lint,
-            typecheck,
-            build,
-            unit,
-            migration,
+            static,
             transport,
             browser-desktop,
             browser-desktop-2,
@@ -50,9 +46,6 @@ jobs:
         working-directory: app
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          filter: blob:none
-          fetch-depth: 0
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: 1.4.3
@@ -65,21 +58,12 @@ jobs:
       - name: Record dependency cache result
         run: echo "node_modules exact cache hit=${{ steps.dependencies.outputs.cache-hit }}" >> "$GITHUB_STEP_SUMMARY"
       - name: Set random seed
-        if: matrix.task == 'unit' || matrix.task == 'migration'
+        if: matrix.task == 'static'
         run: echo "NOOK_TEST_SEED=$(bun ../scripts/ci/seed.ts "$GITHUB_RUN_ID")" >> "$GITHUB_ENV"
-      - run: bun ../scripts/ci/budget.ts run 10 bun run lint
-        if: matrix.task == 'lint'
-      - run: bun ../scripts/ci/budget.ts run 5 bun run typecheck && bun ../scripts/ci/budget.ts run 5 bun check -p ../scripts/tsconfig.json
-        if: matrix.task == 'typecheck'
+      - run: bun ../scripts/ci/static.ts
+        if: matrix.task == 'static'
       - run: bun ../scripts/ci/budget.ts run 30 bun run build
-        if: matrix.task == 'build' || startsWith(matrix.task, 'browser-')
-      - run: bun ../scripts/ci/budget.ts run 60 bun test src/__tests__ fixtures/startup-build.test.ts --randomize --seed "$NOOK_TEST_SEED"
-        if: matrix.task == 'unit'
-      - run: bun scripts/ci/budget.ts run 60 bun test scripts/ci --randomize --seed "$NOOK_TEST_SEED"
-        working-directory: .
-        if: matrix.task == 'unit'
-      - run: bun ../scripts/ci/budget.ts run 60 bun test fixtures/convex.test.ts --randomize --seed "$NOOK_TEST_SEED"
-        if: matrix.task == 'migration'
+        if: startsWith(matrix.task, 'browser-')
       - run: bun ../scripts/ci/budget.ts run 60 bun tools/run-local-backend.ts
         if: matrix.task == 'transport'
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
@@ -163,10 +147,10 @@ jobs:
       CI_TASK: full-suite
       GH_TOKEN: ${{ github.token }}
     steps:
+      # The gate runs one script. It needs no other file.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          filter: blob:none
-          fetch-depth: 0
+          sparse-checkout: scripts/ci
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: 1.4.3

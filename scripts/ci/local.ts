@@ -5,6 +5,7 @@ import { createWriteStream } from "node:fs";
 import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { staticChecks } from "./static";
 
 type Task = { name: string; covers: string[]; cwd: "app" | "root"; command: string[] };
 type Result = { name: string; code: number; seconds: number };
@@ -18,32 +19,12 @@ const firefox = [
 ].join(" && ");
 
 export const phases: Task[][] = [
-  [
-    { name: "lint", covers: ["lint"], cwd: "app", command: ["bun", "run", "lint"] },
-    {
-      name: "typecheck",
-      covers: ["typecheck"],
-      cwd: "app",
-      command: ["sh", "-c", "bun run typecheck && bun check -p ../scripts/tsconfig.json"],
-    },
-    { name: "build", covers: ["build"], cwd: "app", command: ["bun", "run", "build"] },
-    {
-      name: "unit",
-      covers: ["unit"],
-      cwd: "app",
-      command: [
-        "sh",
-        "-c",
-        `bun test src/__tests__ fixtures/startup-build.test.ts --randomize --seed ${seed} && cd .. && bun test scripts/ci --randomize --seed ${seed}`,
-      ],
-    },
-    {
-      name: "migration",
-      covers: ["migration"],
-      cwd: "app",
-      command: ["bun", "test", "fixtures/convex.test.ts", "--randomize", "--seed", seed],
-    },
-  ],
+  staticChecks(seed).map(({ name, command }) => ({
+    name,
+    covers: ["static"],
+    cwd: "app",
+    command,
+  })),
   [
     {
       name: "browsers",

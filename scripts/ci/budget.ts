@@ -49,11 +49,7 @@ export async function runWithinBudget(limit: number, command: string[]): Promise
 }
 
 export const taskLimits = {
-  lint: 10,
-  typecheck: 5,
-  build: 30,
-  unit: 60,
-  migration: 60,
+  static: 30,
   transport: 60,
   "browser-desktop": 75,
   "browser-desktop-2": 75,
