@@ -73,6 +73,39 @@ for (const id of ids) {
   });
 }
 
+for (const id of ids) {
+  test(`${id}: every note shows its whole title, also when selected`, async ({ page }) => {
+    await open(page, id);
+    await page.mouse.move(5, 500);
+    // A rounded edge that cuts the text also takes it out of hit testing.
+    const hidden = () =>
+      page.locator("[data-note-id]").evaluateAll((shells) =>
+        shells.flatMap((shell) => {
+          const title = shell.querySelector("h3");
+          if (!title) return ["no title"];
+          const text = document.createRange();
+          text.selectNodeContents(title);
+          const box = text.getClientRects()[0];
+          if (!box) return ["no text"];
+          const hits = [box.left + 3, box.right - 3].map((x) =>
+            title.contains(document.elementFromPoint(x, box.top + box.height * 0.4)),
+          );
+          let opacity = 1;
+          for (let node: Element | null = title; node && node !== shell; node = node.parentElement)
+            opacity *= Number(getComputedStyle(node).opacity);
+          return hits.every(Boolean) && opacity > 0.9
+            ? []
+            : [`${title.textContent}: ${hits.join()} ${opacity}`];
+        }),
+      );
+    await expect.poll(hidden).toEqual([]);
+    await page.getByRole("region", { name: "Cards canvas" }).focus();
+    await page.keyboard.press("ControlOrMeta+a");
+    await expect(page.getByRole("toolbar", { name: "8 selected cards" })).toBeVisible();
+    await expect.poll(hidden).toEqual([]);
+  });
+}
+
 test("the tab shows the board theme's icon", async ({ page }) => {
   const icons = () =>
     page

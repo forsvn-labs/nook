@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   clampZoom,
   fitNotesToViewport,
+  gridScale,
   noteJitterDegrees,
   viewportCenterNotePosition,
   wheelZoomPixels,
@@ -61,4 +62,16 @@ describe('canvas viewport geometry', () => {
     expect(first).toBeGreaterThanOrEqual(-1);
     expect(first).toBeLessThanOrEqual(1);
   });
+});
+
+test("grid dots keep an even density and stay on the same world points", () => {
+  expect(gridScale(1)).toBe(1);
+  for (let zoom = 0.1; zoom <= 4; zoom *= 1.03) {
+    const scale = gridScale(zoom);
+    expect(scale).toBeGreaterThan(0.7);
+    expect(scale).toBeLessThan(1.42);
+    // The step between dots is a power of two in world units.
+    const steps = Math.log2(scale / zoom);
+    expect(Math.abs(steps - Math.round(steps))).toBeLessThan(1e-9);
+  }
 });

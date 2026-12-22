@@ -111,3 +111,8 @@ export function noteVariant(noteId: string): number {
   // Use high bits: the jitter already uses the low ones.
   return (Math.imul(noteHash(noteId), 0x9e3779b1) >>> 16) % CARD_VARIANTS;
 }
+
+/** Dot spacing for a zoom. It halves or doubles so the dots never crowd or thin out. */
+export function gridScale(zoom: number): number {
+  return zoom * 2 ** -Math.round(Math.log2(zoom));
+}

@@ -333,6 +333,25 @@ test.describe("mouse and keyboard", () => {
     await expect(zoomLabel(page)).toHaveText("100%");
   });
 
+  test("the dot grid travels with the cards", async ({ page }) => {
+    await open(page, [card("one", 300, 300)]);
+    const canvas = page.getByRole("region", { name: "Cards canvas" });
+    const read = async () => {
+      const grid = await canvas.evaluate((node) =>
+        getComputedStyle(node).backgroundPosition.split(",")[0]!.split(" ").map(parseFloat),
+      );
+      const box = await shell(page, "one").boundingBox();
+      return [box!.x - grid[0]!, box!.y - grid[1]!];
+    };
+    const before = await read();
+    await page.mouse.move(700, 600);
+    await page.mouse.wheel(90, 45);
+    await expect.poll(async () => (await shell(page, "one").boundingBox())!.x).toBeLessThan(250);
+    const after = await read();
+    expect(after[0]).toBeCloseTo(before[0]!, 0);
+    expect(after[1]).toBeCloseTo(before[1]!, 0);
+  });
+
   test("Space pans even right after clicking a card", async ({ page }) => {
     await open(page, [card("one", 300, 200)]);
     await page.getByRole("heading", { name: "Card one" }).click();

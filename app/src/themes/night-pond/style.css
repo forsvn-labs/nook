@@ -117,32 +117,6 @@
     > .flex-1 {
       border-radius: inherit;
     }
-    > div:last-child {
-      left: 8px;
-      right: 8px;
-      bottom: 8px;
-      padding: 3px 5px 3px 14px;
-      border-radius: 999px;
-      box-shadow: 0 3px 10px #00131a80;
-    }
-    .notebook-tool {
-      border: none;
-      border-radius: 50%;
-      background: none;
-      box-shadow: none;
-    }
-    .notebook-tool:hover {
-      background: var(--muted);
-    }
-  }
-  /* A selected note away from the pointer has no visible tools, so hide their pill. */
-  @media (hover: hover) and (pointer: fine) {
-    .canvas-card-shell.is-selected
-      [data-item]:not(:hover, :focus-within)
-      .sticky-note
-      > div:last-child {
-      opacity: 0;
-    }
   }
   .note-action {
     border-radius: 50%;
@@ -383,9 +357,6 @@
       padding: 21px 20px 0;
       border-radius: 0;
     }
-    .sticky-note > div:last-child {
-      bottom: 11px;
-    }
     :is([data-item="rich"], [data-item="checklist"]) h3,
     &:not([data-item="short"]) h3 {
       padding-bottom: 5px;
@@ -583,11 +554,6 @@
     }
     .task-preview li {
       margin: 5px 0;
-    }
-  }
-  @container (max-width: 240px) {
-    .sticky-note > div:last-child .mr-auto {
-      visibility: hidden;
     }
   }
   @container (max-width: 130px) {

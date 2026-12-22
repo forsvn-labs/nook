@@ -71,9 +71,6 @@
     .sticky-note > .flex-1[data-overflow] {
       mask-image: linear-gradient(#000 calc(100% - 26px), transparent calc(100% - 3px));
     }
-    .sticky-note > div:last-child {
-      background: #fff;
-    }
     h3 {
       font: 900 var(--title) / 1.12 var(--sticker-heavy);
       letter-spacing: -0.035em;
@@ -333,10 +330,6 @@
         --fh: 36;
       }
     }
-  }
-
-  [data-item="short"] .sticky-note > div:last-child {
-    border-radius: 18px;
   }
 
   /* Short 0: die-cut lettering, no backing at all. */

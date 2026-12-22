@@ -37,7 +37,7 @@ import {
 import { noteFieldsEqual } from "@/lib/utils";
 import { copyArgs } from "@/lib/card-copy";
 import { suppressNextClick, watchPointer } from "@/lib/canvas-pointer";
-import { fitNotesToViewport, viewportCenterNotePosition } from "@/lib/canvas-viewport";
+import { fitNotesToViewport, gridScale, viewportCenterNotePosition } from "@/lib/canvas-viewport";
 import { cameraTarget, moveCamera, zoomAround } from "@/lib/canvas-camera";
 import { canvasCommand, type CanvasCommand } from "@/lib/canvas-hotkeys";
 import { canvasHistory, type HistoryEntry } from "@/lib/canvas-history";
@@ -344,6 +344,12 @@ export default function BoardWorkspace({
         "data-low-zoom",
         viewport.zoom < 0.55 && notesRef.current.length > LOW_ZOOM_CARDS,
       );
+      const grid = canvasRef.current?.style;
+      if (grid) {
+        grid.setProperty("--grid-x", `${viewport.panX * viewport.zoom}px`);
+        grid.setProperty("--grid-y", `${viewport.panY * viewport.zoom}px`);
+        grid.setProperty("--grid-scale", String(gridScale(viewport.zoom)));
+      }
       // Only the background reads the trail. Setting it higher up would make the
       // browser restyle every card on each frame.
       const style = backgroundRef.current?.style;

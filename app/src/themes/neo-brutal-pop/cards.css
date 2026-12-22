@@ -273,9 +273,6 @@
       border-radius: 21px;
       padding: 16px 20px 8px;
     }
-    .sticky-note > div:last-child {
-      border-radius: 0 0 21px 21px;
-    }
   }
 
   /* 2: Ticket. Punched notches, a perforation and a barcode stub. */
@@ -393,9 +390,6 @@
       & > .flex-1 {
         margin-bottom: 9px;
         padding-top: 14px;
-      }
-      & > div:last-child {
-        bottom: 9px;
       }
     }
     h3 {
@@ -523,9 +517,6 @@
       padding-block: 6px;
       text-align: center;
     }
-    & > div:last-child {
-      bottom: 11px;
-    }
   }
   [data-low-zoom] [data-item="short"][data-variant="3"] .sticky-note::before {
     display: none;
@@ -573,9 +564,6 @@
           background: linear-gradient(transparent, var(--card) 80%);
         }
       }
-    }
-    .sticky-note > div:last-child {
-      border-radius: 0 0 10px 10px;
     }
   }
 

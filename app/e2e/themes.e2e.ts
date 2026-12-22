@@ -149,7 +149,9 @@ for (const { name: id } of readdirSync("src/themes", { withFileTypes: true }).fi
     );
     await glyphs(page);
     await shot(id);
-    await page.getByRole("button", { name: "Play Last train to Peach Bay" }).click();
+    // One click on the mark plays. A click on the picture selects the card.
+    const poster = page.getByRole("button", { name: "Play Last train to Peach Bay" });
+    await poster.locator(".tabler-icon-player-play-filled").click();
     await expect(page.getByRole("dialog").locator("iframe")).toBeVisible();
     await shot(`${id}-open`);
     await page.getByRole("button", { name: "Close", exact: true }).click();

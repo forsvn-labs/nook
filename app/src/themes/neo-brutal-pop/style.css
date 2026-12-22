@@ -12,8 +12,8 @@
 
   .canvas-grid,
   & > .theme-sample {
-    background: var(--canvas-bg) radial-gradient(circle, #17140c32 1.2px, transparent 1.4px) 0 0 /
-      24px 24px;
+    background: var(--canvas-bg) radial-gradient(circle, #17140c32 1.2px, transparent 1.4px)
+      var(--grid-x) var(--grid-y) / calc(24px * var(--grid-scale)) calc(24px * var(--grid-scale));
   }
   & > .theme-sample,
   & > .theme-sample :is(.sample-note, .sample-tile) {
