@@ -66,3 +66,35 @@ test("native browser provisioning is setup, not test execution", () => {
   expect(result.setup).toBe(20);
   expect(result.running).toBe(0);
 });
+
+test("the one-time cache seed is overhead, but the browser install stays in setup", () => {
+  const result = summarizeJob({
+    id: 4,
+    name: "browser-webkit-1",
+    conclusion: "success",
+    created_at: at(0),
+    started_at: at(2),
+    completed_at: at(60),
+    steps: [
+      {
+        name: "Seed browser cache",
+        conclusion: "success",
+        started_at: at(2),
+        completed_at: at(32),
+      },
+      {
+        name: "Install browser dependencies",
+        conclusion: "success",
+        started_at: at(32),
+        completed_at: at(45),
+      },
+      {
+        name: "Run browser tests",
+        conclusion: "success",
+        started_at: at(45),
+        completed_at: at(60),
+      },
+    ],
+  });
+  expect(result).toMatchObject({ setup: 13, running: 15, overhead: 30 });
+});

@@ -19,104 +19,86 @@ jobs:
       matrix:
         task:
           [
-            lint,
-            typecheck,
-            build,
-            unit,
-            migration,
+            static,
             transport,
-            browser-desktop,
-            browser-desktop-2,
-            browser-mobile,
-            browser-mobile-2,
-            browser-themes,
-            browser-themes-2,
-            browser-themes-3,
-            browser-themes-4,
+            browser-chromium-1,
+            browser-chromium-2,
+            browser-chromium-3,
+            browser-chromium-4,
+            browser-chromium-5,
+            browser-chromium-6,
+            browser-chromium-7,
+            browser-chromium-8,
             browser-model,
             browser-model-pins,
-            browser-firefox,
-            browser-webkit,
+            browser-firefox-1,
+            browser-webkit-1,
+            browser-webkit-2,
           ]
-    # Linux WebKit paints in software: 50 shadowed cards took about 7 s per
-    # frame on 2 CPUs. macOS WebKit paints on the GPU, like Safari.
-    runs-on: ${{ matrix.task == 'browser-webkit' && 'macos-15' || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     env:
       CI_TASK: ${{ matrix.task }}
-      GH_TOKEN: ${{ github.token }}
     timeout-minutes: 15
     defaults:
       run:
         working-directory: app
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          filter: blob:none
-          fetch-depth: 0
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: 1.4.3
-      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        id: dependencies
-        with:
-          path: app/node_modules
-          key: modules-${{ runner.os }}-${{ runner.arch }}-bun-1.4.3-${{ hashFiles('app/bun.lock', 'app/package.json') }}
+      # No cache: unpacking 648 MB of node_modules takes 2-7 s, a fresh install 2-5 s.
       - run: bun install --frozen-lockfile
-      - name: Record dependency cache result
-        run: echo "node_modules exact cache hit=${{ steps.dependencies.outputs.cache-hit }}" >> "$GITHUB_STEP_SUMMARY"
       - name: Set random seed
-        if: matrix.task == 'unit' || matrix.task == 'migration'
+        if: matrix.task == 'static'
         run: echo "NOOK_TEST_SEED=$(bun ../scripts/ci/seed.ts "$GITHUB_RUN_ID")" >> "$GITHUB_ENV"
-      - run: bun ../scripts/ci/budget.ts run 10 bun run lint
-        if: matrix.task == 'lint'
-      - run: bun ../scripts/ci/budget.ts run 5 bun run typecheck && bun ../scripts/ci/budget.ts run 5 bun check -p ../scripts/tsconfig.json
-        if: matrix.task == 'typecheck'
+      - run: bun ../scripts/ci/static.ts
+        if: matrix.task == 'static'
       - run: bun ../scripts/ci/budget.ts run 30 bun run build
-        if: matrix.task == 'build' || startsWith(matrix.task, 'browser-')
-      - run: bun ../scripts/ci/budget.ts run 60 bun test src/__tests__ fixtures/startup-build.test.ts --randomize --seed "$NOOK_TEST_SEED"
-        if: matrix.task == 'unit'
-      - run: bun scripts/ci/budget.ts run 60 bun test scripts/ci --randomize --seed "$NOOK_TEST_SEED"
-        working-directory: .
-        if: matrix.task == 'unit'
-      - run: bun ../scripts/ci/budget.ts run 60 bun test fixtures/convex.test.ts --randomize --seed "$NOOK_TEST_SEED"
-        if: matrix.task == 'migration'
+        if: startsWith(matrix.task, 'browser-')
       - run: bun ../scripts/ci/budget.ts run 60 bun tools/run-local-backend.ts
         if: matrix.task == 'transport'
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         id: playwright-chromium
-        if: startsWith(matrix.task, 'browser-desktop') || startsWith(matrix.task, 'browser-mobile') || startsWith(matrix.task, 'browser-themes') || startsWith(matrix.task, 'browser-model')
+        if: startsWith(matrix.task, 'browser-chromium') || startsWith(matrix.task, 'browser-model')
         with:
           path: ~/.cache/ms-playwright
           key: playwright-chromium-${{ runner.os }}-${{ runner.arch }}-1.64.0
       - name: Install browser dependencies
-        if: (startsWith(matrix.task, 'browser-desktop') || startsWith(matrix.task, 'browser-mobile') || startsWith(matrix.task, 'browser-themes') || startsWith(matrix.task, 'browser-model')) && steps.playwright-chromium.outputs.cache-hit != 'true'
+        if: (startsWith(matrix.task, 'browser-chromium') || startsWith(matrix.task, 'browser-model')) && steps.playwright-chromium.outputs.cache-hit != 'true'
         run: bunx playwright install --only-shell chromium
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         id: playwright-firefox
-        if: matrix.task == 'browser-firefox'
+        if: startsWith(matrix.task, 'browser-firefox')
         with:
           path: ~/.cache/ms-playwright
           key: playwright-firefox-${{ runner.os }}-${{ runner.arch }}-1.64.0
       - name: Install browser dependencies
-        if: matrix.task == 'browser-firefox' && steps.playwright-firefox.outputs.cache-hit != 'true'
+        if: startsWith(matrix.task, 'browser-firefox') && steps.playwright-firefox.outputs.cache-hit != 'true'
         run: bunx playwright install firefox
       - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         id: playwright-webkit
-        if: matrix.task == 'browser-webkit'
+        if: startsWith(matrix.task, 'browser-webkit')
         with:
-          # macOS keeps Playwright browsers here, not in ~/.cache.
-          path: ~/Library/Caches/ms-playwright
-          key: playwright-webkit-${{ runner.os }}-${{ runner.arch }}-1.64.0
-      - name: Install browser dependencies
-        if: matrix.task == 'browser-webkit' && steps.playwright-webkit.outputs.cache-hit != 'true'
-        run: bunx playwright install webkit
-      # Save now: a cold download can break the setup budget, and a post-job save
-      # would then never run.
+          path: |
+            ~/.cache/ms-playwright
+            ~/.cache/webkit-libs
+          key: playwright-webkit-${{ runner.os }}-${{ runner.arch }}-1.64.0-${{ hashFiles('scripts/ci/webkit-libs.sh') }}
+      # Runs once for each Playwright version. The setup budget does not count it.
+      - name: Seed browser cache
+        if: startsWith(matrix.task, 'browser-webkit') && steps.playwright-webkit.outputs.cache-hit != 'true'
+        run: bunx playwright install webkit && ../scripts/ci/webkit-libs.sh seed
+      # Save now, so that a later failure does not discard the download.
       - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        if: matrix.task == 'browser-webkit' && steps.playwright-webkit.outputs.cache-hit != 'true'
+        if: startsWith(matrix.task, 'browser-webkit') && steps.playwright-webkit.outputs.cache-hit != 'true'
         with:
-          path: ~/Library/Caches/ms-playwright
-          key: playwright-webkit-${{ runner.os }}-${{ runner.arch }}-1.64.0
+          path: |
+            ~/.cache/ms-playwright
+            ~/.cache/webkit-libs
+          key: playwright-webkit-${{ runner.os }}-${{ runner.arch }}-1.64.0-${{ hashFiles('scripts/ci/webkit-libs.sh') }}
+      - name: Install browser dependencies
+        if: startsWith(matrix.task, 'browser-webkit')
+        run: ../scripts/ci/webkit-libs.sh use
       - name: Run Tear canvas model
         if: matrix.task == 'browser-model'
         run: bun ../scripts/ci/budget.ts run 60 bun run test:model
@@ -130,30 +112,18 @@ jobs:
           NOOK_TEST_OUTPUT: ${{ runner.temp }}/nook-e2e/artifacts
         run: |
           mkdir -p "${{ runner.temp }}/nook-e2e"
-          project="${CI_TASK#browser-}"
-          # Keep both Chromium viewports in the theme jobs, including all visual artifacts.
-          # Each theme adds about 27 s of tests, so split them across 4 jobs.
-          themes='themes\.e2e\.ts'
-          case "$project" in
-            themes|themes-[0-9])
-              shard="${project#themes}"; shard="${shard#-}"; shard="${shard:-1}"
-              args=(--project=desktop --project=mobile --grep "$themes" --shard="${shard}/4") ;;
-            desktop|desktop-2|mobile|mobile-2)
-              viewport="${project%-2}"; shard=1; [ "$project" = "$viewport" ] || shard=2
-              args=(--project="$viewport" --grep-invert "$themes" --shard="${shard}/2") ;;
-            webkit) args=(--project=webkit) ;;
-            *) args=(--project="$project") ;;
-          esac
-          bun ../scripts/ci/budget.ts run 60 bun run test:e2e -- "${args[@]}"
+          shard="${CI_TASK##*-}"
+          group="${CI_TASK#browser-}"
+          group="${group%-*}"
+          bun ../scripts/ci/budget.ts run 60 bun ../scripts/ci/shards.ts run "$group" "$shard"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always() && startsWith(matrix.task, 'browser-')
         with:
           name: nook-guest-regression-results-${{ matrix.task }}
           path: ${{ runner.temp }}/nook-e2e
           if-no-files-found: ignore
-      - name: Enforce job budgets
-        if: always()
-        run: bun ../scripts/ci/budget.ts finish
+          # Screenshots are already compressed.
+          compression-level: 0
   full-suite:
     if: always()
     needs: checks
@@ -163,10 +133,10 @@ jobs:
       CI_TASK: full-suite
       GH_TOKEN: ${{ github.token }}
     steps:
+      # The gate runs one script. It checks the budgets of every job.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          filter: blob:none
-          fetch-depth: 0
+          sparse-checkout: scripts/ci
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: 1.4.3

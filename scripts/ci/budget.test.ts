@@ -1,6 +1,8 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { groups } from "./shards";
+import { staticChecks } from "./static";
 import { summarizeJob } from "./audit";
 import {
   requireBelow,
@@ -9,8 +11,7 @@ import {
   setupLimit,
   taskLimits,
   restoreCopiedQueue,
-  readUntil,
-  enforceJob,
+  checkJob,
   feedbackStart,
 } from "./budget";
 
@@ -37,33 +38,11 @@ test("gate setup uses its recorded completion, not delayed API step updates", ()
   expect(() => elapsedSetup("2026-11-16T05:27:09Z", "2026-11-16T05:27:03Z")).toThrow();
 });
 
-test("full-suite task budgets require every Playwright project", () => {
-  const config = readFileSync(resolve(import.meta.dir, "../../app/playwright.config.ts"), "utf8");
-  const projectsBlock = config.slice(config.indexOf("projects:"), config.indexOf("webServer:"));
-  const projects = [...projectsBlock.matchAll(/name:\s*"([^"]+)"/g)].map((match) => match[1]!);
-  expect(projects.length).toBeGreaterThanOrEqual(4);
-  for (const project of projects) {
-    expect(taskLimits).toHaveProperty(`browser-${project}`);
-  }
+test("the workflow runs each budgeted task once", () => {
   const workflow = readFileSync(
     resolve(import.meta.dir, "../../.github/workflows/review-checks.yml"),
     "utf8",
   );
-  for (const task of Object.keys(taskLimits)) {
-    expect(workflow).toContain(task);
-  }
-});
-
-const themeShards = ["browser-themes", "browser-themes-2", "browser-themes-3", "browser-themes-4"];
-
-test("the full-suite gate requires every desktop and phone theme shard", () => {
-  // Each theme adds about 27 s of Chromium work, so one job exceeded 60 s at 4 themes.
-  for (const task of themeShards) expect(taskLimits).toHaveProperty(task, 75);
-  const workflow = readFileSync(
-    resolve(import.meta.dir, "../../.github/workflows/review-checks.yml"),
-    "utf8",
-  );
-  expect(workflow).toContain('--shard="${shard}/' + themeShards.length + '"');
   const matrix = workflow
     .match(/task:\s*\[([^\]]+)\]/)?.[1]
     ?.split(",")
@@ -77,27 +56,21 @@ test("the canvas model has its own bounded Chromium job", () => {
   expect(taskLimits).toHaveProperty("browser-model-pins", 75);
 });
 
-test("WebKit runs in one macOS job with the standard setup budget", () => {
-  // Linux WebKit paints in software: 50 shadowed cards took about 7 s per frame
-  // on 2 CPUs, so the same tests needed three Linux jobs and still timed out.
-  expect(taskLimits).toHaveProperty("browser-webkit", 75);
-  expect(Object.keys(taskLimits).filter((task) => task.startsWith("browser-webkit"))).toEqual([
-    "browser-webkit",
-  ]);
+test("every check runs on Linux, where a runner starts in seconds", () => {
+  // On 2026-12-22 macOS jobs waited more than 15 min for a runner. Linux WebKit needs
+  // CPU drawing: through a software GPU, tests came near the 30 s limit or passed it.
+  expect(groups.webkit.shards).toBe(2);
+  expect(groups.webkit.env).toEqual({ WEBKIT_SKIA_ENABLE_CPU_RENDERING: "1" });
   expect(setupLimit).toBe(30);
   const workflow = readFileSync(
     resolve(import.meta.dir, "../../.github/workflows/review-checks.yml"),
     "utf8",
   );
-  expect(workflow).toContain(
-    "runs-on: ${{ matrix.task == 'browser-webkit' && 'macos-15' || 'ubuntu-24.04' }}",
-  );
-  expect(workflow).toContain("webkit) args=(--project=webkit) ;;");
+  const runners = [...workflow.matchAll(/runs-on: (.+)/g)].map((match) => match[1]);
+  expect(new Set(runners)).toEqual(new Set(["ubuntu-24.04"]));
 });
 
-test("macOS WebKit restores Playwright from the folder Playwright uses there", () => {
-  // On macOS Playwright stores browsers in ~/Library/Caches, so a ~/.cache key never
-  // hit, and each run downloaded WebKit again: setup reached 31 s on 2026-12-14.
+test("WebKit saves its browser and system packages before any test can fail", () => {
   const workflow = readFileSync(
     resolve(import.meta.dir, "../../.github/workflows/review-checks.yml"),
     "utf8",
@@ -105,37 +78,25 @@ test("macOS WebKit restores Playwright from the folder Playwright uses there", (
   const webkit = workflow.slice(
     workflow.lastIndexOf("- uses:", workflow.indexOf("id: playwright-webkit")),
   );
-  expect(webkit).toContain("path: ~/Library/Caches/ms-playwright");
-  // A cold download breaks the setup budget, so a post-job save never ran and main
-  // never got the cache. Save right after the install, before the budget check.
-  expect(webkit).toContain("uses: actions/cache/restore@");
-  expect(webkit).toContain("uses: actions/cache/save@");
-  expect(webkit).toContain(
-    "if: matrix.task == 'browser-webkit' && steps.playwright-webkit.outputs.cache-hit != 'true'",
-  );
-});
-
-test("desktop and phone tests each split across two required jobs", () => {
-  // 45 tests per viewport took 42-59 s of a 60 s budget in one job.
-  for (const viewport of ["desktop", "mobile"]) {
-    expect(taskLimits).toHaveProperty(`browser-${viewport}`, 75);
-    expect(taskLimits).toHaveProperty(`browser-${viewport}-2`, 75);
-  }
-  const workflow = readFileSync(
-    resolve(import.meta.dir, "../../.github/workflows/review-checks.yml"),
-    "utf8",
-  );
-  expect(workflow).toContain('--project="$viewport" --grep-invert "$themes" --shard="${shard}/2"');
+  const steps = [
+    "uses: actions/cache/restore@",
+    "name: Seed browser cache",
+    "uses: actions/cache/save@",
+    "run: ../scripts/ci/webkit-libs.sh use",
+    "name: Run browser tests",
+  ].map((step) => webkit.indexOf(step));
+  expect(steps).not.toContain(-1);
+  expect(steps).toEqual(steps.toSorted((a, b) => a - b));
+  // A restore and a save with different paths or keys never hit.
+  const caches = [...webkit.matchAll(/path: \|\n(?: +~.+\n)+ +key: .+/g)].map((match) => match[0]);
+  expect(caches).toHaveLength(2);
+  expect(caches[0]).toBe(caches[1]!);
+  expect(caches[0]).toContain("~/.cache/webkit-libs");
 });
 
 test("lint has room for slow shared runners", () => {
   // Lint takes 1.2-3.2 s, but busy runners hit exactly 5 s three times on 2026-12-13.
-  expect(taskLimits).toHaveProperty("lint", 10);
-  const workflow = readFileSync(
-    resolve(import.meta.dir, "../../.github/workflows/review-checks.yml"),
-    "utf8",
-  );
-  expect(workflow).toContain("budget.ts run 10 bun run lint");
+  expect(staticChecks("1").find((check) => check.name === "lint")?.limit).toBe(10);
 });
 
 test("a rerun restores the queue time of jobs GitHub copied from an earlier attempt", () => {
@@ -186,55 +147,41 @@ test("feedback time counts from the latest attempt", () => {
   expect(feedbackStart({ created_at: "2026-12-14T05:01:41Z" })).toBe("2026-12-14T05:01:41Z");
 });
 
-test("the budget reads GitHub again until it publishes the setup steps", async () => {
-  // A 1 s build job ran its budget check before GitHub listed setup-bun (2026-12-14).
-  const pages = [[], [], ["Run oven-sh/setup-bun"]];
-  let reads = 0;
-  const result = await readUntil(
-    async () => pages[reads++]!,
-    (names) => names.length > 0,
-    5,
-    0,
+test("the gate checks that each job ran once, passed, and kept every budget", () => {
+  const at = (seconds: number) => new Date(seconds * 1000).toISOString();
+  const job = ({ waiting = 2, setup = 24, running = 40, conclusion = "success" } = {}) => {
+    const start = waiting;
+    const ready = start + setup;
+    const end = ready + running;
+    const step = (name: string, from: number, to: number) => ({
+      name,
+      conclusion,
+      started_at: at(from),
+      completed_at: at(to),
+    });
+    return {
+      id: 1,
+      name: "browser-webkit-1",
+      conclusion,
+      created_at: at(0),
+      started_at: at(start),
+      completed_at: at(end),
+      steps: [
+        step("Install browser dependencies", start, ready),
+        step("Run browser tests", ready, end),
+      ],
+    };
+  };
+  const check = (...jobs: ReturnType<typeof job>[]) => checkJob("browser-webkit-1", jobs);
+  expect(() => check(job())).not.toThrow();
+  expect(() => check()).toThrow("browser-webkit-1 did not succeed");
+  expect(() => check(job(), job())).toThrow("did not succeed");
+  expect(() => check(job({ conclusion: "failure" }))).toThrow("did not succeed");
+  expect(() => check(job({ conclusion: "cancelled" }))).toThrow("did not succeed");
+  expect(() => check(job({ waiting: 16 }))).toThrow("waiting: 16s is not below 10s");
+  expect(() => check(job({ setup: 31 }))).toThrow(
+    "browser-webkit-1 setup (including browser dependencies): 31s is not below 30s",
   );
-  expect(result).toEqual(["Run oven-sh/setup-bun"]);
-  expect(reads).toBe(3);
-});
-
-test("the budget still fails when GitHub never publishes the setup steps", async () => {
-  let reads = 0;
-  const result = await readUntil(
-    async () => {
-      reads++;
-      const none: string[] = [];
-      return none;
-    },
-    (names) => names.length > 0,
-    3,
-    0,
-  );
-  expect(result).toEqual([]);
-  expect(reads).toBe(3);
-});
-
-test("a job check defers setup and execution to the full-suite gate when GitHub lists no steps yet", () => {
-  // browser-desktop ran its check 24 s after setup-bun, and GitHub still had not
-  // listed the step after 14 s of reads (2026-12-14). The full-suite gate rechecks
-  // every job's setup and execution from finished data.
-  const stale = { waiting: 2, setup: 0, running: 0 };
-  expect(enforceJob("browser-desktop", stale, false)).toBe("deferred");
-  expect(() => enforceJob("browser-desktop", { ...stale, waiting: 16 }, false)).toThrow(
-    "browser-desktop waiting: 16s is not below 10s",
-  );
-});
-
-test("a job check enforces setup and execution once GitHub lists its steps", () => {
-  const done = { waiting: 2, setup: 24, running: 40 };
-  expect(enforceJob("browser-webkit", done, true)).toBe("checked");
-  expect(() => enforceJob("browser-webkit", { ...done, setup: 31 }, true)).toThrow(
-    "browser-webkit setup (including browser dependencies): 31s is not below 30s",
-  );
-  expect(() => enforceJob("browser-webkit", { ...done, running: 80 }, true)).toThrow(
-    "browser-webkit execution: 80s is not below 75s",
-  );
-  expect(() => enforceJob("unknown-task", done, true)).toThrow("No execution budget");
+  expect(() => check(job({ running: 80 }))).toThrow("execution: 80s is not below 75s");
+  expect(() => checkJob("unknown-task", [job()])).toThrow("No execution budget");
 });
