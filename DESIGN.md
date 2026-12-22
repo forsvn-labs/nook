@@ -138,12 +138,12 @@ their frames. Verify motion, contrast, keyboard use and saved data.
 
 ## Surface map
 
-| Surface     | Source                          | Notes                                                                                          |
-| ----------- | ------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Board       | `app/src/themes/`               | Registry, picker and per-board preference                                                      |
-| Site        | `app/src/styles/globals.css`    | Home page and dialogs outside a board                                                          |
-| Social card | `app/tools/make-social.ts`      | Draws real cards from the default theme. Run it again when the default theme or logo changes   |
-| Icons       | `app/tools/make-icons.ts`       | Draws the "App icon" of each [Brand frame](design/directions/). The tangerine is the site logo |
+| Surface     | Source                       | Notes                                                                                          |
+| ----------- | ---------------------------- | ---------------------------------------------------------------------------------------------- |
+| Board       | `app/src/themes/`            | Registry, picker and per-board preference                                                      |
+| Site        | `app/src/styles/globals.css` | Home page and dialogs outside a board                                                          |
+| Social card | `app/tools/make-social.ts`   | Draws real cards from the default theme. Run it again when the default theme or logo changes   |
+| Icons       | `app/tools/make-icons.ts`    | Draws the "App icon" of each [Brand frame](design/directions/). The tangerine is the site logo |
 
 ## Taste and rationale
 
