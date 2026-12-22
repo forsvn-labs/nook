@@ -26,6 +26,8 @@ typography:
     fontFamily: Anton
   theme-serif:
     fontFamily: EB Garamond
+  theme-mono:
+    fontFamily: JetBrains Mono
 rounded:
   sm: 6px
   md: 8px
