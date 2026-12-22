@@ -34,10 +34,9 @@ jobs:
             browser-firefox-1,
             browser-webkit-1,
             browser-webkit-2,
+            browser-webkit-3,
           ]
-    # Linux WebKit paints in software: 50 shadowed cards took about 7 s per
-    # frame on 2 CPUs. macOS WebKit paints on the GPU, like Safari.
-    runs-on: ${{ startsWith(matrix.task, 'browser-webkit') && 'macos-15' || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     env:
       CI_TASK: ${{ matrix.task }}
       GH_TOKEN: ${{ github.token }}
@@ -89,19 +88,25 @@ jobs:
         id: playwright-webkit
         if: startsWith(matrix.task, 'browser-webkit')
         with:
-          # macOS keeps Playwright browsers here, not in ~/.cache.
-          path: ~/Library/Caches/ms-playwright
-          key: playwright-webkit-${{ runner.os }}-${{ runner.arch }}-1.64.0
-      - name: Install browser dependencies
+          path: |
+            ~/.cache/ms-playwright
+            ~/.cache/webkit-libs
+          key: playwright-webkit-${{ runner.os }}-${{ runner.arch }}-1.64.0-${{ hashFiles('scripts/ci/webkit-libs.sh') }}
+      # Runs once for each Playwright version. The setup budget does not count it.
+      - name: Seed browser cache
         if: startsWith(matrix.task, 'browser-webkit') && steps.playwright-webkit.outputs.cache-hit != 'true'
-        run: bunx playwright install webkit
-      # Save now: a cold download can break the setup budget, and a post-job save
-      # would then never run.
+        run: bunx playwright install webkit && ../scripts/ci/webkit-libs.sh seed
+      # Save now, so that a later failure does not discard the download.
       - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         if: startsWith(matrix.task, 'browser-webkit') && steps.playwright-webkit.outputs.cache-hit != 'true'
         with:
-          path: ~/Library/Caches/ms-playwright
-          key: playwright-webkit-${{ runner.os }}-${{ runner.arch }}-1.64.0
+          path: |
+            ~/.cache/ms-playwright
+            ~/.cache/webkit-libs
+          key: playwright-webkit-${{ runner.os }}-${{ runner.arch }}-1.64.0-${{ hashFiles('scripts/ci/webkit-libs.sh') }}
+      - name: Install browser dependencies
+        if: startsWith(matrix.task, 'browser-webkit')
+        run: ../scripts/ci/webkit-libs.sh use
       - name: Run Tear canvas model
         if: matrix.task == 'browser-model'
         run: bun ../scripts/ci/budget.ts run 60 bun run test:model

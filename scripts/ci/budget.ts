@@ -64,6 +64,7 @@ export const taskLimits = {
   "browser-firefox-1": 75,
   "browser-webkit-1": 75,
   "browser-webkit-2": 75,
+  "browser-webkit-3": 75,
 } satisfies Record<string, number>;
 
 export const setupLimit = 30;

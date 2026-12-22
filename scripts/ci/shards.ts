@@ -19,7 +19,7 @@ const UNKNOWN = 4;
 
 export const groups = {
   chromium: { projects: ["desktop", "mobile"], shards: 8 },
-  webkit: { projects: ["webkit"], shards: 2 },
+  webkit: { projects: ["webkit"], shards: 3 },
   firefox: { projects: ["firefox"], shards: 1 },
 } satisfies Record<string, { projects: string[]; shards: number }>;
 

@@ -34,9 +34,11 @@ export function summarizeJob(job: Job) {
         /^(Set up job|Initialize containers|Pull browser image|Install browser dependencies|Run actions\/checkout|Run oven-sh\/setup-bun|Run actions\/cache|Run bun install|Run bunx playwright install)/.test(
           step.name,
         );
-      const isOverhead = /^(Post |Complete job|Stop containers|Run actions\/upload-artifact)/.test(
-        step.name,
-      );
+      // The cache seed runs once for each browser version, not on each run.
+      const isOverhead =
+        /^(Post |Seed browser cache|Complete job|Stop containers|Run actions\/upload-artifact)/.test(
+          step.name,
+        );
       if (isSetup) setup += duration;
       else if (!isOverhead) running += duration;
       return { name: step.name, conclusion: step.conclusion, seconds: duration };

@@ -57,24 +57,20 @@ test("the canvas model has its own bounded Chromium job", () => {
   expect(taskLimits).toHaveProperty("browser-model-pins", 75);
 });
 
-test("WebKit runs on two Macs with the standard setup budget", () => {
-  // Linux WebKit paints in software: 50 shadowed cards took about 7 s per frame
-  // on 2 CPUs, so the same tests needed three Linux jobs and still timed out.
-  // GitHub runs five macOS jobs at a time. Two per run leave room for overlap.
-  expect(groups.webkit.shards).toBe(2);
+test("every check runs on Linux, where a runner starts in seconds", () => {
+  // On 2026-12-22 macOS jobs waited more than 15 min for a runner. Linux WebKit was
+  // too slow on 2 CPUs. On 4 CPUs all of its tests pass inside the same limits.
+  expect(groups.webkit.shards).toBe(3);
   expect(setupLimit).toBe(30);
   const workflow = readFileSync(
     resolve(import.meta.dir, "../../.github/workflows/review-checks.yml"),
     "utf8",
   );
-  expect(workflow).toContain(
-    "runs-on: ${{ startsWith(matrix.task, 'browser-webkit') && 'macos-15' || 'ubuntu-24.04' }}",
-  );
+  const runners = [...workflow.matchAll(/runs-on: (.+)/g)].map((match) => match[1]);
+  expect(new Set(runners)).toEqual(new Set(["ubuntu-24.04"]));
 });
 
-test("macOS WebKit restores Playwright from the folder Playwright uses there", () => {
-  // On macOS Playwright stores browsers in ~/Library/Caches, so a ~/.cache key never
-  // hit, and each run downloaded WebKit again: setup reached 31 s on 2026-12-14.
+test("WebKit saves its browser and system packages before any test can fail", () => {
   const workflow = readFileSync(
     resolve(import.meta.dir, "../../.github/workflows/review-checks.yml"),
     "utf8",
@@ -82,14 +78,20 @@ test("macOS WebKit restores Playwright from the folder Playwright uses there", (
   const webkit = workflow.slice(
     workflow.lastIndexOf("- uses:", workflow.indexOf("id: playwright-webkit")),
   );
-  expect(webkit).toContain("path: ~/Library/Caches/ms-playwright");
-  // A cold download breaks the setup budget, so a post-job save never ran and main
-  // never got the cache. Save right after the install, before the budget check.
-  expect(webkit).toContain("uses: actions/cache/restore@");
-  expect(webkit).toContain("uses: actions/cache/save@");
-  expect(webkit).toContain(
-    "if: startsWith(matrix.task, 'browser-webkit') && steps.playwright-webkit.outputs.cache-hit != 'true'",
-  );
+  const steps = [
+    "uses: actions/cache/restore@",
+    "name: Seed browser cache",
+    "uses: actions/cache/save@",
+    "run: ../scripts/ci/webkit-libs.sh use",
+    "name: Run browser tests",
+  ].map((step) => webkit.indexOf(step));
+  expect(steps).not.toContain(-1);
+  expect(steps).toEqual(steps.toSorted((a, b) => a - b));
+  // A restore and a save with different paths or keys never hit.
+  const caches = [...webkit.matchAll(/path: \|\n(?: +~.+\n)+ +key: .+/g)].map((match) => match[0]);
+  expect(caches).toHaveLength(2);
+  expect(caches[0]).toBe(caches[1]!);
+  expect(caches[0]).toContain("~/.cache/webkit-libs");
 });
 
 test("lint has room for slow shared runners", () => {
