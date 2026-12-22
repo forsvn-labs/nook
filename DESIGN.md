@@ -142,7 +142,8 @@ their frames. Verify motion, contrast, keyboard use and saved data.
 | ----------- | ------------------------------- | -------------------------------------------------------------------------------------------- |
 | Board       | `app/src/themes/`               | Registry, picker and per-board preference                                                    |
 | Site        | `app/src/styles/globals.css`    | Home page and dialogs outside a board                                                        |
-| Social card | [Frame](BINARY.md#social-cards) | The [arch mark](app/src/components/shared/LogoMark.tsx) is also the PWA and site icon source |
+| Social card | [Frame](BINARY.md#social-cards) | Still shows the old arch mark                                                                |
+| Icons       | `app/tools/make-icons.ts`       | Draws the "App icon" of each [Brand frame](design/directions/). The tangerine is the site logo |
 
 ## Taste and rationale
 

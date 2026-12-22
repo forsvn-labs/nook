@@ -99,7 +99,8 @@ Lock inventory: [app/bun.lock](app/bun.lock). CI pins Bun 1.4.3. Use the ranges 
 - `app/shared/plans.ts`: board and card limits, shared by app and backend.
 - `app/convex/`: optional backend. Read `schema.ts` and its README first.
 - `app/e2e/`, `app/src/__tests__/`, `app/fixtures/`: browser, unit, and backend fixtures.
-- `app/tools/`: startup, export, and import measurements; the disposable backend runner.
+- `app/src/lib/canvas-*.ts`: camera, geometry, hotkeys and undo history. No React.
+- `app/tools/`: theme screenshots, icons, startup, export, and import measurements; the disposable backend runner.
 - `ops/`: marketing and operations work.
 - `docs/reviews/`: dated release evidence and measurements.
 - `docs/state-machines.md`: capture, geometry, and delete/undo lifecycles.

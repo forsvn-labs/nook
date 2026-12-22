@@ -2,7 +2,10 @@
 
 ## Unreleased
 
-Nothing yet.
+- Canvas: click to select, double-click to open, resize from every side, undo and redo, `Alt`-drag to copy, and [hotkeys](FEATURES.md#hotkeys). Zoom keeps the point under the pointer.
+- Themes: four text-note objects per theme, with styled titles, lists, checks and quotes inside the cards.
+- Icons: the Squishy Toy Box tangerine replaces the arch on the site, in the tab and in the installed app. An open board shows its theme's icon.
+- Fixes: cards no longer jump or reorder on hover and drop, hidden card tools no longer take clicks, and toasts no longer cover the selection bar.
 
 ## 2026-12-14 — Eight board themes
 

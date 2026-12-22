@@ -24,7 +24,7 @@ Open [nook.forsvn.com](https://nook.forsvn.com). No account is needed. Cards sta
 
 ### Notes with rich text
 
-1. Click or tap a note to open the editor.
+1. Double-click a note, or tap it on a phone, to open the editor.
 2. Type. Use the toolbar or shortcuts for bold, italic, lists, tasks and code. `Cmd/Ctrl+K` adds a link.
 3. Press `Cmd/Ctrl+S` or close the editor.
 
@@ -32,24 +32,43 @@ Open [nook.forsvn.com](https://nook.forsvn.com). No account is needed. Cards sta
 
 **Example:** Type `- [ ] buy milk` to start a task list.
 
-**Tip:** A single click opens the existing note. Double-click does not make a blank card.
+**Tip:** Press `Escape` to close the note. Your text is saved.
 
 **Limits:** Notes hold rich text only. Images go on their own cards.
 
 ### Arrange the canvas
 
-1. Drag a card to move it. Drag its corner grip to resize it.
-2. Drag empty canvas to pan. Zoom with `Cmd/Ctrl` + scroll, or `+` and `-`.
-3. Drag a box to select many cards, or press `Cmd/Ctrl+A`. Use arrow keys to nudge them.
-4. Press `Cmd/Ctrl+G` to group the selection in a space. `Cmd/Ctrl+Shift+G` ungroups.
+1. Click a card to select it. Double-click it or press `Enter` to open it. On a phone, tap to open and hold to select.
+2. Drag a card to move it. Drag any edge or corner of a selected card to resize it.
+3. Scroll to pan, or hold `Space` and drag. Zoom with `Cmd/Ctrl` + scroll, a pinch, or `+` and `-`.
+4. Drag a box to select many cards. Drag a corner of the selection to resize them together.
+5. Press `Cmd/Ctrl+G` to put the selection in a drop space. Drop spaces resize too.
 
 **Result:** Cards stay where you put them after a reload.
 
 **Example:** Select three cards, press `Cmd/Ctrl+G`, then drag the space to move all three.
 
-**Tip:** `Delete` removes the selection. The toast offers one undo. `Escape` clears the selection.
+**Tip:** Hold `Alt` while you drag to leave a copy. Hold `Shift` while you resize to keep the shape. Pictures and video keep their shape unless you hold `Shift`.
 
-**Limits:** Undo covers the last delete only.
+**Limits:** A card can be from 96 to 2000 px on each side. Zoom goes from 10% to 400%. Undo covers the last 100 board changes until you reload or change boards.
+
+### Hotkeys
+
+Press `?` on a board to see the full list.
+
+| Key | Action |
+| --- | --- |
+| `N` or `T` | New text card |
+| `F` | New drop space |
+| `Enter` | Open the selected card |
+| `Escape` | Close the card, or clear the selection |
+| `Backspace` or `Delete` | Delete the selection |
+| `Cmd/Ctrl+Z`, `Cmd/Ctrl+Shift+Z` | Undo, redo |
+| `Cmd/Ctrl+D`, `C`, `X`, `A` | Duplicate, copy, cut, select all |
+| Arrow keys | Move the selection. Add `Shift` for a larger step |
+| `0`, `Shift+2`, `Cmd/Ctrl+0` | Fit the board, zoom to the selection, 100% |
+
+**Limits:** Hotkeys pause while you type in a field or a card.
 
 ### Command palette
 
@@ -99,7 +118,7 @@ Open [nook.forsvn.com](https://nook.forsvn.com). No account is needed. Cards sta
 2. Choose one of the eight board themes, or **Follow system**.
 3. To change it later, select the palette beside **Search**.
 
-**Result:** The board changes its look. Cards do not move or change.
+**Result:** The board, its cards and the browser tab icon change their look. Text notes get one of four objects per theme, such as a frog, a jar or a ticket. Cards do not move, and their content stays the same.
 
 **Example:** Choose `Night Pond` for a dark pond with a ripple when a card lands. See [board themes](docs/themes.md).
 
