@@ -52,13 +52,32 @@ async function observe({ page }: App) {
 }
 type Snapshot = Awaited<ReturnType<typeof observe>>;
 
+/** CSS transforms keep fewer digits than storage, so positions differ by about 0.0003 px. */
+function agree(visible: Boards[number], stored: Boards[number]) {
+  const near = (a: number, b: number) => Math.abs(a - b) < 0.01;
+  return (
+    visible.length === stored.length &&
+    visible.every((card, i) => {
+      const saved = stored[i]!;
+      return (
+        card.id === saved.id &&
+        card.title === saved.title &&
+        near(card.x, saved.x) &&
+        near(card.y, saved.y) &&
+        near(card.width, saved.width) &&
+        near(card.height, saved.height)
+      );
+    })
+  );
+}
+
 /** Waits until two reads in a row match: writes and exit motion have ended. */
 async function settle(app: App) {
   let last = "";
   for (let i = 0; i < 40; i++) {
     const next = JSON.stringify(await observe(app));
     const { visible, stored }: Snapshot = JSON.parse(next);
-    if (next === last && JSON.stringify(visible) === JSON.stringify(stored)) return;
+    if (next === last && agree(visible, stored)) return;
     last = next;
     await app.page.waitForTimeout(60);
   }
@@ -237,9 +256,10 @@ export default test<{ board: Action }, State, { board: typeof board }>({
     w.hosts.board.send(action);
   },
   check(w) {
-    const { visible } = w.snapshots.board;
+    const { visible, stored } = w.snapshots.board;
     const { action } = w.state;
     const { past, at } = fold(w.state, visible);
     expect([...visible], `board after ${action?.kind}`).toEqual([...past[at]!]);
+    expect(agree(visible, stored), `storage after ${action?.kind}`).toEqual(true);
   },
 });
