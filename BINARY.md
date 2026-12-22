@@ -46,7 +46,7 @@ canvas or frame modification times. Verification used metadata only.
 - **Owner:** Hung
 - **Account:** product-design
 - **Access:** restricted
-- **Purpose:** Edit the link preview image (`og-image.png`).
+- **Purpose:** The old arch link preview, kept for reference. `app/tools/make-social.ts` draws the live one.
 - **Used by:** [Design](DESIGN.md)
 - **Verified:** 2026-12-14
 - **Revision:** `2026-12-04T04:53:33.607Z`

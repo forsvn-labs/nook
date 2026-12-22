@@ -38,7 +38,7 @@
       name="description"
       content="An infinite canvas for people who think in clusters. Drop or paste anything — pictures, links, files, thoughts — and keep working on the board."
     />
-    <!-- Open Graph / Twitter — cards live in /public (relative URLs resolve to the serving host). -->
+    <!-- Open Graph / Twitter — tools/make-social.ts draws the picture. Scrapers need full addresses. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Nook" />
     <meta property="og:title" content="Nook — Room to think." />
@@ -46,16 +46,21 @@
       property="og:description"
       content="An infinite canvas for people who think in clusters. Drop or paste anything and keep working on the board."
     />
-    <meta property="og:image" content="/og-image.png" />
+    <meta property="og:url" content="https://nook.forsvn.com/" />
+    <meta property="og:image" content="https://nook.forsvn.com/og-image.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="A Nook board with a sunset picture, a packing list, a song, a voice note and a sticky note."
+    />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Nook — Room to think." />
     <meta
       name="twitter:description"
       content="An infinite canvas for people who think in clusters. Drop or paste anything."
     />
-    <meta name="twitter:image" content="/twitter-card.png" />
+    <meta name="twitter:image" content="https://nook.forsvn.com/og-image.jpg" />
     <!-- Polyfill `process.env` so third-party libs reading non-inlined env vars in the
          browser don't crash with `ReferenceError`. BUN_PUBLIC_* reads are replaced at
          build time and don't touch this object. -->

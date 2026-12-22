@@ -26,6 +26,8 @@ typography:
     fontFamily: Anton
   theme-serif:
     fontFamily: EB Garamond
+  theme-mono:
+    fontFamily: JetBrains Mono
 rounded:
   sm: 6px
   md: 8px
@@ -134,16 +136,16 @@ their frames. Verify motion, contrast, keyboard use and saved data.
 | ---------------- | ----------- | ---------- | -------------------------------------------------------------- |
 | Eight themes     | Board       | production | [PR #54](https://github.com/forsvn-labs/nook/pull/54)          |
 | Warm base tokens | Site        | production | [Design home #34](https://github.com/forsvn-labs/nook/pull/34) |
-| `og-image.png`   | Social card | production | [Frame](BINARY.md#social-cards)                                |
+| `og-image.jpg`   | Social card | production | [Tool](app/tools/make-social.ts)                               |
 
 ## Surface map
 
-| Surface     | Source                          | Notes                                                                                          |
-| ----------- | ------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Board       | `app/src/themes/`               | Registry, picker and per-board preference                                                      |
-| Site        | `app/src/styles/globals.css`    | Home page and dialogs outside a board                                                          |
-| Social card | [Frame](BINARY.md#social-cards) | Still shows the old arch mark                                                                  |
-| Icons       | `app/tools/make-icons.ts`       | Draws the "App icon" of each [Brand frame](design/directions/). The tangerine is the site logo |
+| Surface     | Source                       | Notes                                                                                          |
+| ----------- | ---------------------------- | ---------------------------------------------------------------------------------------------- |
+| Board       | `app/src/themes/`            | Registry, picker and per-board preference                                                      |
+| Site        | `app/src/styles/globals.css` | Home page and dialogs outside a board                                                          |
+| Social card | `app/tools/make-social.ts`   | Draws real cards from the default theme. Run it again when the default theme or logo changes   |
+| Icons       | `app/tools/make-icons.ts`    | Draws the "App icon" of each [Brand frame](design/directions/). The tangerine is the site logo |
 
 ## Taste and rationale
 
