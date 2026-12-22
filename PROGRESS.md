@@ -11,7 +11,7 @@
 - Nook opens faster on slow connections. The first download of styles fell from 586 KB to 44 KB, because each theme loads only its own fonts and pictures ([#70](https://github.com/forsvn-labs/nook/pull/70)).
 - Internal CI: a typical run takes about 67 s, down from about 100 s, and no job waits for a Mac ([#69](https://github.com/forsvn-labs/nook/pull/69)).
 
-**Next:** Replace the social preview image. It still shows the old arch.
+**Next:** Share [nook.forsvn.com](https://nook.forsvn.com). Shared links show the tangerine and a real board.
 
 **Blocked:** None.
 
