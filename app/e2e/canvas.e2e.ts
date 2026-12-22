@@ -144,7 +144,7 @@ test("Vietnamese diacritics render with bundled fonts, not a system fallback", a
   expect(used["font-probe-display"]).toEqual(["Fraunces"]);
 });
 
-test("card meta actions stay clear of the footer on short cards", async ({ page }, testInfo) => {
+test("card meta actions stay clear of the text on short cards", async ({ page }, testInfo) => {
   test.skip(
     testInfo.project.name === "mobile",
     "layout is width-independent; desktop covers the regression",
@@ -163,7 +163,7 @@ test("card meta actions stay clear of the footer on short cards", async ({ page 
     fields,
   });
   await openPack(page, [
-    meta(240, "tight", `<p>${long}</p>`, { htmlAlt: `<p>${long}</p>` }),
+    meta(200, "tight", `<p>${long}</p>`, { htmlAlt: `<p>${long}</p>` }),
     meta(330, "roomy", `<p>${long}</p>`, { htmlAlt: `<p>${long}</p>` }),
     meta(240, "short", "<p>Ngắn thôi.</p>", { htmlAlt: "<p>Ngắn thôi.</p>" }),
     meta(330, "both", `<p>${long}</p>`, { htmlAlt: `<p>${long}</p>`, textPreview: "a,b\n1,2" }),
@@ -171,8 +171,8 @@ test("card meta actions stay clear of the footer on short cards", async ({ page 
 
   const shells = page.locator("[data-note-id]");
   await expect(shells).toHaveCount(4);
-  // A full five-line preview leaves no room for the chip at 240px; it must hide,
-  // not slide under the timestamp.
+  // A full five-line preview leaves no room for the chip at 200px; it must hide,
+  // not slide out of the card.
   await expect(shells.nth(0).getByRole("button", { name: "rich HTML" })).toHaveCount(0);
   await expect(shells.nth(1).getByRole("button", { name: "rich HTML" })).toBeVisible();
   await expect(shells.nth(2).getByRole("button", { name: "rich HTML" })).toBeVisible();
@@ -184,22 +184,19 @@ test("card meta actions stay clear of the footer on short cards", async ({ page 
         const box = value.getBoundingClientRect();
         return { x: box.x, y: box.y, width: box.width, height: box.height };
       };
-      const footer = element.querySelector(".mr-auto");
+      const text = element.querySelector(".note-rich");
       const chips = [...element.querySelectorAll("button")].filter((button) =>
         /rich HTML|copy CSV/.test(button.textContent ?? ""),
       );
-      return {
-        time: footer ? rect(footer) : null,
-        chips: chips.map(rect),
-      };
+      return { card: rect(element), text: text ? rect(text) : null, chips: chips.map(rect) };
     }),
   );
   for (const cardBox of boxes) {
     for (const chip of cardBox.chips) {
-      expect(
-        cardBox.time && overlaps(chip, cardBox.time),
-        "chip overlaps the footer timestamp",
-      ).toBe(false);
+      expect(cardBox.text && overlaps(chip, cardBox.text), "chip overlaps the text").toBe(false);
+      expect(chip.y + chip.height, "chip leaves the card").toBeLessThanOrEqual(
+        cardBox.card.y + cardBox.card.height,
+      );
     }
   }
 });
@@ -242,6 +239,7 @@ test("sticky-note resize grip appears on hover, resizes, and Escape cancels", as
   await openPack(page, [card("resize", 100, 140)]);
   const shell = page.locator("[data-note-id]");
   const grip = shell.getByRole("button", { name: /Resize card/ });
+  await expect(grip).toHaveCSS("opacity", "0");
   await shell.hover();
   await expect(grip).toHaveCSS("opacity", "1");
   const box = (await grip.boundingBox())!;
@@ -301,8 +299,7 @@ test("arrow keys nudge the selection and Escape clears it", async ({ page }, tes
   test.skip(testInfo.project.name === "mobile", "keyboard nudge is checked on desktop");
   await page.goto("/");
   await openPack(page, [card("nudge", 200, 200)]);
-  await page.getByRole("button", { name: "Select note" }).click();
-  await page.locator(".canvas-grid").focus();
+  await page.getByRole("heading", { name: "Card nudge" }).click();
   const before = (await page.locator("[data-note-id]").boundingBox())!;
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("Shift+ArrowDown");
@@ -398,7 +395,8 @@ test("selection toolbar never covers the capture dock or view controls", async (
 }, testInfo) => {
   await page.goto("/");
   await openPack(page, [card("x", 40, 160), card("y", 320, 160)]);
-  await page.getByRole("button", { name: "Select note" }).first().click();
+  await page.locator(".note-shell").first().focus();
+  await page.keyboard.press("Space");
   const toolbar = page.getByRole("toolbar", { name: /selected cards/ });
   await expect(toolbar).toBeVisible();
   const bar = (await toolbar.boundingBox())!;
@@ -445,7 +443,8 @@ test("pastes in one event turn do not reuse stale card positions", async ({ page
 test("selection color picker escapes the scrolling toolbar and applies color", async ({ page }) => {
   await page.goto("/");
   await openPack(page, [card("color", 80, 180)]);
-  await page.getByRole("button", { name: "Select note" }).click();
+  await page.locator(".note-shell").focus();
+  await page.keyboard.press("Space");
   await page.getByRole("button", { name: "Change selected note colors" }).click();
   const choices = page.getByRole("group", { name: "Note color", exact: true });
   const swatch = choices.getByRole("button").last();
@@ -484,10 +483,10 @@ test("selection color picker escapes the scrolling toolbar and applies color", a
   await expect(page.locator("[data-note-id]")).toHaveCount(1);
 });
 
-test("clicking a note opens its existing editor immediately and saves edits", async ({ page }) => {
+test("opening a note shows its existing editor immediately and saves edits", async ({ page }) => {
   await page.goto("/");
   await openPack(page, [card("edit-existing", 180, 180)]);
-  await page.getByRole("heading", { name: "Card edit-existing", exact: true }).click();
+  await page.getByRole("heading", { name: "Card edit-existing", exact: true }).dblclick();
   const editor = page.getByRole("dialog", { name: "Edit note" });
   await expect(editor).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Note title" })).toHaveValue("Card edit-existing");

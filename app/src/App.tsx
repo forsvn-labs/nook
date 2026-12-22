@@ -36,7 +36,7 @@ function LoadingScreen() {
       className="min-h-dvh app-surface flex flex-col items-center justify-center gap-3 text-center"
       role="status"
     >
-      <LogoMark className="h-12 w-12 text-foreground motion-safe:animate-pulse" title="" />
+      <LogoMark className="h-12 w-12 motion-safe:animate-pulse" title="" />
       <p className="font-[family-name:var(--font-display)] text-lg">making room for your cards…</p>
     </div>
   );

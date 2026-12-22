@@ -39,7 +39,7 @@ export function itemType(note: NoteData): Item {
       const text = notePreviewText(note.title, body);
       if (/^#(?:[a-f0-9]{3}|[a-f0-9]{6})$/i.test(text || note.title.trim())) return "color";
       if (
-        /<(?:pre|code)\b/i.test(body) ||
+        /<pre\b/i.test(body) ||
         note.title.startsWith("```") ||
         /^(?:const |let |function |def |import |class |[.#][\w-]+ *\{)/.test(note.title)
       )

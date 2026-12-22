@@ -1,7 +1,7 @@
-import { ScreenShell } from '@/components/shared/ScreenShell';
-import { Button } from '@/components/ui/button';
-import { LogoMark } from '@/components/shared/LogoMark';
-import { useRoute } from '@/lib/router';
+import { ScreenShell } from "@/components/shared/ScreenShell";
+import { Button } from "@/components/ui/button";
+import { LogoMark } from "@/components/shared/LogoMark";
+import { useRoute } from "@/lib/router";
 
 export function ShareUnavailable() {
   const { navigate } = useRoute();
@@ -9,8 +9,10 @@ export function ShareUnavailable() {
     <ScreenShell
       header={
         <>
-          <LogoMark className="h-8 w-8 text-foreground" />
-          <span className="font-[family-name:var(--font-display)] text-base text-foreground">Nook</span>
+          <LogoMark className="h-8 w-8" />
+          <span className="font-[family-name:var(--font-display)] text-base text-foreground">
+            Nook
+          </span>
         </>
       }
     >
@@ -19,10 +21,11 @@ export function ShareUnavailable() {
           this board's not here anymore.
         </h1>
         <p className="mx-auto mt-5 max-w-sm text-sm text-muted-foreground">
-          Live share links aren’t on this host. Download a Nook file from your board, then open it here in a new browser.
+          Live share links aren’t on this host. Download a Nook file from your board, then open it
+          here in a new browser.
         </p>
         <div className="mt-10 flex justify-center gap-3">
-          <Button size="default" onClick={() => navigate('/')}>
+          <Button size="default" onClick={() => navigate("/")}>
             try in browser
           </Button>
         </div>

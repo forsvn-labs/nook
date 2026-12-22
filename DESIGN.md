@@ -60,8 +60,8 @@ ink, action and eight note colors. See [Boards](#boards).
 ## Typography
 
 Base site: Fraunces display, Be Vietnam Pro body and Source Code Pro for code.
-Themes add Baloo 2, Nunito, Patrick Hand, Anton and EB Garamond. All fonts are
-local, render Vietnamese without fallback letters, and ship with OFL notices.
+Themes add Baloo 2, Nunito, Patrick Hand, Anton, EB Garamond and JetBrains
+Mono. All fonts are local, render Vietnamese without fallback letters, and ship with OFL notices.
 
 ## Layout
 
@@ -138,11 +138,12 @@ their frames. Verify motion, contrast, keyboard use and saved data.
 
 ## Surface map
 
-| Surface     | Source                          | Notes                                                                                        |
-| ----------- | ------------------------------- | -------------------------------------------------------------------------------------------- |
-| Board       | `app/src/themes/`               | Registry, picker and per-board preference                                                    |
-| Site        | `app/src/styles/globals.css`    | Home page and dialogs outside a board                                                        |
-| Social card | [Frame](BINARY.md#social-cards) | The [arch mark](app/src/components/shared/LogoMark.tsx) is also the PWA and site icon source |
+| Surface     | Source                          | Notes                                                                                          |
+| ----------- | ------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Board       | `app/src/themes/`               | Registry, picker and per-board preference                                                      |
+| Site        | `app/src/styles/globals.css`    | Home page and dialogs outside a board                                                          |
+| Social card | [Frame](BINARY.md#social-cards) | Still shows the old arch mark                                                                  |
+| Icons       | `app/tools/make-icons.ts`       | Draws the "App icon" of each [Brand frame](design/directions/). The tangerine is the site logo |
 
 ## Taste and rationale
 

@@ -62,7 +62,7 @@
       },
       {
         "rule": "design-system-font",
-        "value": "&Quot",
+        "value": "&quot",
         "files": [
           "design/directions/07-night-pond/1-Canvas-messy.html",
           "design/directions/07-night-pond/2-Drop-moment.html",
@@ -74,6 +74,25 @@
         ],
         "createdAt": "2026-12-14T00:00:00.000Z",
         "reason": "Parser false positive: Doop export escapes quotes in font-family (&quot;Be Vietnam Pro&quot;). Be Vietnam Pro is a documented DESIGN.md font."
+      },
+      {
+        "rule": "design-system-font",
+        "value": "pop black",
+        "createdAt": "2026-12-22T15:14:35.390Z",
+        "reason": "Agent decision: alias for bundled Be Vietnam Pro 900, the headline weight in the approved Neo-Brutal Pop Brand frame (PR #44)"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "sticker black",
+        "createdAt": "2026-12-22T17:40:00.000Z",
+        "reason": "Agent decision: alias for bundled Be Vietnam Pro 900, the headline weight in the Sticker Bomb theme (PR #49)"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "roboto",
+        "files": ["app/test-results/storage-fixture.js"],
+        "createdAt": "2026-12-22T15:14:35.456Z",
+        "reason": "Agent decision: git-ignored test bundle; the font comes from the sonner library CSS"
       }
     ]
   }

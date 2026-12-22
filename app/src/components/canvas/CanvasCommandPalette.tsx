@@ -3,6 +3,7 @@ import {
   IconDownload,
   IconFile,
   IconFolderPlus,
+  IconKeyboard,
   IconMoon,
   IconPlus,
   IconSearch,
@@ -22,8 +23,7 @@ import {
 } from "@/components/ui/command";
 import { Kbd } from "@/components/ui/kbd";
 import { useTheme } from "@/lib/theme";
-import { getLiveViewport, useCanvasStore } from "@/lib/canvas-store";
-import { useUIStore } from "@/lib/store";
+import { keyNames } from "@/lib/canvas-hotkeys";
 import type { NoteData } from "@/lib/note-context";
 import { noteKind } from "@/lib/note-context";
 
@@ -41,20 +41,14 @@ interface CanvasCommandPaletteProps {
   onPaste: () => void;
   onChooseFiles: () => void;
   onFitToScreen: () => void;
+  onShowCard: (note: NoteData) => void;
+  onShowShortcuts: () => void;
   onSwitchBoard?: (id: string) => void;
   onCreateSpace?: () => void;
   onGroupSelection?: () => void;
   onDownload?: () => void;
   onShare?: () => void;
   onImport?: () => void;
-}
-
-export function jumpToCard(note: NoteData) {
-  const zoom = Math.max(1, getLiveViewport().zoom);
-  const panX = -note.x + (window.innerWidth / zoom - note.width) / 2;
-  const panY = -note.y + (window.innerHeight / zoom - note.height) / 2;
-  useCanvasStore.getState().setCanvas({ panX, panY, zoom });
-  useUIStore.getState().setSelectedNoteIds(new Set([note._id]));
 }
 
 export function CanvasCommandPalette({
@@ -66,6 +60,8 @@ export function CanvasCommandPalette({
   onPaste,
   onChooseFiles,
   onFitToScreen,
+  onShowCard,
+  onShowShortcuts,
   onSwitchBoard,
   onCreateSpace,
   onGroupSelection,
@@ -103,7 +99,7 @@ export function CanvasCommandPalette({
             <IconClipboard className="h-4 w-4" />
             paste
             <CommandShortcut>
-              <Kbd>⌘V</Kbd>
+              <Kbd>{keyNames("Mod V").join(" ")}</Kbd>
             </CommandShortcut>
           </CommandItem>
           <CommandItem
@@ -124,6 +120,9 @@ export function CanvasCommandPalette({
             >
               <IconFolderPlus className="h-4 w-4" />
               new drop space
+              <CommandShortcut>
+                <Kbd>F</Kbd>
+              </CommandShortcut>
             </CommandItem>
           )}
           {onGroupSelection && (
@@ -136,7 +135,7 @@ export function CanvasCommandPalette({
               <IconFolderPlus className="h-4 w-4" />
               group selected cards
               <CommandShortcut>
-                <Kbd>⌘G</Kbd>
+                <Kbd>{keyNames("Mod G").join(" ")}</Kbd>
               </CommandShortcut>
             </CommandItem>
           )}
@@ -200,6 +199,18 @@ export function CanvasCommandPalette({
             {theme === "light" ? <IconMoon className="h-4 w-4" /> : <IconSun className="h-4 w-4" />}
             switch to {theme === "light" ? "dark" : "light"}
           </CommandItem>
+          <CommandItem
+            onSelect={() => {
+              close();
+              onShowShortcuts();
+            }}
+          >
+            <IconKeyboard className="h-4 w-4" />
+            keyboard shortcuts
+            <CommandShortcut>
+              <Kbd>?</Kbd>
+            </CommandShortcut>
+          </CommandItem>
         </CommandGroup>
         {boards && boards.length > 0 && onSwitchBoard && (
           <>
@@ -229,7 +240,7 @@ export function CanvasCommandPalette({
                   value={`${note.title} ${noteKind(note)} ${note.fileName ?? ""}`}
                   onSelect={() => {
                     close();
-                    jumpToCard(note);
+                    onShowCard(note);
                   }}
                 >
                   <span className="truncate">{note.title || "untitled"}</span>

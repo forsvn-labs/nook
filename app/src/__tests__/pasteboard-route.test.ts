@@ -38,8 +38,9 @@ test("canvas chrome keeps paste, space, and note after the first card", () => {
 });
 
 test("copy and save sit on notes, typed cards, and the selection toolbar", () => {
-  expect(src("../components/notes/StickyNote.tsx")).toContain("CardExportActions");
-  expect(src("../components/cards/CanvasCard.tsx")).toContain("CardExportActions");
+  expect(src("../components/cards/CardToolbar.tsx")).toContain("CardExportActions");
+  expect(src("../components/notes/StickyNote.tsx")).toContain("<CardToolbar");
+  expect(src("../components/cards/CanvasCard.tsx")).toContain("<CardToolbar");
   const toolbar = src("../components/notes/BulkActionToolbar.tsx");
   expect(toolbar).toContain("copyCardsToClipboard");
   expect(toolbar).toContain("saveCardsToFiles");

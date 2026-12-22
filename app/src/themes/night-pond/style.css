@@ -6,35 +6,842 @@
       radial-gradient(ellipse at 77% 17%, #14455b77, transparent 55%),
       linear-gradient(150deg, #051520, #082131 62%, #061925);
   }
+  /* Each light in the pond has a color. --lit is its lantern paper, --pop its
+     accent on dark cards. The root shadow cannot see these, so faces rebuild it. */
+  [data-color] {
+    --paper: var(--note-bg-default);
+    --lit: #e9f5e6;
+    --pop: #acffce;
+    --note-accent: var(--pop);
+  }
+  [data-color="yellow"] {
+    --paper: var(--note-bg-yellow);
+    --lit: #ffe299;
+    --pop: #ffe299;
+  }
+  [data-color="pink"] {
+    --paper: var(--note-bg-pink);
+    --lit: #ffbdd6;
+    --pop: #ffbdd6;
+  }
+  [data-color="blue"] {
+    --paper: var(--note-bg-blue);
+    --lit: #bcd8ff;
+    --pop: #bcd8ff;
+  }
+  [data-color="green"] {
+    --paper: var(--note-bg-green);
+    --lit: #b8f2bd;
+    --pop: #b8f2bd;
+  }
+  [data-color="lavender"] {
+    --paper: var(--note-bg-lavender);
+    --lit: #d9caff;
+    --pop: #d9caff;
+  }
+  [data-color="peach"] {
+    --paper: var(--note-bg-peach);
+    --lit: #ffc7a8;
+    --pop: #ffc7a8;
+  }
+  [data-color="mint"] {
+    --paper: var(--note-bg-mint);
+    --lit: #a9f5e6;
+    --pop: #a9f5e6;
+  }
   .theme-key,
-  .sticky-note,
-  .canvas-card-face,
   .dialog-panel,
   .canvas-drop-panel {
-    border: 1px solid color-mix(in srgb, var(--glow, #74efd960) 70%, #fff3);
-    box-shadow: var(--shadow-sticky);
+    border: 1px solid #8fd8d259;
+    box-shadow:
+      0 8px 20px #00131a99,
+      inset 0 1px 1px #ebfffe45;
   }
-  .theme-action {
-    --glow: #77ffbcad;
+  .theme-key.theme-action {
+    border-color: #e5ffee;
+    box-shadow:
+      0 8px 20px #00131a99,
+      0 0 30px -4px #77ffbc99,
+      inset 0 -3px 5px #35b57466;
   }
-  [data-item="video"],
-  [data-item="short"],
-  [data-item="file"] {
-    --glow: #ffcd697a;
+  .theme-key:hover {
+    border-color: #acffcea6;
   }
-  [data-item="gif"],
-  [data-item="color"],
+
+  /* Cards keep their tilt on hover. Only the light around them changes. */
+  .canvas-card-shell:not(.is-live-dragging) [data-item] :is(.sticky-note, .canvas-card-face) {
+    transform: rotate(calc(var(--note-jitter, 0deg) * 3));
+    box-shadow: var(--body-shadow);
+  }
+  [data-item] {
+    --halo: 38%;
+    --glow: var(--pop);
+    --body-shadow:
+      0 10px 22px #00101999,
+      0 3px 40px -6px color-mix(in srgb, var(--glow) var(--halo), transparent),
+      inset 0 1px 1px #ebfffe45;
+  }
+  [data-item]:is(:hover, :focus-within) {
+    --halo: 78%;
+  }
+  [data-item] :is(.sticky-note, .canvas-card-face) {
+    border: 1px solid color-mix(in srgb, var(--glow) 42%, transparent);
+  }
+
+  /* ── Text notes ─────────────────────────────────────────── */
+  [data-item] .sticky-note {
+    isolation: isolate;
+    overflow: visible;
+    &::before,
+    &::after,
+    .note-pushpin {
+      content: "";
+      display: block;
+      position: absolute;
+      inset: auto;
+      width: auto;
+      height: auto;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      background: none;
+      z-index: -1;
+      pointer-events: none;
+    }
+    .note-pushpin {
+      background: none !important;
+    }
+    .note-pushpin::after {
+      display: none;
+    }
+    > .flex-1 {
+      border-radius: inherit;
+    }
+  }
+  .note-action {
+    border-radius: 50%;
+  }
+  [data-item]:is([data-item="rich"], [data-item="short"], [data-item="checklist"]) .sticky-note {
+    h3 {
+      color: var(--title, var(--foreground));
+    }
+  }
+  .note-rich {
+    p[data-h] {
+      color: var(--pop);
+    }
+    :is(strong, b) {
+      font-weight: 700;
+      color: var(--pop);
+    }
+    ul,
+    ol {
+      list-style: none;
+      padding-left: 1.45em;
+    }
+    li {
+      position: relative;
+    }
+    li + li {
+      margin-top: 0.22em;
+    }
+    /* A bullet is a tiny lily pad. */
+    ul > li::before {
+      content: "";
+      position: absolute;
+      left: -1.3em;
+      top: 0.42em;
+      width: 0.66em;
+      height: 0.6em;
+      border-radius: 50%;
+      background: conic-gradient(from 25deg, transparent 48deg, var(--pop) 50deg);
+    }
+    /* A number is a small moon. */
+    ol > li {
+      padding-left: 0.4em;
+    }
+    ol > li::before {
+      content: counter(list-item);
+      position: absolute;
+      left: -1.35em;
+      top: 0.1em;
+      min-width: 1.6em;
+      padding: 0 0.3em;
+      border-radius: 1em;
+      background: var(--pop);
+      color: #0b2430;
+      font: 700 0.76em/1.6 var(--font-body);
+      text-align: center;
+    }
+    blockquote {
+      border: none;
+      padding: 0.35em 0.8em;
+      border-radius: 16px;
+      background: color-mix(in srgb, var(--pop) 15%, transparent);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pop) 34%, transparent);
+      font-style: italic;
+    }
+    code {
+      background: #03121b80;
+      color: var(--pop);
+      border-radius: 6px;
+      padding: 0.08em 0.42em;
+    }
+    pre {
+      background: #03121b80;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    a {
+      color: var(--pop);
+      text-decoration-style: wavy;
+      text-decoration-thickness: 1px;
+    }
+    hr {
+      border: none;
+      height: 6px;
+      background: radial-gradient(circle, var(--pop) 1.6px, transparent 2.2px) center/18px 6px
+        repeat-x;
+      opacity: 0.7;
+    }
+  }
+  /* Checks are bubbles. A done one has caught a firefly. */
+  .task-preview {
+    li {
+      line-height: 1.3;
+      margin: 8px 0;
+    }
+    li:has(svg) {
+      color: var(--muted-foreground);
+      text-decoration: line-through;
+      text-decoration-color: var(--pop);
+      text-decoration-thickness: 2px;
+    }
+    span {
+      flex: none;
+      border: 2px solid color-mix(in srgb, var(--pop) 80%, transparent);
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, #fff9 0 1.6px, transparent 2.4px);
+    }
+    span:has(svg) {
+      border-color: #fff3cc;
+      background: #ffe299;
+      color: #33260b;
+      box-shadow: 0 0 12px 1px #ffe2998c;
+    }
+  }
+  [data-item="short"] {
+    .sticky-note > .flex-1 {
+      justify-content: safe center;
+    }
+    h3 {
+      line-height: 1.12;
+    }
+    .note-rich {
+      margin-top: 8px;
+    }
+  }
+
+  /* 0. Lily pad: veins fan out from a real notch, with a flower on the rim. */
+  [data-item]:is([data-item="rich"], [data-item="short"], [data-item="checklist"])[data-variant="0"]
+    .sticky-note {
+    --n: clamp(17px, 15cqmin, 44px);
+    border-radius: clamp(20px, 23cqmin, 76px) clamp(20px, 30cqmin, 92px) clamp(20px, 26cqmin, 84px)
+      clamp(20px, 32cqmin, 96px);
+    border-color: color-mix(in srgb, var(--pop) 60%, transparent);
+    background-image: linear-gradient(
+      200deg,
+      color-mix(in srgb, var(--pop) 13%, transparent),
+      transparent 64%
+    );
+    /* The notch is cut, so the pond shows through. A zero-width slit joins it to
+       the outer edge and leaves the glow whole. */
+    clip-path: polygon(
+      -60px -60px,
+      calc(100% + 60px) -60px,
+      calc(100% - 0.55 * var(--n)) calc(0.55 * var(--n)),
+      calc(100% - 0.84 * var(--n)) calc(0.35 * var(--n)),
+      calc(100% - 1.45 * var(--n)) calc(1.45 * var(--n)),
+      calc(100% - 0.35 * var(--n)) calc(0.84 * var(--n)),
+      calc(100% - 0.55 * var(--n)) calc(0.55 * var(--n)),
+      calc(100% + 60px) -60px,
+      calc(100% + 60px) calc(100% + 60px),
+      -60px calc(100% + 60px)
+    );
+    &::before {
+      inset: 5px;
+      border-radius: inherit;
+      border: 1px solid color-mix(in srgb, var(--pop) 26%, transparent);
+      background: repeating-conic-gradient(
+        from 187deg at calc(100% - 1.45 * var(--n) + 5px) calc(1.45 * var(--n) - 5px),
+        transparent 0 15.4deg,
+        color-mix(in srgb, var(--pop) 8%, transparent) 15.9deg,
+        transparent 16.4deg 17deg
+      );
+    }
+    .note-pushpin {
+      right: 13%;
+      bottom: -13px;
+      width: clamp(26px, 20cqmin, 58px);
+      aspect-ratio: 60 / 44;
+      background: url("./lily.svg") center/contain no-repeat !important;
+    }
+    > .flex-1 {
+      margin-bottom: 9px;
+      padding: 20px 22px 0;
+    }
+    h3 {
+      padding-right: calc(1.6 * var(--n) - 14px);
+    }
+  }
+  [data-item="short"][data-variant="0"] .sticky-note > .flex-1 {
+    padding-block: 14px 18px;
+  }
+
+  /* 1. River lantern: lit paper between two bamboo rims, dark ink. */
+  [data-item]:is(
+      [data-item="rich"],
+      [data-item="short"],
+      [data-item="checklist"]
+    )[data-variant="1"] {
+    --halo: 62%;
+    &:is(:hover, :focus-within) {
+      --halo: 100%;
+    }
+    --glow: var(--lit);
+    .sticky-note {
+      --foreground: #1c2130;
+      --muted-foreground: #434a58;
+      --card: color-mix(in srgb, var(--lit) 55%, white);
+      --muted: #1c213022;
+      --title: #1c2130;
+      --pop: #1c2130;
+      --note-accent: #1c2130;
+      color: var(--foreground);
+      background-color: var(--lit) !important;
+      background-image:
+        radial-gradient(ellipse 75% 60% at 50% 104%, #fffbe6, transparent),
+        repeating-linear-gradient(90deg, transparent 0 41px, #6b3a1f1f 42px, #fff6 43px 44px);
+      border: none;
+      border-radius: 9px;
+    }
+    .sticky-note::before,
+    .sticky-note::after {
+      left: -6px;
+      right: -6px;
+      height: 11px;
+      border-radius: 6px;
+      z-index: 1;
+      background:
+        repeating-linear-gradient(90deg, transparent 0 46px, #2b16114d 47px 49px),
+        linear-gradient(#c58a58, #8a5233 55%, #5d3327);
+      box-shadow: 0 2px 5px #1c101666;
+    }
+    .sticky-note::before {
+      top: -4px;
+    }
+    .sticky-note::after {
+      bottom: -5px;
+    }
+    .note-pushpin {
+      left: calc(50% - 17px);
+      top: -21px;
+      width: 34px;
+      height: 20px;
+      border: 2.5px solid #c58a58;
+      border-bottom: none;
+      border-radius: 20px 20px 0 0;
+    }
+    .sticky-note > .flex-1 {
+      margin-bottom: 6px;
+      padding: 21px 20px 0;
+      border-radius: 0;
+    }
+    :is([data-item="rich"], [data-item="checklist"]) h3,
+    &:not([data-item="short"]) h3 {
+      padding-bottom: 5px;
+      border-bottom: 2px solid #1c213038;
+    }
+    .note-rich :is(strong, b) {
+      background: linear-gradient(transparent 54%, #fffbe6 54% 92%, transparent 92%);
+      font-weight: 800;
+    }
+    .note-rich code,
+    .note-rich pre {
+      background: #1c21301c;
+    }
+    .note-rich ol > li::before {
+      color: #fffbe6;
+    }
+    .task-preview span {
+      background: #fff8;
+    }
+    .task-preview span:has(svg) {
+      background: #1c2130;
+      border-color: #1c2130;
+      color: var(--lit);
+      box-shadow: none;
+    }
+  }
+
+  /* 2. Firefly jar: brass lid, glass edge, and the title on a paper label. */
+  [data-item]:is(
+      [data-item="rich"],
+      [data-item="short"],
+      [data-item="checklist"]
+    )[data-variant="2"] {
+    .sticky-note {
+      border: 2px solid color-mix(in srgb, var(--lit) 58%, transparent);
+      border-radius: clamp(16px, 15cqmin, 34px) clamp(16px, 15cqmin, 34px)
+        clamp(18px, 19cqmin, 46px) clamp(18px, 19cqmin, 46px);
+      background-image:
+        linear-gradient(90deg, #ffffff24, transparent 9% 90%, #ffffff1c),
+        radial-gradient(ellipse 90% 45% at 50% 102%, #ffe29947, transparent);
+      --body-shadow:
+        0 10px 22px #00101999, 0 6px 44px -6px color-mix(in srgb, #ffe299 var(--halo), transparent),
+        inset 0 0 0 3px #03121b3d, inset 0 -10px 16px -6px #ffffff2e;
+    }
+    .sticky-note::before {
+      left: clamp(12px, 11cqw, 38px);
+      right: clamp(12px, 11cqw, 38px);
+      top: -13px;
+      height: 17px;
+      border-radius: 6px 6px 3px 3px;
+      z-index: 1;
+      background:
+        linear-gradient(#fff6 0 2px, transparent 2px 12px, #3d210f73 12px),
+        repeating-linear-gradient(90deg, #0000 0 5px, #5a34158c 5px 7px),
+        linear-gradient(90deg, #a86f38, #ffdf9b 28%, #d49b51 60%, #8d5a30);
+      box-shadow: 0 3px 5px #00101980;
+    }
+    .sticky-note::after {
+      left: 8px;
+      top: 21%;
+      width: 4px;
+      height: 42%;
+      border-radius: 4px;
+      background: linear-gradient(#fff9, #fff1);
+    }
+    /* Fireflies stay in the margins, outside the text column. */
+    .note-pushpin {
+      inset: 0;
+      border-radius: inherit;
+      background:
+        radial-gradient(circle, #fff7d6 1.5px, #ffe299 2.5px, #ffe29940 5px, transparent 13px)
+          calc(100% + 3px) 34% / 28px 28px no-repeat,
+        radial-gradient(circle, #fff7d6 1px, #ffe299 2px, #ffe29940 4px, transparent 10px)
+          calc(100% - 26px) calc(100% + 1px) / 22px 22px no-repeat,
+        radial-gradient(circle, #fff7d6 1.5px, #ffe299 2.5px, #ffe29940 5px, transparent 13px) 42%
+          calc(100% + 5px) / 28px 28px no-repeat,
+        radial-gradient(circle, #fff7d6 1px, #ffe299 1.8px, #ffe29940 3.5px, transparent 9px)
+          calc(100% + 1px) 71% / 20px 20px no-repeat !important;
+    }
+    .sticky-note > .flex-1 {
+      margin-bottom: 18px;
+      padding: 20px 22px 0;
+    }
+    h3 {
+      width: fit-content;
+      max-width: 100%;
+      padding: 4px 13px 3px;
+      margin-bottom: 11px;
+      border-radius: 3px;
+      background:
+        linear-gradient(90deg, #6b3a1f26, transparent 7px calc(100% - 7px), #6b3a1f26), var(--lit);
+      box-shadow:
+        inset 0 0 0 1px #fff9,
+        0 2px 4px #00101959;
+      color: #1c2130;
+    }
+    &[data-item="short"] h3 {
+      padding: 10px 16px 8px;
+      font-size: clamp(18px, min(13cqw, 18cqh), 38px);
+    }
+  }
+
+  /* 3. The frog: eyes over the rim, ripples where it floats. */
+  [data-item]:is(
+      [data-item="rich"],
+      [data-item="short"],
+      [data-item="checklist"]
+    )[data-variant="3"] {
+    .sticky-note {
+      --skin: color-mix(in srgb, var(--paper) 92%, var(--lit));
+      background-color: var(--skin) !important;
+      background-image: radial-gradient(ellipse 80% 46% at 50% 0, #ffffff0d, transparent);
+      border: 2px solid color-mix(in srgb, var(--skin) 62%, var(--lit));
+      border-radius: clamp(20px, 24cqmin, 58px) clamp(20px, 24cqmin, 58px)
+        clamp(26px, 34cqmin, 96px) clamp(26px, 34cqmin, 96px) / clamp(20px, 24cqmin, 58px)
+        clamp(20px, 24cqmin, 58px) clamp(20px, 26cqmin, 70px) clamp(20px, 26cqmin, 70px);
+    }
+    .sticky-note::before {
+      --rim: color-mix(in srgb, var(--skin) 62%, var(--lit));
+      left: 50%;
+      translate: -50%;
+      top: -21px;
+      width: 104px;
+      height: 23px;
+      background:
+        radial-gradient(
+            circle at 50% 19px,
+            #061923 0 6px,
+            var(--lit) 6.8px 11px,
+            var(--skin) 11.8px 16.4px,
+            var(--rim) 17px 18.6px,
+            transparent 19.4px
+          )
+          left/40px 100% no-repeat,
+        radial-gradient(
+            circle at 50% 19px,
+            #061923 0 6px,
+            var(--lit) 6.8px 11px,
+            var(--skin) 11.8px 16.4px,
+            var(--rim) 17px 18.6px,
+            transparent 19.4px
+          )
+          right/40px 100% no-repeat;
+    }
+    .sticky-note::after {
+      left: -9%;
+      right: -9%;
+      bottom: -17px;
+      height: 42px;
+      background: url("./ripple.svg") center/100% 100% no-repeat;
+      z-index: -2;
+    }
+    /* Smile and cheeks sit in the strip above the title. */
+    .note-pushpin {
+      left: 50%;
+      translate: -50%;
+      top: 5px;
+      width: 104px;
+      height: 14px;
+      background:
+        radial-gradient(ellipse, #ff9999 60%, transparent 66%) 10px 1px / 15px 7px no-repeat,
+        radial-gradient(ellipse, #ff9999 60%, transparent 66%) 79px 1px / 15px 7px no-repeat,
+        radial-gradient(
+            ellipse 11px 9px at 50% 0,
+            transparent 74%,
+            var(--lit) 80% 96%,
+            transparent 100%
+          )
+          center top / 26px 11px no-repeat !important;
+    }
+    .sticky-note > .flex-1 {
+      margin-bottom: 15px;
+      padding: 25px 22px 0;
+    }
+  }
+
+  @container (max-height: 150px) or (max-width: 150px) {
+    [data-item]:is([data-item="rich"], [data-item="short"], [data-item="checklist"])[data-variant]
+      .sticky-note
+      > .flex-1 {
+      padding-inline: 14px;
+      padding-top: 14px;
+    }
+    [data-item][data-variant="3"] .sticky-note.sticky-note > .flex-1 {
+      padding-top: 21px;
+    }
+    .sticky-note :is(h3) {
+      margin-bottom: 5px;
+    }
+    [data-item="short"][data-variant="2"] .sticky-note h3 {
+      padding: 5px 9px 4px;
+    }
+    .sticky-note :is(.note-rich, .task-preview li) {
+      font-size: 14px;
+    }
+    .task-preview li {
+      margin: 5px 0;
+    }
+  }
+  @container (max-width: 130px) {
+    [data-item="short"][data-variant] .sticky-note.sticky-note.sticky-note h3 {
+      font-size: 15px;
+    }
+  }
+  @container (min-width: 480px) and (min-height: 380px) {
+    [data-item]:is([data-item="rich"], [data-item="checklist"])[data-variant]
+      .sticky-note
+      > .flex-1 {
+      padding: 32px 40px 0;
+    }
+    [data-item] .sticky-note h3 {
+      font-size: 30px;
+    }
+    [data-item="short"] .sticky-note h3 {
+      font-size: clamp(40px, min(11cqw, 16cqh), 84px);
+    }
+    .note-rich,
+    .task-preview li {
+      font-size: 18px;
+    }
+    .note-rich > * {
+      max-width: 68ch;
+    }
+  }
+
+  /* ── Code, color ────────────────────────────────────────── */
+  [data-item="code"] {
+    --glow: #94a8ff;
+    .sticky-note {
+      background-image: linear-gradient(#1a2446f2, #131b38f2);
+      border-radius: 20px;
+      > .flex-1 {
+        padding: 14px 18px 0;
+      }
+      h3 {
+        font: 600 14px/1.5 var(--font-body);
+        color: #dfe6ff;
+        letter-spacing: 0;
+        margin-bottom: 7px;
+        &::before {
+          content: "</>";
+          margin-right: 9px;
+          color: #a5b4ff;
+          font: 700 13px var(--font-mono);
+        }
+      }
+      pre {
+        color: #e6fff0;
+        padding-left: 12px;
+        border-left: 2px solid #a5b4ff59;
+      }
+    }
+  }
+  [data-item="color"] {
+    --glow: #ff9d95;
+    .sticky-note {
+      border-radius: 50cqmin;
+      > .flex-1 {
+        display: grid;
+        place-content: center;
+        gap: 0;
+        padding: 0;
+        background: none;
+      }
+      [data-swatch] {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        box-shadow:
+          inset 0 3px 5px #fff8,
+          inset 0 -8px 16px #00101940;
+      }
+      h3 {
+        position: relative;
+        padding: 4px 11px;
+        border-radius: 20px;
+        background: #061923e0;
+        color: var(--foreground);
+        font-size: 15px;
+      }
+    }
+  }
+
+  /* ── Media and links ────────────────────────────────────── */
+  .canvas-card-face {
+    border-radius: 22px;
+  }
+  .pond-art {
+    background: center/cover no-repeat;
+  }
+  .pond-art[data-poster="video"] {
+    background-image: url("./train.svg");
+  }
+  .pond-art[data-poster="link"] {
+    background-image: url("./ramen.svg");
+  }
+  .pond-art[data-poster="song"] {
+    background-image: url("./cover.svg");
+  }
+  [data-item="video"] {
+    --glow: #ff9080;
+  }
+  .video-poster {
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 55% 0 0;
+      background: linear-gradient(transparent, #061323eb 82%);
+    }
+    span {
+      width: clamp(38px, 24cqmin, 62px);
+      height: clamp(38px, 24cqmin, 62px);
+      background: #091829db;
+      color: #f4fff5;
+      box-shadow: 0 0 0 1px #ffffff99;
+      z-index: 1;
+    }
+    strong {
+      z-index: 1;
+      left: 16px;
+      bottom: 12px;
+      max-width: calc(100% - 32px);
+      padding: 0;
+      background: none;
+      font: 700 16px/1.4 var(--font-body);
+      text-shadow: 0 1px 4px #000;
+    }
+  }
+  [data-item="image"] {
+    --glow: #92daec;
+    .canvas-card-face {
+      border: 6px solid #e4fcf9;
+    }
+  }
+  [data-item="gif"] {
+    --glow: #f2a5e6;
+    .canvas-card-face {
+      border-radius: 54% 46% 40% 60% / 52% 56% 44% 48%;
+      border-width: 2px;
+    }
+    .canvas-card-face .left-2 {
+      left: 50%;
+      top: auto;
+      bottom: 9%;
+      translate: -50%;
+      > span {
+        border: none;
+        border-radius: 7px;
+        background: #05131ee0;
+        font-weight: 700;
+      }
+    }
+  }
+  .link-caption strong,
+  .file-preview p:first-of-type,
+  .voice-preview p {
+    font: 700 17px/1.3 var(--font-body);
+    letter-spacing: -0.01em;
+  }
+  [data-item="link"] {
+    --glow: #ffb989;
+    .canvas-card-face {
+      background: linear-gradient(120deg, #46303a, #33272f);
+    }
+    .link-caption {
+      display: flex;
+      flex-direction: column;
+    }
+    .link-caption p {
+      order: -1;
+      margin: 0 0 1px;
+      color: #ffe299;
+      -webkit-line-clamp: 1;
+      &::before {
+        content: "";
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        margin-right: 7px;
+        border-radius: 50%;
+        background: conic-gradient(from 25deg, transparent 48deg, #ffe299 50deg);
+      }
+    }
+  }
+  [data-item="map"] {
+    --glow: #9fe3b0;
+    .map-art {
+      background: url("./map.svg") center/cover;
+    }
+    /* The drawn map has its own pin. */
+    .map-art svg {
+      display: none;
+    }
+  }
+  [data-item="song"] {
+    --glow: #ff9fc4;
+    .canvas-card-face {
+      background: linear-gradient(110deg, #64324f, #3a2542);
+    }
+    .cover-art {
+      border-radius: 16px;
+    }
+    .link-caption a svg {
+      box-sizing: content-box;
+      padding: 11px;
+      border-radius: 50%;
+      background: #ffb8d4;
+      color: #2c1430;
+    }
+    .link-caption p {
+      margin-top: -6px;
+      color: #ffc3d8;
+    }
+  }
+  @container (max-width: 250px) {
+    [data-item="song"] .link-caption a svg {
+      display: none;
+    }
+    [data-item="song"] .link-caption p {
+      margin-top: 2px;
+    }
+  }
   [data-item="post"] {
-    --glow: #ff89b080;
+    --glow: #a5d8ff;
+    .canvas-card-face {
+      background: linear-gradient(150deg, #1b3a4e, #14303f);
+    }
+    .post-avatar {
+      background: #ffbe84;
+      color: #4d2440;
+      box-shadow:
+        0 0 0 2px #0b2430,
+        0 0 0 3.5px #ffbe8499;
+    }
   }
-  [data-item="song"],
-  [data-item="code"],
-  [data-item="rich"] {
-    --glow: #b792ff95;
+  [data-item="voice"] {
+    --glow: #99e9ec;
+    .canvas-card-face {
+      border-radius: min(50cqh, 74px);
+      background: linear-gradient(100deg, #1c5058, #16343f);
+    }
+    .voice-preview {
+      padding: 12px 18px;
+    }
+    .voice-preview button {
+      background: #a9f3f5;
+      box-shadow: none;
+    }
+    [data-wave] {
+      color: #99e9ec;
+    }
   }
-  [data-item="short"] h3,
+  [data-item="file"] {
+    --glow: #a9c6ff;
+    .canvas-card-face {
+      border-radius: 12px;
+      background: linear-gradient(#1d3560, #182b4e);
+    }
+    .file-preview {
+      padding: 0 0 11px;
+      text-align: left;
+      gap: 0;
+    }
+    .file-page {
+      background: linear-gradient(160deg, #d8e6ff, #b9d0ff);
+      color: #17336b;
+      margin-bottom: 8px;
+      pre {
+        color: inherit;
+        padding: 10px;
+        align-self: start;
+      }
+      canvas {
+        box-shadow: 0 4px 9px #17336b66;
+      }
+    }
+    .file-preview > p {
+      padding-inline: 14px;
+    }
+    .file-preview p:first-of-type {
+      font-size: 16px;
+    }
+  }
   .theme-brand strong {
-    color: #ffe299;
+    color: var(--foreground);
   }
   .canvas-drop-panel {
     border-radius: 50%;
@@ -55,16 +862,260 @@
     z-index: -1;
   }
 }
+
+/* ── Chrome around the cards ──────────────────────────────── */
+html[data-theme="night-pond"] {
+  --select: #ffe299;
+  --select-fill: #ffe299;
+  --scrim: #020d14b8;
+
+  /* The selection frame already shows focus. Drop the second 1px ring. */
+  .note-shell,
+  .canvas-card-shell > [tabindex],
+  .tiptap {
+    box-shadow: none;
+  }
+
+  .canvas-card-shell::after {
+    border-radius: 14px;
+    box-shadow: 0 0 22px -4px #ffe29999;
+  }
+  .canvas-card-shell.is-live-dragging::after {
+    box-shadow: none;
+  }
+  .card-resize-handle {
+    border-color: #ffe299;
+    background: #0b2430;
+    color: #ffe299;
+  }
+  .card-resize-handle:hover {
+    background: #ffe299;
+    color: #0b2430;
+  }
+  [data-low-zoom] .canvas-card-shell :is(*, *::before) {
+    box-shadow: none;
+  }
+
+  /* A still pool to keep things in. */
+  .canvas-space {
+    border: 1.5px solid #8fd8d273;
+    border-radius: 44px;
+    background:
+      url("./ripple.svg") left 50% bottom 20px / min(70%, 400px) 64px no-repeat,
+      radial-gradient(ellipse at 50% 60%, #17566066, #0c33408c 72%);
+    box-shadow:
+      inset 0 0 0 7px #0a2935,
+      inset 0 0 0 8px #8fd8d233,
+      inset 0 14px 40px #00101966;
+  }
+  .canvas-space-chrome {
+    padding: 16px 22px 2px;
+    button:first-child,
+    input {
+      font: 700 19px/1.4 var(--font-display);
+      color: var(--foreground);
+    }
+    .notebook-tool {
+      border: 1px solid #8fd8d259;
+      border-radius: 99px;
+      box-shadow: none;
+    }
+  }
+  .canvas-space > p {
+    padding-inline: 22px;
+    font-size: 13px;
+  }
+  .canvas-space > button {
+    right: 15px;
+    bottom: 15px;
+    border-radius: 50%;
+    background: #8fd8d2;
+    border: none;
+  }
+  .canvas-space-hot {
+    border-color: #acffce;
+    background:
+      url("./ripple.svg") left 50% bottom 16px / min(84%, 480px) 78px no-repeat,
+      radial-gradient(ellipse at 50% 60%, #2b8f7999, #10474c99 72%);
+    box-shadow:
+      inset 0 0 0 7px #0f3c42,
+      inset 0 0 0 9px #acffce99;
+  }
+
+  .bulk-toolbar-enter[role="toolbar"] {
+    padding: 4px 8px;
+    border: 1px solid #ffe29980;
+    border-radius: 999px;
+    background: #0d2b38;
+    box-shadow:
+      0 8px 20px #00131a99,
+      0 0 30px -8px #ffe299a6;
+    > span:first-child {
+      margin-right: 4px;
+      padding: 5px 13px;
+      border-radius: 99px;
+      background: #ffe299;
+      color: #33260b;
+      font-weight: 700;
+    }
+    button {
+      border-radius: 99px;
+    }
+  }
+  [data-sonner-toast][data-styled="true"] {
+    border: 1px solid #8fd8d280;
+    border-radius: 999px;
+    padding-inline: 22px;
+    background: #103341;
+    box-shadow:
+      0 8px 20px #00131a99,
+      0 0 30px -8px #ffe299a6;
+    [data-icon] {
+      color: #ffe299;
+    }
+    [data-button] {
+      border-radius: 99px;
+      padding-inline: 14px;
+    }
+  }
+  [role="menu"] {
+    border: 1px solid #8fd8d273;
+    border-radius: 20px;
+    padding: 7px;
+    background: #0f303d;
+    box-shadow: 0 14px 34px #00101bcc;
+    [role^="menuitem"] {
+      border-radius: 13px;
+    }
+  }
+
+  /* The opened card: a lit pool with the note's own light at the surface. */
+  .note-editor {
+    border: 1px solid color-mix(in srgb, var(--pop) 55%, transparent);
+    border-radius: 34px;
+    background: linear-gradient(
+        200deg,
+        color-mix(in srgb, var(--pop) 13%, transparent),
+        transparent 46%
+      )
+      var(--note-paper);
+    box-shadow:
+      0 24px 60px #000b12cc,
+      0 0 70px -14px color-mix(in srgb, var(--pop) 60%, transparent);
+    &[data-color][data-color] > header {
+      border-bottom: none;
+      padding: 22px 28px 14px;
+      background: none;
+      input {
+        font-weight: 800;
+        font-size: 30px;
+        letter-spacing: -0.02em;
+      }
+      button {
+        border-radius: 99px;
+      }
+    }
+    .rich-text-editor {
+      background: none;
+      > [role="toolbar"] {
+        margin: 0 22px;
+        padding: 3px 7px;
+        border: 1px solid color-mix(in srgb, var(--pop) 30%, transparent);
+        border-radius: 99px;
+        background: #03121b59;
+        button {
+          border-radius: 99px;
+        }
+      }
+    }
+    > footer {
+      border-top: none;
+      padding: 14px 24px 18px;
+      background: linear-gradient(transparent, #03121b4d);
+      button {
+        border-radius: 99px;
+      }
+    }
+  }
+  .prose-editor {
+    outline: none;
+    color: var(--foreground);
+    :is(h1, h2, h3) {
+      font-family: var(--font-display);
+      font-weight: 800;
+      color: var(--pop);
+    }
+    :is(strong, b) {
+      color: var(--pop);
+    }
+    ul:not([data-type="taskList"]) {
+      list-style: none;
+      > li {
+        position: relative;
+      }
+      > li::before {
+        content: "";
+        position: absolute;
+        left: -1.1em;
+        top: 0.5em;
+        width: 0.66em;
+        height: 0.6em;
+        border-radius: 50%;
+        background: conic-gradient(from 25deg, transparent 48deg, var(--pop) 50deg);
+      }
+    }
+    ol > li::marker {
+      color: var(--pop);
+      font-weight: 700;
+    }
+    blockquote {
+      border: none;
+      padding: 0.6em 1.1em;
+      border-radius: 16px;
+      background: color-mix(in srgb, var(--pop) 14%, transparent);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pop) 34%, transparent);
+      color: var(--foreground);
+    }
+    code {
+      background: #03121b80;
+      color: var(--pop);
+      border-radius: 6px;
+    }
+    pre {
+      background: #03121b80;
+      border: none;
+      border-radius: 16px;
+      code {
+        background: none;
+        color: var(--foreground);
+      }
+    }
+    a {
+      color: var(--pop);
+    }
+    ul[data-type="taskList"] li {
+      > label input[type="checkbox"] {
+        border: 2px solid var(--pop);
+        border-radius: 50%;
+        &:checked {
+          background: #ffe299;
+          border-color: #fff3cc;
+          box-shadow: 0 0 12px 1px #ffe2998c;
+        }
+        &:checked::after {
+          color: #33260b;
+        }
+      }
+      &[data-checked="true"] > div > p {
+        opacity: 1;
+        color: var(--muted-foreground);
+      }
+    }
+  }
+}
 .pond-frog {
   width: 1em;
   height: 0.93em;
-}
-.pond-voice {
-  height: 100%;
-  background: radial-gradient(ellipse at 15% 50%, #2c886944, transparent 70%);
-  [data-wave] {
-    color: var(--primary);
-  }
 }
 .pond-water,
 .pond-dust {
@@ -79,6 +1130,24 @@
     radial-gradient(circle, #ffe299 2px, #ffe29935 4px, transparent 14px) 30px 40px/443px 337px;
   translate: var(--trail-x, 0) var(--trail-y, 0);
   transition: translate 220ms ease-out;
+}
+.pond-ring {
+  position: absolute;
+  width: 330px;
+  height: 66px;
+  background: url("./ripple.svg") center/100% 100% no-repeat;
+  opacity: 0.3;
+}
+.pond-ring.high {
+  top: 3%;
+  right: 12%;
+}
+.pond-ring.low {
+  bottom: 8%;
+  left: -90px;
+}
+.theme-sample .pond-ring {
+  display: none;
 }
 .pond-pad {
   position: absolute;

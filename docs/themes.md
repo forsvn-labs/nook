@@ -38,6 +38,16 @@ its OFL and a relative `@font-face` URL. No remote fonts or artwork.
   or `voice`. Each receives `{ note, item, children }`. Render `children` once
   to keep the media and interactions. Omitted entries use the shared preview.
   Style `[data-item="song"]` etc. Do not move or size `.canvas-card-shell`.
+- Each text note has `data-item` (`rich`, `short` or `checklist`), `data-color`
+  and `data-variant` (0 to 3, from the note ID). Give each variant its own
+  object. The variant never changes for a note.
+- The card tools and resize handles sit outside `.sticky-note`. Do not style the
+  last child of a note as a footer: it is the note's text.
+- A selected card must sit straight. Tilt with `transform` or `rotate`, not
+  both on one element. `theme-shell.e2e.ts` checks this and the note text.
+- A dot grid uses `--grid-x`, `--grid-y` and `--grid-scale` to follow the camera.
+- Run `bun tools/make-icons.ts` to draw `public/icon-<slug>.png` from the theme's
+  Brand frame. A unit test fails if it is missing.
 - `chrome` optionally wraps `add`, `search`, `zoom` and `board`. Keep the
   supplied buttons, labels, keyboard behavior and focus indicators.
 - `motion` sets landing (`bounce`, `ripple`, `fade`), lift in px and timings in

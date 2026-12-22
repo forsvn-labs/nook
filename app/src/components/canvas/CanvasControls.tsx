@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   IconClipboard,
   IconFocusCentered,
@@ -12,10 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Separator } from "@/components/ui/separator";
-import { getLiveViewport, subscribeLiveViewport, useCanvasStore } from "@/lib/canvas-store";
-import { clampZoom } from "@/lib/canvas-viewport";
-import { DEFAULT_CANVAS, ZOOM_STEP } from "@/lib/constants";
-import { zoomAnchoredPan } from "@/lib/utils";
+import { subscribeLiveViewport, useCanvasStore } from "@/lib/canvas-store";
 import { ChromeSlot, ThemePicker } from "@/themes/appearance";
 import {
   Dialog,
@@ -32,6 +29,9 @@ interface CanvasControlsProps {
   onChooseFiles: () => void;
   onAddNote: () => void;
   onFitToScreen: () => void;
+  onZoomIn: () => void;
+  onZoomOut: () => void;
+  onZoomActual: () => void;
   onPaste: () => void;
   onCreateSpace?: () => void;
   isCreating?: boolean;
@@ -41,6 +41,9 @@ interface CanvasControlsProps {
 export function CanvasControls({
   onAddNote,
   onFitToScreen,
+  onZoomIn,
+  onZoomOut,
+  onZoomActual,
   onPaste,
   onCreateSpace,
   isCreating = false,
@@ -48,7 +51,6 @@ export function CanvasControls({
   onSearch,
   onChooseFiles,
 }: CanvasControlsProps) {
-  const setCanvas = useCanvasStore((state) => state.setCanvas);
   const [adding, setAdding] = useState(false);
   const zoomSpanRef = useRef<HTMLSpanElement>(null);
 
@@ -59,20 +61,6 @@ export function CanvasControls({
     update(useCanvasStore.getState().zoom);
     return subscribeLiveViewport((viewport) => update(viewport.zoom));
   }, []);
-
-  const zoomToCenter = useCallback(
-    (nextZoom: number) => {
-      const { zoom, panX, panY } = getLiveViewport();
-      const clampedZoom = clampZoom(nextZoom);
-      const anchorX = window.innerWidth / 2;
-      const anchorY = window.innerHeight / 2;
-      setCanvas({
-        zoom: clampedZoom,
-        ...zoomAnchoredPan(anchorX, anchorY, zoom, clampedZoom, panX, panY),
-      });
-    },
-    [setCanvas],
-  );
 
   return (
     <>
@@ -94,7 +82,7 @@ export function CanvasControls({
                 variant="ghost"
                 size="icon"
                 className={controlButton}
-                onClick={() => zoomToCenter(getLiveViewport().zoom - ZOOM_STEP)}
+                onClick={onZoomOut}
                 aria-label="Zoom out"
               >
                 <IconMinus aria-hidden />
@@ -105,7 +93,7 @@ export function CanvasControls({
           <button
             type="button"
             className="h-10 min-w-14 rounded-md px-2 font-[family-name:var(--font-mono)] text-xs tabular-nums text-muted-foreground hover:bg-muted hover:text-foreground"
-            onClick={() => setCanvas({ ...DEFAULT_CANVAS })}
+            onClick={onZoomActual}
             title="Reset zoom to 100%"
             aria-label="Reset zoom to 100%"
           >
@@ -117,7 +105,7 @@ export function CanvasControls({
                 variant="ghost"
                 size="icon"
                 className={controlButton}
-                onClick={() => zoomToCenter(getLiveViewport().zoom + ZOOM_STEP)}
+                onClick={onZoomIn}
                 aria-label="Zoom in"
               >
                 <IconPlus aria-hidden />

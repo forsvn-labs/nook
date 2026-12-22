@@ -15,8 +15,8 @@ import {
   useCanvasStore,
   worldTransform,
 } from "@/lib/canvas-store";
-import { useNoteContext, type NoteData, type NoteUpdates } from "@/lib/note-context";
-import { CanvasCard } from "../cards/CanvasCard";
+import { noteKind, useNoteContext, type NoteData, type NoteUpdates } from "@/lib/note-context";
+import { CanvasCard, openCard } from "../cards/CanvasCard";
 import { useTheme } from "@/lib/theme";
 import { playCue } from "@/themes/sound";
 import { BulkActionToolbar } from "../notes/BulkActionToolbar";
@@ -24,16 +24,23 @@ import { CanvasControls } from "./CanvasControls";
 import type { BoardChoice } from "./CanvasCommandPalette";
 import { GroupFrame } from "./GroupFrame";
 import { landCard } from "./land-card";
+import { SelectionBox } from "./SelectionBox";
+import { ShortcutsDialog } from "./ShortcutsDialog";
 import { DropOverlay } from "../ingest/DropOverlay";
 import { PasteCaptureDialog } from "../ingest/PasteCaptureDialog";
 import {
   DEFAULT_NOTE_WIDTH,
   DEFAULT_NOTE_HEIGHT,
   DEFAULT_NOTE_TITLE,
-  ZOOM_STEP,
+  ZOOM_FACTOR,
 } from "@/lib/constants";
 import { noteFieldsEqual } from "@/lib/utils";
-import { clampZoom, fitNotesToViewport, viewportCenterNotePosition } from "@/lib/canvas-viewport";
+import { copyArgs } from "@/lib/card-copy";
+import { suppressNextClick, watchPointer } from "@/lib/canvas-pointer";
+import { fitNotesToViewport, gridScale, viewportCenterNotePosition } from "@/lib/canvas-viewport";
+import { cameraTarget, moveCamera, zoomAround } from "@/lib/canvas-camera";
+import { canvasCommand, type CanvasCommand } from "@/lib/canvas-hotkeys";
+import { canvasHistory, type HistoryEntry } from "@/lib/canvas-history";
 import { handleMutationError } from "@/lib/mutation-error";
 import { addToast } from "@/lib/toast-store";
 import {
@@ -65,9 +72,11 @@ import {
   ContextMenuSeparator,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
-import { GUEST_BOARD_ID, useGuestStore, nudgeGuestNotes } from "@/lib/guest-store";
+import { createGuestCard, GUEST_BOARD_ID, nudgeGuestNotes, useGuestStore } from "@/lib/guest-store";
+import { getGuestBlob } from "@/lib/guest-blobs";
+import { rememberPreviewUrl } from "@/lib/ingest/preview";
 import { copyCardsToClipboard, payloadsForCards } from "@/lib/card-export";
-import { cardRect, placeCards } from "@/lib/canvas-geometry";
+import { cardRect, placeCards, type Rect } from "@/lib/canvas-geometry";
 import type { PasteAnchor } from "@/hooks/use-canvas-ingest";
 import {
   boundsForNotes,
@@ -77,6 +86,13 @@ import {
   useGroupStore,
   type CanvasGroup,
 } from "@/lib/group-store";
+
+const LOW_ZOOM_CARDS = 50;
+/** Offset of a duplicate from its original, in world units. */
+const DUPLICATE_OFFSET = 24;
+
+const asError = (error: Error, message: string) =>
+  handleMutationError(error instanceof Error ? error : { message });
 
 const CanvasCommandPalette = lazy(() =>
   import("./CanvasCommandPalette").then((m) => ({ default: m.CanvasCommandPalette })),
@@ -99,7 +115,7 @@ interface NoteContainerProps {
   onTrash: (noteId: string) => void;
   onBringToFront: (noteId: string) => void;
   onUpdateColor: (noteId: string, color: NoteColor) => void;
-  onResize: (noteId: string, width: number, height: number) => void;
+  onResize: (noteId: string, rect: Rect) => void;
   onFetchLink: (noteId: string, url: string) => void;
   onPatch: (noteId: string, updates: NoteUpdates) => void;
   isGuest: boolean;
@@ -271,6 +287,15 @@ export default function BoardWorkspace({
     return stabilized;
   }, [noteList, optimisticTrashIds]);
 
+  // Paint order comes from CSS z-index. DOM order stays put, so bringing a card
+  // forward never restarts its animation, video, or preview.
+  const domNotes = useMemo(() => {
+    const current = new Map(notes.map((note) => [note._id, note]));
+    return (allNotesRaw ?? [])
+      .flatMap(({ _id }) => current.get(_id) ?? [])
+      .sort((a, b) => a._creationTime - b._creationTime);
+  }, [allNotesRaw, notes]);
+
   const maxZIndex = useMemo(() => {
     if (notes.length === 0) return 0;
     let max = notes[0].zIndex;
@@ -283,8 +308,9 @@ export default function BoardWorkspace({
   const [noteLimitOpen, setNoteLimitOpen] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [announcement, setAnnouncement] = useState(
-    "Canvas ready. Press N to add a note, or paste anything.",
+    "Canvas ready. Press N to add a note, paste anything, or press ? for shortcuts.",
   );
 
   const handleLimitError = useCallback((err: Error) => {
@@ -295,6 +321,8 @@ export default function BoardWorkspace({
     handleMutationError(err, "We couldn't add that card. Try again.");
   }, []);
 
+  useEffect(watchPointer, []);
+
   const canvasRef = useRef<HTMLDivElement>(null);
   const canvasContainerRef = useRef<HTMLDivElement>(null);
   const notesRef = useRef(notes);
@@ -302,6 +330,7 @@ export default function BoardWorkspace({
   const groupsRef = useRef(groups);
   groupsRef.current = groups;
 
+  const backgroundRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const el = canvasContainerRef.current;
     if (!el) return;
@@ -310,9 +339,21 @@ export default function BoardWorkspace({
     let rest: ReturnType<typeof setTimeout>;
     const apply = (viewport: ReturnType<typeof getLiveViewport>) => {
       el.style.transform = worldTransform(viewport);
-      el.toggleAttribute("data-low-zoom", viewport.zoom < 0.55);
-      if (themeRef.current.Background && el.parentElement) {
-        const style = el.parentElement.style;
+      // Large boards drop shadows when zoomed out. Small boards keep their look.
+      el.toggleAttribute(
+        "data-low-zoom",
+        viewport.zoom < 0.55 && notesRef.current.length > LOW_ZOOM_CARDS,
+      );
+      const grid = canvasRef.current?.style;
+      if (grid) {
+        grid.setProperty("--grid-x", `${viewport.panX * viewport.zoom}px`);
+        grid.setProperty("--grid-y", `${viewport.panY * viewport.zoom}px`);
+        grid.setProperty("--grid-scale", String(gridScale(viewport.zoom)));
+      }
+      // Only the background reads the trail. Setting it higher up would make the
+      // browser restyle every card on each frame.
+      const style = backgroundRef.current?.style;
+      if (style) {
         const trail = (delta: number) => `${Math.max(-6, Math.min(6, delta))}px`;
         style.setProperty("--trail-x", trail(viewport.panX - previous.panX));
         style.setProperty("--trail-y", trail(viewport.panY - previous.panY));
@@ -324,20 +365,33 @@ export default function BoardWorkspace({
       }
       previous = viewport;
     };
-    apply(getLiveViewport());
-    const off = subscribeLiveViewport(apply);
+    // Handles and toolbars keep their screen size. They update when the zoom
+    // settles, because a new value restyles every card.
+    const settle = () => {
+      el.style.setProperty("--canvas-zoom", String(useCanvasStore.getState().zoom));
+      apply(getLiveViewport());
+    };
+    settle();
+    const offLive = subscribeLiveViewport(apply);
+    const offSettled = useCanvasStore.subscribe(settle);
     return () => {
-      off();
+      offLive();
+      offSettled();
       clearTimeout(rest);
     };
   }, []);
+  const manyCards = notes.length > LOW_ZOOM_CARDS;
+  useLayoutEffect(() => {
+    canvasContainerRef.current?.toggleAttribute(
+      "data-low-zoom",
+      manyCards && getLiveViewport().zoom < 0.55,
+    );
+  }, [manyCards]);
 
   const {
     isSpacePanningRef,
     screenToCanvas,
     handleCanvasMouseDown: handlePanMouseDown,
-    handleCanvasMouseUp,
-    handleMouseLeave,
     handleCanvasPointerDown,
     handleCanvasPointerMove,
     handleCanvasPointerUp,
@@ -388,6 +442,51 @@ export default function BoardWorkspace({
     importNotes: actions.importNotes,
   });
 
+  /** Save one undo step. `groupsBefore` lets it restore drop spaces too. */
+  const record = useCallback(
+    (
+      label: string,
+      steps: { undo?: () => Promise<void>; redo?: () => Promise<void> },
+      groupsBefore = useGroupStore.getState().groups,
+      mergeKey?: string,
+    ): HistoryEntry => {
+      const groupsAfter = useGroupStore.getState().groups;
+      const setGroups = (next: CanvasGroup[]) => {
+        if (groupsBefore !== groupsAfter) useGroupStore.getState().replaceGroups(next);
+      };
+      const entry: HistoryEntry = {
+        label,
+        undo: async () => {
+          await steps.undo?.();
+          setGroups(groupsBefore);
+        },
+        redo: async () => {
+          await steps.redo?.();
+          setGroups(groupsAfter);
+        },
+      };
+      canvasHistory.push(entry, mergeKey ? { mergeKey } : undefined);
+      return entry;
+    },
+    [],
+  );
+  const restoreMany = useCallback(async (ids: string[]) => {
+    await Promise.all(ids.map((id) => mutRef.current.restoreNote(id)));
+  }, []);
+  const recordCreated = useCallback(
+    (label: string, ids: string[], groupsBefore?: CanvasGroup[]) =>
+      record(
+        label,
+        { undo: () => mutRef.current.bulkTrash(ids), redo: () => restoreMany(ids) },
+        groupsBefore,
+      ),
+    [record, restoreMany],
+  );
+  useEffect(() => {
+    canvasHistory.clear();
+    return () => canvasHistory.clear();
+  }, [currentBoardId]);
+
   const ingest = useCanvasIngest({
     boardId: currentBoardId,
     isGuest: emptyState === "guest" || currentBoardId === GUEST_BOARD_ID,
@@ -396,133 +495,207 @@ export default function BoardWorkspace({
     anchorPoint,
     occupiedRects,
     maxZIndex,
-    onCreated: (ids) =>
-      setAnnouncement(ids.length === 1 ? "Added a card." : `Added ${ids.length} cards.`),
+    onCreated: (ids) => {
+      recordCreated("add", ids);
+      setAnnouncement(ids.length === 1 ? "Added a card." : `Added ${ids.length} cards.`);
+    },
     createNote,
     updateNote: actions.updateNote,
     onLimit: () => setNoteLimitOpen(true),
     interceptFiles: (files) => pack.maybeImportDroppedFiles(files),
   });
 
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k") return;
-      if (isTypingTarget(event.target)) return;
-      event.preventDefault();
-      setCommandOpen(true);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+  const selectedNotes = useCallback(() => {
+    const selected = useUIStore.getState().selectedNoteIds;
+    return notesRef.current.filter((note) => selected.has(note._id));
   }, []);
 
-  useEffect(() => {
-    const onCopy = (event: KeyboardEvent) => {
-      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "c") return;
-      if (event.shiftKey || event.altKey) return;
-      if (isTypingTarget(event.target)) return;
-      const selected = useUIStore.getState().selectedNoteIds;
-      if (selected.size === 0) return;
-      event.preventDefault();
-      const cards = notesRef.current.filter((note) => selected.has(note._id));
-      void payloadsForCards(cards)
-        .then((payloads) => copyCardsToClipboard(payloads))
-        .then((ok) => {
-          if (ok)
-            addToast({ title: cards.length > 1 ? "copied cards" : "copied", variant: "success" });
-          else addToast({ title: "couldn't copy just now", variant: "warning" });
-        });
-    };
-    window.addEventListener("keydown", onCopy);
-    return () => window.removeEventListener("keydown", onCopy);
-  }, []);
+  const copySelection = useCallback(async () => {
+    const cards = selectedNotes();
+    const ok = await copyCardsToClipboard(await payloadsForCards(cards));
+    if (ok) addToast({ title: cards.length > 1 ? "copied cards" : "copied", variant: "success" });
+    else addToast({ title: "couldn't copy just now", variant: "warning" });
+    return ok;
+  }, [selectedNotes]);
 
   const { startMarquee } = useMarqueeSelection(screenToCanvas, notes, canvasContainerRef);
 
-  const dragCallbacks = useMemo<DragCallbacks>(
-    () => ({
-      onNoteDrop({ noteId, delta, selectedIds, hoverGroupId }) {
-        playCue(themeRef.current, "land");
-        const card = canvasContainerRef.current?.querySelector(
-          `[data-note-id="${CSS.escape(noteId)}"]`,
-        );
-        landCard(card);
-        const currentNotes = notesRef.current;
-        const note = currentNotes.find((n) => n._id === noteId);
-        if (!note) return;
-
-        const dragSelection = new Set(selectedIds);
-        const isMultiDrag = dragSelection.has(noteId) && dragSelection.size > 1;
-        const ids = isMultiDrag ? Array.from(dragSelection) : [noteId];
-        const noteMap = new Map(currentNotes.map((n) => [n._id, n]));
-        const mutations: { id: string; x: number; y: number }[] = [];
-        ids.forEach((id) => {
-          const n = noteMap.get(id);
-          if (n) mutations.push({ id, x: n.x + delta.x, y: n.y + delta.y });
-        });
-        void mutRef.current
-          .bulkUpdatePositions(mutations)
-          .catch((error) =>
-            handleMutationError(
-              error instanceof Error ? error : { message: "Couldn't move those cards." },
-            ),
-          );
-        // A card you just moved should sit on top of the cards it now overlaps.
-        if (
-          !isMultiDrag &&
-          currentNotes.some((other) => other._id !== noteId && other.zIndex >= note.zIndex)
-        ) {
-          void mutRef.current.bringToFront(noteId).catch(() => {});
+  const cloneCards = useCallback(
+    async (cards: NoteData[], offset: number) => {
+      const ids: string[] = [];
+      let zIndex = Math.max(0, ...notesRef.current.map((note) => note.zIndex));
+      try {
+        for (const card of cards.slice().sort((a, b) => a.zIndex - b.zIndex)) {
+          zIndex += 1;
+          const args = copyArgs(card, offset, zIndex);
+          if (card.boardId === GUEST_BOARD_ID) {
+            const blob = noteKind(card) === "note" ? null : await getGuestBlob(card._id);
+            const id = await createGuestCard(args, blob ?? undefined);
+            if (blob) rememberPreviewUrl(id, blob);
+            ids.push(id);
+          } else ids.push(await mutRef.current.createNote(args));
         }
-        useGroupStore.getState().setNoteMembership(ids, hoverGroupId);
-        if (hoverGroupId) {
-          const group = useGroupStore.getState().groups.find((item) => item.id === hoverGroupId);
-          if (group) {
-            const moved = new Map(mutations.map((item) => [item.id, item]));
-            const rects = notesRef.current
-              .filter((n) => group.noteIds.includes(n._id) || ids.includes(n._id))
-              .map((n) => {
-                const next = moved.get(n._id);
-                return {
-                  x: next ? next.x : n.x,
-                  y: next ? next.y : n.y,
-                  width: cardWidth(n),
-                  height: cardHeight(n),
-                };
-              });
-            useGroupStore.getState().updateGroup(hoverGroupId, encloseRects(group, rects));
-          }
-        }
-      },
+      } catch (error) {
+        handleLimitError(error instanceof Error ? error : new Error(String(error)));
+      }
+      return ids;
+    },
+    [handleLimitError],
+  );
 
-      onGroupDrop({ groupId, delta }) {
-        const group = groupsRef.current.find((item) => item.id === groupId);
-        if (!group) return;
-        useGroupStore.getState().updateGroup(groupId, {
-          x: group.x + delta.x,
-          y: group.y + delta.y,
-        });
-        const noteMap = new Map(notesRef.current.map((n) => [n._id, n]));
-        const mutations = group.noteIds.flatMap((id) => {
-          const n = noteMap.get(id);
-          return n ? [{ id, x: n.x + delta.x, y: n.y + delta.y }] : [];
-        });
-        if (mutations.length > 0) {
-          void mutRef.current
-            .bulkUpdatePositions(mutations)
-            .catch((error) =>
-              handleMutationError(
-                error instanceof Error ? error : { message: "Couldn't move that space." },
-              ),
-            );
-        }
-      },
+  const duplicateSelection = useCallback(async () => {
+    const cards = selectedNotes();
+    if (cards.length === 0) return;
+    const ids = await cloneCards(cards, DUPLICATE_OFFSET);
+    if (ids.length === 0) return;
+    recordCreated("duplicate", ids);
+    useUIStore.getState().setSelectedNoteIds(new Set(ids));
+    setAnnouncement(ids.length === 1 ? "Card duplicated." : `${ids.length} cards duplicated.`);
+  }, [cloneCards, recordCreated, selectedNotes]);
 
-      onTrashedNoteDrop: () => {},
-    }),
+  const movePositions = useCallback(
+    (cards: NoteData[], dx: number, dy: number) =>
+      mutRef.current.bulkUpdatePositions(
+        cards.map((note) => ({ id: note._id, x: note.x + dx, y: note.y + dy })),
+      ),
     [],
   );
 
-  const drag = useDragEngine(canvasRef, [], dragCallbacks, isSpacePanningRef, notesRef, groupsRef);
+  const applyRects = useCallback(async (rects: Map<string, Rect>) => {
+    await Promise.all(
+      Array.from(rects, ([id, { x, y, width, height }]) =>
+        mutRef.current.updateNote(id, { x, y, width, height }),
+      ),
+    );
+  }, []);
+  const handleResizeMany = useCallback(
+    (rects: Map<string, Rect>) => {
+      const before = new Map(
+        notesRef.current
+          .filter((note) => rects.has(note._id))
+          .map((note) => [note._id, cardRect(note)]),
+      );
+      void applyRects(rects).catch((error) => asError(error, "Couldn't resize that card."));
+      record("resize", { undo: () => applyRects(before), redo: () => applyRects(rects) });
+    },
+    [applyRects, record],
+  );
+  const handleNoteResize = useCallback(
+    (noteId: string, rect: Rect) => handleResizeMany(new Map([[noteId, rect]])),
+    [handleResizeMany],
+  );
+
+  const dragCallbacks: DragCallbacks = {
+    onNoteHold(noteId) {
+      useUIStore.getState().toggleNoteSelection(noteId);
+      navigator.vibrate?.(10);
+    },
+
+    onNoteTap(noteId, touch) {
+      if (touch) {
+        // Once a hold has started a selection, taps add and remove cards.
+        if (useUIStore.getState().selectedNoteIds.size === 0) return;
+        suppressNextClick();
+        useUIStore.getState().toggleNoteSelection(noteId);
+        return;
+      }
+      // Releasing on one card of a group selection, without a drag, picks that card.
+      const ui = useUIStore.getState();
+      if (ui.selectedNoteIds.size > 1 && ui.selectedNoteIds.has(noteId))
+        ui.setSelectedNoteIds(new Set([noteId]));
+    },
+
+    onNoteDrop({ noteId, ids, delta, hoverGroupId, duplicate }) {
+      playCue(theme, "land");
+      // A fade landing would blink a card that was visible all along.
+      if (theme.motion.landing !== "fade")
+        landCard(
+          canvasContainerRef.current?.querySelector(`[data-note-id="${CSS.escape(noteId)}"]`),
+        );
+      const current = notesRef.current;
+      const dragged = new Set(ids);
+      const cards = current.filter((note) => dragged.has(note._id));
+      const note = cards.find((item) => item._id === noteId);
+      if (!note) return;
+      const groupsBefore = useGroupStore.getState().groups;
+      void movePositions(cards, delta.x, delta.y).catch((error) =>
+        asError(error, "Couldn't move those cards."),
+      );
+      // A card you just moved should sit on top of the cards it now overlaps.
+      if (
+        ids.length === 1 &&
+        current.some((other) => other._id !== noteId && other.zIndex >= note.zIndex)
+      )
+        void mutRef.current.bringToFront(noteId).catch(() => {});
+      const store = useGroupStore.getState();
+      const changesSpace = ids.some(
+        (id) =>
+          (groupsBefore.find((group) => group.noteIds.includes(id))?.id ?? null) !== hoverGroupId,
+      );
+      if (changesSpace) store.setNoteMembership(ids, hoverGroupId);
+      const space = useGroupStore.getState().groups.find((group) => group.id === hoverGroupId);
+      if (space) {
+        const rects = current
+          .filter((item) => space.noteIds.includes(item._id))
+          .map((item) => {
+            const rect = cardRect(item);
+            return dragged.has(item._id)
+              ? { ...rect, x: rect.x + delta.x, y: rect.y + delta.y }
+              : rect;
+          });
+        const outer = encloseRects(space, rects);
+        if (outer.width !== space.width || outer.height !== space.height)
+          store.updateGroup(space.id, outer);
+      }
+      const undo = () => movePositions(cards, 0, 0);
+      const redo = () => movePositions(cards, delta.x, delta.y);
+      if (!duplicate) {
+        record("move", { undo, redo }, groupsBefore);
+        return;
+      }
+      // Alt-drag: the copies stay where the originals were.
+      void cloneCards(cards, 0).then((copies) =>
+        record(
+          "duplicate",
+          {
+            undo: async () => {
+              await mutRef.current.bulkTrash(copies);
+              await undo();
+            },
+            redo: async () => {
+              await restoreMany(copies);
+              await redo();
+            },
+          },
+          groupsBefore,
+        ),
+      );
+    },
+
+    onGroupDrop({ groupId, delta }) {
+      const groupsBefore = useGroupStore.getState().groups;
+      const group = groupsBefore.find((item) => item.id === groupId);
+      if (!group) return;
+      useGroupStore.getState().updateGroup(groupId, { x: group.x + delta.x, y: group.y + delta.y });
+      const members = new Set(group.noteIds);
+      const cards = notesRef.current.filter((note) => members.has(note._id));
+      if (cards.length > 0)
+        void movePositions(cards, delta.x, delta.y).catch((error) =>
+          asError(error, "Couldn't move that space."),
+        );
+      record(
+        "move space",
+        {
+          undo: () => movePositions(cards, 0, 0),
+          redo: () => movePositions(cards, delta.x, delta.y),
+        },
+        groupsBefore,
+      );
+    },
+  };
+
+  const drag = useDragEngine(canvasRef, dragCallbacks, isSpacePanningRef, notesRef, groupsRef);
+  const { startTracking, cancelDrag } = drag;
   useEffect(() => {
     if (drag.activeId) playCue(themeRef.current, "pickup");
   }, [drag.activeId]);
@@ -537,55 +710,48 @@ export default function BoardWorkspace({
 
   const handleNotePointerDown = useCallback(
     (e: React.PointerEvent) => {
-      const target = e.target;
-      if (!(target instanceof HTMLElement)) {
-        handleCanvasPointerDown(e);
+      if (handleCanvasPointerDown(e)) {
+        // A second finger landed: this is a pinch, not a card drag.
+        cancelDrag();
         return;
       }
-      if (
-        target.closest(
-          'button, a, input, textarea, video, audio, iframe, [role="tab"], [contenteditable="true"]',
-        )
-      )
-        return;
-      const noteEl = target.closest("[data-note-id]");
-      if (noteEl instanceof HTMLElement && noteEl.dataset.noteId) {
-        if (e.button !== 0) return;
-        const ui = useUIStore.getState();
-        const id = noteEl.dataset.noteId;
+      const target = e.target;
+      if (e.button !== 0 || isSpacePanningRef.current || !(target instanceof Element)) return;
+      const control = target.closest(
+        'button, a, input, textarea, video, audio, iframe, [role="tab"], [contenteditable="true"]',
+      );
+      // Previews and links that open a card can also start a drag. So can a
+      // video, above its control bar.
+      if (control && !control.hasAttribute("data-card-open")) {
+        if (!(control instanceof HTMLVideoElement)) return;
+        const bar = control.getBoundingClientRect().bottom - 60 * getLiveViewport().zoom;
+        if (e.clientY > bar) return;
+      }
+      const shell = target.closest<HTMLElement>("[data-note-id]");
+      const ui = useUIStore.getState();
+      if (shell?.dataset.noteId) {
+        const id = shell.dataset.noteId;
         if (e.shiftKey || e.metaKey || e.ctrlKey) {
           // Shift/Cmd/Ctrl-click adds or removes a card from the selection.
           e.preventDefault();
           ui.toggleNoteSelection(id);
           return;
         }
-        if (ui.selectedNoteIds.size > 0 && !ui.selectedNoteIds.has(id)) ui.clearSelection();
-        drag.startTracking(
-          noteEl.dataset.noteId,
-          "note",
-          e.clientX,
-          e.clientY,
-          noteEl,
-          e.pointerId,
-        );
+        // A tap opens a card, so a finger selects by holding. Preventing the
+        // default also keeps the canvas menu from opening on that hold.
+        if (e.pointerType === "touch") e.preventDefault();
+        else if (!ui.selectedNoteIds.has(id)) ui.setSelectedNoteIds(new Set([id]));
+        startTracking("note", id, shell, e);
         return;
       }
-      const space = target.closest("[data-group-id]");
-      if (space instanceof HTMLElement && space.dataset.groupId) {
-        drag.startTracking(
-          space.dataset.groupId,
-          "group",
-          e.clientX,
-          e.clientY,
-          space,
-          e.pointerId,
-        );
-        return;
+      const space = target.closest<HTMLElement>("[data-group-id]");
+      if (space?.dataset.groupId) {
+        if (!e.shiftKey) ui.clearSelection();
+        // The empty part of a space pans the view under a finger.
+        if (e.pointerType !== "touch") startTracking("group", space.dataset.groupId, space, e);
       }
-      handleCanvasPointerDown(e);
-      // eslint-disable-next-line react-hooks/exhaustive-deps
     },
-    [handleCanvasPointerDown],
+    [handleCanvasPointerDown, cancelDrag, isSpacePanningRef, startTracking],
   );
 
   const handleCanvasMouseDown = useCallback(
@@ -615,8 +781,13 @@ export default function BoardWorkspace({
           height: DEFAULT_NOTE_HEIGHT,
           zIndex: maxZIndex + 1,
         });
+        const groupsBefore = useGroupStore.getState().groups;
         if (groupId) useGroupStore.getState().setNoteMembership([id], groupId);
-        useUIStore.getState().setEditingNoteId(id);
+        recordCreated("add", [id], groupsBefore);
+        const ui = useUIStore.getState();
+        // Selected, so Backspace removes it right after the editor closes.
+        ui.setSelectedNoteIds(new Set([id]));
+        ui.setEditingNoteId(id);
         setAnnouncement("New note added. The editor is open.");
       } catch (error) {
         handleLimitError(error instanceof Error ? error : new Error(String(error)));
@@ -624,7 +795,7 @@ export default function BoardWorkspace({
         setIsCreating(false);
       }
     },
-    [currentBoardId, createNote, maxZIndex, handleLimitError, isCreating],
+    [currentBoardId, createNote, maxZIndex, handleLimitError, isCreating, recordCreated],
   );
 
   const handleDoubleClick = useCallback(
@@ -639,39 +810,28 @@ export default function BoardWorkspace({
     [currentBoardId, screenToCanvas, createNoteAt],
   );
 
-  const handleAddNoteButton = useCallback(() => {
-    if (!currentBoardId || !canvasRef.current) return;
-    const rect = canvasRef.current.getBoundingClientRect();
-    const position = viewportCenterNotePosition(
-      rect.width,
-      rect.height,
-      getLiveViewport(),
-      DEFAULT_NOTE_WIDTH,
-      DEFAULT_NOTE_HEIGHT,
-    );
-    void createNoteAt(position.x, position.y);
-  }, [currentBoardId, createNoteAt]);
+  const addNote = useCallback(
+    (anchor: PasteAnchor) => {
+      const size = { width: DEFAULT_NOTE_WIDTH, height: DEFAULT_NOTE_HEIGHT };
+      const [position] = placeCards([size], anchorPoint(anchor), occupiedRects());
+      void createNoteAt(position.x, position.y);
+    },
+    [anchorPoint, createNoteAt, occupiedRects],
+  );
+  const handleAddNoteButton = useCallback(() => addNote("center"), [addNote]);
 
   const createSpace = useCallback(
     (fromSelection = false) => {
-      const selected = useUIStore.getState().selectedNoteIds;
-      const selectedNotes = notesRef.current.filter((note) => selected.has(note._id));
-      if (fromSelection && selectedNotes.length > 0) {
-        const bounds = boundsForNotes(
-          selectedNotes.map((note) => ({
-            x: note.x,
-            y: note.y,
-            width: cardWidth(note),
-            height: cardHeight(note),
-          })),
-        );
+      const cards = fromSelection ? selectedNotes() : [];
+      const groupsBefore = useGroupStore.getState().groups;
+      if (cards.length > 0) {
+        const bounds = boundsForNotes(cards.map(cardRect));
         if (!bounds) return;
-        useGroupStore.getState().createGroup({
-          title: "space",
-          ...bounds,
-          noteIds: selectedNotes.map((note) => note._id),
-        });
-        setAnnouncement(`Grouped ${selectedNotes.length} cards.`);
+        const noteIds = cards.map((note) => note._id);
+        useGroupStore.getState().setNoteMembership(noteIds, null);
+        useGroupStore.getState().createGroup({ title: "space", ...bounds, noteIds });
+        record("group", {}, groupsBefore);
+        setAnnouncement(`Grouped ${cards.length} cards.`);
         return;
       }
       const center = viewportCenter(0, 0);
@@ -688,98 +848,65 @@ export default function BoardWorkspace({
         height: DEFAULT_SPACE_HEIGHT,
         noteIds: [],
       });
+      record("add space", {}, groupsBefore);
       setAnnouncement("New drop space added.");
     },
-    [viewportCenter, occupiedRects],
+    [viewportCenter, occupiedRects, record, selectedNotes],
+  );
+
+  const changeGroups = useCallback(
+    (label: string, change: (store: ReturnType<typeof useGroupStore.getState>) => void) => {
+      const before = useGroupStore.getState().groups;
+      change(useGroupStore.getState());
+      record(label, {}, before);
+    },
+    [record],
   );
 
   const ungroupSelection = useCallback(() => {
     const selected = Array.from(useUIStore.getState().selectedNoteIds);
     if (selected.length === 0) return;
-    useGroupStore.getState().setNoteMembership(selected, null);
+    changeGroups("ungroup", (store) => store.setNoteMembership(selected, null));
     setAnnouncement("Cards taken out of their space.");
+  }, [changeGroups]);
+
+  const fitRects = useCallback((rects: Rect[]) => {
+    const box = canvasRef.current?.getBoundingClientRect();
+    if (box) moveCamera(fitNotesToViewport(rects, box.width, box.height));
   }, []);
 
   const fitToScreen = useCallback(() => {
-    const rect = canvasRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const extras = groups.map((group) => ({
-      x: group.x,
-      y: group.y,
-      width: group.width,
-      height: group.height,
-    }));
-    useCanvasStore.getState().setCanvas(
-      fitNotesToViewport(
-        [
-          ...notes.map((note) => ({
-            x: note.x,
-            y: note.y,
-            width: cardWidth(note),
-            height: cardHeight(note),
-          })),
-          ...extras,
-        ],
-        rect.width,
-        rect.height,
-      ),
-    );
+    const cards = notesRef.current.map(cardRect);
+    fitRects([
+      ...cards,
+      ...groupsRef.current.map(({ x, y, width, height }) => ({ x, y, width, height })),
+    ]);
     setAnnouncement(
-      notes.length === 0 ? "Canvas view reset." : `Fitted ${notes.length} cards to the view.`,
+      cards.length === 0 ? "Canvas view reset." : `Fitted ${cards.length} cards to the view.`,
     );
-  }, [notes, groups]);
+  }, [fitRects]);
 
-  const handleCanvasKeyDown = useCallback(
-    (event: React.KeyboardEvent<HTMLDivElement>) => {
-      const target = event.target;
-      if (!(target instanceof HTMLElement)) return;
-      if (
-        target !== event.currentTarget &&
-        (target.matches('button, input, textarea, [contenteditable="true"]') ||
-          target.closest('[role="menu"]'))
-      )
-        return;
+  /** Zoom around the middle of the canvas. */
+  const zoomTo = useCallback((zoom: number) => {
+    const box = canvasRef.current?.getBoundingClientRect();
+    if (box) moveCamera(zoomAround(zoom, box.width / 2, box.height / 2));
+  }, []);
+  const zoomIn = useCallback(() => zoomTo(cameraTarget().zoom * ZOOM_FACTOR), [zoomTo]);
+  const zoomOut = useCallback(() => zoomTo(cameraTarget().zoom / ZOOM_FACTOR), [zoomTo]);
+  const zoomActual = useCallback(() => zoomTo(1), [zoomTo]);
 
-      const state = useCanvasStore.getState();
-      const live = getLiveViewport();
-      const panStep = (event.shiftKey ? 160 : 40) / live.zoom;
-
-      if (event.key.toLowerCase() === "n") {
-        event.preventDefault();
-        handleAddNoteButton();
-        return;
-      }
-      if (event.key.toLowerCase() === "g" && (event.metaKey || event.ctrlKey)) {
-        event.preventDefault();
-        if (event.shiftKey) ungroupSelection();
-        else createSpace(true);
-        return;
-      }
-      if (event.key === "+" || event.key === "=") {
-        event.preventDefault();
-        state.setCanvas({ zoom: clampZoom(live.zoom + ZOOM_STEP) });
-        return;
-      }
-      if (event.key === "-" || event.key === "_") {
-        event.preventDefault();
-        state.setCanvas({ zoom: clampZoom(live.zoom - ZOOM_STEP) });
-        return;
-      }
-      if (event.key === "0") {
-        event.preventDefault();
-        fitToScreen();
-        return;
-      }
-      if (event.key.startsWith("Arrow") && useUIStore.getState().selectedNoteIds.size > 0) return;
-      if (event.key === "ArrowLeft") state.setCanvas({ panX: live.panX + panStep });
-      else if (event.key === "ArrowRight") state.setCanvas({ panX: live.panX - panStep });
-      else if (event.key === "ArrowUp") state.setCanvas({ panY: live.panY + panStep });
-      else if (event.key === "ArrowDown") state.setCanvas({ panY: live.panY - panStep });
-      else return;
-      event.preventDefault();
-    },
-    [fitToScreen, handleAddNoteButton, createSpace, ungroupSelection],
-  );
+  const revealCard = useCallback((note: NoteData) => {
+    const box = canvasRef.current?.getBoundingClientRect();
+    if (!box) return;
+    const rect = cardRect(note);
+    const zoom = Math.max(1, cameraTarget().zoom);
+    moveCamera({
+      zoom,
+      panX: (box.width / zoom - rect.width) / 2 - rect.x,
+      panY: (box.height / zoom - rect.height) / 2 - rect.y,
+    });
+    useUIStore.getState().setSelectedNoteIds(new Set([note._id]));
+  }, []);
 
   const tearTimersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
   const mountedRef = useRef(true);
@@ -792,139 +919,265 @@ export default function BoardWorkspace({
   }, []);
 
   /** Delete cards with the tear animation, then offer one undo for all of them. */
-  const trashMany = useCallback((requested: string[]) => {
-    const ids = requested.filter((id) => !tearTimersRef.current.has(id));
-    if (ids.length === 0) return;
-    playCue(themeRef.current, "delete");
-    setTearingNoteIds((prev) => new Set([...prev, ...ids]));
-    const selection = useUIStore.getState().selectedNoteIds;
-    if (ids.some((id) => selection.has(id))) {
-      useUIStore
-        .getState()
-        .setSelectedNoteIds(new Set([...selection].filter((id) => !ids.includes(id))));
-    }
-    const deleteDelay = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ? 0
-      : themeRef.current.motion.deleteMs;
-    const timer = setTimeout(() => {
-      ids.forEach((id) => tearTimersRef.current.delete(id));
-      if (!mountedRef.current) return;
-      setTearingNoteIds((prev) => {
-        const next = new Set(prev);
-        ids.forEach((id) => next.delete(id));
-        return next;
+  const trashMany = useCallback(
+    (requested: string[]) => {
+      const ids = requested.filter((id) => !tearTimersRef.current.has(id));
+      if (ids.length === 0) return;
+      playCue(themeRef.current, "delete");
+      setTearingNoteIds((prev) => new Set([...prev, ...ids]));
+      const selection = useUIStore.getState().selectedNoteIds;
+      if (ids.some((id) => selection.has(id))) {
+        useUIStore
+          .getState()
+          .setSelectedNoteIds(new Set([...selection].filter((id) => !ids.includes(id))));
+      }
+      const deleteDelay = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? 0
+        : themeRef.current.motion.deleteMs;
+      // The undo step exists from the key press on. It waits for the delete, so a
+      // quick Command Z cannot run ahead of the animation.
+      let settled = () => {};
+      const deleted = new Promise<void>((resolve) => {
+        settled = resolve;
       });
-      setOptimisticTrashIds((prev) => new Set([...prev, ...ids]));
-      useGroupStore.getState().forgetNotes(ids);
-      const clearOptimistic = () =>
-        setOptimisticTrashIds((prev) => {
+      const groupsBefore = useGroupStore.getState().groups;
+      const entry: HistoryEntry = {
+        label: ids.length === 1 ? "delete" : `delete ${ids.length} cards`,
+        undo: async () => {
+          await deleted;
+          await restoreMany(ids);
+          useGroupStore.getState().replaceGroups(groupsBefore);
+        },
+        redo: async () => {
+          await mutRef.current.bulkTrash(ids);
+          useGroupStore.getState().forgetNotes(ids);
+        },
+      };
+      canvasHistory.push(entry);
+      const timer = setTimeout(() => {
+        ids.forEach((id) => tearTimersRef.current.delete(id));
+        if (!mountedRef.current) return settled();
+        setTearingNoteIds((prev) => {
           const next = new Set(prev);
           ids.forEach((id) => next.delete(id));
           return next;
         });
-      const trash =
-        ids.length === 1 ? mutRef.current.trashNote(ids[0]) : mutRef.current.bulkTrash(ids);
-      void trash
-        .then(() => {
-          if (!mountedRef.current) return;
-          clearOptimistic();
-          setAnnouncement(
-            ids.length === 1
-              ? "Card deleted. Undo is available."
-              : `${ids.length} cards deleted. Undo is available.`,
-          );
-          addToast({
-            title: ids.length === 1 ? "card deleted" : `${ids.length} cards deleted`,
-            variant: "default",
-            action: {
-              label: "undo",
-              onClick: () => {
-                void Promise.all(ids.map((id) => mutRef.current.restoreNote(id))).catch((error) =>
-                  handleMutationError(
-                    error instanceof Error ? error : { message: "Couldn't restore those cards." },
-                  ),
-                );
-              },
-            },
+        setOptimisticTrashIds((prev) => new Set([...prev, ...ids]));
+        useGroupStore.getState().forgetNotes(ids);
+        const clearOptimistic = () =>
+          setOptimisticTrashIds((prev) => {
+            const next = new Set(prev);
+            ids.forEach((id) => next.delete(id));
+            return next;
           });
-        })
-        .catch((err) => {
-          if (!mountedRef.current) return;
-          clearOptimistic();
-          handleMutationError(
-            err instanceof Error ? err : { message: "Couldn't delete that card." },
-          );
-        });
-    }, deleteDelay);
-    ids.forEach((id) => tearTimersRef.current.set(id, timer));
-  }, []);
+        const trash =
+          ids.length === 1 ? mutRef.current.trashNote(ids[0]) : mutRef.current.bulkTrash(ids);
+        void trash
+          .finally(settled)
+          .then(() => {
+            if (!mountedRef.current) return;
+            clearOptimistic();
+            setAnnouncement(
+              ids.length === 1
+                ? "Card deleted. Undo is available."
+                : `${ids.length} cards deleted. Undo is available.`,
+            );
+            addToast({
+              title: ids.length === 1 ? "card deleted" : `${ids.length} cards deleted`,
+              variant: "default",
+              action: {
+                label: "undo",
+                onClick: () => {
+                  void canvasHistory
+                    .undoEntry(entry)
+                    .catch((error) => asError(error, "Couldn't restore those cards."));
+                },
+              },
+            });
+          })
+          .catch((err) => {
+            if (!mountedRef.current) return;
+            clearOptimistic();
+            handleMutationError(
+              err instanceof Error ? err : { message: "Couldn't delete that card." },
+            );
+          });
+      }, deleteDelay);
+      ids.forEach((id) => tearTimersRef.current.set(id, timer));
+    },
+    [restoreMany],
+  );
 
   const handleNoteTrash = useCallback((noteId: string) => trashMany([noteId]), [trashMany]);
 
-  // Board-wide shortcuts for the selection. Skipped while typing or inside dialogs and menus.
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || isTypingTarget(event.target)) return;
-      const target = event.target instanceof Element ? event.target : null;
-      if (target?.closest('[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]'))
+  const nudge = useCallback(
+    (key: string, far: boolean) => {
+      const dx = key === "ArrowLeft" ? -1 : key === "ArrowRight" ? 1 : 0;
+      const dy = key === "ArrowUp" ? -1 : key === "ArrowDown" ? 1 : 0;
+      const cards = selectedNotes();
+      if (cards.length === 0) {
+        const { panX, panY, zoom } = getLiveViewport();
+        const step = (far ? 160 : 40) / zoom;
+        useCanvasStore.getState().setCanvas({ panX: panX - dx * step, panY: panY - dy * step });
         return;
-      if (
-        target &&
-        target !== document.body &&
-        !target.closest(".canvas-grid") &&
-        !target.closest("[data-canvas-chrome]")
-      )
-        return;
-      const ui = useUIStore.getState();
-      const selected = ui.selectedNoteIds;
-      const mod = event.metaKey || event.ctrlKey;
-      if (mod && event.key.toLowerCase() === "a") {
-        event.preventDefault();
+      }
+      const step = far ? 40 : 8;
+      const ids = cards.map((note) => note._id);
+      const guest = cards[0].boardId === GUEST_BOARD_ID;
+      const move = (sign: 1 | -1) => {
+        // Guest storage adds the step to the saved position, so key repeat never
+        // works from an old render.
+        if (guest) return nudgeGuestNotes(ids, dx * step * sign, dy * step * sign);
+        const now = notesRef.current.filter((note) => ids.includes(note._id));
+        return movePositions(now, dx * step * sign, dy * step * sign);
+      };
+      void move(1).catch((error) => asError(error, "Couldn't move those cards."));
+      record(
+        "move",
+        { undo: () => move(-1), redo: () => move(1) },
+        undefined,
+        `nudge:${ids.join()}`,
+      );
+    },
+    [movePositions, record, selectedNotes],
+  );
+
+  const travel = useCallback((direction: "undo" | "redo") => {
+    void canvasHistory[direction]().then(
+      (label) =>
+        setAnnouncement(
+          label
+            ? `${direction === "undo" ? "Undid" : "Redid"} ${label}.`
+            : `Nothing to ${direction}.`,
+        ),
+      (error) => asError(error, `Couldn't ${direction} that change.`),
+    );
+  }, []);
+
+  const runCommand = (command: CanvasCommand, event: KeyboardEvent): boolean => {
+    // The palette loads on first use. Letters typed before it appears are a
+    // search, not commands.
+    if (commandOpen) {
+      if (command === "escape") setCommandOpen(false);
+      return true;
+    }
+    const ui = useUIStore.getState();
+    const selected = selectedNotes();
+    // Holding a key repeats movement, zoom, and undo. It must not add many cards.
+    if (event.repeat && ["note", "space", "duplicate", "open", "help"].includes(command))
+      return true;
+    switch (command) {
+      case "note":
+        addNote("pointer");
+        return true;
+      case "space":
+        createSpace(false);
+        return true;
+      case "help":
+        setShortcutsOpen(true);
+        return true;
+      case "palette":
+        setCommandOpen(true);
+        return true;
+      case "undo":
+      case "redo":
+        travel(command);
+        return true;
+      case "zoomIn":
+        zoomIn();
+        return true;
+      case "zoomOut":
+        zoomOut();
+        return true;
+      case "actualSize":
+        zoomActual();
+        return true;
+      case "fit":
+        fitToScreen();
+        return true;
+      case "arrow":
+        nudge(event.key, event.shiftKey);
+        return true;
+      case "selectAll":
         ui.selectAllNotes(notesRef.current.map((note) => note._id));
         setAnnouncement(`Selected ${notesRef.current.length} cards.`);
-        return;
-      }
-      if (selected.size === 0) return;
-      if (event.key === "Escape") {
-        event.preventDefault();
+        return true;
+    }
+    if (selected.length === 0) return false;
+    switch (command) {
+      case "escape":
         ui.clearSelection();
         setAnnouncement("Selection cleared.");
+        return true;
+      case "delete":
+        trashMany(selected.map((note) => note._id));
+        return true;
+      case "open": {
+        if (selected.length !== 1) return false;
+        const [note] = selected;
+        const shell = canvasContainerRef.current?.querySelector(
+          `[data-note-id="${CSS.escape(note._id)}"]`,
+        );
+        if (noteKind(note) === "note") ui.setEditingNoteId(note._id);
+        else if (shell) openCard(shell);
+        return true;
+      }
+      case "copy":
+        void copySelection();
+        return true;
+      case "cut":
+        void copySelection().then((ok) => {
+          if (ok) trashMany(selected.map((note) => note._id));
+        });
+        return true;
+      case "duplicate":
+        void duplicateSelection();
+        return true;
+      case "group":
+        createSpace(true);
+        return true;
+      case "ungroup":
+        ungroupSelection();
+        return true;
+      case "zoomSelection": {
+        fitRects(selected.map(cardRect));
+        return true;
+      }
+      default:
+        return false;
+    }
+  };
+  const runCommandRef = useRef(runCommand);
+  runCommandRef.current = runCommand;
+
+  // One listener for every board shortcut. It runs wherever focus is on the
+  // board, except while typing or inside a dialog or menu.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const command = canvasCommand(event);
+      if (!command || event.defaultPrevented || isTypingTarget(event.target)) return;
+      const ui = useUIStore.getState();
+      if (ui.editingNoteId) {
+        // The editor owns the keyboard. Before it has loaded, Escape still closes.
+        if (command === "escape" && !document.querySelector(".note-editor"))
+          ui.setEditingNoteId(null);
         return;
       }
-      if ((event.key === "Delete" || event.key === "Backspace") && !mod) {
-        if (target?.closest("button, a")) return;
-        event.preventDefault();
-        trashMany(Array.from(selected));
+      const target = event.target instanceof Element ? event.target : document.body;
+      if (
+        target.closest(
+          '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-sonner-toaster]',
+        ) ||
+        !(target === document.body || target.closest(".canvas-grid, [data-canvas-chrome]"))
+      )
         return;
-      }
-      if (event.key.startsWith("Arrow") && !mod && !event.altKey) {
-        if (target?.closest('button, a, [role="tab"]')) return;
-        event.preventDefault();
-        const step = event.shiftKey ? 40 : 8;
-        const dx = event.key === "ArrowLeft" ? -step : event.key === "ArrowRight" ? step : 0;
-        const dy = event.key === "ArrowUp" ? -step : event.key === "ArrowDown" ? step : 0;
-        if (notesRef.current.some((n) => n.boardId === GUEST_BOARD_ID)) {
-          void nudgeGuestNotes(Array.from(selected), dx, dy).catch((error) =>
-            handleMutationError(error),
-          );
-          return;
-        }
-        const moves = notesRef.current
-          .filter((note) => selected.has(note._id))
-          .map((note) => ({ id: note._id, x: note.x + dx, y: note.y + dy }));
-        if (moves.length === 0) return;
-        void mutRef.current
-          .bulkUpdatePositions(moves)
-          .catch((error) =>
-            handleMutationError(
-              error instanceof Error ? error : { message: "Couldn't move those cards." },
-            ),
-          );
-      }
+      if (command === "open" && target.closest('button, a, [role="tab"]')) return;
+      if (command === "arrow" && target.closest('video, audio, [role="tab"]')) return;
+      if (runCommandRef.current(command, event)) event.preventDefault();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [trashMany]);
+  }, []);
 
   const handleNoteBringToFront = useCallback((noteId: string) => {
     void mutRef.current
@@ -936,25 +1189,27 @@ export default function BoardWorkspace({
       );
   }, []);
 
-  const handleNoteUpdateColor = useCallback((noteId: string, color: NoteColor) => {
-    void mutRef.current
-      .updateNote(noteId, { color })
-      .catch((error) =>
-        handleMutationError(
-          error instanceof Error ? error : { message: "Couldn't recolor that card." },
-        ),
-      );
-  }, []);
-
-  const handleNoteResize = useCallback((noteId: string, width: number, height: number) => {
-    void mutRef.current
-      .updateNote(noteId, { width, height })
-      .catch((error) =>
-        handleMutationError(
-          error instanceof Error ? error : { message: "Couldn't resize that card." },
-        ),
-      );
-  }, []);
+  const recolor = useCallback(
+    (ids: string[], color: NoteColor) => {
+      const wanted = new Set(ids);
+      const before = notesRef.current.filter((note) => wanted.has(note._id));
+      const apply = () => mutRef.current.bulkUpdateColor(ids, color);
+      void apply().catch((error) => asError(error, "Couldn't recolor that card."));
+      record("color", {
+        undo: async () => {
+          await Promise.all(
+            before.map((note) => mutRef.current.updateNote(note._id, { color: note.color })),
+          );
+        },
+        redo: apply,
+      });
+    },
+    [record],
+  );
+  const handleNoteUpdateColor = useCallback(
+    (noteId: string, color: NoteColor) => recolor([noteId], color),
+    [recolor],
+  );
 
   const handleNotePatch = useCallback((noteId: string, updates: NoteUpdates) => {
     void mutRef.current
@@ -965,16 +1220,6 @@ export default function BoardWorkspace({
         ),
       );
   }, []);
-
-  const handleGroupPointerDown = useCallback(
-    (event: React.PointerEvent<HTMLElement>, group: CanvasGroup) => {
-      const frame = event.currentTarget.closest("[data-group-id]");
-      if (frame instanceof HTMLElement) {
-        drag.startTracking(group.id, "group", event.clientX, event.clientY, frame, event.pointerId);
-      }
-    },
-    [drag],
-  );
 
   return (
     <>
@@ -990,8 +1235,6 @@ export default function BoardWorkspace({
               aria-busy={isLoading}
               tabIndex={0}
               onMouseDown={handleCanvasMouseDown}
-              onMouseUp={handleCanvasMouseUp}
-              onMouseLeave={handleMouseLeave}
               onDoubleClick={handleDoubleClick}
               onPointerDown={handleNotePointerDown}
               onPointerMove={(event) => {
@@ -1005,36 +1248,45 @@ export default function BoardWorkspace({
               onPointerLeave={() => {
                 pointerRef.current.inside = false;
               }}
+              onContextMenu={(event) => {
+                const { nativeEvent: native, target } = event;
+                const touch = native instanceof PointerEvent && native.pointerType === "touch";
+                if (touch && target instanceof Element && target.closest("[data-note-id]"))
+                  event.preventDefault();
+              }}
               onPointerUp={handleCanvasPointerUp}
               onPointerCancel={handleCanvasPointerUp}
-              onKeyDown={handleCanvasKeyDown}
             >
-              {theme.Background && <theme.Background />}
+              {theme.Background && (
+                <div ref={backgroundRef} className="contents">
+                  <theme.Background />
+                </div>
+              )}
               <p id="canvas-instructions" className="sr-only">
-                Drop or paste anything to add a card. Press N for a note, Command V to paste,
-                Command K for the command palette. Command G groups selected cards. Download this
-                nook to open it in another browser. Use arrow keys to move the view, plus and minus
-                to zoom, and 0 to fit all cards. Space on a card or Shift-click selects it. With
-                cards selected, arrow keys move them, Delete removes them with undo, Escape clears
-                the selection, and Command A selects all.
+                Drop or paste anything to add a card. Press N for a note. Enter opens a card, Space
+                selects it, and Delete removes it. Arrow keys move the selected cards, or the view.
+                Command Z undoes. Press the question mark key for all shortcuts.
               </p>
               <div ref={canvasContainerRef} className="canvas-container">
                 {groups.map((group) => (
                   <GroupFrame
                     key={group.id}
                     group={group}
-                    onRename={(id, title) => useGroupStore.getState().updateGroup(id, { title })}
-                    onDelete={(id) => useGroupStore.getState().deleteGroup(id)}
-                    onResize={(id, width, height) =>
-                      useGroupStore.getState().updateGroup(id, { width, height })
+                    onRename={(id, title) =>
+                      changeGroups("rename", (store) => store.updateGroup(id, { title }))
                     }
-                    onPointerDown={handleGroupPointerDown}
+                    onDelete={(id) =>
+                      changeGroups("remove space", (store) => store.deleteGroup(id))
+                    }
+                    onResize={(id, rect) =>
+                      changeGroups("resize space", (store) => store.updateGroup(id, rect))
+                    }
                   />
                 ))}
-                {notes.map((note) => (
+                {domNotes.map((note) => (
                   <NoteContainer
                     key={note._id}
-                    defer={notes.length > 50}
+                    defer={manyCards}
                     note={note}
                     isDragging={drag.activeId === note._id}
                     isTearing={tearingNoteIds.has(note._id)}
@@ -1048,6 +1300,7 @@ export default function BoardWorkspace({
                     isGuest={emptyState === "guest" || currentBoardId === GUEST_BOARD_ID}
                   />
                 ))}
+                <SelectionBox notes={notes} onResize={handleResizeMany} />
               </div>
 
               {isLoading && (
@@ -1144,6 +1397,8 @@ export default function BoardWorkspace({
             onPaste={() => void ingest.pasteFromClipboard()}
             onChooseFiles={ingest.chooseFiles}
             onFitToScreen={fitToScreen}
+            onShowCard={revealCard}
+            onShowShortcuts={() => setShortcutsOpen(true)}
             onSwitchBoard={onSwitchBoard}
             onCreateSpace={() => createSpace(false)}
             onGroupSelection={() => createSpace(true)}
@@ -1158,6 +1413,9 @@ export default function BoardWorkspace({
         onChooseFiles={ingest.chooseFiles}
         onAddNote={handleAddNoteButton}
         onFitToScreen={fitToScreen}
+        onZoomIn={zoomIn}
+        onZoomOut={zoomOut}
+        onZoomActual={zoomActual}
         onPaste={() => void ingest.pasteFromClipboard()}
         onCreateSpace={() => createSpace(false)}
         isCreating={isCreating}
@@ -1167,8 +1425,10 @@ export default function BoardWorkspace({
         notes={notes}
         onGroup={() => createSpace(true)}
         onUngroup={ungroupSelection}
-        onDelete={(ids) => trashMany(ids)}
+        onDelete={trashMany}
+        onColor={recolor}
       />
+      <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
       <NoteLimitNudge open={noteLimitOpen} onClose={() => setNoteLimitOpen(false)} />
     </>
   );

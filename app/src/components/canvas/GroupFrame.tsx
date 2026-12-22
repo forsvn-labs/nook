@@ -1,69 +1,48 @@
-import { useCallback, useRef, useState } from "react";
-import { getLiveViewport } from "@/lib/canvas-store";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { RESIZE_HANDLES, type Rect, type ResizeHandleId } from "@/lib/canvas-geometry";
+import { beginResize, placeShell } from "./resize-gesture";
+import { ResizeHandles } from "./ResizeHandles";
 import type { CanvasGroup } from "@/lib/group-store";
 
-const MIN_WIDTH = 240;
-const MIN_HEIGHT = 200;
-const MAX_SIZE = 2400;
+const MIN_SIZE = { width: 240, height: 200 };
+const MAX_SIZE = 6000;
 
 export function GroupFrame({
   group,
   onRename,
   onDelete,
-  onPointerDown,
   onResize,
 }: {
   group: CanvasGroup;
   onRename: (id: string, title: string) => void;
   onDelete: (id: string) => void;
-  onPointerDown: (event: React.PointerEvent<HTMLElement>, group: CanvasGroup) => void;
-  onResize: (id: string, width: number, height: number) => void;
+  onResize: (id: string, rect: Rect) => void;
 }) {
   const [editing, setEditing] = useState(false);
   const titleRef = useRef(group.title);
 
   const commit = useCallback(() => {
     setEditing(false);
-    onRename(group.id, titleRef.current);
-  }, [group.id, onRename]);
+    if (titleRef.current.trim() !== group.title) onRename(group.id, titleRef.current);
+  }, [group.id, group.title, onRename]);
 
-  const onResizePointerDown = useCallback((event: React.PointerEvent<HTMLButtonElement>) => {
-    event.stopPropagation();
-    event.preventDefault();
-    const startX = event.clientX;
-    const startY = event.clientY;
-    const startW = group.width;
-    const startH = group.height;
-    const target = event.currentTarget;
-    const shell = target.closest("[data-group-id]");
-    try {
-      target.setPointerCapture(event.pointerId);
-    } catch {
-      /* capture is best-effort */
-    }
-
-    const move = (ev: PointerEvent) => {
-      if (ev.pointerId !== event.pointerId) return;
-      const zoom = getLiveViewport().zoom;
-      const width = Math.min(MAX_SIZE, Math.max(MIN_WIDTH, startW + (ev.clientX - startX) / zoom));
-      const height = Math.min(MAX_SIZE, Math.max(MIN_HEIGHT, startH + (ev.clientY - startY) / zoom));
-      if (shell instanceof HTMLElement) {
-        shell.style.width = `${width}px`;
-        shell.style.height = `${height}px`;
-      }
-    };
-    const up = (ev: PointerEvent) => {
-      if (ev.pointerId !== event.pointerId) return;
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
-      const zoom = getLiveViewport().zoom;
-      const width = Math.round(Math.min(MAX_SIZE, Math.max(MIN_WIDTH, startW + (ev.clientX - startX) / zoom)));
-      const height = Math.round(Math.min(MAX_SIZE, Math.max(MIN_HEIGHT, startH + (ev.clientY - startY) / zoom)));
-      onResize(group.id, width, height);
-    };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
-  }, [group.id, group.width, group.height, onResize]);
+  const cancelRef = useRef<(() => void) | null>(null);
+  useEffect(() => () => cancelRef.current?.(), []);
+  const startResize = (event: React.PointerEvent<HTMLElement>, handle: ResizeHandleId) => {
+    const shell = event.currentTarget.closest("[data-group-id]");
+    if (!(shell instanceof HTMLElement)) return;
+    cancelRef.current?.();
+    cancelRef.current = beginResize(event, handle, {
+      start: { x: group.x, y: group.y, width: group.width, height: group.height },
+      min: MIN_SIZE,
+      max: MAX_SIZE,
+      preview: (rect) => placeShell(shell, rect),
+      end: (rect) => {
+        cancelRef.current = null;
+        if (rect) onResize(group.id, rect);
+      },
+    });
+  };
 
   return (
     <div
@@ -79,10 +58,6 @@ export function GroupFrame({
       <div
         data-group-chrome="true"
         className="canvas-space-chrome flex items-center gap-2 px-3 py-1.5"
-        onPointerDown={(event) => {
-          if (editing) return;
-          onPointerDown(event, group);
-        }}
       >
         {editing ? (
           <input
@@ -97,15 +72,19 @@ export function GroupFrame({
             onBlur={commit}
             onKeyDown={(event) => {
               if (event.key === "Enter") commit();
-              if (event.key === "Escape") setEditing(false);
+              if (event.key !== "Escape") return;
+              titleRef.current = group.title;
+              setEditing(false);
             }}
           />
         ) : (
           <button
             type="button"
+            data-card-open=""
             className="min-w-0 flex-1 truncate text-left font-[family-name:var(--font-display)] text-sm"
             onDoubleClick={(event) => {
               event.stopPropagation();
+              titleRef.current = group.title;
               setEditing(true);
             }}
           >
@@ -128,12 +107,7 @@ export function GroupFrame({
       <p className="pointer-events-none px-3 pb-2 text-[11px] text-muted-foreground">
         Drop cards here.
       </p>
-      <button
-        type="button"
-        aria-label="Resize space"
-        className="absolute bottom-1 right-1 z-20 h-4 w-4 cursor-nwse-resize rounded-sm border-[1.5px] border-border bg-card"
-        onPointerDown={onResizePointerDown}
-      />
+      <ResizeHandles handles={RESIZE_HANDLES} onStart={startResize} />
     </div>
   );
 }
