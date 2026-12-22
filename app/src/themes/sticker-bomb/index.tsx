@@ -1,6 +1,9 @@
-import type { BoardTheme, Cue, Item } from "../contract";
+import type { CSSProperties } from "react";
+import type { BoardTheme, Cue, Item, SkinProps } from "../contract";
 import { bubble } from "../sound";
+import { fit } from "./fit";
 import "./style.css";
+import "./notes.css";
 
 function Mark() {
   return <span className="sticker-bud" aria-hidden />;
@@ -9,6 +12,12 @@ function Mark() {
 function Poster({ item }: { item: Item }) {
   const cover = item === "song" ? "record" : item === "link" ? "camera" : "film";
   return <i className={`item-art sticker-${cover}`} aria-hidden />;
+}
+
+function Lettering({ note, children }: SkinProps) {
+  const style: CSSProperties = { display: "contents" };
+  Object.assign(style, { "--fit": fit(note.title) });
+  return <div style={style}>{children}</div>;
 }
 
 const pop = bubble(420);
@@ -69,6 +78,7 @@ export default {
   Mark,
   Background: () => <span className="sticker-lid" aria-hidden />,
   Poster,
+  skins: { short: Lettering },
   empty: {
     title: "This lid is suspiciously clean.",
     detail: "Drop a file, paste a link, or write something ridiculous.",

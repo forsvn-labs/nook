@@ -1,5 +1,6 @@
-import type { BoardTheme, Item } from "../contract";
+import type { BoardTheme, Item, SkinProps } from "../contract";
 import "./style.css";
+import "./cards.css";
 
 function Mark() {
   return <span className="pop-mark" aria-hidden />;
@@ -7,6 +8,21 @@ function Mark() {
 
 function Poster({ item }: { item: Item }) {
   return <i className="item-art pop-poster" data-cover={item} aria-hidden />;
+}
+
+/** The checklist masthead shows how many boxes are ticked. */
+function Checklist({ note, children }: SkinProps) {
+  const checks =
+    (note.description || note.title).match(/data-checked=["'](?:true|false)["']|\[[ xX]\]/gi) ?? [];
+  const done = checks.filter((check) => /true|x\]/i.test(check)).length;
+  return (
+    <>
+      <span className="pop-count" aria-hidden>
+        {done}/{checks.length}
+      </span>
+      {children}
+    </>
+  );
 }
 
 const ink = "#111115";
@@ -45,6 +61,7 @@ export default {
   },
   Mark,
   Poster,
+  skins: { checklist: Checklist },
   empty: {
     title: "This mess is yours.",
     detail: "Drop a file or paste a link anywhere.",

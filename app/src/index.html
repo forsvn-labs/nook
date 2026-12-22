@@ -10,8 +10,7 @@
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="theme-color" content="#F6EFE2" />
     <!-- Inject runtime-static icon links. PNGs live in /public and aren't bundled.
-         No SVG favicon: brand spec uses the simplified nook-arch mark at 16-32px and the full tiger at 48px+.
-         Letting browsers pick by size from the PNG family enforces that. -->
+         tools/make-icons.ts draws them. src/lib/tab-icon.ts swaps them for the open board's theme. -->
     <script>
       (function () {
         var head = document.head;

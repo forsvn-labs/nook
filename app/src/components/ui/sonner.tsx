@@ -6,8 +6,9 @@ export function Toaster(props: ToasterProps) {
   return (
     <Sonner
       theme={theme}
-      offset={{ bottom: 105 }}
-      mobileOffset={{ bottom: 132 }}
+      // Above the add dock and the selection bar, so a toast covers no key.
+      offset={{ bottom: 170 }}
+      mobileOffset={{ bottom: 196 }}
       className="toaster group"
       toastOptions={{
         classNames: {

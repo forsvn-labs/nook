@@ -9,6 +9,7 @@ import React, {
 } from "react";
 import { useRoute } from "./router";
 import { useUIStore } from "./store";
+import { showTabIcon } from "./tab-icon";
 import { resolveTheme } from "@/themes";
 import { variables, type BoardTheme } from "@/themes/contract";
 import { readChoice, saveChoice, subscribeChoice } from "@/themes/preferences";
@@ -78,7 +79,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     root.dataset.landing = board.motion.landing;
     const tokens = variables(board);
     for (const [key, value] of Object.entries(tokens)) root.style.setProperty(key, value);
+    const restoreTabIcon = showTabIcon(board.id);
     return () => {
+      restoreTabIcon();
       delete root.dataset.theme;
       delete root.dataset.landing;
       for (const key of Object.keys(tokens)) root.style.removeProperty(key);

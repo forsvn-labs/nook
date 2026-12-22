@@ -1,0 +1,975 @@
+/* Text notes: scraps for a cut-and-paste zine. data-variant picks the scrap,
+   data-color sets the paper and the tape. */
+[data-theme="scrapbook-zine"] {
+  /* Hover may change a shadow, but it must not turn or scale a scrap. */
+  .canvas-card-shell:not(.is-live-dragging) [data-item] :is(.sticky-note, .canvas-card-face) {
+    transform: none;
+  }
+  /* The shell draws the selection frame. Do not add a second, tilted one. */
+  .canvas-card-shell [data-item]:focus-visible,
+  .canvas-card-shell [data-item] .sticky-note-selected,
+  .canvas-card-shell [data-item]:focus-visible :is(.sticky-note, .canvas-card-face) {
+    outline: none;
+    box-shadow: var(--shadow-sticky);
+  }
+  .canvas-card-shell [data-item]:focus-visible {
+    box-shadow: none;
+  }
+
+  [data-item] {
+    --paper: var(--note-bg-default);
+    --pen: #12216f;
+    --hl: #ffe435;
+    --tape: #ff559c;
+    --lean: 0deg;
+    &[data-color="yellow"] {
+      --paper: var(--note-bg-yellow);
+      --hl: #ff9cc6;
+      --lean: 0.8deg;
+    }
+    &[data-color="pink"] {
+      --paper: var(--note-bg-pink);
+      --tape: #ffe435;
+      --lean: -0.9deg;
+    }
+    &[data-color="blue"] {
+      --paper: var(--note-bg-blue);
+      --tape: #ffe435;
+      --lean: 0.5deg;
+    }
+    &[data-color="green"] {
+      --paper: var(--note-bg-green);
+      --hl: #fffef6;
+      --lean: -0.4deg;
+    }
+    &[data-color="lavender"] {
+      --paper: var(--note-bg-lavender);
+      --tape: #84e6c5;
+      --lean: 1.2deg;
+    }
+    &[data-color="peach"] {
+      --paper: var(--note-bg-peach);
+      --tape: #8fbefe;
+      --lean: -1.3deg;
+    }
+    &[data-color="mint"] {
+      --paper: var(--note-bg-mint);
+      --lean: 0.3deg;
+    }
+  }
+
+  .zine-note {
+    display: contents;
+    --fit: 1;
+    --title: 1;
+    &[data-fit="2"] {
+      --fit: 0.8;
+    }
+    &[data-fit="3"] {
+      --fit: 0.62;
+      --title: 0.8;
+    }
+    &[data-fit="4"] {
+      --fit: 0.5;
+      --title: 0.64;
+    }
+    --note-size: clamp(
+      17px,
+      min(calc(18cqw * var(--fit)), calc(24cqh * var(--fit))),
+      calc(160px * var(--fit))
+    );
+  }
+
+  :is([data-item="rich"], [data-item="short"], [data-item="checklist"]) {
+    --pad: clamp(9px, 7.5cqw, 34px);
+    --clear: clamp(10px, 8cqh, 26px);
+    --fs: clamp(13.5px, 1cqw + 12.4px, 23px);
+    --lh: round(calc(var(--fs) * 1.52), 1px);
+    --cut: none;
+    --note-accent: var(--foreground);
+    rotate: calc(var(--zine-angle) + var(--lean));
+    /* Cut and torn shapes lose their box shadow, so this scrap casts one. */
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 2px -1px -4px 2px;
+      background: #17100130;
+      clip-path: var(--cut);
+    }
+    .sticky-note {
+      isolation: isolate;
+      rotate: none;
+      background-color: var(--paper);
+      box-shadow: none;
+      clip-path: var(--cut);
+    }
+    .sticky-note > .flex-1 {
+      padding: var(--clear) var(--pad) 6px;
+    }
+    h3 {
+      margin: 0;
+      overflow: visible;
+      color: inherit;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      letter-spacing: 0;
+    }
+  }
+
+  /* Shared inline marks */
+  [data-item] .note-rich {
+    font: 500 var(--fs) / var(--lh) var(--font-body);
+    p {
+      font-size: inherit;
+      line-height: inherit;
+    }
+    > * + * {
+      margin-top: 0.42em;
+    }
+    p[data-h] {
+      font: 400 1.28em/1.35 var(--font-display);
+      text-transform: uppercase;
+      letter-spacing: 0.01em;
+    }
+    :is(strong, b) {
+      font-weight: 700;
+      padding: 0 0.16em;
+      margin: 0 -0.16em;
+      background: linear-gradient(176deg, transparent 16%, var(--hl) 20% 84%, transparent 88%);
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+    a {
+      font-weight: 700;
+      text-decoration: underline 2px;
+      text-decoration-color: var(--zine-blue);
+    }
+    code {
+      background: var(--foreground);
+      color: var(--card);
+      border-radius: 0;
+      padding: 0.1em 0.4em;
+    }
+    /* Quotes are written in by hand, next to a pen bracket. */
+    blockquote {
+      border: solid var(--pen);
+      border-width: 2px 0 2px 2px;
+      border-radius: 12px 0 0 12px / 50% 0 0 50%;
+      border-block-color: transparent;
+      padding-left: 0.7em;
+      font: 400 1.24em/1.2 var(--zine-pen);
+      color: var(--pen);
+    }
+    ul {
+      list-style: "×  ";
+      padding-left: 1.15em;
+    }
+    li::marker {
+      font-weight: 700;
+    }
+    ol {
+      list-style: none;
+      padding-left: 1.6em;
+      > li {
+        position: relative;
+        &::before {
+          content: counter(list-item);
+          position: absolute;
+          left: -1.3em;
+          top: 0;
+          font: 400 1.18em / calc(var(--lh)) var(--font-display);
+        }
+      }
+    }
+    hr {
+      border-top: 2px dashed currentColor;
+    }
+  }
+
+  /* ── Longer notes ─────────────────────────────── */
+  [data-item="rich"] h3 {
+    font: 400 calc(var(--fs) * 2 * var(--title)) / 1.24 var(--font-display);
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+
+  /* 0: a fluorescent page ripped along the bottom, white fibers showing */
+  [data-item="rich"][data-variant="0"] {
+    --zine-angle: 3deg;
+    --cut: polygon(
+      0 1px,
+      34% 0,
+      100% 2px,
+      100% calc(100% - 2.1px),
+      92.1% calc(100% - 3.6px),
+      85.6% calc(100% - 0.6px),
+      79.7% calc(100% - 8.3px),
+      74.3% calc(100% - 6.9px),
+      65.8% calc(100% - 4.8px),
+      59.3% calc(100% - 1.6px),
+      52.1% calc(100% - 1.9px),
+      48% calc(100% - 7.5px),
+      41% calc(100% - 7.2px),
+      32.4% calc(100% - 2.8px),
+      27.1% calc(100% - 6.6px),
+      21.1% calc(100% - 7.9px),
+      12% calc(100% - 5.5px),
+      7.2% calc(100% - 4.6px),
+      0% calc(100% - 1.6px)
+    );
+    .sticky-note {
+      background: #fffef6 !important;
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 5px;
+        z-index: -1;
+        background: var(--paper);
+        clip-path: var(--cut);
+      }
+      &::after {
+        rotate: -9deg;
+      }
+    }
+    .sticky-note > .flex-1 {
+      margin-bottom: 9px;
+    }
+    .zine-note::before {
+      content: "";
+      float: right;
+      width: 34px;
+      height: 18px;
+    }
+  }
+
+  /* 1: a typed sheet, label-maker title, paper clip */
+  [data-item="rich"][data-variant="1"] {
+    --zine-angle: -2.4deg;
+    --cut: polygon(
+      0 0,
+      100% 0,
+      100% calc(100% - min(13cqmin, 40px)),
+      calc(100% - min(13cqmin, 40px)) 100%,
+      0 100%
+    );
+    .sticky-note::before {
+      /* The folded corner. */
+      content: "";
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: min(13cqmin, 40px);
+      aspect-ratio: 1;
+      background: linear-gradient(135deg, #15151640, #fff9 22%, #fff3 50%, transparent 50%);
+    }
+    &::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+      top: -13px;
+      right: max(12px, 6cqw);
+      width: min(23px, 17cqw);
+      height: min(58px, 44cqh);
+      opacity: clamp(0, calc((100cqw - 135px) * 999 / 1px), 1);
+      rotate: 5deg;
+      background: url("./clip.svg") center / contain no-repeat;
+    }
+    .zine-note::before {
+      content: "";
+      float: right;
+      width: 32px;
+      height: calc(min(58px, 44cqh) - 10px - var(--clear));
+    }
+    h3 {
+      /* Its own box, so it moves aside for the clip. */
+      display: flow-root;
+      width: fit-content;
+      max-width: 100%;
+      margin-bottom: 0.6em;
+      padding: 0.3em 0.62em 0.34em;
+      border-radius: 3px;
+      background: linear-gradient(#3a3a3c, #151516 14% 84%, #000);
+      color: #fffef6;
+      font: 700 calc(var(--fs) * 1.02) / 1.28 var(--font-mono);
+      letter-spacing: 0.05em;
+      text-transform: none;
+      text-shadow: 0 0 1px #fff9;
+      text-wrap: wrap;
+    }
+    .note-rich {
+      font-family: var(--font-mono);
+      font-size: calc(var(--fs) * 0.95);
+      p[data-h] {
+        font: 700 1em / var(--lh) var(--font-mono);
+        text-decoration: underline;
+        text-underline-offset: 0.22em;
+      }
+      em {
+        font-style: normal;
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+      }
+      ul {
+        list-style: "- ";
+      }
+      ol > li::before {
+        font: 700 1em / var(--lh) var(--font-mono);
+        content: counter(list-item) ".";
+        left: -1.6em;
+      }
+    }
+  }
+
+  /* 2: a page pulled off a spiral, in blue pen, held by washi tape */
+  [data-item="rich"][data-variant="2"] {
+    --zine-angle: 1.6deg;
+    --teeth: radial-gradient(circle at 1px 50%, #0000 4.6px, #000 5.2px) 0 0 / 100% 15px;
+    --clear: clamp(17px, 9cqh, 28px);
+    &::before {
+      clip-path: none;
+      mask: var(--teeth);
+    }
+    .sticky-note {
+      mask: var(--teeth);
+      background-image:
+        linear-gradient(#ff2d6fa0, #ff2d6fa0),
+        repeating-linear-gradient(
+          transparent 0 calc(var(--lh) - 1px),
+          #193ecb52 calc(var(--lh) - 1px) var(--lh)
+        );
+      background-size:
+        1.5px 100%,
+        100% var(--lh);
+      background-position:
+        calc(var(--pad) + 5px) 0,
+        0 calc(var(--clear) - var(--lh) * 0.2);
+      background-repeat: no-repeat, repeat-y;
+    }
+    .sticky-note > .flex-1 {
+      padding-left: calc(var(--pad) + 13px);
+      color: var(--pen);
+    }
+    h3 {
+      font: 400 calc(var(--fs) * 1.72) / calc(var(--lh) * 1) var(--zine-pen);
+      text-transform: none;
+      white-space: normal;
+      &::after {
+        content: "";
+        display: block;
+        width: min(100%, 5.2em);
+        height: var(--lh);
+        margin-bottom: calc(var(--lh) * -0.42);
+        background: url("./scribble.svg") 0 0 / 100% 45% no-repeat;
+      }
+    }
+    .note-rich {
+      padding-top: calc(var(--lh) * 0.42);
+      color: var(--pen);
+      font: 400 calc(var(--fs) * 1.22) / var(--lh) var(--zine-pen);
+      > * + * {
+        margin-top: 0;
+      }
+      p[data-h],
+      blockquote {
+        font: 400 1.12em / var(--lh) var(--zine-pen);
+        text-transform: none;
+      }
+      p[data-h] {
+        text-decoration: underline 2px;
+        text-underline-offset: 0.16em;
+      }
+      :is(strong, b) {
+        font-weight: 400;
+      }
+      ul {
+        list-style: "–  ";
+      }
+      ol > li::before {
+        font: inherit;
+        content: counter(list-item) ".";
+      }
+    }
+  }
+
+  /* 3: an article clipped from a newspaper */
+  [data-item="rich"][data-variant="3"] {
+    --zine-angle: -1.8deg;
+    --cut: polygon(
+      1.2% 5px,
+      37% 0,
+      38% 2px,
+      99% 4px,
+      100% 52%,
+      98.6% calc(100% - 3px),
+      61% 100%,
+      60% calc(100% - 2px),
+      0 calc(100% - 5px),
+      0.8% 48%
+    );
+    --clear: clamp(13px, 8cqh, 26px);
+    .sticky-note {
+      background-image: radial-gradient(#15151617 0.7px, transparent 1px);
+      background-size: 4px 4px;
+    }
+    .sticky-note > .flex-1 {
+      padding-inline: calc(var(--pad) + 2px);
+    }
+    h3 {
+      margin-bottom: 0.3em;
+      padding: 0.1em 0 0.14em;
+      text-align: center;
+      border: solid var(--foreground);
+      border-width: 5px 0 1px;
+      box-shadow: 0 2px 0 -1px var(--foreground);
+      font-size: calc(var(--fs) * 1.9 * var(--title));
+      line-height: 1.28;
+    }
+    .note-rich {
+      font-size: calc(var(--fs) * 0.96);
+      > p:first-child:not([data-h])::first-letter,
+      > p[data-h]:first-child + p::first-letter {
+        float: left;
+        padding: 0.05em 0.1em 0 0;
+        font: 400 2.75em/1.02 var(--font-display);
+      }
+      p[data-h] {
+        font: 700 1.12em/1.3 var(--font-body);
+        text-transform: none;
+      }
+    }
+    @container (min-width: 400px) {
+      .note-rich {
+        columns: 2;
+        column-gap: 26px;
+        column-rule: 1px solid #15151680;
+      }
+    }
+  }
+
+  /* ── Short notes ──────────────────────────────── */
+  [data-item="short"] {
+    .sticky-note > .flex-1 {
+      justify-content: safe center;
+      padding-bottom: 8px;
+    }
+    h3 {
+      font: 400 var(--note-size) / 1.12 var(--zine-pen);
+      text-wrap: balance;
+    }
+    .note-rich {
+      margin-top: 0.25em;
+      font: 700 clamp(14px, calc(var(--note-size) * 0.52), 44px) / 1.3 var(--font-body);
+    }
+  }
+
+  /* 0: a scrap of paper in blue pen, taped on */
+  [data-item="short"][data-variant="0"] {
+    --zine-angle: -3deg;
+    --clear: clamp(16px, 11cqh, 34px);
+    --cut: polygon(0 3px, 58% 0, 100% 2px, 99% 46%, 100% calc(100% - 4px), 43% 100%, 1px 98%);
+    &[data-color="default"] {
+      --paper: var(--note-bg-yellow);
+    }
+    .sticky-note > .flex-1 {
+      color: var(--pen);
+    }
+    .note-rich {
+      font: 400 clamp(17px, calc(var(--note-size) * 0.78), 90px) / 1.16 var(--zine-pen);
+    }
+    h3 + div:empty::after {
+      content: "";
+      display: block;
+      width: min(64%, 5em);
+      height: 0.42em;
+      margin-top: 0.05em;
+      font-size: var(--note-size);
+      background: url("./scribble.svg") 0 0 / 100% 100% no-repeat;
+    }
+  }
+
+  /* 1: a headline cut out in strips and glued down */
+  [data-item="short"][data-variant="1"] {
+    --zine-angle: 2.4deg;
+    --cut: polygon(
+      1.2% 5px,
+      37% 0,
+      38% 2px,
+      99% 4px,
+      100% 52%,
+      98.6% calc(100% - 3px),
+      61% 100%,
+      60% calc(100% - 2px),
+      0 calc(100% - 5px),
+      0.8% 48%
+    );
+    .sticky-note {
+      background-image: radial-gradient(#15151638 1px, transparent 1.4px);
+      background-size: 6px 6px;
+    }
+    .sticky-note > .flex-1 {
+      display: block;
+      align-content: safe center;
+    }
+    h3 {
+      display: inline;
+      padding: 0.02em 0.22em 0.06em;
+      font: 400 calc(var(--note-size) * 0.94) / 1.52 var(--font-display);
+      text-transform: uppercase;
+      color: #fffef6;
+      background: var(--foreground);
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+    .note-rich {
+      width: fit-content;
+      margin-top: 0.7em;
+      padding: 0.15em 0.55em;
+      background: #fffef6;
+      font-family: var(--font-mono);
+      rotate: -1.6deg;
+    }
+  }
+
+  /* 2: a torn ticket stub */
+  [data-item="short"][data-variant="2"] {
+    --zine-angle: -4deg;
+    --stub: clamp(20px, 15cqw, 74px);
+    --bite: clamp(6px, 5cqmin, 18px);
+    /* Half circles punched out where the stub folds. */
+    --teeth:
+      radial-gradient(circle at var(--stub) 0, #0000 var(--bite), #000 calc(var(--bite) + 0.6px)) 0
+        0 / 100% 51% no-repeat,
+      radial-gradient(circle at var(--stub) 100%, #0000 var(--bite), #000 calc(var(--bite) + 0.6px))
+        0 100% / 100% 51% no-repeat;
+    &::before {
+      clip-path: none;
+      mask: var(--teeth);
+    }
+    .sticky-note {
+      mask: var(--teeth);
+      background-image:
+        linear-gradient(transparent, transparent),
+        repeating-linear-gradient(#151516 0 5px, transparent 5px 10px),
+        repeating-linear-gradient(
+          #151516 0 2px,
+          transparent 2px 4px,
+          #151516 4px 5px,
+          transparent 5px 8px,
+          #151516 8px 12px,
+          transparent 12px 14px,
+          #151516 14px 15px,
+          transparent 15px 19px
+        );
+      background-repeat: no-repeat;
+      background-size:
+        0 0,
+        2px calc(100% - var(--bite) * 2 - 6px),
+        calc(var(--stub) * 0.46) calc(100% - 30px);
+      background-position:
+        0 0,
+        calc(var(--stub) - 1px) center,
+        calc(var(--stub) * 0.24) center;
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 7px 7px 7px calc(var(--stub) + 7px);
+        border: 1.5px solid var(--foreground);
+        z-index: -1;
+      }
+    }
+    .sticky-note > .flex-1 {
+      padding: 12px 15px 12px calc(var(--stub) + 16px);
+      text-align: center;
+    }
+    h3 {
+      font: 400 calc(var(--note-size) * 0.9) / 1.24 var(--font-display);
+      text-transform: uppercase;
+    }
+    .note-rich {
+      font-family: var(--font-mono);
+    }
+  }
+
+  /* 3: a strip of masking tape with marker on it */
+  [data-item="short"][data-variant="3"] {
+    --zine-angle: 1.6deg;
+    --cut: polygon(
+      5px 0%,
+      0px 12.5%,
+      5px 25%,
+      0px 37.5%,
+      5px 50%,
+      0px 62.5%,
+      5px 75%,
+      0px 87.5%,
+      5px 100%,
+      calc(100% - 0px) 100%,
+      calc(100% - 5px) 87.5%,
+      calc(100% - 0px) 75%,
+      calc(100% - 5px) 62.5%,
+      calc(100% - 0px) 50%,
+      calc(100% - 5px) 37.5%,
+      calc(100% - 0px) 25%,
+      calc(100% - 5px) 12.5%,
+      calc(100% - 0px) 0%
+    );
+    .sticky-note {
+      background-image:
+        linear-gradient(#ffffff4d, transparent 9% 88%, #15151624),
+        repeating-linear-gradient(90deg, #fff0 0 5px, #ffffff38 5px 6px, #1515160d 6px 8px);
+    }
+    .sticky-note > .flex-1 {
+      padding-inline: calc(var(--pad) + 7px);
+      text-align: center;
+    }
+    h3 {
+      font-size: calc(var(--note-size) * 1.04);
+      -webkit-text-stroke: 0.028em currentColor;
+    }
+  }
+
+  /* ── Checklists ───────────────────────────────── */
+  [data-item="checklist"] {
+    --row: clamp(15px, 1.5cqw + 12.4px, 28px);
+    li {
+      margin: 0;
+      gap: 0.55em;
+      padding: 0.16em 0;
+      align-items: flex-start;
+      font: 500 var(--row) / 1.34 var(--font-body);
+      overflow-wrap: anywhere;
+    }
+    .task-preview span {
+      flex: none;
+      width: 1em;
+      height: 1em;
+      margin-top: 0.17em;
+      border: 2px solid var(--foreground);
+      border-radius: 0;
+      background: #fffef6;
+      color: var(--zine-blue);
+      svg {
+        width: 1.35em;
+        height: 1.35em;
+        margin: -0.5em -0.4em 0 0;
+        stroke-width: 4;
+      }
+    }
+  }
+
+  /* 0: a ruled index card, stapled */
+  [data-item="checklist"][data-variant="0"] {
+    --zine-angle: -3deg;
+    --line: round(calc(var(--row) * 1.62), 1px);
+    .sticky-note {
+      background-image:
+        linear-gradient(#ff2d6fa0, #ff2d6fa0),
+        repeating-linear-gradient(
+          transparent 0 calc(var(--line) - 1px),
+          #193ecb52 calc(var(--line) - 1px) var(--line)
+        );
+      background-size:
+        100% 2px,
+        100% 100%;
+      background-position:
+        0 calc(var(--clear) + var(--line) * 1.24),
+        0 calc(var(--clear) + var(--line) * 1.24);
+      background-repeat: no-repeat;
+      &::after {
+        rotate: 6deg;
+      }
+    }
+    &::before {
+      clip-path: none;
+    }
+    h3 {
+      height: calc(var(--line) * 1.24);
+      overflow: hidden;
+      padding-right: 40px;
+      font: 400 calc(var(--row) * 1.62) / var(--line) var(--zine-pen);
+      white-space: nowrap;
+    }
+    li {
+      padding: 0;
+      line-height: var(--line);
+    }
+    .task-preview span {
+      margin-top: calc((var(--line) - 1em) / 2);
+    }
+    li:has(svg) {
+      text-decoration: line-through 2px var(--foreground);
+    }
+  }
+
+  /* 1: a gig poster running order, black masthead */
+  [data-item="checklist"][data-variant="1"] {
+    --zine-angle: 2deg;
+    --cut: polygon(
+      0 1px,
+      34% 0,
+      100% 2px,
+      100% calc(100% - 2.1px),
+      92.1% calc(100% - 3.6px),
+      85.6% calc(100% - 0.6px),
+      79.7% calc(100% - 8.3px),
+      74.3% calc(100% - 6.9px),
+      65.8% calc(100% - 4.8px),
+      59.3% calc(100% - 1.6px),
+      52.1% calc(100% - 1.9px),
+      48% calc(100% - 7.5px),
+      41% calc(100% - 7.2px),
+      32.4% calc(100% - 2.8px),
+      27.1% calc(100% - 6.6px),
+      21.1% calc(100% - 7.9px),
+      12% calc(100% - 5.5px),
+      7.2% calc(100% - 4.6px),
+      0% calc(100% - 1.6px)
+    );
+    .sticky-note > .flex-1 {
+      margin-bottom: 9px;
+    }
+    h3 {
+      margin: calc(var(--clear) * -1) calc(var(--pad) * -1) 0.32em;
+      padding: 0.22em var(--pad) 0.26em;
+      background:
+        linear-gradient(90deg, #151516 62%, #15151600),
+        radial-gradient(#fffef6b0 1px, transparent 1.5px) 0 0 / 5px 5px,
+        #151516;
+      color: #fffef6;
+      font: 400 calc(var(--row) * 1.7) / 1.24 var(--font-display);
+      text-transform: uppercase;
+    }
+    li {
+      font-weight: 700;
+    }
+    .task-preview span:has(svg) {
+      background:
+        linear-gradient(45deg, transparent 43%, #151516 43% 57%, transparent 57%),
+        linear-gradient(-45deg, transparent 43%, #151516 43% 57%, transparent 57%), #fffef6;
+      svg {
+        display: none;
+      }
+    }
+    li:has(svg) {
+      text-decoration: line-through 0.42em #15151626;
+    }
+  }
+
+  /* 2: graph paper off a pad, finished lines swiped with marker */
+  [data-item="checklist"][data-variant="2"] {
+    --zine-angle: -1.6deg;
+    --cut: polygon(
+      0% 3.8px,
+      5.9% 7.5px,
+      15.4% 4.4px,
+      20.8% 7.3px,
+      28.8% 7.1px,
+      36.8% 4.1px,
+      42.6% 4.8px,
+      49.8% 1.3px,
+      56.6% 6.5px,
+      62.9% 0.4px,
+      71.8% 2.2px,
+      78.7% 3.8px,
+      85.2% 8px,
+      91.9% 3.3px,
+      100% 1.6px,
+      100% 100%,
+      0 calc(100% - 2px)
+    );
+    --clear: clamp(16px, 10cqh, 30px);
+    .sticky-note {
+      background-image:
+        linear-gradient(#193ecb30 1px, transparent 1px),
+        linear-gradient(90deg, #193ecb30 1px, transparent 1px);
+      background-size: 12px 12px;
+      background-position: 5px 5px;
+    }
+    h3 {
+      width: fit-content;
+      max-width: 100%;
+      font: 700 calc(var(--row) * 1.08) / 1.3 var(--font-mono);
+      border-bottom: 2px solid;
+      margin-bottom: 0.35em;
+    }
+    li {
+      font: 600 calc(var(--row) * 0.92) / 1.42 var(--font-mono);
+    }
+    .task-preview span {
+      border-radius: 50%;
+      &:has(svg) {
+        background: var(--foreground);
+        color: #fffef6;
+        svg {
+          width: 0.8em;
+          height: 0.8em;
+          margin: 0;
+        }
+      }
+    }
+    li:has(svg) {
+      width: fit-content;
+      margin-left: -0.3em;
+      padding-inline: 0.3em 0.6em;
+      background: linear-gradient(178.6deg, transparent 12%, var(--hl) 16% 86%, transparent 90%);
+    }
+  }
+
+  /* 3: a mixtape sleeve, spine and numbered tracks */
+  [data-item="checklist"][data-variant="3"] {
+    --zine-angle: 3deg;
+    --spine: clamp(13px, 9cqw, 40px);
+    &::before {
+      clip-path: none;
+    }
+    .sticky-note {
+      background-image: linear-gradient(
+        #151516 0 58%,
+        #ff559c 58% 68%,
+        #ffe435 68% 78%,
+        #193ecb 78% 88%,
+        #151516 88%
+      );
+      background-size: var(--spine) 100%;
+      background-repeat: no-repeat;
+    }
+    .sticky-note > .flex-1 {
+      padding-left: calc(var(--spine) + var(--pad) * 0.8);
+    }
+    h3 {
+      font: 400 calc(var(--row) * 1.72) / 1.26 var(--font-display);
+      text-transform: uppercase;
+      margin-bottom: 0.16em;
+    }
+    .task-preview {
+      counter-reset: zine-track;
+      border-top: 2px solid;
+    }
+    li {
+      counter-increment: zine-track;
+      padding: 0.26em 0;
+      border-bottom: 1px solid #15151666;
+      font-size: calc(var(--row) * 0.94);
+      &::before {
+        content: counter(zine-track, decimal-leading-zero);
+        order: -1;
+        flex: none;
+        font: 700 0.86em / 1.56 var(--font-mono);
+      }
+      &:has(svg) {
+        text-decoration: line-through 2px;
+      }
+    }
+    .task-preview span {
+      width: 0.95em;
+      height: 0.95em;
+      &:has(svg) {
+        background: var(--foreground);
+        color: #ffe435;
+      }
+      svg {
+        width: 0.8em;
+        height: 0.8em;
+        margin: 0;
+      }
+    }
+  }
+
+  /* Fasteners */
+  :is([data-item="rich"], [data-item="checklist"])[data-variant="0"] .sticky-note::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    right: 12px;
+    top: 11px;
+    width: 32px;
+    height: 4px;
+    background: linear-gradient(#171717, #fff 38%, #525252 80%, #0e0e0e);
+    border-inline: 3px solid var(--foreground);
+  }
+  :is(
+    [data-item="rich"][data-variant="2"],
+    [data-item="short"][data-variant="0"],
+    [data-item="checklist"][data-variant="2"]
+  )::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    top: -13px;
+    left: 32%;
+    width: min(38%, 104px);
+    height: 24px;
+    rotate: -5deg;
+    opacity: 0.9;
+    background: var(--tape);
+    clip-path: var(--zine-tape);
+  }
+  [data-item="rich"][data-variant="2"]::after {
+    background: repeating-linear-gradient(48deg, var(--zine-blue) 0 6px, #fffef6 6px 10px);
+    rotate: 3deg;
+  }
+  [data-item="short"][data-variant="0"]::after {
+    left: 8%;
+    rotate: -12deg;
+    background:
+      radial-gradient(#15151640 1px, transparent 1.3px) 0 0 / 5px 5px,
+      var(--tape);
+  }
+  [data-item="checklist"][data-variant="3"]::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    top: -9px;
+    right: 7%;
+    width: min(26cqw, 62px);
+    aspect-ratio: 74 / 26;
+    rotate: 14deg;
+    background: url("./pin.svg") center / contain no-repeat;
+  }
+
+  /* Tiny scraps keep the paper and the title. Fasteners that eat text go. */
+  @container (max-width: 135px) {
+    [data-item="rich"] h3 {
+      font-size: 17px !important;
+      line-height: 1.24 !important;
+    }
+    [data-item="rich"][data-variant="1"] h3 {
+      font-size: 12px !important;
+      letter-spacing: 0;
+    }
+    .zine-note::before,
+    [data-variant="0"] .sticky-note::after,
+    [data-item="rich"][data-variant="1"] .sticky-note::before {
+      display: none;
+    }
+    [data-item="checklist"][data-variant] {
+      h3 {
+        padding-right: 0;
+        font-size: 17px;
+      }
+      li {
+        gap: 5px;
+        font-size: 13px;
+        &::before {
+          display: none;
+        }
+      }
+    }
+    [data-item="short"][data-variant="2"] {
+      .sticky-note > .flex-1 {
+        padding-right: 9px;
+        padding-left: calc(var(--stub) + 9px);
+      }
+      .sticky-note::before {
+        inset: 4px 4px 4px calc(var(--stub) + 4px);
+      }
+      h3 {
+        font-size: 15px;
+      }
+    }
+  }
+
+  .canvas-container[data-low-zoom] [data-item]::before {
+    display: none;
+  }
+}

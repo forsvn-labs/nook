@@ -1,0 +1,300 @@
+/* Everything around the scraps: the open note, layout sheets, menus, toasts. */
+html[data-theme="scrapbook-zine"] {
+  --select: #193ecb;
+  --select-fill: #ffe435;
+
+  .scrim {
+    background: #151516b0;
+  }
+
+  /* The scrap, opened flat on the cutting table. */
+  .note-editor {
+    --hl: #ffe435;
+    border: none;
+    border-radius: 0;
+    background: var(--note-paper);
+    box-shadow: 3px 24px 34px #15151666;
+    &[data-color="yellow"] {
+      --hl: #ff9cc6;
+    }
+    &[data-color="green"] {
+      --hl: #fffef6;
+    }
+    > header {
+      background: var(--note-paper);
+      border-bottom: 5px solid var(--foreground);
+      input {
+        font-size: 34px;
+        line-height: 1.35;
+        font-weight: 400;
+      }
+      button {
+        border-radius: 0;
+      }
+    }
+    .rich-text-editor {
+      background: none;
+    }
+    [role="toolbar"] {
+      background: #fffef6;
+      border-bottom: 1px solid var(--foreground);
+      button {
+        border-radius: 0;
+      }
+    }
+    footer {
+      background: var(--note-paper);
+      border-top: 2px dashed var(--foreground);
+      font-family: var(--font-mono);
+      button {
+        border-radius: 0;
+        font-family: var(--font-body);
+      }
+    }
+    /* Berry red is too close to the pink and peach papers. */
+    footer .text-destructive {
+      color: var(--foreground);
+    }
+    kbd {
+      border-radius: 0;
+      background: #fffef6;
+    }
+    :is(header, footer) :is(span, div) {
+      color: inherit;
+    }
+    .tiptap {
+      outline: none;
+      min-height: 100%;
+      color: var(--foreground);
+      font-weight: 500;
+      background: radial-gradient(#15151614 0.7px, transparent 1px) 0 0 / 5px 5px;
+      :is(h1, h2, h3) {
+        font-family: var(--font-display);
+        font-weight: 400;
+        line-height: 1.35;
+        letter-spacing: 0.005em;
+        text-transform: uppercase;
+      }
+      h1 {
+        font-size: 36px;
+      }
+      h2 {
+        font-size: 27px;
+      }
+      h3 {
+        font-size: 21px;
+      }
+      :is(strong, b) {
+        padding: 0 0.16em;
+        margin: 0 -0.16em;
+        background: linear-gradient(176deg, transparent 16%, var(--hl) 20% 84%, transparent 88%);
+      }
+      a {
+        color: inherit;
+        font-weight: 700;
+        text-decoration: underline 2px #193ecb;
+      }
+      ul:not([data-type="taskList"]) {
+        list-style: "×  ";
+      }
+      li::marker {
+        color: var(--foreground);
+        font-weight: 700;
+      }
+      blockquote {
+        border: solid #12216f;
+        border-width: 2px 0 2px 2px;
+        border-block-color: transparent;
+        border-radius: 12px 0 0 12px / 50% 0 0 50%;
+        padding-left: 0.7em;
+        color: #12216f;
+        font: 400 1.36em/1.25 var(--zine-pen);
+      }
+      :is(code, pre) {
+        border: none;
+        border-radius: 0;
+        background: var(--foreground);
+        color: #fffef6;
+      }
+      li > label input[type="checkbox"] {
+        border: 2px solid var(--foreground);
+        border-radius: 0;
+        background: #fffef6;
+        &:checked {
+          background: var(--foreground);
+        }
+      }
+      li[data-checked="true"] > div > p {
+        opacity: 1;
+        text-decoration-thickness: 2px;
+      }
+    }
+    @media (min-width: 640px) {
+      position: relative;
+      overflow: visible;
+      > header {
+        padding-top: 28px;
+      }
+      &::after {
+        content: "";
+        position: absolute;
+        pointer-events: none;
+        top: -15px;
+        left: calc(50% - 74px);
+        width: 148px;
+        height: 32px;
+        rotate: -3deg;
+        opacity: 0.92;
+        background:
+          radial-gradient(#94154966 1px, transparent 1.3px) 0 0 / 5px 5px,
+          #ff559c;
+        clip-path: var(--zine-tape);
+      }
+      &[data-color="pink"]::after {
+        background: repeating-linear-gradient(45deg, #193ecb 0 6px, #fffef6 6px 10px);
+      }
+    }
+  }
+
+  /* A drop space is a layout sheet: non-photo blue grid and crop marks. */
+  .canvas-space {
+    --crop: linear-gradient(#151516, #151516);
+    border: none;
+    border-radius: 0;
+    background:
+      var(--crop) 0 14px / 22px 2px,
+      var(--crop) 14px 0 / 2px 22px,
+      var(--crop) 100% 14px / 22px 2px,
+      var(--crop) calc(100% - 14px) 0 / 2px 22px,
+      var(--crop) 0 calc(100% - 14px) / 22px 2px,
+      var(--crop) 14px 100% / 2px 22px,
+      linear-gradient(#3f97f58c 1px, transparent 1px) 15px 15px / 100px 100px,
+      linear-gradient(90deg, #3f97f58c 1px, transparent 1px) 15px 15px / 100px 100px,
+      linear-gradient(#3f97f540 1px, transparent 1px) 15px 15px / 20px 20px,
+      linear-gradient(90deg, #3f97f540 1px, transparent 1px) 15px 15px / 20px 20px,
+      #fffef6;
+    background-repeat:
+      no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat, repeat,
+      repeat, repeat;
+    box-shadow: var(--shadow-sticky);
+    .canvas-space-chrome {
+      padding: 24px 26px 4px;
+      button:first-child,
+      input {
+        flex: 0 1 auto;
+        height: auto;
+        margin-right: auto;
+        padding: 2px 12px 4px;
+        background: var(--foreground);
+        color: #fffef6;
+        font: 400 22px/1.36 var(--font-display);
+        text-transform: uppercase;
+        rotate: -1.4deg;
+      }
+      input {
+        flex: 1;
+        text-transform: none;
+      }
+    }
+    > p {
+      padding-inline: 27px;
+      font: 400 19px/1.2 var(--zine-pen);
+      color: #12216f;
+    }
+    .notebook-tool {
+      border: 1.5px solid var(--foreground);
+      border-radius: 0;
+      background: #fffef6;
+      color: var(--foreground);
+      box-shadow: none;
+      font: 700 12px/1 var(--font-mono);
+    }
+    > button {
+      border-radius: 0;
+      background: var(--note-bg-yellow);
+    }
+  }
+  .canvas-space-hot {
+    background-color: var(--note-bg-yellow);
+    outline: 4px dashed var(--foreground);
+    outline-offset: -4px;
+  }
+
+  /* The selection bar is a strip of label tape, like the Add key. */
+  .bulk-toolbar-enter[role="toolbar"] {
+    padding: 5px 8px;
+    border: none;
+    border-radius: 0;
+    background: var(--foreground);
+    color: #fffef6;
+    > span:first-child {
+      margin-right: 3px;
+      padding: 6px 11px;
+      background: var(--note-bg-yellow);
+      color: var(--foreground);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      rotate: -2deg;
+    }
+    button {
+      border-radius: 0;
+      color: #fffef6;
+      font-weight: 600;
+      &:hover {
+        background: #fffef6;
+        color: var(--foreground);
+      }
+      &.text-destructive {
+        color: #ff9cc6;
+        &:hover {
+          color: var(--destructive);
+        }
+      }
+    }
+    > div {
+      background: #fffef666;
+    }
+  }
+  [role="menu"] {
+    border: 2px solid var(--foreground);
+    border-radius: 0;
+    padding: 4px;
+    background: #fffef6;
+    box-shadow: 4px 8px 14px #17100145;
+    [role^="menuitem"] {
+      border-radius: 0;
+      font-weight: 600;
+      &:is(:focus, [data-highlighted]) {
+        background: var(--note-bg-yellow);
+        color: var(--foreground);
+      }
+    }
+  }
+  [data-sonner-toaster] [data-sonner-toast][data-styled="true"] {
+    border: none;
+    border-radius: 3px;
+    background: linear-gradient(#3a3a3c, #151516 9% 88%, #000);
+    color: #fffef6;
+    [data-title] {
+      font: 700 15px/1.35 var(--font-mono);
+      letter-spacing: 0.03em;
+      color: #fffef6;
+    }
+    [data-description] {
+      color: #fffef6;
+    }
+    [data-icon] {
+      color: var(--note-bg-yellow);
+    }
+    [data-button] {
+      border: none;
+      border-radius: 0;
+      background: var(--note-bg-yellow);
+      color: var(--foreground);
+    }
+    [data-close-button] {
+      background: #fffef6;
+      color: var(--foreground);
+    }
+  }
+}

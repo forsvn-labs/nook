@@ -1,0 +1,455 @@
+import { expect, test, type Page } from "@playwright/test";
+import type { BoardPackNote } from "../src/lib/board-pack";
+
+// Canvas tools: click model, hotkeys, undo, eight-way resize, media drag, zoom
+// anchoring, and stability under hover. Mouse and keyboard on desktop; the
+// touch tests at the end run on the mobile project.
+
+const png =
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+const card = (
+  id: string,
+  x: number,
+  y: number,
+  extra: Partial<BoardPackNote> = {},
+): BoardPackNote => ({
+  id,
+  title: `Card ${id}`,
+  color: "yellow",
+  x,
+  y,
+  width: 240,
+  height: 200,
+  zIndex: 1,
+  createdAt: 1,
+  fields: {},
+  ...extra,
+});
+
+async function open(page: Page, notes: BoardPackNote[], groups: object[] = []) {
+  await page.goto("/");
+  await page
+    .getByLabel("Open a Nook file", { exact: true })
+    .first()
+    .setInputFiles({
+      name: "fixture.nook.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(
+        JSON.stringify({
+          format: "nook.board",
+          version: 1,
+          exportedAt: "2026-11-09T00:00:00Z",
+          board: { name: "Tools" },
+          viewport: { panX: 0, panY: 0, zoom: 1 },
+          groups,
+          notes,
+        }),
+      ),
+    });
+  await expect(cards(page)).toHaveCount(notes.length);
+}
+
+const cards = (page: Page) => page.locator("[data-note-id]");
+const shell = (page: Page, id: string) =>
+  cards(page).filter({
+    has: page.getByRole("group", { name: new RegExp(`Card ${id}\\b`) }),
+  });
+const selection = (page: Page, count: number) =>
+  page.getByRole("toolbar", { name: `${count} selected cards` });
+/** World rectangle, read from the inline style React and the gestures share. */
+const world = (page: Page, id: string) =>
+  shell(page, id).evaluate((element) => {
+    if (!(element instanceof HTMLElement)) return [];
+    const m = new DOMMatrix(element.style.transform);
+    return [m.m41, m.m42, parseFloat(element.style.width), parseFloat(element.style.height)].map(
+      Math.round,
+    );
+  });
+const zoomLabel = (page: Page) => page.getByRole("button", { name: "Reset zoom to 100%" });
+
+async function dragBy(page: Page, x: number, y: number, dx: number, dy: number) {
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + dx / 2, y + dy / 2, { steps: 2 });
+  await page.mouse.move(x + dx, y + dy, { steps: 2 });
+  await page.mouse.up();
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.route("**/*", (route) => {
+    const url = new URL(route.request().url());
+    return ["127.0.0.1", "localhost"].includes(url.hostname) ||
+      ["blob:", "data:"].includes(url.protocol)
+      ? route.continue()
+      : route.abort("blockedbyclient");
+  });
+});
+
+test.describe("mouse and keyboard", () => {
+  test.skip(({ isMobile }) => isMobile, "needs a mouse and a keyboard");
+
+  test("N adds a text card, Escape closes it, Backspace deletes it, undo brings it back", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.keyboard.press("n");
+    const editor = page.getByRole("dialog", { name: "Edit note" });
+    await expect(editor).toBeVisible();
+    await page.getByRole("textbox", { name: "Note title" }).fill("From the N key");
+    // Focus outside the panel must not trap people in the editor.
+    await page.evaluate(() =>
+      document.activeElement instanceof HTMLElement ? document.activeElement.blur() : null,
+    );
+    await page.keyboard.press("Escape");
+    await expect(editor).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "From the N key" })).toBeVisible();
+    await expect(selection(page, 1)).toBeVisible();
+    await page.keyboard.press("Backspace");
+    await expect(cards(page)).toHaveCount(0);
+    await page.keyboard.press("ControlOrMeta+z");
+    await expect(cards(page)).toHaveCount(1);
+    await page.keyboard.press("ControlOrMeta+Shift+z");
+    await expect(cards(page)).toHaveCount(0);
+  });
+
+  test("typing n in a field, or Command N, never adds a card", async ({ page }) => {
+    await open(page, [card("typing", 200, 200)]);
+    await page.getByRole("button", { name: "Search", exact: true }).click();
+    await page.keyboard.type("nnn");
+    await expect(page.getByRole("dialog").getByRole("combobox")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page.evaluate(() =>
+      window.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "n", code: "KeyN", metaKey: true, bubbles: true }),
+      ),
+    );
+    await expect(cards(page)).toHaveCount(1);
+    await expect(page.getByRole("dialog", { name: "Edit note" })).toHaveCount(0);
+  });
+
+  test("click selects, Enter and double-click open, Escape clears", async ({ page }) => {
+    await open(page, [card("one", 100, 200), card("two", 420, 200)]);
+    await page.getByRole("heading", { name: "Card one" }).click();
+    await expect(selection(page, 1)).toBeVisible();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("textbox", { name: "Note title" })).toHaveValue("Card one");
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(selection(page, 1)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("toolbar", { name: /selected cards/ })).toHaveCount(0);
+    await page.getByRole("heading", { name: "Card two" }).dblclick();
+    await expect(page.getByRole("textbox", { name: "Note title" })).toHaveValue("Card two");
+  });
+
+  test("Delete on a focused card of a multi-selection removes the whole selection", async ({
+    page,
+  }) => {
+    await open(page, [card("one", 100, 200), card("two", 420, 200), card("three", 740, 200)]);
+    await page.getByRole("heading", { name: "Card one" }).click();
+    await page.getByRole("heading", { name: "Card two" }).click({ modifiers: ["Shift"] });
+    await expect(selection(page, 2)).toBeVisible();
+    await page.keyboard.press("Delete");
+    await expect(cards(page)).toHaveCount(1);
+  });
+
+  test("duplicate, move, resize, and color each undo and redo", async ({ page }) => {
+    await open(page, [card("one", 100, 200)]);
+    await page.getByRole("heading", { name: "Card one" }).click();
+    await page.keyboard.press("ControlOrMeta+d");
+    await expect(cards(page)).toHaveCount(2);
+    await page.keyboard.press("ControlOrMeta+z");
+    await expect(cards(page)).toHaveCount(1);
+
+    await dragBy(page, 200, 300, 120, 40);
+    await expect.poll(() => world(page, "one")).toEqual([220, 240, 240, 200]);
+    await page.keyboard.press("ControlOrMeta+z");
+    await expect.poll(() => world(page, "one")).toEqual([100, 200, 240, 200]);
+    await page.keyboard.press("ControlOrMeta+Shift+z");
+    await expect.poll(() => world(page, "one")).toEqual([220, 240, 240, 200]);
+
+    // Quick nudges are one step.
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
+    await expect.poll(() => world(page, "one")).toEqual([236, 240, 240, 200]);
+    await page.keyboard.press("ControlOrMeta+z");
+    await expect.poll(() => world(page, "one")).toEqual([220, 240, 240, 200]);
+  });
+
+  test("undoing a delete restores the drop space membership", async ({ page }) => {
+    await open(
+      page,
+      [card("one", 120, 260)],
+      [{ id: "space", title: "Trip", x: 80, y: 180, width: 420, height: 340, noteIds: ["one"] }],
+    );
+    await page.getByRole("heading", { name: "Card one" }).click();
+    await page.keyboard.press("Backspace");
+    await expect(cards(page)).toHaveCount(0);
+    await page.keyboard.press("ControlOrMeta+z");
+    await expect(cards(page)).toHaveCount(1);
+    // The space still carries the card.
+    await dragBy(page, 420, 480, 100, 30);
+    await expect.poll(() => world(page, "one")).toEqual([220, 290, 240, 200]);
+  });
+
+  test("every edge and corner resizes; the opposite side stays put", async ({ page }) => {
+    await open(page, [card("one", 300, 250)]);
+    await page.getByRole("heading", { name: "Card one" }).click();
+    const cases = [
+      ["nw", 300, 250, [260, 220, 280, 230]],
+      ["ne", 540, 250, [300, 220, 200, 230]],
+      ["sw", 300, 450, [260, 250, 280, 170]],
+      ["se", 540, 450, [300, 250, 200, 170]],
+      ["n", 420, 247, [300, 220, 240, 230]],
+      ["s", 420, 453, [300, 250, 240, 170]],
+      ["w", 297, 350, [260, 250, 280, 200]],
+      ["e", 543, 350, [300, 250, 200, 200]],
+    ] as const;
+    for (const [handle, x, y, expected] of cases) {
+      const px = x + (handle.includes("w") && handle.length === 2 ? -5 : 0);
+      await dragBy(page, handle === "ne" || handle === "se" ? x + 5 : px, y, -40, -30);
+      await expect.poll(() => world(page, "one"), `${handle} handle`).toEqual([...expected]);
+      await page.keyboard.press("ControlOrMeta+z");
+      await expect.poll(() => world(page, "one")).toEqual([300, 250, 240, 200]);
+    }
+  });
+
+  test("two selected cards scale together from the corner", async ({ page }) => {
+    await open(page, [card("one", 100, 200), card("two", 400, 200)]);
+    await page.keyboard.press("ControlOrMeta+a");
+    await expect(selection(page, 2)).toBeVisible();
+    const handle = page.locator('.selection-box [data-handle="se"]');
+    const box = (await handle.boundingBox())!;
+    await dragBy(page, box.x + 6, box.y + 6, 270, 100);
+    await expect.poll(() => world(page, "one")).toEqual([100, 200, 360, 300]);
+    await expect.poll(() => world(page, "two")).toEqual([550, 200, 360, 300]);
+    await page.keyboard.press("ControlOrMeta+z");
+    await expect.poll(() => world(page, "two")).toEqual([400, 200, 240, 200]);
+  });
+
+  test("a drop space resizes from its corner and undoes", async ({ page }) => {
+    await open(
+      page,
+      [card("one", 700, 200)],
+      [{ id: "space", title: "Trip", x: 100, y: 200, width: 400, height: 300, noteIds: [] }],
+    );
+    const space = page.locator("[data-group-id]");
+    await space.hover();
+    const box = (await space.locator('[data-handle="se"]').boundingBox())!;
+    await dragBy(page, box.x + 6, box.y + 6, 60, 50);
+    await expect(space).toHaveCSS("width", "460px");
+    await expect(space).toHaveCSS("height", "350px");
+    await page.keyboard.press("ControlOrMeta+z");
+    await expect(space).toHaveCSS("width", "400px");
+  });
+
+  test("an image card drags from its picture and does not open", async ({ page }) => {
+    await open(page, [
+      card("pic", 200, 200, {
+        fields: { kind: "image", mime: "image/png", fileName: "pic.png" },
+        blob: { mime: "image/png", dataUrl: `data:image/png;base64,${png}` },
+      }),
+    ]);
+    await expect(page.locator("[data-note-id] img").first()).toBeVisible();
+    await dragBy(page, 320, 290, 90, 60);
+    await expect.poll(() => world(page, "pic")).toEqual([290, 260, 240, 200]);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    // Corner resize keeps the proportions of a picture.
+    await page.mouse.click(400, 350);
+    const box = (await shell(page, "pic")
+      .getByRole("button", { name: /Resize card/ })
+      .boundingBox())!;
+    await dragBy(page, box.x + 6, box.y + 6, 120, 0);
+    await expect.poll(() => world(page, "pic")).toEqual([290, 260, 360, 300]);
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("dialog")).toBeVisible();
+  });
+
+  test("clicking and dropping never re-order cards in the document", async ({ page }) => {
+    await open(page, [card("one", 100, 200), card("two", 400, 200), card("three", 700, 200)]);
+    const order = () =>
+      cards(page).evaluateAll((all) => all.map((el) => el.getAttribute("data-note-id")));
+    const before = await order();
+    await page.getByRole("heading", { name: "Card one" }).click();
+    await dragBy(page, 200, 300, 200, 60);
+    await expect.poll(() => world(page, "one")).toEqual([300, 260, 240, 200]);
+    await expect
+      .poll(() =>
+        shell(page, "one").evaluate((el) => (el instanceof HTMLElement ? +el.style.zIndex : 0)),
+      )
+      .toBeGreaterThan(1);
+    expect(await order()).toEqual(before);
+  });
+
+  test("hover does not move a card under the pointer", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await open(page, [card("one", 200, 200)]);
+    const face = page.locator(".sticky-note");
+    await expect
+      .poll(() => shell(page, "one").evaluate((el) => el.getAnimations({ subtree: true }).length))
+      .toBe(0);
+    const rect = () => face.evaluate((el) => JSON.stringify(el.getBoundingClientRect()));
+    const before = await rect();
+    await page.mouse.move(320, 300);
+    await expect(page.locator(".card-toolbar")).toHaveCSS("opacity", "1");
+    expect(await rect()).toBe(before);
+  });
+
+  test("hidden card tools do not catch clicks above a card", async ({ page }) => {
+    await open(page, [card("one", 200, 260)]);
+    await page.mouse.dblclick(260, 240);
+    await expect(page.getByRole("dialog", { name: "Edit note" })).toBeVisible();
+    await expect(cards(page)).toHaveCount(2);
+  });
+
+  test("wheel zoom keeps the point under the cursor, and keys zoom around the center", async ({
+    page,
+  }) => {
+    await open(page, [card("one", 300, 200)]);
+    const point = async (x: number, y: number) => {
+      const box = (await shell(page, "one").boundingBox())!;
+      return [(x - box.x) / box.width, (y - box.y) / box.height];
+    };
+    const at = await point(360, 260);
+    await page.mouse.move(360, 260);
+    await page.keyboard.down("ControlOrMeta");
+    for (let i = 0; i < 3; i += 1) await page.mouse.wheel(0, -120);
+    await page.keyboard.up("ControlOrMeta");
+    await expect(zoomLabel(page)).not.toHaveText("100%");
+    const after = await point(360, 260);
+    expect(after[0]).toBeCloseTo(at[0], 1);
+    expect(after[1]).toBeCloseTo(at[1], 1);
+
+    const { width, height } = page.viewportSize()!;
+    const center = await point(width / 2, height / 2);
+    const label = await zoomLabel(page).textContent();
+    await page.keyboard.press("-");
+    await expect(zoomLabel(page)).not.toHaveText(label!);
+    const moved = await point(width / 2, height / 2);
+    expect(moved[0]).toBeCloseTo(center[0], 1);
+    expect(moved[1]).toBeCloseTo(center[1], 1);
+    await page.keyboard.press("ControlOrMeta+0");
+    await expect(zoomLabel(page)).toHaveText("100%");
+  });
+
+  test("the dot grid travels with the cards", async ({ page }) => {
+    await open(page, [card("one", 300, 300)]);
+    const canvas = page.getByRole("region", { name: "Cards canvas" });
+    const read = async () => {
+      const grid = await canvas.evaluate((node) =>
+        getComputedStyle(node).backgroundPosition.split(",")[0]!.split(" ").map(parseFloat),
+      );
+      const box = await shell(page, "one").boundingBox();
+      return [box!.x - grid[0]!, box!.y - grid[1]!];
+    };
+    const before = await read();
+    await page.mouse.move(700, 600);
+    await page.mouse.wheel(90, 45);
+    await expect.poll(async () => (await shell(page, "one").boundingBox())!.x).toBeLessThan(250);
+    const after = await read();
+    expect(after[0]).toBeCloseTo(before[0]!, 0);
+    expect(after[1]).toBeCloseTo(before[1]!, 0);
+  });
+
+  test("Space pans even right after clicking a card", async ({ page }) => {
+    await open(page, [card("one", 300, 200)]);
+    await page.getByRole("heading", { name: "Card one" }).click();
+    const before = (await shell(page, "one").boundingBox())!;
+    await page.keyboard.down("Space");
+    await dragBy(page, 400, 300, 80, 50);
+    await page.keyboard.up("Space");
+    const after = (await shell(page, "one").boundingBox())!;
+    expect(Math.round(after.x - before.x)).toBe(80);
+    expect(Math.round(after.y - before.y)).toBe(50);
+    expect(await world(page, "one")).toEqual([300, 200, 240, 200]);
+    await expect(selection(page, 1)).toBeVisible();
+  });
+
+  test("Escape cancels a drag and keeps the selection", async ({ page }) => {
+    await open(page, [card("one", 300, 200)]);
+    await page.mouse.move(400, 300);
+    await page.mouse.down();
+    await page.mouse.move(500, 380, { steps: 4 });
+    await page.keyboard.press("Escape");
+    await page.mouse.up();
+    expect(await world(page, "one")).toEqual([300, 200, 240, 200]);
+    await expect(selection(page, 1)).toBeVisible();
+  });
+
+  test("Alt-drag leaves a copy behind, and one undo removes it", async ({ page }) => {
+    await open(page, [card("one", 200, 200)]);
+    await page.keyboard.down("Alt");
+    await dragBy(page, 300, 300, 300, 0);
+    await page.keyboard.up("Alt");
+    await expect(cards(page)).toHaveCount(2);
+    await page.keyboard.press("ControlOrMeta+z");
+    await expect(cards(page)).toHaveCount(1);
+    await expect.poll(() => world(page, "one")).toEqual([200, 200, 240, 200]);
+  });
+
+  test("question mark lists the shortcuts, F adds a space", async ({ page }) => {
+    await page.goto("/");
+    await page.keyboard.press("f");
+    await expect(page.locator("[data-group-id]")).toHaveCount(1);
+    await page.keyboard.press("Shift+?");
+    await expect(page.getByRole("dialog", { name: "Keyboard shortcuts" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+
+  test("deleting from the editor offers undo", async ({ page }) => {
+    await open(page, [card("one", 200, 200)]);
+    await page.getByRole("heading", { name: "Card one" }).dblclick();
+    await page.getByRole("button", { name: "Move note to trash" }).click();
+    await expect(cards(page)).toHaveCount(0);
+    await page.getByRole("button", { name: "undo", exact: true }).click();
+    await expect(cards(page)).toHaveCount(1);
+  });
+});
+
+test.describe("touch", () => {
+  test.skip(({ isMobile }) => !isMobile, "needs touch");
+
+  test("holding a card selects it, then taps add cards instead of opening", async ({ page }) => {
+    await open(page, [
+      card("one", 20, 160, { width: 160, height: 160 }),
+      card("two", 210, 160, { width: 160, height: 160 }),
+    ]);
+    const client = await page.context().newCDPSession(page);
+    const point = { x: 90, y: 260 };
+    await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point] });
+    await expect(selection(page, 1)).toBeVisible();
+    await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await page.touchscreen.tap(280, 260);
+    await expect(selection(page, 2)).toBeVisible();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+
+  test("two fingers on a card pinch the view and leave the card alone", async ({ page }) => {
+    await open(page, [card("one", 40, 200)]);
+    const client = await page.context().newCDPSession(page);
+    const touch = (type: "touchStart" | "touchMove" | "touchEnd", gap: number) =>
+      client.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints:
+          type === "touchEnd"
+            ? []
+            : [
+                { x: 160 - gap, y: 300, id: 0 },
+                { x: 160 + gap, y: 300, id: 1 },
+              ],
+      });
+    await client.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [{ x: 120, y: 300, id: 0 }],
+    });
+    await touch("touchStart", 40);
+    await touch("touchMove", 60);
+    await touch("touchMove", 80);
+    await touch("touchEnd", 0);
+    await expect(zoomLabel(page)).not.toHaveText("100%");
+    expect(await world(page, "one")).toEqual([40, 200, 240, 200]);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+});

@@ -1,0 +1,984 @@
+/* Each saved rectangle is a different cut-out from the same loud paper drawer. */
+[data-theme="neo-brutal-pop"] {
+  --select: #2447f5;
+  --select-fill: #c2ff35;
+
+  [data-item] {
+    --paper: var(--surface-note, var(--card));
+    --pop: #ff553c;
+    --marker: #ffe267;
+    --drop: 7px;
+    --note-accent: var(--foreground);
+  }
+  /* A white note takes a paper from the approved pile. A colored note keeps its own. */
+  :is([data-item="rich"], [data-item="checklist"])[data-variant="1"] {
+    --surface-note: var(--note-bg-default);
+  }
+  [data-item="short"][data-variant="1"] {
+    --surface-note: var(--note-bg-blue);
+  }
+  :is([data-item="rich"], [data-item="short"])[data-variant="2"] {
+    --surface-note: #ffe267;
+  }
+  [data-item="checklist"][data-variant="2"] {
+    --surface-note: var(--note-bg-default);
+  }
+  :is([data-item="rich"], [data-item="short"])[data-variant="3"] {
+    --surface-note: #c2ff35;
+  }
+  :is([data-item="rich"], [data-item="short"], [data-item="checklist"]) {
+    --paper: var(--surface-note);
+  }
+  [data-item]:is([data-color="yellow"], [data-color="green"]),
+  :is([data-item="rich"], [data-item="short"])[data-variant="3"][data-color="default"],
+  [data-item="short"]:is([data-variant="0"], [data-variant="2"])[data-color="default"],
+  [data-item="rich"][data-variant="2"][data-color="default"] {
+    --marker: #ffafd6;
+  }
+  [data-item][data-color="yellow"] {
+    --paper: var(--note-bg-yellow);
+  }
+  [data-item][data-color="pink"] {
+    --paper: var(--note-bg-pink);
+  }
+  [data-item][data-color="blue"] {
+    --paper: var(--note-bg-blue);
+  }
+  [data-item][data-color="green"] {
+    --paper: var(--note-bg-green);
+  }
+  [data-item][data-color="lavender"] {
+    --paper: var(--note-bg-lavender);
+  }
+  [data-item][data-color="peach"] {
+    --paper: var(--note-bg-peach);
+    --pop: #ffe267;
+  }
+  [data-item][data-color="mint"] {
+    --paper: var(--note-bg-mint);
+  }
+
+  /* The jitter lives on the face, so the tilt has to be worked out there too. */
+  [data-item] :is(.sticky-note, .canvas-card-face) {
+    background-clip: padding-box;
+    --tilt: calc(var(--note-jitter, 0deg) * 2.4);
+  }
+  /* Hover changes the shadow only, so a tilted edge never leaves the pointer. */
+  .canvas-card-shell:not(.is-live-dragging) [data-item] :is(.sticky-note, .canvas-card-face) {
+    transform: rotate(var(--tilt));
+  }
+  .canvas-card-shell:not(.is-live-dragging):hover
+    [data-item]:not([data-item="gif"])
+    :is(.sticky-note, .canvas-card-face) {
+    box-shadow: 9px 9px 0 var(--border);
+  }
+
+  /* Writing */
+  [data-item] .sticky-note > .flex-1 {
+    padding: 17px 19px 8px;
+  }
+  .sticky-note h3 {
+    line-height: 1.25;
+    margin-bottom: 6px;
+  }
+  :is(.note-rich, .prose-editor) {
+    :is(strong, b) {
+      padding: 0 0.16em;
+      margin: 0 -0.06em;
+      background: var(--marker);
+      color: var(--foreground);
+      font-family: var(--pop-heavy);
+      font-weight: 900;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+    ul:not([data-type="taskList"]),
+    ol {
+      list-style: none;
+      padding-left: 0;
+    }
+    ul:not([data-type="taskList"]) > li,
+    ol > li {
+      position: relative;
+      padding-left: 26px;
+      margin: 0 0 4px;
+    }
+    /* The sparkle from the approved poster art. */
+    ul:not([data-type="taskList"]) > li::before {
+      content: "";
+      position: absolute;
+      left: 2px;
+      top: 0.2em;
+      width: 16px;
+      height: 16px;
+      background: var(--foreground);
+      clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+    }
+    ol {
+      counter-reset: neo-brutal-pop-step;
+    }
+    ol > li::before {
+      counter-increment: neo-brutal-pop-step;
+      content: counter(neo-brutal-pop-step);
+      position: absolute;
+      left: 0;
+      top: 0.13em;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 3px;
+      border-radius: 3px;
+      background: var(--foreground);
+      color: var(--card);
+      font: 900 12px/18px var(--pop-heavy);
+      letter-spacing: 0;
+      text-align: center;
+    }
+    blockquote {
+      position: relative;
+      width: fit-content;
+      max-width: calc(100% - 4px);
+      margin: 10px 0 8px;
+      padding: 5px 11px 6px 32px;
+      border: 2px solid var(--border);
+      border-radius: 3px;
+      background: var(--card);
+      color: var(--foreground);
+      box-shadow: 3px 3px var(--border);
+      font-style: normal;
+      &::before {
+        content: "“";
+        position: absolute;
+        left: 8px;
+        top: 2px;
+        font: 900 32px/1 var(--pop-heavy);
+      }
+    }
+    code {
+      padding: 1px 5px;
+      border-radius: 3px;
+      background: var(--foreground);
+      color: #c2ff35;
+      font: 700 0.85em var(--font-mono);
+    }
+    pre code {
+      padding: 0;
+      background: none;
+    }
+    a {
+      color: var(--foreground);
+      font-weight: 700;
+      text-decoration: underline 3px var(--foreground);
+      text-underline-offset: 3px;
+    }
+    hr {
+      height: 8px;
+      border: 0;
+      background: repeating-linear-gradient(-45deg, var(--foreground) 0 3px, transparent 3px 8px);
+    }
+  }
+  .note-rich p[data-h] {
+    font: 900 17px/1.3 var(--pop-heavy);
+  }
+  .task-preview li {
+    margin: 0;
+    padding: 5px 0;
+    line-height: 1.3;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+  .task-preview span {
+    border-width: 2.5px;
+    border-radius: 4px;
+    background: var(--card);
+    flex: none;
+  }
+  .task-preview span:has(svg) {
+    background: var(--foreground);
+    border-color: var(--foreground);
+    color: var(--primary);
+    svg {
+      stroke-width: 4;
+    }
+  }
+  .task-preview li:has(svg) {
+    text-decoration: line-through 2.5px;
+  }
+  .pop-count {
+    display: none;
+  }
+
+  [data-item="short"] {
+    .sticky-note > .flex-1 {
+      justify-content: safe center;
+      & > :is(h3, div) {
+        flex: none;
+      }
+    }
+    h3 {
+      font-size: clamp(15px, min(14cqw, 21cqh), 60px);
+      line-height: 1.1;
+      margin: 0;
+      padding-bottom: 0;
+      background: none;
+      & + div {
+        margin-top: 7px;
+      }
+    }
+  }
+
+  /* 0: Poster. The approved square card, with a brush line under the headline. */
+  :is([data-item="rich"], [data-item="short"], [data-item="checklist"])[data-variant="0"] h3 {
+    position: relative;
+    &::after {
+      content: "";
+      display: block;
+      width: min(100%, 4.6em);
+      height: 0.46em;
+      margin-top: 2px;
+      background: var(--pop);
+      mask: url("./underline.svg") left / contain no-repeat;
+    }
+  }
+
+  /* 1: Speech bubble. The tail stays inside the saved rectangle. */
+  :is([data-item="rich"], [data-item="short"])[data-variant="1"] {
+    .sticky-note {
+      height: calc(100% - 20px);
+      overflow: visible;
+      border-radius: 24px;
+      &::before,
+      &::after {
+        content: "";
+        position: absolute;
+        pointer-events: none;
+        clip-path: polygon(0 0, 100% 0, 12% 100%);
+      }
+      &::after {
+        left: 27px;
+        top: 100%;
+        width: 39px;
+        height: 25px;
+        background: var(--border);
+      }
+      &::before {
+        left: 30.5px;
+        top: calc(100% - 1px);
+        z-index: 1;
+        width: 29px;
+        height: 19px;
+        background: var(--paper);
+      }
+    }
+    .sticky-note > .flex-1 {
+      border-radius: 21px;
+      padding: 16px 20px 8px;
+    }
+  }
+
+  /* 2: Ticket. Punched notches, a perforation and a barcode stub. */
+  :is([data-item="rich"], [data-item="short"], [data-item="checklist"])[data-variant="2"]
+    .sticky-note {
+    isolation: isolate;
+    overflow: visible;
+    border-color: transparent;
+    background: transparent !important;
+    box-shadow: none !important;
+    animation: none;
+    &::before,
+    &::after,
+    .note-pushpin {
+      content: "";
+      display: block;
+      position: absolute;
+      width: auto;
+      height: auto;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      pointer-events: none;
+    }
+    .note-pushpin::after {
+      display: none;
+    }
+    &::before,
+    &::after {
+      inset: -3px;
+      z-index: -3;
+      background: var(--border);
+    }
+    &::before {
+      translate: var(--drop) var(--drop);
+    }
+    &::after {
+      z-index: -2;
+    }
+    .note-pushpin {
+      inset: 0;
+      z-index: -1;
+      background-color: var(--paper) !important;
+    }
+  }
+  .is-live-dragging [data-variant="2"] {
+    --drop: 16px;
+  }
+  [data-low-zoom] [data-variant="2"] .sticky-note::before {
+    display: none;
+  }
+  :is([data-item="rich"], [data-item="short"])[data-variant="2"] .sticky-note {
+    --stub: 40px;
+    /* The shadow keeps its outer edge whole, so a notch reads as one clean bite. */
+    &::before {
+      mask: radial-gradient(circle at 0 calc(100% - var(--stub) - 3px), #0000 8px, #000 8.5px);
+    }
+    &::after {
+      mask:
+        radial-gradient(circle at 0 calc(100% - var(--stub) - 3px), #0000 8px, #000 8.5px),
+        radial-gradient(circle at 100% calc(100% - var(--stub) - 3px), #0000 8px, #000 8.5px);
+      mask-composite: intersect;
+    }
+    .note-pushpin {
+      mask:
+        radial-gradient(circle at -3px calc(100% - var(--stub)), #0000 11px, #000 11.5px),
+        radial-gradient(
+          circle at calc(100% + 3px) calc(100% - var(--stub)),
+          #0000 11px,
+          #000 11.5px
+        );
+      mask-composite: intersect;
+      background-image:
+        repeating-linear-gradient(90deg, var(--border) 0 7px, transparent 7px 13px),
+        repeating-linear-gradient(
+          90deg,
+          var(--border) 0 3px,
+          transparent 3px 5px,
+          var(--border) 5px 6px,
+          transparent 6px 10px,
+          var(--border) 10px 14px,
+          transparent 14px 16px,
+          var(--border) 16px 18px,
+          transparent 18px 23px
+        );
+      background-repeat: no-repeat;
+      background-position:
+        center calc(100% - var(--stub) + 1px),
+        19px calc(100% - 11px);
+      background-size:
+        calc(100% - 34px) 2.5px,
+        min(calc(100% - 38px), 133px) 18px;
+    }
+    & > .flex-1 {
+      margin-bottom: calc(var(--stub) + 3px);
+    }
+  }
+
+  /* 2, checklist: a till receipt with a torn edge. */
+  [data-item="checklist"][data-variant="2"] {
+    .sticky-note {
+      --zig: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / 16px
+        100% repeat-x;
+      &::before,
+      &::after {
+        mask: var(--zig);
+        /* Trims the faint row a tilted mask leaves along its edge. */
+        clip-path: inset(0 0 1.5px);
+      }
+      .note-pushpin {
+        clip-path: inset(0 0 1.5px);
+        bottom: 1.5px;
+        mask: var(--zig);
+      }
+      & > .flex-1 {
+        margin-bottom: 9px;
+        padding-top: 14px;
+      }
+    }
+    h3 {
+      padding-bottom: 7px;
+      margin-bottom: 4px;
+      border-bottom: 2.5px dashed var(--border);
+      text-align: center;
+    }
+    .task-preview li {
+      font: 700 15px/1.3 var(--font-mono);
+      border-bottom: 1.5px dotted color-mix(in srgb, var(--border) 55%, transparent);
+    }
+    .task-preview span {
+      border-radius: 0;
+    }
+  }
+
+  /* 3: Headline. An ink masthead, halftone and a sparkle. */
+  :is([data-item="rich"], [data-item="checklist"])[data-variant="3"] {
+    .sticky-note {
+      border-radius: 0;
+      --band: 38px;
+      /* Ink sits under the masthead too, so no paper shows at a tilted edge. */
+      background-image:
+        linear-gradient(var(--border), var(--border)),
+        radial-gradient(#1111152e 2.2px, transparent 2.6px);
+      background-repeat: no-repeat, repeat;
+      background-size:
+        100% var(--band),
+        9px 9px;
+      background-position:
+        top,
+        right bottom;
+      & > .flex-1 {
+        background: linear-gradient(to top left, transparent 0, var(--paper) 38%) 0 var(--band) /
+          100% 100% no-repeat;
+      }
+    }
+    h3 {
+      position: relative;
+      margin: -17px -19px 12px;
+      padding: 9px 46px 10px 19px;
+      background: var(--foreground);
+      color: var(--paper);
+      &::after {
+        content: "";
+        position: absolute;
+        right: 14px;
+        top: calc(50% - 11px);
+        width: 22px;
+        height: 22px;
+        background: var(--marker);
+        clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+      }
+    }
+  }
+  [data-item="checklist"][data-variant="3"] {
+    h3::after {
+      display: none;
+    }
+    .pop-count {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      z-index: 1;
+      display: block;
+      padding: 2px 8px;
+      border-radius: 3px;
+      background: var(--marker);
+      color: var(--foreground);
+      font: 900 14px/1.4 var(--pop-heavy);
+      letter-spacing: 0;
+    }
+    .sticky-note h3 {
+      padding-right: 62px;
+    }
+  }
+
+  /* 3, short: a price tag torn off a roll, zigzag at both ends. */
+  [data-item="short"][data-variant="3"] .sticky-note {
+    isolation: isolate;
+    overflow: visible;
+    border-color: transparent;
+    background: transparent !important;
+    box-shadow: none !important;
+    &::before,
+    &::after,
+    .note-pushpin {
+      content: "";
+      display: block;
+      position: absolute;
+      inset: -3px;
+      z-index: -3;
+      width: auto;
+      height: auto;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      background: var(--border);
+      pointer-events: none;
+      clip-path: inset(1.5px 0);
+      mask:
+        conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / 22px 51%
+          repeat-x,
+        conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / 22px
+          51% repeat-x;
+    }
+    &::before {
+      translate: var(--drop) var(--drop);
+    }
+    &::after {
+      z-index: -2;
+    }
+    .note-pushpin {
+      inset: 1px 0;
+      z-index: -1;
+      background-color: var(--paper) !important;
+    }
+    .note-pushpin::after {
+      display: none;
+    }
+    & > .flex-1 {
+      align-items: center;
+      margin-block: 11px;
+      padding-block: 6px;
+      text-align: center;
+    }
+  }
+  [data-low-zoom] [data-item="short"][data-variant="3"] .sticky-note::before {
+    display: none;
+  }
+  .is-live-dragging [data-item="short"][data-variant="3"] {
+    --drop: 16px;
+  }
+
+  /* 1, checklist: a clipboard in the note color with a white sheet. */
+  [data-item="checklist"][data-variant="1"] {
+    .sticky-note {
+      margin-top: 11px;
+      height: calc(100% - 11px);
+      overflow: visible;
+      border-radius: 13px;
+      &::before {
+        content: "";
+        position: absolute;
+        left: calc(50% - 36px);
+        top: -14px;
+        z-index: 1;
+        width: 72px;
+        height: 25px;
+        border: var(--pop-line);
+        border-radius: 8px 8px 4px 4px;
+        background:
+          radial-gradient(circle at 50% 8px, var(--foreground) 3.5px, transparent 4px),
+          var(--marker);
+      }
+    }
+    .sticky-note > .flex-1 {
+      margin: 13px 9px 9px;
+      padding: 13px 13px 4px;
+      border: 2.5px solid var(--border);
+      border-radius: 3px;
+      background: var(--card);
+      &[data-overflow] {
+        position: relative;
+        mask-image: none;
+        &::after {
+          content: "";
+          position: absolute;
+          inset: auto 0 0;
+          height: 32px;
+          background: linear-gradient(transparent, var(--card) 80%);
+        }
+      }
+    }
+  }
+
+  /* Other cards */
+  [data-item="code"] .sticky-note {
+    background: var(--foreground) !important;
+    & > .flex-1 {
+      padding-top: 14px;
+    }
+    h3 {
+      width: fit-content;
+      max-width: 100%;
+      margin-bottom: 9px;
+      font: 700 16px/1.4 var(--font-mono);
+    }
+    pre::first-line {
+      color: #c2ff35;
+    }
+  }
+  [data-item="code"]:not([data-color="default"]) .sticky-note h3 {
+    margin: -14px 0 10px -19px;
+    padding: 6px 14px 6px 19px;
+    border-radius: 0 0 10px;
+    background: var(--paper);
+    color: var(--foreground);
+  }
+  [data-item="post"] {
+    .link-preview {
+      position: relative;
+    }
+    .link-caption a > svg {
+      display: none;
+    }
+    .link-caption::after {
+      content: "”";
+      position: absolute;
+      right: 18px;
+      top: 12px;
+      height: 32px;
+      overflow: hidden;
+      font: 900 66px/1 var(--pop-heavy);
+      letter-spacing: 0;
+    }
+    .link-caption a {
+      margin-right: 40px;
+    }
+  }
+  .link-caption svg {
+    stroke-width: 2.8;
+  }
+  .video-poster strong {
+    padding-bottom: 0;
+    line-height: 1.12;
+  }
+  .voice-preview p {
+    font-size: 16px;
+  }
+  .voice-preview svg[data-wave] {
+    height: clamp(28px, 32cqh, 84px);
+  }
+  .canvas-card-shell [data-item="gif"] .canvas-card-face .uppercase {
+    border: 0;
+    border-radius: 5px;
+  }
+
+  /* The opened card: thick paper on a hard shadow, headed by its own color. */
+  .note-editor {
+    --marker: #ffe267;
+    border-width: 3px;
+    border-radius: 12px;
+    background: var(--note-paper);
+    box-shadow: 12px 12px 0 var(--border);
+    &:is([data-color="yellow"], [data-color="green"]) {
+      --marker: #ffafd6;
+    }
+    &[data-color="default"] > header {
+      background: var(--note-bg-yellow);
+    }
+    & > header {
+      border-bottom-width: 3px;
+      input {
+        font-family: var(--pop-heavy);
+        font-size: 30px;
+        font-weight: 900;
+        letter-spacing: -0.04em;
+      }
+      button {
+        border: var(--pop-line);
+        border-radius: 9px;
+        background: var(--card);
+        color: var(--foreground);
+        box-shadow: 3px 3px var(--border);
+        font-weight: 700;
+      }
+      & > div > button:last-child {
+        border-radius: 50%;
+        background: #c2ff35;
+      }
+    }
+    .rich-text-editor {
+      background: var(--note-paper);
+    }
+    .rich-text-editor > [role="toolbar"] {
+      border-bottom-width: 3px;
+      background: var(--card);
+      button {
+        border-radius: 7px;
+      }
+      button[aria-pressed="true"],
+      button[data-state="open"] {
+        background: var(--foreground);
+        color: #c2ff35;
+      }
+    }
+    .tiptap {
+      box-shadow: none;
+      color: var(--foreground);
+      font-family: var(--font-body);
+      font-size: 18px;
+      font-weight: 500;
+      :is(h1, h2, h3) {
+        font-family: var(--pop-heavy);
+        font-weight: 900;
+        letter-spacing: -0.04em;
+        line-height: 1.2;
+      }
+      li p {
+        margin: 0;
+      }
+      ul:not([data-type="taskList"]) > li::before {
+        top: 0.38em;
+      }
+      ol > li::before {
+        top: 0.32em;
+      }
+      blockquote::before {
+        top: 6px;
+      }
+      p.is-editor-empty:first-child::before {
+        color: var(--foreground);
+        opacity: 0.75;
+      }
+      pre {
+        border: var(--pop-line);
+        border-radius: 6px;
+        background: var(--foreground);
+        code {
+          color: var(--card);
+        }
+      }
+      input[type="checkbox"] {
+        border: 2.5px solid var(--border) !important;
+        border-radius: 4px !important;
+        background: var(--card);
+        &:checked {
+          background: var(--foreground) !important;
+          &::after {
+            color: #c2ff35 !important;
+          }
+        }
+      }
+      li[data-checked="true"] > div > p {
+        opacity: 0.8;
+      }
+    }
+    & > footer {
+      border-top-width: 3px;
+      font-weight: 700;
+      button {
+        font-weight: 700;
+      }
+      & > div:last-child > button:last-child {
+        border: var(--pop-line);
+        border-radius: 9px;
+        box-shadow: 3px 3px var(--border);
+        font-family: var(--pop-heavy);
+        font-weight: 900;
+      }
+    }
+  }
+
+  /* Drop space: a taped-off patch of floor. */
+  .canvas-space {
+    border: var(--pop-line);
+    border-radius: 12px;
+    background:
+      radial-gradient(#11111530 2px, transparent 2.4px) 0 0 / 14px 14px,
+      #ffe9a3;
+    box-shadow: var(--pop-key);
+    & > p {
+      width: fit-content;
+      margin: 12px;
+      padding: 4px 10px;
+      border: 2px solid var(--border);
+      border-radius: 4px;
+      background: var(--card);
+      color: var(--foreground);
+      font-size: 13px;
+      font-weight: 700;
+    }
+  }
+  .canvas-space-chrome {
+    min-height: 44px;
+    background: var(--foreground);
+    color: var(--card);
+    button:first-of-type,
+    input {
+      font: 900 17px var(--pop-heavy);
+      letter-spacing: -0.03em;
+    }
+    .notebook-tool {
+      min-height: 28px;
+      border: 0;
+      border-radius: 5px;
+      background: var(--card);
+      color: var(--foreground);
+      font-weight: 700;
+    }
+  }
+  .canvas-space-hot {
+    background-color: #c2ff35;
+    .canvas-space-chrome {
+      background: #2447f5;
+    }
+  }
+
+  /* Toast, selection bar and menus */
+  [data-sonner-toaster] [data-sonner-toast][data-styled="true"] {
+    border: var(--pop-line);
+    border-radius: 8px;
+    background: #ffe267;
+    box-shadow: 5px 5px 0 var(--border);
+    font-weight: 700;
+    &[data-type="success"] {
+      background: #c2ff35;
+    }
+    &[data-type="error"],
+    &[data-type="warning"] {
+      background: #ffafd6;
+    }
+    [data-title] {
+      font-family: var(--pop-heavy);
+      font-weight: 900;
+    }
+    [data-description] {
+      color: var(--foreground);
+    }
+    [data-button] {
+      background: var(--foreground);
+      color: var(--card);
+    }
+  }
+  .bulk-toolbar-enter {
+    border: var(--pop-line);
+    border-radius: 12px;
+    box-shadow: 5px 5px 0 var(--border);
+    & > span {
+      margin-right: 4px;
+      padding-block: 7px;
+      border-radius: 7px;
+      background: var(--foreground);
+      color: #c2ff35;
+      font-family: var(--pop-heavy);
+      font-weight: 900;
+    }
+    button {
+      border-radius: 7px;
+      font-weight: 700;
+    }
+  }
+  [role="menu"] {
+    border: var(--pop-line);
+    border-radius: 10px;
+    box-shadow: 5px 5px 0 var(--border);
+    font-weight: 600;
+    [role="menuitem"]:focus {
+      background: #c2ff35;
+      color: var(--foreground);
+    }
+  }
+}
+
+@container (min-width: 300px) and (max-height: 190px) {
+  /* A wide ticket tears off at the right. */
+  [data-theme="neo-brutal-pop"]
+    :is([data-item="rich"], [data-item="short"])[data-variant="2"]
+    .sticky-note {
+    --stub: 58px;
+    &::before {
+      mask: radial-gradient(circle at calc(100% - var(--stub) - 3px) 0, #0000 8px, #000 8.5px);
+    }
+    &::after {
+      mask:
+        radial-gradient(circle at calc(100% - var(--stub) - 3px) 0, #0000 8px, #000 8.5px),
+        radial-gradient(circle at calc(100% - var(--stub) - 3px) 100%, #0000 8px, #000 8.5px);
+      mask-composite: intersect;
+    }
+    .note-pushpin {
+      mask:
+        radial-gradient(circle at calc(100% - var(--stub)) -3px, #0000 11px, #000 11.5px),
+        radial-gradient(
+          circle at calc(100% - var(--stub)) calc(100% + 3px),
+          #0000 11px,
+          #000 11.5px
+        );
+      mask-composite: intersect;
+      background-image:
+        repeating-linear-gradient(var(--border) 0 7px, transparent 7px 13px),
+        repeating-linear-gradient(
+          var(--border) 0 3px,
+          transparent 3px 5px,
+          var(--border) 5px 6px,
+          transparent 6px 10px,
+          var(--border) 10px 14px,
+          transparent 14px 16px,
+          var(--border) 16px 18px,
+          transparent 18px 23px
+        );
+      background-position:
+        calc(100% - var(--stub) + 1px) center,
+        calc(100% - 16px) center;
+      background-size:
+        2.5px calc(100% - 34px),
+        26px calc(100% - 28px);
+    }
+    & > .flex-1 {
+      margin: 0 calc(var(--stub) + 2px) 3px 0;
+    }
+  }
+}
+@container (max-height: 150px) and (max-width: 299.9px) {
+  [data-theme="neo-brutal-pop"] {
+    :is([data-item="rich"], [data-item="short"])[data-variant="2"] .sticky-note {
+      --stub: 17px;
+      .note-pushpin {
+        background-size:
+          calc(100% - 34px) 2.5px,
+          0 0;
+      }
+    }
+  }
+}
+@container (max-height: 150px) {
+  [data-theme="neo-brutal-pop"] {
+    :is([data-item="rich"], [data-item="checklist"], [data-item="code"]) .sticky-note > .flex-1 {
+      padding-top: 11px;
+    }
+    :is([data-item="rich"], [data-item="checklist"])[data-variant="3"] .sticky-note {
+      --band: 28px;
+    }
+    :is([data-item="rich"], [data-item="checklist"])[data-variant="3"] h3 {
+      margin-top: -11px;
+      padding-block: 5px 6px;
+    }
+    [data-item="checklist"][data-variant="3"] .pop-count {
+      top: 5px;
+    }
+    [data-item="code"]:not([data-color="default"]) .sticky-note h3 {
+      margin-top: -11px;
+    }
+  }
+}
+@container (max-width: 175px) {
+  [data-theme="neo-brutal-pop"] {
+    [data-item] .sticky-note > .flex-1 {
+      padding-inline: 11px;
+    }
+    [data-item]:not([data-item="short"], [data-item="color"]) h3 {
+      font-size: 17px;
+    }
+    :is([data-item="rich"], [data-item="checklist"])[data-variant="3"] h3 {
+      margin-inline: -11px;
+      padding-inline: 11px 34px;
+      &::after {
+        right: 8px;
+      }
+    }
+    [data-item="checklist"][data-variant="1"] .sticky-note > .flex-1 {
+      margin-inline: 5px;
+      padding-inline: 7px;
+    }
+    [data-item="code"]:not([data-color="default"]) .sticky-note h3 {
+      margin-left: -11px;
+      padding-left: 11px;
+    }
+    .voice-preview small {
+      display: none;
+    }
+  }
+}
+@container (max-width: 130px) {
+  [data-theme="neo-brutal-pop"] {
+    [data-item]:is([data-item="short"], [data-variant="1"]) .sticky-note > .flex-1 {
+      padding-inline: 8px;
+    }
+    .task-preview li {
+      gap: 6px;
+      font-size: 13px;
+    }
+    .pop-count {
+      visibility: hidden;
+    }
+    [data-item="checklist"][data-variant="3"] .sticky-note h3 {
+      padding-right: 11px;
+    }
+  }
+}
+@container (min-width: 420px) and (min-height: 300px) {
+  [data-theme="neo-brutal-pop"] [data-item="rich"] {
+    h3 {
+      font-size: 32px;
+    }
+    .note-rich,
+    .note-rich p:not([data-h]) {
+      font-size: 18px;
+    }
+  }
+}

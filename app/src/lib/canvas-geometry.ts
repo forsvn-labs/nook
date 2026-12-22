@@ -6,18 +6,32 @@
  * `scale(zoom) translate(panX, panY)`, so for a point relative to the
  * canvas element: world = screen / zoom - pan.
  */
-import { DEFAULT_NOTE_HEIGHT, DEFAULT_NOTE_WIDTH } from './constants';
-import type { CanvasViewport } from './canvas-viewport';
+import { DEFAULT_NOTE_HEIGHT, DEFAULT_NOTE_WIDTH } from "./constants";
+import type { CanvasViewport } from "./canvas-viewport";
 
-export interface Point { x: number; y: number }
-export interface Size { width: number; height: number }
+export interface Point {
+  x: number;
+  y: number;
+}
+export interface Size {
+  width: number;
+  height: number;
+}
 export interface Rect extends Point, Size {}
 /** Screen pixels to pan in one animation frame. */
-export interface PanStep { dx: number; dy: number }
-export interface Bounds { minX: number; minY: number; maxX: number; maxY: number }
+export interface PanStep {
+  dx: number;
+  dy: number;
+}
+export interface Bounds {
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
+}
 
-export const CARD_MIN_SIZE = 160;
-export const CARD_MAX_SIZE = 800;
+export const CARD_MIN_SIZE = 96;
+export const CARD_MAX_SIZE = 2000;
 /** Gap kept between a newly placed card and its neighbours. */
 export const PLACEMENT_GAP = 24;
 
@@ -39,7 +53,12 @@ export function overlapArea(a: Rect, b: Rect): number {
 }
 
 function inflate(rect: Rect, by: number): Rect {
-  return { x: rect.x - by, y: rect.y - by, width: rect.width + by * 2, height: rect.height + by * 2 };
+  return {
+    x: rect.x - by,
+    y: rect.y - by,
+    width: rect.width + by * 2,
+    height: rect.height + by * 2,
+  };
 }
 
 function isFree(candidate: Rect, occupied: Rect[]): boolean {
@@ -99,7 +118,12 @@ export function cardsInBounds(
   const hits: string[] = [];
   for (const card of cards) {
     const { width, height } = cardSize(card);
-    if (card.x < bounds.maxX && card.x + width > bounds.minX && card.y < bounds.maxY && card.y + height > bounds.minY) {
+    if (
+      card.x < bounds.maxX &&
+      card.x + width > bounds.minX &&
+      card.y < bounds.maxY &&
+      card.y + height > bounds.minY
+    ) {
       hits.push(card._id);
     }
   }
@@ -149,11 +173,99 @@ export function clampCardSize(value: number): number {
   return Math.round(Math.min(CARD_MAX_SIZE, Math.max(CARD_MIN_SIZE, value)));
 }
 
-/** New card size from the stored size plus a screen-space pointer delta. */
-export function resizeFromPointer(start: Size, screenDelta: Point, zoom: number): Size {
-  const base = cardSize(start);
-  return {
-    width: clampCardSize(base.width + screenDelta.x / zoom),
-    height: clampCardSize(base.height + screenDelta.y / zoom),
+export const RESIZE_HANDLES = ["nw", "n", "ne", "e", "se", "s", "sw", "w"] as const;
+export type ResizeHandleId = (typeof RESIZE_HANDLES)[number];
+export type ResizeCorner = "nw" | "ne" | "se" | "sw";
+
+export interface ResizeOptions {
+  /** Keep width / height. Corners only; an edge always moves one side. */
+  aspect?: boolean;
+  /** Grow both ways from the middle. */
+  center?: boolean;
+  min?: Size;
+  max?: number;
+}
+
+/**
+ * New card rectangle after a world-space drag of one handle. The edge or
+ * corner opposite the handle stays put, including at the size limits.
+ */
+export function resizeRect(
+  start: Rect,
+  handle: ResizeHandleId,
+  delta: Point,
+  options: ResizeOptions = {},
+): Rect {
+  const max = options.max ?? CARD_MAX_SIZE;
+  // A card saved below the minimum keeps its size until someone enlarges it.
+  const minWidth = Math.min(options.min?.width ?? CARD_MIN_SIZE, start.width);
+  const minHeight = Math.min(options.min?.height ?? CARD_MIN_SIZE, start.height);
+  const maxWidth = Math.max(max, start.width);
+  const maxHeight = Math.max(max, start.height);
+  const signX = handle.includes("e") ? 1 : handle.includes("w") ? -1 : 0;
+  const signY = handle.includes("s") ? 1 : handle.includes("n") ? -1 : 0;
+  const reach = options.center ? 2 : 1;
+  let width = start.width + signX * delta.x * reach;
+  let height = start.height + signY * delta.y * reach;
+  if (options.aspect && signX !== 0 && signY !== 0) {
+    // Follow whichever axis the pointer moved further, then clamp both together.
+    const scale = clamp(
+      Math.max(width / start.width, height / start.height),
+      Math.max(minWidth / start.width, minHeight / start.height),
+      Math.min(maxWidth / start.width, maxHeight / start.height),
+    );
+    width = start.width * scale;
+    height = start.height * scale;
+  }
+  width = signX === 0 ? start.width : Math.round(clamp(width, minWidth, maxWidth));
+  height = signY === 0 ? start.height : Math.round(clamp(height, minHeight, maxHeight));
+  const anchor = (sign: number, position: number, before: number, after: number) => {
+    if (sign === 0 || before === after) return position;
+    if (options.center) return position + (before - after) / 2;
+    return sign < 0 ? position + before - after : position;
   };
+  return {
+    x: anchor(signX, start.x, start.width, width),
+    y: anchor(signY, start.y, start.height, height),
+    width,
+    height,
+  };
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
+
+export function unionRect(rects: Rect[]): Rect | null {
+  if (rects.length === 0) return null;
+  const x = Math.min(...rects.map((rect) => rect.x));
+  const y = Math.min(...rects.map((rect) => rect.y));
+  return {
+    x,
+    y,
+    width: Math.max(...rects.map((rect) => rect.x + rect.width)) - x,
+    height: Math.max(...rects.map((rect) => rect.y + rect.height)) - y,
+  };
+}
+
+/** Scale several cards as one picture. The corner opposite the handle stays put. */
+export function scaleRects(rects: Rect[], corner: ResizeCorner, scale: number): Rect[] {
+  const box = unionRect(rects);
+  if (!box) return [];
+  const sides = rects.flatMap((rect) => [rect.width, rect.height]);
+  const smallest = Math.min(...sides);
+  const largest = Math.max(...sides);
+  const factor = clamp(
+    scale,
+    Math.min(1, CARD_MIN_SIZE / smallest),
+    Math.max(1, CARD_MAX_SIZE / largest),
+  );
+  const originX = corner.includes("w") ? box.x + box.width : box.x;
+  const originY = corner.includes("n") ? box.y + box.height : box.y;
+  return rects.map((rect) => ({
+    x: originX + (rect.x - originX) * factor,
+    y: originY + (rect.y - originY) * factor,
+    width: rect.width * factor,
+    height: rect.height * factor,
+  }));
 }

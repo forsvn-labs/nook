@@ -1,8 +1,14 @@
 /* Purposeful motion for handled paper objects and small overlays. */
 
 @keyframes dropdown-slide {
-  from { opacity: 0; transform: translateY(-4px) scale(0.96); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .animate-dropdown {
@@ -57,15 +63,15 @@
     box-shadow var(--duration-fast) var(--ease-out);
 }
 
+/* Hover changes the shadow only. Moving or straightening the card under the
+   pointer flips its edge in and out of hover, which looks like a flicker. */
 @media (hover: hover) and (pointer: fine) {
   .sticky-note:not(.sticky-note-dragging):hover {
     box-shadow: var(--shadow-md);
-    transform: translate(-1px, -1px) rotate(0deg) scale(1.015);
   }
 
   .canvas-card-shell:not(.is-live-dragging):hover .canvas-card-face {
     box-shadow: var(--shadow-md);
-    transform: translate(-1px, -1px) rotate(0deg) scale(1.015);
   }
 
   .notebook-tool:hover {
@@ -75,21 +81,6 @@
   .note-swatch-dot:hover {
     transform: scale(1.06);
   }
-}
-
-.note-shell:focus-visible .sticky-note,
-.canvas-card-shell > [role="group"]:focus-visible .canvas-card-face,
-.sticky-note-selected,
-.canvas-card-face.sticky-note-selected {
-  box-shadow:
-    0 0 0 2px var(--ring),
-    0 0 0 3px var(--foreground),
-    var(--shadow-sticky);
-}
-
-.note-action {
-  width: 36px;
-  height: 36px;
 }
 
 .note-swatch-dot {
@@ -124,7 +115,7 @@
 }
 
 .note-pushpin::after {
-  content: '';
+  content: "";
   position: absolute;
   left: 50%;
   top: 12px;
@@ -147,9 +138,8 @@
   user-select: none;
 }
 
-.dnd-dragging .sticky-note:not(.is-live-dragging .sticky-note) {
+.dnd-dragging .canvas-card-shell:not(.is-live-dragging) {
   pointer-events: none;
-  transition: none !important;
 }
 
 .is-live-dragging .sticky-note,
@@ -168,7 +158,6 @@
 }
 
 .canvas-interacting .canvas-container,
-.canvas-interacting .canvas-card-shell,
 .is-live-dragging {
   will-change: transform;
 }
@@ -178,7 +167,7 @@
   border-radius: var(--radius);
   background: var(--muted);
   box-shadow: var(--shadow-xs);
-  contain: layout style paint;
+  contain: layout style;
   touch-action: none;
 }
 
@@ -202,42 +191,95 @@
 }
 
 /* ── Card chrome ──────────────────────────────────────────────
-   Tools (copy, save, select, delete, resize) stay out of the way. With a
-   mouse they appear on hover or keyboard focus; the selection ring shows
-   selection, so many selected cards do not all sprout tool bars. Touch
-   screens have no hover, so a tapped (focused) or selected card shows them. */
-.card-chrome,
-.card-chrome-hover {
+   Tools stay out of the way. With a mouse they appear on hover or keyboard
+   focus. A selected card shows handles, and the selection bar has its tools.
+   Touch screens have no hover, so a focused or selected card shows them.
+   Hidden chrome takes no clicks. */
+.card-chrome {
+  opacity: 0;
+  pointer-events: none;
   transition: opacity var(--duration-fast) var(--ease-out);
 }
 
-@media not ((hover: hover) and (pointer: fine)) {
-  .canvas-card-shell:not(:focus-within):not(.is-selected) .card-chrome {
-    opacity: 0;
-    pointer-events: none;
-  }
+.canvas-card-shell:has(:focus-visible) .card-chrome,
+.is-resizing .card-resize-handle {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .canvas-card-shell:not(:hover):not(:focus-within) .card-chrome,
-  .canvas-card-shell:not(:hover):not(:focus-within) .card-chrome-hover {
-    opacity: 0;
+  .canvas-card-shell:hover .card-chrome {
+    opacity: 1;
+    pointer-events: auto;
+    /* Tools must not flash while the pointer only passes over cards. */
+    transition-delay: 140ms;
   }
-  .dnd-dragging .card-chrome,
-  .canvas-interacting .card-chrome {
-    opacity: 0 !important;
+}
+
+.is-selected .card-toolbar {
+  display: none;
+}
+
+@media not ((hover: hover) and (pointer: fine)) {
+  .canvas-card-shell:is(:focus-within, .is-selected) .card-chrome {
+    opacity: 1;
+    pointer-events: auto;
   }
+}
+
+.canvas-card-shell.is-selected .card-resize-handle {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+:is(.dnd-dragging, .canvas-interacting, .canvas-resizing) .card-toolbar,
+.dnd-dragging :is(.card-resize-handle, .card-handle, .selection-box) {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: none;
+}
+
+/* Chrome keeps its screen size at any zoom. */
+.card-toolbar,
+.card-resize-handle,
+.card-handle,
+.card-edge {
+  --unzoom: calc(1 / var(--canvas-zoom, 1));
+}
+
+.card-toolbar {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  z-index: 32;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: max-content;
+  padding-bottom: 10px;
+  scale: var(--unzoom);
+  transform-origin: 0 100%;
+}
+
+.card-time {
+  padding: 0 0.6rem;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--muted-foreground);
+  box-shadow: var(--shadow-xs);
+  font: 600 12px/28px var(--font-body);
+  white-space: nowrap;
+  user-select: none;
 }
 
 .card-resize-handle {
   position: absolute;
-  /* Sits mostly outside the corner so it never covers a card's own tools. */
-  right: -16px;
-  bottom: -16px;
-  z-index: 30;
+  left: calc(100% + 5px * var(--unzoom));
+  top: calc(100% + 5px * var(--unzoom));
+  z-index: 31;
   display: inline-flex;
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   align-items: center;
   justify-content: center;
   border: 2px solid var(--border);
@@ -247,10 +289,15 @@
   box-shadow: var(--shadow-xs);
   cursor: nwse-resize;
   touch-action: none;
+  translate: -50% -50%;
+  scale: var(--unzoom);
 }
 
-.card-resize-handle:hover,
-.is-resizing .card-resize-handle {
+.card-resize-handle[hidden] {
+  display: none;
+}
+
+.card-resize-handle:hover {
   background: var(--primary);
   color: var(--primary-foreground);
 }
@@ -260,16 +307,160 @@
   outline-offset: 2px;
 }
 
+.card-handle,
+.canvas-card-shell.is-selected .card-resize-handle {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--select, var(--ring));
+  border-radius: 3px;
+  background: var(--select-fill, var(--card));
+  box-shadow: none;
+}
+
+.is-selected .card-resize-handle svg {
+  display: none;
+}
+
+.card-handle {
+  position: absolute;
+  z-index: 31;
+  touch-action: none;
+  translate: -50% -50%;
+  scale: var(--unzoom);
+}
+
+/* Easier to hit than to see. */
+.card-handle::before,
+.is-selected .card-resize-handle::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+
+.card-handle[data-handle*="w"] {
+  left: calc(-5px * var(--unzoom));
+}
+
+.card-handle[data-handle*="e"] {
+  left: calc(100% + 5px * var(--unzoom));
+}
+
+.card-handle[data-handle*="n"] {
+  top: calc(-5px * var(--unzoom));
+}
+
+.card-handle[data-handle*="s"] {
+  top: calc(100% + 5px * var(--unzoom));
+}
+
+.card-handle:is([data-handle="nw"], [data-handle="se"]) {
+  cursor: nwse-resize;
+}
+
+.card-handle:is([data-handle="ne"], [data-handle="sw"]) {
+  cursor: nesw-resize;
+}
+
+.card-edge {
+  position: absolute;
+  z-index: 30;
+  touch-action: none;
+}
+
+.card-edge:is([data-handle="n"], [data-handle="s"]) {
+  left: 0;
+  right: 0;
+  height: calc(12px * var(--unzoom));
+  cursor: ns-resize;
+}
+
+.card-edge:is([data-handle="e"], [data-handle="w"]) {
+  top: 0;
+  bottom: 0;
+  width: calc(12px * var(--unzoom));
+  cursor: ew-resize;
+}
+
+.card-edge[data-handle="n"] {
+  bottom: calc(100% - 2px * var(--unzoom));
+}
+
+.card-edge[data-handle="s"] {
+  top: calc(100% - 2px * var(--unzoom));
+}
+
+.card-edge[data-handle="w"] {
+  right: calc(100% - 2px * var(--unzoom));
+}
+
+.card-edge[data-handle="e"] {
+  left: calc(100% - 2px * var(--unzoom));
+}
+
+.canvas-space .card-handle {
+  opacity: 0;
+}
+
+.canvas-space:hover .card-handle,
+.canvas-space .card-handle:active {
+  opacity: 1;
+}
+
+.selection-box {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2147481000;
+  pointer-events: none;
+}
+
+.selection-box::after {
+  content: "";
+  position: absolute;
+  inset: calc(-5px / var(--canvas-zoom, 1));
+  border: calc(1.5px / var(--canvas-zoom, 1)) dashed var(--select, var(--ring));
+}
+
+.selection-box .card-handle {
+  pointer-events: auto;
+}
+
+@media (pointer: coarse) {
+  .card-handle,
+  .canvas-card-shell.is-selected .card-resize-handle {
+    width: 18px;
+    height: 18px;
+  }
+
+  .card-handle::before,
+  .is-selected .card-resize-handle::before {
+    inset: -13px;
+  }
+}
 
 .is-resizing,
-.is-resizing * {
-  cursor: nwse-resize !important;
+.canvas-resizing {
   user-select: none;
 }
 
 .is-resizing .sticky-note,
 .is-resizing .canvas-card-face {
   transition: none !important;
+}
+
+.canvas-grid.cursor-grabbing * {
+  cursor: grabbing !important;
+}
+
+/* The bar sits above the add dock, clear of the brand, search, and zoom keys. */
+.bulk-toolbar {
+  bottom: 106px;
+}
+
+@media (max-width: 950px) {
+  .bulk-toolbar {
+    bottom: calc(130px + env(safe-area-inset-bottom));
+  }
 }
 
 .is-live-dragging {
@@ -287,9 +478,18 @@
 }
 
 @keyframes note-pop-in {
-  0% { opacity: 0; transform: scale(0.6) rotate(-2deg); }
-  60% { opacity: 1; transform: scale(1.03) rotate(0.5deg); }
-  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+  0% {
+    opacity: 0;
+    transform: scale(0.6) rotate(-2deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.03) rotate(0.5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
 }
 
 .note-pop-in {
@@ -313,8 +513,14 @@
 }
 
 @keyframes note-delete {
-  from { opacity: 1; transform: scale(1) rotate(var(--note-jitter, 0deg)); }
-  to { opacity: 0; transform: translate(8px, 18px) scale(0.92) rotate(-6deg); }
+  from {
+    opacity: 1;
+    transform: scale(1) rotate(var(--note-jitter, 0deg));
+  }
+  to {
+    opacity: 0;
+    transform: translate(8px, 18px) scale(0.92) rotate(-6deg);
+  }
 }
 
 .note-tearing {
@@ -349,13 +555,19 @@
 }
 
 @keyframes tiger-wave {
-  0%, 100% { transform: rotate(0deg) translateY(0); }
-  35% { transform: rotate(-2deg) translateY(-2px); }
-  65% { transform: rotate(1deg) translateY(0); }
+  0%,
+  100% {
+    transform: rotate(0deg) translateY(0);
+  }
+  35% {
+    transform: rotate(-2deg) translateY(-2px);
+  }
+  65% {
+    transform: rotate(1deg) translateY(0);
+  }
 }
 
 @media (pointer: coarse) {
-  .note-action,
   .note-color-option,
   .canvas-control-button {
     min-width: 44px;
@@ -379,7 +591,9 @@
   .is-live-dragging .sticky-note,
   .is-live-dragging .canvas-card-face {
     transform: none !important;
-    transition: opacity var(--duration-instant) linear, box-shadow var(--duration-instant) linear !important;
+    transition:
+      opacity var(--duration-instant) linear,
+      box-shadow var(--duration-instant) linear !important;
   }
 
   .note-tearing {

@@ -1,0 +1,838 @@
+/* Text notes: things a family sticks on a fridge. data-variant picks the
+   object, data-color picks the magnet, so few boards repeat a pair. */
+[data-theme="fridge-door"] {
+  /* Hover may lift a shadow, but it must not turn or scale a card. */
+  .canvas-card-shell:not(.is-live-dragging) [data-item] :is(.sticky-note, .canvas-card-face) {
+    transform: none;
+  }
+  /* The shell draws the selection frame. Do not add a second, tilted one. */
+  .canvas-card-shell [data-item] .sticky-note-selected,
+  .canvas-card-shell [data-item]:focus-visible :is(.sticky-note, .canvas-card-face) {
+    box-shadow: var(--shadow-sticky);
+  }
+  .canvas-card-shell [data-item]:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
+  [data-item] {
+    --paper: var(--note-bg-default);
+    --biro: #173ebc;
+    --cherry: #a01638;
+    --hl: #ffe95e;
+    --charm: url("./cherries.svg");
+    --button: #2255f1;
+    --lean: 0deg;
+    &[data-color="yellow"] {
+      --paper: var(--note-bg-yellow);
+      --hl: #ffbfcd;
+      --charm: url("./fish.svg");
+      --lean: 1deg;
+    }
+    &[data-color="pink"] {
+      --paper: var(--note-bg-pink);
+      --charm: url("./daisy.svg");
+      --button: #ee3b41;
+      --lean: -1deg;
+    }
+    &[data-color="blue"] {
+      --paper: var(--note-bg-blue);
+      --charm: url("./cat.svg");
+      --button: #ffc61a;
+      --lean: 0.6deg;
+    }
+    &[data-color="green"] {
+      --paper: var(--note-bg-green);
+      --charm: url("./melon.svg");
+      --lean: -0.6deg;
+    }
+    &[data-color="lavender"] {
+      --paper: var(--note-bg-lavender);
+      --charm: url("./letter.svg");
+      --button: #16a062;
+      --lean: 1.4deg;
+    }
+    &[data-color="peach"] {
+      --paper: var(--note-bg-peach);
+      --charm: url("./fish.svg");
+      --button: #16a062;
+      --lean: -1.4deg;
+    }
+    &[data-color="mint"] {
+      --paper: var(--note-bg-mint);
+      --charm: url("./cherries.svg");
+      --button: #ee3b41;
+      --lean: 0.3deg;
+    }
+  }
+
+  .fridge-note {
+    display: contents;
+    --fit: 1;
+    --title: 1;
+    &[data-fit="2"] {
+      --fit: 0.8;
+    }
+    &[data-fit="3"] {
+      --fit: 0.62;
+      --title: 0.86;
+    }
+    &[data-fit="4"] {
+      --fit: 0.5;
+      --title: 0.76;
+    }
+    --note-size: clamp(
+      17px,
+      min(calc(17cqw * var(--fit)), calc(23cqh * var(--fit))),
+      calc(150px * var(--fit))
+    );
+  }
+
+  :is([data-item="rich"], [data-item="short"], [data-item="checklist"]) {
+    --magnet-size: min(23cqw, 25cqh, 54px);
+    /* The magnet hangs 40% below the edge. Text starts under it. */
+    --clear: calc(var(--magnet-size) * 0.42 + 4px);
+    --pad: clamp(9px, 7.5cqw, 34px);
+    --fs: clamp(14px, 1cqw + 12.8px, 23px);
+    --lh: round(calc(var(--fs) * 1.58), 1px);
+    --note-accent: var(--cherry);
+    rotate: calc(var(--tilt) + var(--lean));
+    transform-origin: var(--pin-x) 0;
+    .sticky-note {
+      isolation: isolate;
+      rotate: none;
+      background-color: var(--paper);
+    }
+    .sticky-note > .flex-1 {
+      padding: var(--clear) var(--pad) 6px;
+    }
+    h3 {
+      overflow: visible;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      letter-spacing: -0.01em;
+    }
+    &::after {
+      width: var(--magnet-size);
+      background: var(--charm) center / contain no-repeat;
+      border-radius: 0;
+      box-shadow: none;
+      transform: translate(-50%, -58%) rotate(var(--magnet-angle, 9deg));
+    }
+  }
+  /* Round button magnets, tinted per note color. */
+  :is(
+    [data-item="short"][data-variant="0"],
+    [data-item="rich"][data-variant="3"],
+    [data-item="checklist"][data-variant="0"]
+  ) {
+    --magnet-size: min(15cqw, 17cqh, 27px);
+    &::after {
+      border-radius: 50%;
+      background: radial-gradient(ellipse at 40% 12%, #fff9, transparent 43%), var(--button);
+      box-shadow:
+        inset 0 2px 2px #ffffffe0,
+        inset 0 -3px 4px #1113,
+        0 2px 1px #132d4777,
+        1px 5px 5px #11394550;
+    }
+  }
+
+  /* Shared inline marks */
+  [data-item] .note-rich {
+    font: 600 var(--fs) / var(--lh) var(--font-body);
+    p {
+      font-size: inherit;
+      line-height: inherit;
+    }
+    p[data-h] {
+      font: 900 1.06em / var(--lh) var(--font-body);
+    }
+    :is(strong, b) {
+      font-weight: 900;
+      padding: 0 0.12em;
+      margin: 0 -0.12em;
+      border-radius: 0.2em 0.5em 0.3em 0.4em;
+      background: linear-gradient(transparent 12%, var(--hl) 12% 88%, transparent 88%);
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+    a {
+      color: var(--biro);
+      font-weight: 800;
+    }
+    code {
+      background: #182d44;
+      color: #fff;
+      border-radius: 5px;
+      padding: 0.1em 0.4em;
+    }
+    /* A quote sits between hand-drawn marks, not beside a bar. */
+    blockquote {
+      position: relative;
+      border: none;
+      padding-left: 1.5em;
+      font: 400 1.18em / var(--lh) var(--font-display);
+      color: var(--cherry);
+      &::before {
+        content: "“";
+        position: absolute;
+        left: 0;
+        top: -0.1em;
+        font: 900 2.5em/1 var(--font-body);
+      }
+    }
+    ol {
+      list-style: none;
+      padding-left: 1.75em;
+      > li {
+        position: relative;
+        &::before {
+          content: counter(list-item);
+          position: absolute;
+          left: -1.95em;
+          top: 0.2em;
+          width: 1.55em;
+          height: 1.55em;
+          border-radius: 50%;
+          display: grid;
+          place-content: center;
+          background: var(--note-accent);
+          color: #fff;
+          font: 900 0.78em/1 var(--font-body);
+        }
+      }
+    }
+    ul {
+      padding-left: 1.2em;
+    }
+    li::marker {
+      font-size: 1.15em;
+    }
+  }
+
+  /* ── Longer notes ─────────────────────────────── */
+  [data-item="rich"] h3 {
+    margin: 0;
+    font: 900 calc(var(--fs) * 1.32 * var(--title)) / var(--lh) var(--font-body);
+  }
+
+  /* 0: a page out of a ring binder */
+  [data-item="rich"][data-variant="0"] {
+    --tilt: 3deg;
+    --pin-x: 76%;
+    --gutter: clamp(20px, 15cqw, 46px);
+    .sticky-note {
+      border-radius: 2px 5px 5px 2px;
+      background-image:
+        radial-gradient(
+          circle at 50%,
+          #a9d5ca 0 3.4px,
+          #1d4a4c80 3.8px 4.2px,
+          #fff9 4.6px 5.2px,
+          transparent 5.6px
+        ),
+        linear-gradient(#e2506c80, #e2506c80),
+        repeating-linear-gradient(
+          transparent 0 calc(var(--lh) - 1px),
+          #3f74b859 calc(var(--lh) - 1px) var(--lh)
+        );
+      background-size:
+        calc(var(--gutter) * 0.72) calc(var(--lh) * 3),
+        1.5px 100%,
+        100% var(--lh);
+      background-position:
+        0 var(--lh),
+        calc(var(--gutter) * 0.84) 0,
+        0 calc(var(--clear) - var(--lh) * 0.2);
+      background-repeat: repeat-y, no-repeat, repeat-y;
+    }
+    .sticky-note > .flex-1 {
+      padding-left: calc(var(--gutter) + 5px);
+      padding-right: 10px;
+    }
+    .note-rich > * + * {
+      margin-top: 0;
+    }
+  }
+
+  /* 1: a recipe card with a gingham edge */
+  [data-item="rich"][data-variant="1"] {
+    --tilt: -3deg;
+    --pin-x: 26%;
+    --magnet-angle: -10deg;
+    --check: clamp(5px, 3cqh, 9px);
+    --clear: max(calc(var(--magnet-size) * 0.42 + 4px), calc(var(--check) * 3 + 7px));
+    .sticky-note {
+      border-radius: 10px;
+      background-image:
+        repeating-linear-gradient(
+          90deg,
+          #d42f4a80 0 var(--check),
+          transparent var(--check) calc(var(--check) * 2)
+        ),
+        repeating-linear-gradient(
+          #d42f4a80 0 var(--check),
+          transparent var(--check) calc(var(--check) * 2)
+        ),
+        linear-gradient(#fffefa, #fffefa);
+      background-size: 100% calc(var(--check) * 3);
+      background-repeat: no-repeat;
+    }
+    h3 {
+      color: var(--cherry);
+      font: 400 calc(var(--fs) * 1.75 * var(--title)) / 1.08 var(--font-display);
+      padding-bottom: 0.12em;
+      margin-bottom: 0.3em;
+      border-bottom: 4px double color-mix(in srgb, var(--cherry) 65%, var(--paper));
+    }
+  }
+
+  /* 2: a letter home, airmail edge and a stamp. The text wraps the stamp. */
+  [data-item="rich"][data-variant="2"] {
+    --tilt: 2deg;
+    --pin-x: 34%;
+    --edge: clamp(5px, 3.4cqmin, 11px);
+    .sticky-note {
+      padding: var(--edge);
+      border-radius: 3px;
+      background-image:
+        linear-gradient(var(--paper), var(--paper)),
+        repeating-linear-gradient(
+          -52deg,
+          #dc3a48 0 11px,
+          #fffefa 11px 19px,
+          #2f5fe0 19px 30px,
+          #fffefa 30px 38px
+        );
+      background-clip: content-box, border-box;
+    }
+    .sticky-note > .flex-1 {
+      padding-top: max(4px, calc(var(--clear) - var(--edge)));
+    }
+    .fridge-note::before {
+      content: "";
+      float: right;
+      width: clamp(44px, 27cqw, 104px);
+      aspect-ratio: 122 / 106;
+      margin: 0 -4px 2px 6px;
+      background: url("./stamp.svg") center / contain no-repeat;
+      rotate: 3deg;
+    }
+    h3 {
+      color: var(--biro);
+      font: 400 calc(var(--fs) * 1.7 * var(--title)) / 1.08 var(--font-display);
+      margin-bottom: 0.18em;
+    }
+    .note-rich {
+      color: #17307e;
+      font: 400 calc(var(--fs) * 1.16) / 1.28 var(--font-display);
+      p[data-h] {
+        font: 400 1.22em/1.2 var(--font-display);
+        text-decoration: underline 1.5px;
+        text-underline-offset: 0.18em;
+      }
+      :is(strong, b) {
+        font-weight: 400;
+      }
+    }
+  }
+
+  /* 3: the magnetic memo pad with a bound top and dotted sheets */
+  [data-item="rich"][data-variant="3"] {
+    --tilt: -1.6deg;
+    --pin-x: 50%;
+    --bind: oklch(from var(--paper) calc(l - 0.09) calc(c + 0.045) h);
+    &[data-color="default"] {
+      --bind: #bcd3ff;
+    }
+    .sticky-note {
+      border-radius: 4px 4px 7px 7px;
+      background-image: radial-gradient(#182d4433 1px, transparent 1.4px);
+      background-size: 13px 13px;
+      background-position: 4px 0;
+      box-shadow:
+        0 3px 0 -1px var(--bind),
+        0 4px 0 -1px #182d4430,
+        0 7px 0 -2px var(--paper),
+        0 8px 0 -2px #182d4438,
+        3px 15px 16px -5px #103e4555;
+    }
+    h3 {
+      margin: calc(var(--clear) * -1) calc(var(--pad) * -1) 0.42em;
+      padding: calc(var(--clear) + 1px) var(--pad) 0.3em;
+      text-align: center;
+      background: var(--bind);
+      border-bottom: 2px dotted color-mix(in srgb, var(--paper) 45%, #182d44);
+      font-size: calc(var(--fs) * 1.2);
+      line-height: 1.22;
+    }
+    .note-rich ul {
+      list-style: "→ ";
+    }
+  }
+
+  /* ── Short notes ──────────────────────────────── */
+  [data-item="short"] {
+    .sticky-note > .flex-1 {
+      justify-content: safe center;
+      padding-bottom: 10px;
+    }
+    h3 {
+      margin: 0;
+      font: 400 var(--note-size) / 1.12 var(--font-display);
+      text-wrap: balance;
+    }
+    .note-rich {
+      margin-top: 0.3em;
+      font: 700 clamp(14px, calc(var(--note-size) * 0.56), 44px) / 1.3 var(--font-body);
+    }
+  }
+
+  /* 0: a sticky note, corner lifting */
+  [data-item="short"][data-variant="0"] {
+    --tilt: 4.5deg;
+    --pin-x: 70%;
+    .sticky-note {
+      border-radius: 2px 2px min(26cqw, 60px) 3px / 2px 2px 12px 3px;
+      background-image:
+        linear-gradient(#182d440f, transparent 22%), linear-gradient(162deg, #fff0 74%, #b6760030);
+      box-shadow:
+        var(--shadow-sticky),
+        7px 15px 12px -9px #103e4588;
+    }
+    &[data-color="default"] {
+      --paper: var(--note-bg-yellow);
+    }
+    :is(h3, .note-rich) {
+      color: var(--biro);
+    }
+    .note-rich {
+      font: 400 clamp(17px, calc(var(--note-size) * 0.8), 90px) / 1.16 var(--font-display);
+    }
+    h3 + div:empty::after {
+      content: "";
+      display: block;
+      width: min(46%, 4em);
+      height: 0.24em;
+      margin-top: 0.14em;
+      font-size: var(--note-size);
+      background: radial-gradient(
+          circle at 50% 135%,
+          transparent 0.13em,
+          #e03a3f 0.135em 0.18em,
+          transparent 0.19em
+        )
+        0 0 / 0.3em 0.24em repeat-x;
+    }
+  }
+
+  /* 1: magnetic word strips on a scrap of card */
+  [data-item="short"][data-variant="1"] {
+    --tilt: -2.5deg;
+    --pin-x: 82%;
+    --magnet-angle: 14deg;
+    .sticky-note {
+      border-radius: 6px;
+      background-image: radial-gradient(#182d441f 0.8px, transparent 1.2px);
+      background-size: 9px 9px;
+    }
+    .sticky-note > .flex-1 {
+      display: block;
+      align-content: safe center;
+    }
+    h3 {
+      display: inline;
+      padding: 0.12em 0.34em 0.16em;
+      font: 800 calc(var(--note-size) * 0.84) / 1.66 var(--font-body);
+      letter-spacing: -0.02em;
+      color: #182d44;
+      background: linear-gradient(#fff, #f6f4ee);
+      border-radius: 3px;
+      box-shadow:
+        inset 0 -1px 0 #182d4426,
+        0 1px 0 #7f8b93,
+        1px 3px 3px #182d4452;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+    .note-rich {
+      margin-top: 0.7em;
+      font-weight: 800;
+    }
+  }
+
+  /* 2: a gift tag on red twine */
+  [data-item="short"][data-variant="2"] {
+    --tilt: 3deg;
+    --pin-x: 50%;
+    --cut: min(19cqw, 21cqh, 78px);
+    --tag: polygon(
+      var(--cut) 0,
+      calc(100% - var(--cut)) 0,
+      100% var(--cut),
+      100% 100%,
+      0 100%,
+      0 var(--cut)
+    );
+    --loop: min(24cqw, 30cqh, 58px);
+    --clear: calc(var(--loop) * 0.5 + 6px);
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 2px -2px -4px 1px;
+      clip-path: var(--tag);
+      background: #103e4538;
+    }
+    &::after {
+      width: calc(var(--loop) * 0.645);
+      aspect-ratio: 40 / 62;
+      background-image: url("./twine.svg");
+      transform: translate(-50%, -72%);
+    }
+    .sticky-note {
+      border-radius: 0;
+      clip-path: var(--tag);
+      &::before,
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 7px;
+        clip-path: var(--tag);
+        z-index: -1;
+        background: oklch(from var(--paper) calc(l - 0.24) calc(c + 0.05) h);
+      }
+      /* The eyelet is printed on the inner sheet, so the keyline runs behind it. */
+      &::after {
+        inset: 8.5px;
+        background: radial-gradient(
+            circle at 50% calc(var(--loop) * 0.27 - 8.5px),
+            #a9d5ca 0 calc(var(--loop) * 0.075),
+            #7a4a2a calc(var(--loop) * 0.085),
+            #f2dcc0 calc(var(--loop) * 0.1) calc(var(--loop) * 0.17),
+            #7a4a2a80 calc(var(--loop) * 0.18),
+            transparent calc(var(--loop) * 0.2)
+          )
+          var(--paper);
+      }
+    }
+    .sticky-note > .flex-1 {
+      padding-inline: max(var(--pad), 15px);
+      padding-bottom: 16px;
+      text-align: center;
+    }
+    h3 {
+      font: 900 calc(var(--note-size) * 0.86) / 1.12 var(--font-body);
+    }
+  }
+
+  /* 3: a party invitation with an arched keyline */
+  [data-item="short"][data-variant="3"] {
+    --tilt: -4deg;
+    --pin-x: 80%;
+    --clear: calc(var(--magnet-size) * 0.42 + 8px);
+    --magnet-size: min(14cqw, 16cqh, 27px);
+    &::after {
+      border-radius: 50%;
+      background: radial-gradient(ellipse at 40% 12%, #fff9, transparent 43%), var(--button);
+      box-shadow:
+        inset 0 2px 2px #ffffffe0,
+        inset 0 -3px 4px #1113,
+        0 2px 1px #132d4777,
+        1px 5px 5px #11394550;
+    }
+    .sticky-note {
+      border-radius: 3px;
+      &::before {
+        content: "";
+        position: absolute;
+        inset: clamp(5px, 5cqmin, 16px);
+        border: 1.5px solid var(--cherry);
+        border-radius: 50% 50% 0 0 / min(34cqw, 42%) min(34cqw, 42%) 0 0;
+        z-index: -1;
+      }
+    }
+    .sticky-note > .flex-1 {
+      padding: 12cqh max(var(--pad), 15px) 7cqh;
+      text-align: center;
+      color: var(--cherry);
+    }
+    h3 {
+      font-size: calc(var(--note-size) * 0.92);
+      color: var(--cherry);
+    }
+    .note-rich {
+      font-weight: 900;
+      color: inherit;
+    }
+    @container (min-height: 150px) and (min-width: 130px) {
+      .fridge-note::before {
+        content: "";
+        flex: none;
+        width: min(17cqw, 17cqh, 84px);
+        aspect-ratio: 1;
+        margin: 0 auto 0.2em;
+        background: url("./cherries.svg") center / contain no-repeat;
+      }
+    }
+  }
+
+  /* ── Checklists ───────────────────────────────── */
+  [data-item="checklist"] {
+    --row: clamp(16px, 1.6cqw + 13.5px, 30px);
+    h3 {
+      margin: 0;
+    }
+    li {
+      margin: 0;
+      gap: 0.5em;
+      padding: 0.13em 0;
+      align-items: flex-start;
+      font: 400 var(--row) / 1.2 var(--font-display);
+      overflow-wrap: anywhere;
+    }
+    .task-preview span {
+      flex: none;
+      width: 0.95em;
+      height: 0.95em;
+      margin-top: 0.13em;
+      border: 1.8px solid var(--biro);
+      border-radius: 3px;
+      background: #fffefa;
+      color: var(--biro);
+      svg {
+        width: 1.2em;
+        height: 1.2em;
+        margin: -0.35em -0.3em 0 0;
+        stroke-width: 3.4;
+      }
+    }
+  }
+
+  /* 0: a till receipt, torn on the cutter */
+  [data-item="checklist"][data-variant="0"] {
+    --tilt: 2deg;
+    --pin-x: 48%;
+    --teeth: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 11px
+      100%;
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 3px -2px -4px 1px;
+      background: #103e4538;
+      mask: var(--teeth);
+    }
+    .sticky-note {
+      border-radius: 0;
+      mask: var(--teeth);
+      background-image: linear-gradient(90deg, #182d4412, transparent 9% 91%, #182d4412);
+    }
+    .sticky-note > .flex-1 {
+      padding-bottom: 14px;
+    }
+    h3 {
+      text-align: center;
+      text-transform: uppercase;
+      font: 600 calc(var(--fs) * 1.08) / 1.25 var(--font-mono);
+      letter-spacing: 0.02em;
+      border-bottom: 2px dashed color-mix(in srgb, var(--paper) 45%, #182d44);
+      padding-bottom: 0.4em;
+      margin-bottom: 0.35em;
+    }
+    li:has(svg) {
+      text-decoration: line-through 1.5px var(--biro);
+    }
+    .task-preview::after {
+      content: "";
+      display: block;
+      height: clamp(12px, 9cqh, 34px);
+      margin-top: 0.6em;
+      background: repeating-linear-gradient(
+        90deg,
+        #20344e 0 1px,
+        transparent 1px 3px,
+        #20344e 3px 5px,
+        transparent 5px 6px,
+        #20344e 6px 10px,
+        transparent 10px 14px,
+        #20344e 14px 17px,
+        transparent 17px 19px
+      );
+    }
+  }
+
+  /* 1: a small wipe-clean board with its marker on the ledge */
+  [data-item="checklist"][data-variant="1"] {
+    --tilt: -1.4deg;
+    --pin-x: 50%;
+    --rail: clamp(5px, 3.4cqmin, 11px);
+    .sticky-note {
+      padding: var(--rail);
+      border-radius: 9px;
+      background-image:
+        linear-gradient(
+          116deg,
+          transparent 52%,
+          #ffffff8c 52.4% 63%,
+          transparent 63.4% 66%,
+          #fff6 66.4% 70%,
+          transparent 70.4%
+        ),
+        linear-gradient(var(--paper), var(--paper)),
+        linear-gradient(155deg, #fafcfd, #c6d1d7 38%, #eef3f5 52%, #a9b8c0);
+      background-clip: content-box, content-box, border-box;
+      box-shadow:
+        inset 0 0 0 1px #6f828c80,
+        var(--shadow-sticky);
+    }
+    .sticky-note > .flex-1 {
+      padding: 4cqh var(--pad) 12px;
+    }
+    &::after {
+      top: auto;
+      bottom: 0;
+      left: 30%;
+      width: clamp(44px, 36cqw, 150px);
+      height: clamp(8px, 5cqmin, 15px);
+      aspect-ratio: auto;
+      border-radius: 5px 3px 3px 5px;
+      background:
+        linear-gradient(#fff9, transparent 40%, #0003),
+        linear-gradient(
+          90deg,
+          #c3223c 0 27%,
+          #7d1026 27% 28.5%,
+          #fffefa 28.5% 68%,
+          #c3223c 68% 88%,
+          #fffefa 88%
+        );
+      box-shadow: 1px 3px 3px #10333a66;
+      transform: translate(-50%, 22%) rotate(-1.5deg);
+    }
+    h3 {
+      color: var(--cherry);
+      font: 400 calc(var(--row) * 1.32) / 1.12 var(--font-display);
+      padding-bottom: 0.18em;
+      margin-bottom: 0.14em;
+      background: linear-gradient(177deg, transparent 40%, var(--cherry) 44% 62%, transparent 68%) 0
+        100% / min(100%, 5em) 0.17em no-repeat;
+    }
+    .task-preview span {
+      border-radius: 45% 55% 50% 40%;
+    }
+    li:has(svg) {
+      color: #3a4a61;
+      text-decoration: line-through 2px #c3223c;
+    }
+  }
+
+  /* 2: a star chart */
+  [data-item="checklist"][data-variant="2"] {
+    --tilt: 1.6deg;
+    --pin-x: 22%;
+    --magnet-angle: -9deg;
+    .sticky-note {
+      border-radius: 9px;
+    }
+    h3 {
+      margin: calc(var(--clear) * -1) calc(var(--pad) * -1) 0.35em;
+      padding: calc(var(--clear) + 1px) var(--pad) 0.35em;
+      background:
+        radial-gradient(circle at 50% 0, #1d48cd 0.42em, transparent 0.45em) 0 100% / 0.9em 0.42em
+          repeat-x,
+        linear-gradient(#1d48cd, #1d48cd) 0 0 / 100% calc(100% - 0.4em) no-repeat;
+      padding-bottom: 0.68em;
+      color: #fff;
+      font: 900 calc(var(--fs) * 1.14) / 1.2 var(--font-body);
+    }
+    li {
+      font: 700 calc(var(--row) * 0.9) / 1.3 var(--font-body);
+      padding: 0.24em 0;
+      border-bottom: 1.5px solid color-mix(in srgb, var(--paper) 78%, #182d44);
+      &:last-child {
+        border: none;
+      }
+    }
+    .task-preview span {
+      width: 1.3em;
+      height: 1.3em;
+      margin: 0;
+      border: 1.8px dashed color-mix(in srgb, var(--paper) 25%, #182d44);
+      border-radius: 50%;
+      &:has(svg) {
+        border: none;
+        border-radius: 0;
+        background: url("./star.svg") center / 118% no-repeat;
+        rotate: -9deg;
+      }
+      svg {
+        display: none;
+      }
+    }
+  }
+
+  /* 3: a wire-bound shopping pad */
+  [data-item="checklist"][data-variant="3"] {
+    --tilt: -2.6deg;
+    --pin-x: 86%;
+    --magnet-angle: 13deg;
+    --clear: max(calc(var(--magnet-size) * 0.42 + 4px), 19px);
+    &::before {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      pointer-events: none;
+      inset: -11px 12px auto;
+      height: 24px;
+      background: url("./wire.svg") 0 0 / 16px 24px round;
+    }
+    &::after {
+      z-index: 2;
+    }
+    .sticky-note {
+      border-radius: 4px;
+      background-image: repeating-linear-gradient(
+        transparent 0 calc(var(--row) * 1.46 - 1px),
+        #3f74b84d calc(var(--row) * 1.46 - 1px) calc(var(--row) * 1.46)
+      );
+      background-position: 0 calc(var(--clear) + var(--row) * 1.62);
+      background-repeat: no-repeat;
+    }
+    h3 {
+      color: var(--biro);
+      font: 400 calc(var(--row) * 1.34) / 1.2 var(--font-display);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    li {
+      padding: 0;
+      line-height: 1.46;
+    }
+    .task-preview span {
+      margin-top: 0.24em;
+    }
+    li:has(svg) {
+      text-decoration: line-through 0.16em #e0413fb0;
+    }
+  }
+
+  /* Very small cards keep the object and the title. Extras step aside. */
+  @container (max-width: 135px) {
+    [data-item="rich"] h3 {
+      font-size: 16px !important;
+    }
+  }
+  @container (max-width: 135px) or (max-height: 112px) {
+    .fridge-note::before,
+    [data-item="checklist"] .task-preview::after {
+      display: none !important;
+    }
+    .sticky-note > .flex-1 {
+      --pad: 9px;
+    }
+  }
+
+  .canvas-container[data-low-zoom] [data-item]::before {
+    display: none;
+  }
+}

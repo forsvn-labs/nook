@@ -22,7 +22,7 @@
     "deploy:convex": "bunx convex deploy",
     "ci": "bun ../scripts/ci/local.ts",
     "test:e2e": "playwright test",
-    "test:model": "tear test e2e/canvas.tear.ts --seed 20261213 --runs 2 --jobs 1 --no-shrink"
+    "test:model": "tear test e2e/canvas.tear.ts --seed 20261213 --runs 2 --jobs 1 --no-shrink && tear test e2e/canvas-history.tear.ts --seed 20261222 --runs 3 --jobs 1 --no-shrink"
   },
   "dependencies": {
     "@convex-dev/better-auth": "^0.13.1",

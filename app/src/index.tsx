@@ -8,8 +8,7 @@ const isProd = process.env.NODE_ENV === "production";
 
 // ── Static public/ assets ────────────────────────────────────────────────────
 // The bundler only emits ESM-imported assets, so runtime-referenced files in
-// public/ (favicons, PWA icons, manifest, OG cards, the /icon-512.png tiger
-// mascot) need explicit routes. In production Vercel serves public/ at the root;
+// public/ (favicons, PWA icons, manifest, OG cards, the logo) need explicit routes. In production Vercel serves public/ at the root;
 // these routes make `bun src/index.tsx` (dev + `bun run start`) behave the same,
 // instead of 404ing every /public path locally.
 const publicDir = join(import.meta.dir, "..", "public");

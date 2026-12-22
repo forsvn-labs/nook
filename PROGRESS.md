@@ -1,5 +1,18 @@
 # Progress
 
+## 2026-12-22
+
+**In review:** Canvas overhaul on branch `feat/canvas-overhaul`. It is not live.
+
+- The canvas works like Excalidraw: click selects, double-click opens, every card and drop space resizes from all sides, and undo covers all board changes.
+- [Hotkeys](FEATURES.md#hotkeys), with a list on `?`.
+- Text notes have four objects per theme, and all eight themes style the inside of their cards.
+- The approved tangerine is the site and app icon. The tab icon follows the board theme.
+
+**Next:** Hung reviews the preview and approves the merge.
+
+**Blocked:** None.
+
 ## 2026-12-14
 
 **Shipped:**
@@ -31,23 +44,11 @@
 
 **Shipped:** Internal design home: [DESIGN.md](DESIGN.md) tokens and [taste](DESIGN.md#taste-and-rationale) (from `brand/BRAND.md` and `brand/DESIGN.md`), designs on the [Doop canvas](BINARY.md#nook).
 
-**For people:** Not recorded
-
-**Next:** Not recorded
-
-**Blocked:** Not recorded
-
 **Proof:** [Design home #34](https://github.com/forsvn-labs/nook/pull/34)
 
 ## 2026-12-01
 
 **Shipped:** The guest board starts faster. The first pasted card appears 142 ms sooner in a cold mobile test.
-
-**For people:** Not recorded
-
-**Next:** Not recorded
-
-**Blocked:** Not recorded
 
 **Proof:** [PR #31](https://github.com/forsvn-labs/nook/pull/31) · [Try it](https://nook.forsvn.com)
 
@@ -60,12 +61,6 @@
 - Cards from two tabs survive reload. An editor reload recovers the latest change. The optional support link is live.
 - Media imports save as one batch. A missing original file stops a board download.
 
-**For people:** Not recorded
-
-**Next:** Not recorded
-
-**Blocked:** Not recorded
-
 **Proof:** [PR #18](https://github.com/forsvn-labs/nook/pull/18) · [PR #18](https://github.com/forsvn-labs/nook/pull/18) · [PR #16](https://github.com/forsvn-labs/nook/pull/16) · [PR #14](https://github.com/forsvn-labs/nook/pull/14) · [Try it](https://nook.forsvn.com) · [Try it](FEATURES.md#portable-boards) · [Try it](FEATURES.md#notes-with-rich-text)
 
 ## 2026-11-09
@@ -76,22 +71,10 @@
 - A click or tap opens the existing note. Double-click no longer makes a blank card.
 - People can paste into free space, drag, resize, select with the keyboard, and undo.
 
-**For people:** Not recorded
-
-**Next:** Not recorded
-
-**Blocked:** Not recorded
-
 **Proof:** [PR #13](https://github.com/forsvn-labs/nook/pull/13) · [PR #11](https://github.com/forsvn-labs/nook/pull/11) · [PR #9](https://github.com/forsvn-labs/nook/pull/9) · [Try it](https://nook.forsvn.com) · [Try it](FEATURES.md#notes-with-rich-text) · [Try it](FEATURES.md#arrange-the-canvas)
 
 ## 2026-10-23
 
 **Shipped:** People can collect cards and save portable boards in the guest app.
-
-**For people:** Not recorded
-
-**Next:** Not recorded
-
-**Blocked:** Not recorded
 
 **Proof:** [PR #6](https://github.com/forsvn-labs/nook/pull/6) · [Try it](https://nook.forsvn.com)

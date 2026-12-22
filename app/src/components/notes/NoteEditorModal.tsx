@@ -32,6 +32,7 @@ import { saveCardToFile } from "@/lib/card-export";
 import { flushStorageWrites } from "@/lib/pending-storage";
 import { GUEST_BOARD_ID } from "@/lib/guest-store";
 import { addToast } from "@/lib/toast-store";
+import { canvasHistory } from "@/lib/canvas-history";
 import type { Editor } from "@tiptap/react";
 import type { NoteColor } from "@/lib/constants";
 import { parseNoteColor } from "@/lib/constants";
@@ -86,7 +87,7 @@ const STATUS_LABEL: Record<Exclude<SaveStatus, "idle">, string> = {
 
 export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps) {
   const {
-    actions: { updateNote, trashNote },
+    actions: { updateNote, trashNote, restoreNote },
   } = useNoteContext();
 
   const [modalTitle, setModalTitle] = useState(note.title);
@@ -311,10 +312,21 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
       }
     };
 
+    // Escape closes the note even when a click moved focus out of the panel.
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      if (event.target instanceof Element && event.target.closest(FLOATING_SURFACE_SELECTOR))
+        return;
+      event.preventDefault();
+      void requestCloseRef.current?.();
+    };
+
+    document.addEventListener("keydown", handleEscape);
     document.addEventListener("keydown", trapFocus);
     document.addEventListener("keydown", handleSaveShortcut);
     return () => {
       cancelAnimationFrame(focusFrame);
+      document.removeEventListener("keydown", handleEscape);
       document.removeEventListener("keydown", trapFocus);
       document.removeEventListener("keydown", handleSaveShortcut);
       document.body.style.overflow = previousOverflow;
@@ -417,6 +429,23 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
   const handleTrash = useCallback(async () => {
     try {
       await trashNote(note._id);
+      const entry = {
+        label: "delete",
+        undo: () => restoreNote(note._id),
+        redo: () => trashNote(note._id),
+      };
+      canvasHistory.push(entry);
+      addToast({
+        title: "card deleted",
+        variant: "default",
+        action: {
+          label: "undo",
+          onClick: () =>
+            void canvasHistory
+              .undoEntry(entry)
+              .catch((error) => handleMutationError(error, "Couldn't restore that card.")),
+        },
+      });
       onClose();
     } catch (error) {
       handleMutationError(
@@ -424,7 +453,7 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
         "We couldn't delete that note. Try again.",
       );
     }
-  }, [note._id, trashNote, onClose]);
+  }, [note._id, trashNote, restoreNote, onClose]);
 
   if (!isOpen) return null;
 
@@ -438,9 +467,10 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
         role="dialog"
         aria-modal="true"
         aria-labelledby="note-editor-heading"
+        data-color={localColor}
         tabIndex={-1}
         className={cn(
-          "modal-panel flex h-dvh w-full flex-col overflow-hidden overscroll-contain bg-card shadow-xl transition-[width,height,max-width] duration-200",
+          "modal-panel note-editor flex h-dvh w-full flex-col overflow-hidden overscroll-contain bg-card shadow-xl transition-[width,height,max-width] duration-200",
           "border-0 sm:h-[min(720px,calc(100dvh-3rem))] sm:rounded-[var(--radius-xl)] sm:border-2 sm:border-border",
           isExpanded ? "sm:h-[calc(100dvh-3rem)] sm:max-w-6xl" : "sm:max-w-[880px]",
         )}

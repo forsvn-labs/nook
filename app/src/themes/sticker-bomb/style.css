@@ -158,8 +158,13 @@
     position: relative;
     border: 7px solid white;
     box-shadow: var(--shadow-sticky);
-    rotate: calc(var(--note-jitter) * 6);
     transform: none;
+  }
+  /* The tilt skips selected cards itself: the bundler folds the shared
+     "transform: none; rotate: none" into one transform and drops the rotate. */
+  .canvas-card-shell:is(:not(.is-selected), .is-live-dragging)
+    :is(.sticky-note, .canvas-card-face) {
+    rotate: calc(var(--note-jitter) * 6);
   }
   [data-item] h3,
   .link-caption strong,
@@ -192,6 +197,7 @@
     button .card-chrome {
       opacity: 1;
       bottom: -1px;
+      box-shadow: 0 0 0 2px white;
       p {
         padding: 8px 4px 0;
         border: none;
@@ -279,8 +285,7 @@
     top: 12px;
   }
   [data-item="map"] .canvas-card-face,
-  [data-item="color"] .sticky-note,
-  [data-item="short"] .sticky-note:has(h3 + div:empty) {
+  [data-item="color"] .sticky-note {
     background: transparent !important;
     border: none;
     box-shadow: none;
@@ -334,48 +339,6 @@
       display: none;
     }
   }
-  [data-item="short"] .sticky-note:has(h3 + div:empty) h3 {
-    overflow: visible;
-    font-size: clamp(20px, min(14cqw, 19cqh), 65px);
-    line-height: 1.1;
-    color: var(--primary);
-    text-align: center;
-    paint-order: stroke;
-    -webkit-text-stroke: 0.15em var(--foreground);
-    filter: drop-shadow(3px 0 white) drop-shadow(-3px 0 white) drop-shadow(0 3px white)
-      drop-shadow(0 -3px white);
-    transform: skewX(-9deg);
-    @container (min-aspect-ratio: 3/2) {
-      font-size: clamp(20px, min(15cqw, 31cqh), 65px);
-    }
-    @media (forced-colors: active) {
-      -webkit-text-stroke: 0;
-      filter: none;
-    }
-  }
-  [data-item="short"] .sticky-note:has(h3 + div:empty) {
-    rotate: calc(-7deg + var(--note-jitter) * 3);
-  }
-  [data-item="checklist"] {
-    --surface-note: #ffcc40;
-    .task-preview li {
-      font-weight: 600;
-      letter-spacing: -0.025em;
-    }
-    .task-preview span:has(svg) {
-      background: var(--foreground);
-      color: white;
-      border-color: var(--foreground);
-    }
-  }
-  [data-item="rich"] {
-    --surface-note: #ffd8f2;
-    .sticky-note p {
-      color: var(--foreground);
-      font-weight: 500;
-      letter-spacing: -0.025em;
-    }
-  }
   [data-item="code"] .sticky-note > .flex-1 {
     background: #161326;
     color: white;
@@ -383,11 +346,6 @@
       color: #baaefb;
       font: 700 16px var(--font-mono);
     }
-  }
-  .canvas-container[data-low-zoom] [data-item="short"] .sticky-note:has(h3 + div:empty) h3 {
-    background: #161326;
-    border-radius: 10px;
-    padding: 4px;
   }
 }
 

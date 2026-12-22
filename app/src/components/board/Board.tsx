@@ -144,7 +144,7 @@ export function Board() {
         className="h-dvh bg-background flex flex-col items-center justify-center gap-3 text-center"
         role="status"
       >
-        <LogoMark className="h-12 w-12 text-foreground motion-safe:animate-pulse" title="" />
+        <LogoMark className="h-12 w-12 motion-safe:animate-pulse" title="" />
         <p className="font-[family-name:var(--font-display)] text-lg">opening your boards…</p>
       </div>
     );
@@ -320,7 +320,7 @@ function BoardListView({
       <header className="shrink-0 border-b-2 border-border">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
           <div className="flex items-center gap-3">
-            <LogoMark className="h-9 w-9 text-foreground" />
+            <LogoMark className="h-9 w-9" />
             <span className="font-[family-name:var(--font-display)] text-xl font-medium">Nook</span>
           </div>
           <UserMenu />
