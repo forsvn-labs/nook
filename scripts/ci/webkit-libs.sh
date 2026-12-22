@@ -30,15 +30,24 @@ case "${1:-}" in
   seed)
     mkdir -p "$dir"
     touch "$dir/before"
+    logged=$(wc -l </var/log/dpkg.log)
     sleep 1
     install
-    # Files, plus what the install scripts made: font, schema, and module caches.
-    # Compilers and headers are not needed to run a browser.
-    sudo find /etc /usr /var/cache/fontconfig /var/lib -xdev \( -type f -o -type l \) -cnewer "$dir/before" \
-      -not -path '/var/lib/dpkg/*' -not -path '/var/lib/apt/*' -not -path '/var/lib/systemd/*' \
-      -not -path '/usr/share/doc/*' -not -path '/usr/share/man/*' -not -path '/usr/share/locale/*' \
-      -not -path '/usr/include/*' -not -path '/usr/libexec/gcc/*' -not -path '/usr/lib/gcc/*' \
-      -not -name '*.a' -print0 >"$dir/files"
+    changed=$(tail -n "+$((logged + 1))" /var/log/dpkg.log | awk '$3 == "status" && $4 == "installed" { print $5 }' | sort -u)
+    [ -n "$changed" ] || { echo "apt installed no packages" >&2; exit 1; }
+    # The packages' files, plus the links and the font, schema, and module caches that
+    # their install scripts made. A search of all of /usr takes minutes on this image.
+    # shellcheck disable=SC2086
+    {
+      dpkg --listfiles $changed
+      sudo find /etc /usr/bin /usr/lib/x86_64-linux-gnu /usr/share/fonts /usr/share/glib-2.0 \
+        /usr/share/icons /usr/share/mime /var/cache/fontconfig -xdev -cnewer "$dir/before"
+    } | sort -u |
+      grep -Ev '^/usr/(share/(doc|man|locale)|include|libexec/gcc|lib/gcc)/|\.a$' |
+      while IFS= read -r file; do
+        # Files and links only. A folder would bring its other content.
+        if [ -L "$file" ] || [ -f "$file" ]; then printf '%s\0' "$file"; fi
+      done >"$dir/files"
     sudo tar --create --null --files-from "$dir/files" --absolute-names | zstd -q -T0 -3 -f -o "$dir/files.tar.zst"
     rm "$dir/before" "$dir/files"
     du -h "$dir/files.tar.zst"
