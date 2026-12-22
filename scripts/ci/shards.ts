@@ -17,11 +17,25 @@ const timesFile = resolve(import.meta.dir, "test-times.json");
 /** Seconds for a test that main has not measured yet. */
 const UNKNOWN = 4;
 
+type Group = {
+  projects: string[];
+  shards: number;
+  workers?: number;
+  env?: Record<string, string>;
+};
 export const groups = {
   chromium: { projects: ["desktop", "mobile"], shards: 8 },
-  webkit: { projects: ["webkit"], shards: 3 },
+  // Runners have no GPU, so WebKit drew through a software GPU. With 4 tests at a time
+  // one test took 24-35 s, and the test limit is 30 s. Drawing on the CPU with 2 tests
+  // at a time takes 9 s for the slowest test.
+  webkit: {
+    projects: ["webkit"],
+    shards: 2,
+    workers: 2,
+    env: { WEBKIT_SKIA_ENABLE_CPU_RENDERING: "1" },
+  },
   firefox: { projects: ["firefox"], shards: 1 },
-} satisfies Record<string, { projects: string[]; shards: number }>;
+} satisfies Record<string, Group>;
 
 /** Every test in a report, in the form that `playwright --test-list` reads. */
 export function testsIn(report: Report): Map<string, Result[]> {
@@ -69,10 +83,11 @@ export function timesFrom(reports: Report[]): Times {
 }
 
 async function run(name: string, index: number) {
-  const group = Object.entries(groups).find(([key]) => key === name)?.[1];
+  const group: Group | undefined = Object.entries(groups).find(([key]) => key === name)?.[1];
   if (!group || !Number.isInteger(index) || index < 1 || index > group.shards)
     throw new Error(`Unknown shard: ${name} ${index}`);
   const projects = group.projects.map((project) => `--project=${project}`);
+  const workers = group.workers ? [`--workers=${group.workers}`] : [];
   const list = Bun.spawn(["bunx", "playwright", "test", "--list", "--reporter=json", ...projects], {
     stdout: "pipe",
     stderr: "inherit",
@@ -89,10 +104,10 @@ async function run(name: string, index: number) {
     const report = process.env.NOOK_TEST_REPORT ?? join(dir, "results.json");
     await Bun.write(file, mine.join("\n"));
     const code = await Bun.spawn(
-      ["bunx", "playwright", "test", `--test-list=${file}`, ...projects],
+      ["bunx", "playwright", "test", `--test-list=${file}`, ...projects, ...workers],
       {
         stdio: ["ignore", "inherit", "inherit"],
-        env: { ...process.env, NOOK_TEST_REPORT: report },
+        env: { ...process.env, ...group.env, NOOK_TEST_REPORT: report },
       },
     ).exited;
     const lost = missing(mine, await Bun.file(report).json());
