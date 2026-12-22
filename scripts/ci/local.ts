@@ -5,6 +5,7 @@ import { createWriteStream } from "node:fs";
 import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { taskLimits } from "./budget";
 import { staticChecks } from "./static";
 
 type Task = { name: string; covers: string[]; cwd: "app" | "root"; command: string[] };
@@ -28,17 +29,7 @@ export const phases: Task[][] = [
   [
     {
       name: "browsers",
-      covers: [
-        "browser-desktop",
-        "browser-desktop-2",
-        "browser-mobile",
-        "browser-mobile-2",
-        "browser-themes",
-        "browser-themes-2",
-        "browser-themes-3",
-        "browser-themes-4",
-        "browser-webkit",
-      ],
+      covers: Object.keys(taskLimits).filter((task) => /^browser-(chromium|webkit)-/.test(task)),
       cwd: "app",
       command: [
         "bun",
@@ -70,7 +61,7 @@ export const phases: Task[][] = [
   [
     {
       name: "firefox",
-      covers: ["browser-firefox"],
+      covers: ["browser-firefox-1"],
       cwd: "root",
       command: [
         "sh",
