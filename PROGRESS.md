@@ -2,6 +2,8 @@
 
 ## 2026-12-22
 
+**Shipped:** Nook opens faster on slow connections. The first download of styles fell from 586 KB to 44 KB, because each theme loads only its own fonts and pictures ([#70](https://github.com/forsvn-labs/nook/pull/70)).
+
 **In review:** Canvas overhaul on branch `feat/canvas-overhaul`. It is not live.
 
 - The canvas works like Excalidraw: click selects, double-click opens, every card and drop space resizes from all sides, and undo covers all board changes.
