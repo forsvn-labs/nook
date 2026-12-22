@@ -24,11 +24,19 @@ export function clampZoom(zoom: number): number {
   return Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoom));
 }
 
-/** Continuous, cursor-anchored zoom from a wheel/trackpad delta. */
-export function zoomByWheelDelta(zoom: number, deltaY: number, deltaMode = 0): number {
+/**
+ * Pixels of zoom intent in one wheel event. A trackpad pinch sends many small
+ * deltas; a mouse notch sends one large delta. The cap keeps a notch near 17%
+ * while a pinch still follows the fingers.
+ */
+export function wheelZoomPixels(deltaY: number, deltaMode = 0): number {
   const pixels = deltaMode === 1 ? deltaY * 16 : deltaMode === 2 ? deltaY * 800 : deltaY;
-  const clamped = Math.max(-240, Math.min(240, pixels));
-  return clampZoom(zoom * Math.exp(-clamped * 0.0016));
+  return Math.max(-16, Math.min(16, pixels));
+}
+
+/** Continuous zoom from accumulated wheel or pinch pixels. */
+export function zoomByWheelPixels(zoom: number, pixels: number): number {
+  return clampZoom(zoom * Math.exp(-pixels * 0.01));
 }
 
 export function fitNotesToViewport(

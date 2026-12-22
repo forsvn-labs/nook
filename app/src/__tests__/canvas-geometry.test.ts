@@ -6,7 +6,6 @@ import {
   edgePanStep,
   overlapArea,
   placeCards,
-  resizeFromPointer,
   worldDeltaBetween,
   type Rect,
 } from '../lib/canvas-geometry';
@@ -90,15 +89,6 @@ describe('edge auto-pan', () => {
     expect(left.dx).toBeGreaterThan(0);
     const bottom = edgePanStep(500, 796, rect);
     expect(bottom.dy).toBeLessThan(0);
-  });
-});
-
-describe('resize', () => {
-  test('starts from the rendered size when the stored size is unset', () => {
-    expect(resizeFromPointer({ width: 0, height: 0 }, { x: 10, y: 10 }, 1)).toEqual({ width: 250, height: 250 });
-  });
-  test('scales pointer movement by zoom and clamps', () => {
-    expect(resizeFromPointer({ width: 240, height: 240 }, { x: 100, y: -500 }, 2)).toEqual({ width: 290, height: 160 });
   });
 });
 

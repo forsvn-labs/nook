@@ -22,7 +22,7 @@ if (typeof globalThis.localStorage === "undefined") {
 
 import { useUIStore } from "../lib/store";
 import { getLiveViewport, useCanvasStore } from "../lib/canvas-store";
-import { DEFAULT_CANVAS } from "../lib/constants";
+import { DEFAULT_CANVAS, MAX_ZOOM } from "../lib/constants";
 
 beforeEach(() => {
   useUIStore.setState({
@@ -59,7 +59,7 @@ test("setCanvas rejects non-finite coordinates and clamps zoom", () => {
   useCanvasStore.getState().setCanvas({ panX: Number.NaN, zoom: 99 });
   const { panX, zoom } = useCanvasStore.getState();
   expect(panX).toBe(DEFAULT_CANVAS.panX);
-  expect(zoom).toBe(2);
+  expect(zoom).toBe(MAX_ZOOM);
 });
 
 test("setCanvasLive writes the viewport immediately without waiting for React state", () => {

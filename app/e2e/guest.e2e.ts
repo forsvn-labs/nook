@@ -175,7 +175,7 @@ test("image preview opens from its named button with keyboard and pointer activa
   await page.keyboard.press("Enter");
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
-  await button.click();
+  await button.dblclick();
   await expect(page.getByRole("dialog")).toBeVisible();
 });
 
@@ -376,7 +376,7 @@ test("PDF media keeps its preview and portable bytes after MIME validation", asy
   );
   const exported = await downloadPack(page);
   expect(exported.notes[0].blob.dataUrl.split(",")[1]).toBe(encoded);
-  await page.getByRole("button", { name: "preview", exact: true }).click();
+  await page.getByRole("button", { name: "preview", exact: true }).dblclick();
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(page.getByRole("dialog").locator("iframe")).toBeVisible();
 });

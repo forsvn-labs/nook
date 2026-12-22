@@ -8,10 +8,8 @@ import React, {
   type CSSProperties,
 } from "react";
 import {
-  IconCheck,
   IconExternalLink,
   IconFile,
-  IconTrash,
   IconPlayerPlayFilled,
   IconPlayerPauseFilled,
   IconMapPinFilled,
@@ -31,8 +29,10 @@ import { noteJitterDegrees, noteVariant } from "@/lib/canvas-viewport";
 import { cn } from "@/lib/utils";
 import type { NoteColor } from "@/lib/constants";
 import { CardMedia } from "./CardMedia";
-import { CardExportActions } from "./CardExportActions";
+import { CardToolbar } from "./CardToolbar";
 import { ResizeHandle } from "./ResizeHandle";
+import { clickOpens, focusCameFromPointer } from "@/lib/canvas-pointer";
+import type { Rect } from "@/lib/canvas-geometry";
 import { Skin } from "@/themes/appearance";
 import { itemType } from "@/themes/items";
 import { useTheme } from "@/lib/theme";
@@ -49,7 +49,7 @@ interface CanvasCardProps {
   onTrash: (noteId: string) => void;
   onBringToFront: (noteId: string) => void;
   onUpdateColor: (noteId: string, color: NoteColor) => void;
-  onResize: (noteId: string, width: number, height: number) => void;
+  onResize: (noteId: string, rect: Rect) => void;
   onFetchLink?: (noteId: string, url: string) => void;
   onPatch?: (noteId: string, updates: NoteUpdates) => void;
   onOpenNote?: () => void;
@@ -80,8 +80,7 @@ export function CanvasCard(props: CanvasCardProps) {
 
 function TypedCard({
   note,
-  isDragging,
-  isSelected,
+  isSelected = false,
   onTrash,
   onBringToFront,
   onResize,
@@ -91,30 +90,26 @@ function TypedCard({
 }: CanvasCardProps & { kind: Exclude<ReturnType<typeof noteKind>, "note"> }) {
   const jitter = noteJitterDegrees(note._id);
   const item = itemType(note);
-  const clickGuard = useRef(false);
-  useEffect(() => {
-    if (isDragging) clickGuard.current = true;
-    else if (clickGuard.current) {
-      const timer = setTimeout(() => {
-        clickGuard.current = false;
-      }, 150);
-      return () => clearTimeout(timer);
-    }
-  }, [isDragging]);
-
   const handleClick = useCallback(
     (event: React.MouseEvent) => {
       if (!(event.target instanceof Node) || !event.currentTarget.contains(event.target)) return;
-      if (clickGuard.current || event.shiftKey || event.metaKey || event.ctrlKey) return;
+      if (event.shiftKey || event.metaKey || event.ctrlKey) return;
       onBringToFront(note._id);
     },
     [note._id, onBringToFront],
   );
+  const handleDoubleClick = useCallback((event: React.MouseEvent) => {
+    const control =
+      event.target instanceof Element && event.target.closest("button, a, video, audio, iframe");
+    if (event.target instanceof Node && !event.currentTarget.contains(event.target)) return;
+    if (!control || control.hasAttribute("data-card-open")) openCard(event.currentTarget);
+  }, []);
   const toggleSelection = useUIStore((state) => state.toggleNoteSelection);
 
   return (
     <div
       className="group relative h-full outline-none"
+      onDoubleClick={handleDoubleClick}
       data-item={item}
       data-color={note.color || "default"}
       data-variant={noteVariant(note._id)}
@@ -122,16 +117,20 @@ function TypedCard({
       onClick={handleClick}
       onKeyDown={(event) => {
         if (event.target !== event.currentTarget) return;
-        if (event.key === "Delete" || event.key === "Backspace") {
+        // The board deletes a selection as a whole.
+        if ((event.key === "Delete" || event.key === "Backspace") && !isSelected) {
           event.preventDefault();
           onTrash(note._id);
-        } else if (event.key === " ") {
+        } else if (event.key === "Enter") {
+          event.preventDefault();
+          openCard(event.currentTarget);
+        } else if (event.key === " " && !focusCameFromPointer()) {
           event.preventDefault();
           toggleSelection(note._id);
         }
       }}
       role="group"
-      aria-label={`${kind} card, ${note.title}${isSelected ? ", selected" : ""}. Space selects, Delete removes.`}
+      aria-label={`${kind} card, ${note.title}${isSelected ? ", selected" : ""}. Enter opens, Space selects, Delete removes.`}
     >
       <div
         className={cn(
@@ -153,41 +152,30 @@ function TypedCard({
           {kind === "data" && <DataBody note={note} />}
         </Skin>
       </div>
-      {/* Floating tool bar above the card. Its bottom padding bridges the gap so hover stays continuous. */}
-      <div className="card-chrome card-toolbar absolute inset-x-0 bottom-full z-30 flex items-center justify-between gap-2 pb-1.5">
-        <CardExportActions note={note} />
-        <div className="flex gap-1" onPointerDown={(event) => event.stopPropagation()}>
-          <button
-            type="button"
-            className={cn(
-              "notebook-tool",
-              isSelected ? "bg-primary text-primary-foreground" : "text-muted-foreground",
-            )}
-            onClick={(event) => {
-              event.stopPropagation();
-              toggleSelection(note._id);
-            }}
-            aria-label={isSelected ? "Deselect card" : "Select card"}
-            aria-pressed={isSelected}
-          >
-            <IconCheck className="h-3.5 w-3.5" strokeWidth={isSelected ? 3 : 2} />
-          </button>
-          <button
-            type="button"
-            className="notebook-tool text-foreground hover:text-destructive"
-            onClick={(event) => {
-              event.stopPropagation();
-              onTrash(note._id);
-            }}
-            aria-label="Remove card"
-          >
-            <IconTrash className="h-3.5 w-3.5" />
-          </button>
-        </div>
-      </div>
+      <CardToolbar note={note} isSelected={isSelected} onTrash={onTrash} />
       <ResizeHandle note={note} onResize={onResize} />
     </div>
   );
+}
+
+/** A card's own preview or link, marked `data-card-open`. */
+export function openCard(shell: Element) {
+  shell.querySelector<HTMLElement>("[data-card-open]")?.click();
+}
+
+/**
+ * Props for the part of a card that opens it. The canvas may start a drag from
+ * here. A click opens by `clickOpens`; the card handles a mouse double click.
+ */
+function opens(open: () => void) {
+  return {
+    "data-card-open": "",
+    onClick: (event: React.MouseEvent) => {
+      if (event.shiftKey || event.metaKey || event.ctrlKey || !clickOpens(event)) return;
+      event.stopPropagation();
+      open();
+    },
+  };
 }
 
 function KindStamp({ children }: { children: string }) {
@@ -206,12 +194,8 @@ function ImageBody({ note }: { note: NoteData }) {
         <>
           <button
             type="button"
-            className="relative flex min-h-0 flex-1 cursor-zoom-in items-center justify-center bg-[var(--muted)]"
-            onClick={(event) => {
-              if (event.shiftKey || event.metaKey || event.ctrlKey) return;
-              event.stopPropagation();
-              setOpen(true);
-            }}
+            className="relative flex min-h-0 flex-1 items-center justify-center bg-[var(--muted)]"
+            {...opens(() => setOpen(true))}
             aria-label="Open image"
           >
             {src ? (
@@ -266,7 +250,6 @@ function VideoBody({ note }: { note: NoteData }) {
                 controls
                 className="h-full w-full object-contain"
                 preload="metadata"
-                onPointerDown={(event) => event.stopPropagation()}
               />
             ) : (
               <p className="m-auto text-sm text-muted-foreground">loading video…</p>
@@ -337,14 +320,17 @@ function ClickToLoadEmbed({ title, src, href }: { title: string; src: string; hr
         type="button"
         className="video-poster"
         aria-label={`Play ${title}`}
-        onPointerDown={(event) => event.stopPropagation()}
-        onClick={(event) => {
-          event.stopPropagation();
-          setLoaded(true);
-        }}
+        {...opens(() => setLoaded(true))}
       >
         <board.Poster item="video" />
-        <span>
+        {/* The play mark is a real control: one click plays. */}
+        <span
+          onClick={(event) => {
+            if (event.shiftKey || event.metaKey || event.ctrlKey) return;
+            event.stopPropagation();
+            setLoaded(true);
+          }}
+        >
           <IconPlayerPlayFilled />
         </span>
         <strong>{title}</strong>
@@ -414,7 +400,18 @@ function LinkBody({
         </div>
       )}
       <div className="link-caption">
-        <a href={href} target="_blank" rel="noreferrer" onPointerDown={(e) => e.stopPropagation()}>
+        <a
+          href={href}
+          target="_blank"
+          rel="noreferrer"
+          draggable={false}
+          data-card-open=""
+          onClick={(event) => {
+            // The title selects and drags with a mouse. The arrow always opens.
+            const arrow = event.target instanceof Element && event.target.closest("svg");
+            if (!arrow && !clickOpens(event)) event.preventDefault();
+          }}
+        >
           <strong>{title}</strong>
           <IconExternalLink size={16} />
         </a>
@@ -488,11 +485,7 @@ function DocumentPdfPreview({ note, src }: { note: NoteData; src: string | null 
         <button
           aria-label="preview"
           className="flex h-full w-full items-center justify-center gap-3"
-          onPointerDown={(event) => event.stopPropagation()}
-          onClick={(event) => {
-            event.stopPropagation();
-            setOpen(true);
-          }}
+          {...opens(() => setOpen(true))}
         >
           <Suspense fallback={<IconFile />}>
             <PdfPage src={previewUrl} />

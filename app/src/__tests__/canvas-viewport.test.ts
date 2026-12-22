@@ -4,7 +4,8 @@ import {
   fitNotesToViewport,
   noteJitterDegrees,
   viewportCenterNotePosition,
-  zoomByWheelDelta,
+  wheelZoomPixels,
+  zoomByWheelPixels,
 } from '../lib/canvas-viewport';
 import { DEFAULT_CANVAS, MAX_ZOOM, MIN_ZOOM } from '../lib/constants';
 
@@ -41,12 +42,17 @@ describe('canvas viewport geometry', () => {
   });
 
   test('wheel zoom is continuous and stays in range', () => {
-    const tighter = zoomByWheelDelta(1, 80);
-    const looser = zoomByWheelDelta(1, -80);
-    expect(tighter).toBeLessThan(1);
-    expect(looser).toBeGreaterThan(1);
-    expect(zoomByWheelDelta(MIN_ZOOM, 800)).toBe(MIN_ZOOM);
-    expect(zoomByWheelDelta(MAX_ZOOM, -800)).toBe(MAX_ZOOM);
+    expect(zoomByWheelPixels(1, 8)).toBeLessThan(1);
+    expect(zoomByWheelPixels(1, -8)).toBeGreaterThan(1);
+    expect(zoomByWheelPixels(zoomByWheelPixels(1, 8), -8)).toBeCloseTo(1);
+    expect(zoomByWheelPixels(MIN_ZOOM, 800)).toBe(MIN_ZOOM);
+    expect(zoomByWheelPixels(MAX_ZOOM, -800)).toBe(MAX_ZOOM);
+  });
+
+  test('one mouse notch is a small step; a pinch keeps its exact size', () => {
+    expect(wheelZoomPixels(120)).toBe(16);
+    expect(wheelZoomPixels(-3, 1)).toBe(-16);
+    expect(wheelZoomPixels(2.5)).toBe(2.5);
   });
 
   test('note jitter is stable and stays within one degree', () => {

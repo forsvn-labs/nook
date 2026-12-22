@@ -65,7 +65,11 @@ function committed(page: Page) {
 async function observe({ page }: App) {
   return page.evaluate(
     (notes) => {
-      const visible = Array.from(document.querySelectorAll<HTMLElement>("[data-note-id]"), (el) => {
+      // Cards keep their DOM order. CSS z-index alone decides what is on top.
+      const shells = Array.from(document.querySelectorAll<HTMLElement>("[data-note-id]")).sort(
+        (a, b) => Number(a.style.zIndex) - Number(b.style.zIndex),
+      );
+      const visible = shells.map((el) => {
         const matrix = new DOMMatrix(el.style.transform);
         return {
           id: el.dataset.noteId,
@@ -90,8 +94,20 @@ async function observe({ page }: App) {
 }
 type Snapshot = Awaited<ReturnType<typeof observe>>;
 
+/** The card at a position in the stack, from back to front. */
+async function cardAt(page: Page, index: number) {
+  const id = await page.locator("[data-note-id]").evaluateAll(
+    (cards, at) =>
+      cards
+        .map((el) => (el instanceof HTMLElement ? el : null))
+        .sort((a, b) => Number(a?.style.zIndex) - Number(b?.style.zIndex))
+        .at(at)?.dataset.noteId ?? null,
+    index,
+  );
+  return page.locator(id ? `[data-note-id="${id}"]` : "[data-note-id]");
+}
 async function openEditor(page: Page, index: number) {
-  await page.locator(".note-shell").nth(index).press("Enter");
+  await (await cardAt(page, index)).locator(".note-shell").press("Enter");
 }
 async function save(page: Page) {
   await page.getByLabel("Note title").press("Escape");
@@ -151,7 +167,7 @@ const canvas = host<App, Action, Awaited<ReturnType<typeof perform>>, Snapshot>(
   close: (app) => app.close(),
 });
 async function perform(page: Page, a: Action) {
-  const tile = page.locator("[data-note-id]").nth(a.index);
+  const tile = await cardAt(page, a.index);
   switch (a.kind) {
     case "reload": {
       const count = await page.locator("[data-note-id]").count();
@@ -235,7 +251,7 @@ async function perform(page: Page, a: Action) {
       await page.getByRole("button", { name: "undo", exact: true }).first().dispatchEvent("click");
       break;
     case "twoTabs": {
-      const id = await page.locator("[data-note-id]").nth(1).getAttribute("data-note-id");
+      const id = await (await cardAt(page, 1)).getAttribute("data-note-id");
       const peer = await page.context().newPage();
       await peer.goto(page.url());
       await ready(peer);

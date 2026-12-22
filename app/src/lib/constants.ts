@@ -1,6 +1,7 @@
-export const MIN_ZOOM = 0.25;
-export const MAX_ZOOM = 2.0;
-export const ZOOM_STEP = 0.15;
+export const MIN_ZOOM = 0.1;
+export const MAX_ZOOM = 4;
+/** Each zoom key or button press multiplies the zoom, so steps feel even. */
+export const ZOOM_FACTOR = 1.15;
 export const DEFAULT_NOTE_WIDTH = 240;
 export const DEFAULT_NOTE_HEIGHT = 240;
 export const DEFAULT_NOTE_TITLE = 'New note';
@@ -8,7 +9,9 @@ export const DEFAULT_CANVAS = { panX: 0, panY: 0, zoom: 1 } as const;
 
 // ── Interaction thresholds ──
 /** Squared pixel distance before a pointer gesture activates (drag/marquee). */
-export const DRAG_ACTIVATION_DIST_SQ = 4;   // 2px
+export const DRAG_ACTIVATION_DIST_SQ = 9;   // 3px
+/** A finger wobbles more than a mouse. */
+export const TOUCH_ACTIVATION_DIST_SQ = 64; // 8px
 export const MARQUEE_ACTIVATION_DIST_SQ = 9; // 3px
 
 // ── Animation durations (must match corresponding CSS values in animations.css) ──

@@ -21,7 +21,8 @@ export function useMarqueeSelection(
   const setSelectedNoteIds = useUIStore(state => state.setSelectedNoteIds);
 
   const isMarqueeRef = useRef(false);
-  const marqueeStartRef = useRef<{ x: number; y: number } | null>(null);
+  const marqueeStartRef = useRef<{ x: number; y: number; clientX: number; clientY: number } | null>(null);
+  const restoreRef = useRef<Set<string>>(new Set());
   const marqueePreSelectionRef = useRef<Set<string>>(new Set());
   const prevBoundsRef = useRef({ minX: 0, minY: 0, maxX: 0, maxY: 0 });
   const notesRef = useRef(notes);
@@ -48,7 +49,8 @@ export function useMarqueeSelection(
 
   const startMarquee = useCallback((e: React.MouseEvent) => {
     const pos = screenToCanvas(e.clientX, e.clientY);
-    marqueeStartRef.current = pos;
+    marqueeStartRef.current = { ...pos, clientX: e.clientX, clientY: e.clientY };
+    restoreRef.current = useUIStore.getState().selectedNoteIds;
     isMarqueeRef.current = false;
 
     if (e.shiftKey) {
@@ -76,8 +78,8 @@ export function useMarqueeSelection(
         const pos = screenToCanvas(clientX, clientY);
 
         if (!isMarqueeRef.current) {
-          const dx = pos.x - start.x;
-          const dy = pos.y - start.y;
+          const dx = clientX - start.clientX;
+          const dy = clientY - start.clientY;
           if (dx * dx + dy * dy > MARQUEE_ACTIVATION_DIST_SQ) {
             isMarqueeRef.current = true;
           }
@@ -122,10 +124,20 @@ export function useMarqueeSelection(
       removeMarqueeDiv();
     };
 
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || !isMarqueeRef.current) return;
+      e.preventDefault();
+      e.stopPropagation();
+      setSelectedNoteIds(restoreRef.current);
+      handleWindowMouseUp();
+    };
+
+    window.addEventListener('keydown', handleKey, true);
     window.addEventListener('mousemove', handleWindowMouseMove);
     window.addEventListener('mouseup', handleWindowMouseUp);
     return () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
+      window.removeEventListener('keydown', handleKey, true);
       window.removeEventListener('mousemove', handleWindowMouseMove);
       window.removeEventListener('mouseup', handleWindowMouseUp);
       removeMarqueeDiv();

@@ -2,11 +2,7 @@ import { useState } from "react";
 import { IconCheck, IconCopy, IconDownload } from "@tabler/icons-react";
 import type { NoteData } from "@/lib/note-context";
 import { CardMedia } from "./CardMedia";
-import {
-  copyCardToClipboard,
-  resolveCardBlob,
-  saveCardToFile,
-} from "@/lib/card-export";
+import { copyCardToClipboard, resolveCardBlob, saveCardToFile } from "@/lib/card-export";
 import { addToast } from "@/lib/toast-store";
 import { cn } from "@/lib/utils";
 
