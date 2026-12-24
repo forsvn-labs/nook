@@ -17,24 +17,43 @@ Lock inventory: [app/bun.lock](../app/bun.lock). CI pins Bun 1.4.3. Use the rang
 
 ### Runtime and services
 
-| ID                               | Version | Job                                       | Source                                             |
-| -------------------------------- | ------- | ----------------------------------------- | -------------------------------------------------- |
-| `runtime:bun`                    | 1.4     | Run dev server, build, tests and scripts  | [CI](../.github/workflows/review-checks.yml)       |
-| `manager:bun`                    | 1.4     | Install the locked packages               | [CI](../.github/workflows/review-checks.yml)       |
-| `service:cloudflare-workers`     | managed | Serve the app as Worker `nook`            | [Worker](../app/wrangler.jsonc)                    |
-| `service:cloudflare-assets`      | managed | Deliver the static build                  | [Worker](../app/wrangler.jsonc)                    |
-| `service:vercel`                 | managed | Rollback host                             | [Config](../app/vercel.json)                       |
-| `service:drive`                  | managed | Hold original files                       | [Binary](BINARY.md#hq-forsvn-nook)                 |
-| `service:doop`                   | managed | Hold brand and theme frames               | [Binary](BINARY.md#nook)                           |
-| `service:github`                 | managed | Store source and run review checks        | [Workflow](../.github/workflows/review-checks.yml) |
-| `cli:portless`                   | managed | Serve `https://nook-web.localhost` in dev | [Scripts](../app/package.json)                     |
-| `cli:git`                        | managed | Install hooks and read history            | [Scripts](../app/package.json)                     |
-| `cli:tear`                       | 0.3     | Run the canvas model test                 | [Scripts](../app/package.json)                     |
-| `cli:mkdir`                      | managed | Create the browser report folder          | [Workflow](../.github/workflows/review-checks.yml) |
-| `action:actions/checkout`        | 4       | Fetch the revision under test             | [Workflow](../.github/workflows/review-checks.yml) |
-| `action:oven-sh/setup-bun`       | 2       | Install Bun 1.4.3                         | [Workflow](../.github/workflows/review-checks.yml) |
-| `action:actions/cache`           | 4       | Reuse packages and browsers               | [Workflow](../.github/workflows/review-checks.yml) |
-| `action:actions/upload-artifact` | 4       | Keep failed browser reports               | [Workflow](../.github/workflows/review-checks.yml) |
+| ID                               | Version | Job                                            | Source                                             |
+| -------------------------------- | ------- | ---------------------------------------------- | -------------------------------------------------- |
+| `runtime:bun`                    | 1.4     | Run dev server, build, tests and scripts       | [CI](../.github/workflows/review-checks.yml)       |
+| `manager:bun`                    | 1.4     | Install the locked packages                    | [CI](../.github/workflows/review-checks.yml)       |
+| `service:cloudflare-workers`     | managed | Serve the app as Worker `nook`                 | [Worker](../app/wrangler.jsonc)                    |
+| `service:cloudflare-assets`      | managed | Deliver the static build                       | [Worker](../app/wrangler.jsonc)                    |
+| `service:vercel`                 | managed | Rollback host                                  | [Config](../app/vercel.json)                       |
+| `service:drive`                  | managed | Hold original files                            | [Binary](BINARY.md#hq-forsvn-nook)                 |
+| `service:doop`                   | managed | Hold brand and theme frames                    | [Binary](BINARY.md#nook)                           |
+| `service:github`                 | managed | Store source and run review checks             | [Workflow](../.github/workflows/review-checks.yml) |
+| `cli:portless`                   | managed | Serve `https://nook-web.localhost` in dev      | [Scripts](../app/package.json)                     |
+| `cli:git`                        | managed | Install hooks and read history                 | [Scripts](../app/package.json)                     |
+| `cli:tear`                       | 0.3     | Run the canvas model test                      | [Scripts](../app/package.json)                     |
+| `cli:mkdir`                      | managed | Create the browser report folder               | [Workflow](../.github/workflows/review-checks.yml) |
+| `action:actions/checkout`        | 4       | Fetch the revision under test                  | [Workflow](../.github/workflows/review-checks.yml) |
+| `action:oven-sh/setup-bun`       | 2       | Install Bun 1.4.3                              | [Workflow](../.github/workflows/review-checks.yml) |
+| `action:actions/cache`           | 4       | Reuse packages and browsers                    | [Workflow](../.github/workflows/review-checks.yml) |
+| `action:actions/upload-artifact` | 4       | Keep failed browser reports                    | [Workflow](../.github/workflows/review-checks.yml) |
+| `cli:bash`                       | managed | Run the WebKit package script                  | [WebKit packages](../scripts/ci/webkit-libs.sh)    |
+| `cli:apt-get`                    | managed | Download and install the WebKit packages       | [WebKit packages](../scripts/ci/webkit-libs.sh)    |
+| `cli:dpkg`                       | managed | List the files of each new package             | [WebKit packages](../scripts/ci/webkit-libs.sh)    |
+| `cli:dpkg-query`                 | managed | List the installed packages                    | [WebKit packages](../scripts/ci/webkit-libs.sh)    |
+| `cli:ldconfig`                   | managed | Refresh the shared library cache               | [WebKit packages](../scripts/ci/webkit-libs.sh)    |
+| `cli:tar`                        | managed | Pack and unpack the package files              | [WebKit packages](../scripts/ci/webkit-libs.sh)    |
+| `cli:zstd`                       | managed | Compress the package archive                   | [WebKit packages](../scripts/ci/webkit-libs.sh)    |
+| `cli:timeout`                    | managed | Stop a package download that hangs             | [WebKit packages](../scripts/ci/webkit-libs.sh)    |
+| `cli:comm`                       | managed | Find the packages that the install added       | [WebKit packages](../scripts/ci/webkit-libs.sh)    |
+| `cli:sort`                       | managed | Sort package and file lists                    | [WebKit packages](../scripts/ci/webkit-libs.sh)    |
+| `cli:grep`                       | managed | Leave out documents and compilers              | [WebKit packages](../scripts/ci/webkit-libs.sh)    |
+| `cli:sed`                        | managed | Read package names from Playwright             | [WebKit packages](../scripts/ci/webkit-libs.sh)    |
+| `cli:touch`                      | managed | Mark the time before the install               | [WebKit packages](../scripts/ci/webkit-libs.sh)    |
+| `cli:sleep`                      | managed | Separate that mark from the install            | [WebKit packages](../scripts/ci/webkit-libs.sh)    |
+| `cli:rm`                         | managed | Delete temporary lists                         | [WebKit packages](../scripts/ci/webkit-libs.sh)    |
+| `cli:du`                         | managed | Print the archive size                         | [WebKit packages](../scripts/ci/webkit-libs.sh)    |
+| `cli:webkit-libs.sh`             | managed | Restore WebKit's Linux packages from the cache | [Workflow](../.github/workflows/review-checks.yml) |
+| `action:actions/cache/restore`   | 4       | Restore the WebKit browser and packages        | [Workflow](../.github/workflows/review-checks.yml) |
+| `action:actions/cache/save`      | 4       | Save the WebKit browser and packages           | [Workflow](../.github/workflows/review-checks.yml) |
 
 ### Packages
 
@@ -163,9 +182,6 @@ names only. Keep values in the operator's vault.
 
 ## Detection notes
 
-| Source                                                | Token       | Mapped ID or non-tool | Reason                                   |
-| ----------------------------------------------------- | ----------- | --------------------- | ---------------------------------------- |
-| [Browser job](../.github/workflows/review-checks.yml) | `themes`    | `non-tool`            | Shell case label for a browser job name. |
-| [Browser job](../.github/workflows/review-checks.yml) | `desktop`   | `non-tool`            | Shell case label for a browser job name. |
-| [Browser job](../.github/workflows/review-checks.yml) | `desktop-2` | `non-tool`            | Shell case label for a browser job name. |
-| [Browser job](../.github/workflows/review-checks.yml) | `mobile`    | `non-tool`            | Shell case label for a browser job name. |
+| Source                                          | Token        | Mapped ID or non-tool | Reason                                           |
+| ----------------------------------------------- | ------------ | --------------------- | ------------------------------------------------ |
+| [WebKit packages](../scripts/ci/webkit-libs.sh) | `fontconfig` | `non-tool`            | Folder name in the `/var/cache/fontconfig` path. |

@@ -11,9 +11,13 @@
 - Nook opens faster on slow connections. The first download of styles fell from 586 KB to 44 KB, because each theme loads only its own fonts and pictures ([#70](https://github.com/forsvn-labs/nook/pull/70)).
 - Internal CI: a typical run takes about 67 s, down from about 100 s, and no job waits for a Mac ([#69](https://github.com/forsvn-labs/nook/pull/69)).
 
+**For people:** The canvas works the way people know from Excalidraw and tldraw. In a slow 4G test, the board is ready in 2.0 s instead of 4.5 s.
+
 **Next:** Share [nook.forsvn.com](https://nook.forsvn.com). Shared links show the tangerine and a real board.
 
-**Blocked:** None.
+**Blocked:** None. The sign-in and GitHub Actions items from 2026-12-14 are resolved.
+
+**Proof:** [Canvas #68](https://github.com/forsvn-labs/nook/pull/68) · [Hotkeys #68](https://github.com/forsvn-labs/nook/pull/68) · [Cards #68](https://github.com/forsvn-labs/nook/pull/68) · [Icons #68](https://github.com/forsvn-labs/nook/pull/68) · [First load #70](https://github.com/forsvn-labs/nook/pull/70) · [CI #69](https://github.com/forsvn-labs/nook/pull/69) · [Try it](FEATURES.md#arrange-the-canvas) · [Try it](FEATURES.md#hotkeys) · [Try it](FEATURES.md#themes) · [Try it](FEATURES.md#themes) · [Try it](https://nook.forsvn.com)
 
 ## 2026-12-14
 
@@ -46,11 +50,23 @@
 
 **Shipped:** Internal design home: [DESIGN.md](DESIGN.md) tokens and [taste](DESIGN.md#taste-and-rationale) (from `brand/BRAND.md` and `brand/DESIGN.md`), designs on the [Doop canvas](BINARY.md#nook).
 
+**For people:** Not recorded
+
+**Next:** Not recorded
+
+**Blocked:** Not recorded
+
 **Proof:** [Design home #34](https://github.com/forsvn-labs/nook/pull/34)
 
 ## 2026-12-01
 
 **Shipped:** The guest board starts faster. The first pasted card appears 142 ms sooner in a cold mobile test.
+
+**For people:** Not recorded
+
+**Next:** Not recorded
+
+**Blocked:** Not recorded
 
 **Proof:** [PR #31](https://github.com/forsvn-labs/nook/pull/31) · [Try it](https://nook.forsvn.com)
 
@@ -63,6 +79,12 @@
 - Cards from two tabs survive reload. An editor reload recovers the latest change. The optional support link is live.
 - Media imports save as one batch. A missing original file stops a board download.
 
+**For people:** Not recorded
+
+**Next:** Not recorded
+
+**Blocked:** Not recorded
+
 **Proof:** [PR #18](https://github.com/forsvn-labs/nook/pull/18) · [PR #18](https://github.com/forsvn-labs/nook/pull/18) · [PR #16](https://github.com/forsvn-labs/nook/pull/16) · [PR #14](https://github.com/forsvn-labs/nook/pull/14) · [Try it](https://nook.forsvn.com) · [Try it](FEATURES.md#portable-boards) · [Try it](FEATURES.md#notes-with-rich-text)
 
 ## 2026-11-09
@@ -73,10 +95,22 @@
 - A click or tap opens the existing note. Double-click no longer makes a blank card.
 - People can paste into free space, drag, resize, select with the keyboard, and undo.
 
+**For people:** Not recorded
+
+**Next:** Not recorded
+
+**Blocked:** Not recorded
+
 **Proof:** [PR #13](https://github.com/forsvn-labs/nook/pull/13) · [PR #11](https://github.com/forsvn-labs/nook/pull/11) · [PR #9](https://github.com/forsvn-labs/nook/pull/9) · [Try it](https://nook.forsvn.com) · [Try it](FEATURES.md#notes-with-rich-text) · [Try it](FEATURES.md#arrange-the-canvas)
 
 ## 2026-10-23
 
 **Shipped:** People can collect cards and save portable boards in the guest app.
+
+**For people:** Not recorded
+
+**Next:** Not recorded
+
+**Blocked:** Not recorded
 
 **Proof:** [PR #6](https://github.com/forsvn-labs/nook/pull/6) · [Try it](https://nook.forsvn.com)

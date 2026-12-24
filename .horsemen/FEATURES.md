@@ -54,7 +54,9 @@ Open [nook.forsvn.com](https://nook.forsvn.com). No account is needed. Cards sta
 
 ### Hotkeys
 
-Press `?` on a board to see the full list.
+1. Open a board and click empty canvas.
+2. Press `?` to see the full list.
+3. Press a key from this table.
 
 | Key                              | Action                                            |
 | -------------------------------- | ------------------------------------------------- |
@@ -67,6 +69,12 @@ Press `?` on a board to see the full list.
 | `Cmd/Ctrl+D`, `C`, `X`, `A`      | Duplicate, copy, cut, select all                  |
 | Arrow keys                       | Move the selection. Add `Shift` for a larger step |
 | `0`, `Shift+2`, `Cmd/Ctrl+0`     | Fit the board, zoom to the selection, 100%        |
+
+**Result:** The board does the action at once.
+
+**Example:** Press `N` to add a text card.
+
+**Tip:** Hold `Shift` with an arrow key to move the selection in larger steps.
 
 **Limits:** Hotkeys pause while you type in a field or a card.
 
