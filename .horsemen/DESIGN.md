@@ -137,6 +137,7 @@ their frames. Verify motion, contrast, keyboard use and saved data.
 | Eight themes     | Board       | production | [PR #54](https://github.com/forsvn-labs/nook/pull/54)          |
 | Warm base tokens | Site        | production | [Design home #34](https://github.com/forsvn-labs/nook/pull/34) |
 | `og-image.jpg`   | Social card | production | [Tool](../app/tools/make-social.ts)                            |
+| Tangerine icon   | Icons       | production | [PR #68](https://github.com/forsvn-labs/nook/pull/68)          |
 
 ## Surface map
 
