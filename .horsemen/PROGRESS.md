@@ -19,7 +19,7 @@
 
 **Shipped:**
 
-- Eight [board themes](docs/themes.md) are live. New visitors pick one on their first board visit.
+- Eight [board themes](../docs/themes.md) are live. New visitors pick one on their first board visit.
 - Internal build: Cloudflare Workers Builds builds from `app/`. A merge to `main` deploys production; other branches get preview versions.
 - Local CI: `bun run ci` from `app/` runs every review check in about 2.5 min.
 - Internal CI: the repository is public, so GitHub review checks run without cost.
