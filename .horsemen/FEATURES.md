@@ -120,7 +120,7 @@ Press `?` on a board to see the full list.
 
 **Result:** The board, its cards and the browser tab icon change their look. Text notes get one of four objects per theme, such as a frog, a jar or a ticket. Cards do not move, and their content stays the same.
 
-**Example:** Choose `Night Pond` for a dark pond with a ripple when a card lands. See [board themes](docs/themes.md).
+**Example:** Choose `Night Pond` for a dark pond with a ripple when a card lands. See [board themes](../docs/themes.md).
 
 **Tip:** **Follow system** uses Squishy Toy Box in light mode and Night Pond in dark mode. Sound is off until you turn it on for this tab.
 

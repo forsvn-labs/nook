@@ -8,8 +8,20 @@
   "liveUrl": "https://nook.forsvn.com",
   "targetUrl": "https://nook.forsvn.com",
   "surfaces": [
-    { "type": "web-app", "dir": "../app/", "repo": "forsvn-labs/nook", "url": "https://nook.forsvn.com", "targetUrl": "https://nook.forsvn.com", "marketing": true }
+    {
+      "type": "web-app",
+      "dir": "../app/",
+      "repo": "forsvn-labs/nook",
+      "url": "https://nook.forsvn.com",
+      "targetUrl": "https://nook.forsvn.com",
+      "marketing": true
+    }
   ],
-  "brand": { "path": "DESIGN.md", "taste": "TASTE.md", "status": "complete", "inherits": "forsvn-house" },
+  "brand": {
+    "path": "DESIGN.md",
+    "taste": "DESIGN.md",
+    "status": "complete",
+    "inherits": "forsvn-house"
+  },
   "parent": "forsvn-house"
 }

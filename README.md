@@ -22,11 +22,11 @@ bun run ci        # every review check, about 2.5 min (Docker for Firefox)
 
 ## Explore
 
-- [Features](FEATURES.md): what you can do and how.
-- [Vision](VISION.md): users, outcomes, and boundaries.
-- [Anatomy](ANATOMY.md): how it is built, run, and shipped.
-- [Progress](PROGRESS.md): live state, blockers, and next steps.
-- [Design](DESIGN.md), [original files](BINARY.md) and [release notes](CHANGELOG.md).
+- [Features](.horsemen/FEATURES.md): what you can do and how.
+- [Vision](.horsemen/VISION.md): users, outcomes, and boundaries.
+- [Anatomy](.horsemen/ANATOMY.md): how it is built, run, and shipped.
+- [Progress](.horsemen/PROGRESS.md): live state, blockers, and next steps.
+- [Design](.horsemen/DESIGN.md), [original files](.horsemen/BINARY.md) and [release notes](CHANGELOG.md).
 
 ## Contributing
 

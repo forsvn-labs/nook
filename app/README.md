@@ -164,7 +164,7 @@ routes/domains (deploy + DNS read only), so domain changes need the dashboard.
 
 ## Brand
 
-Design tokens live in [`../DESIGN.md`](../DESIGN.md); voice and visual judgment in [`../TASTE.md`](../TASTE.md). Read both before making visual decisions.
+Design tokens live in [`../DESIGN.md`](../.horsemen/DESIGN.md); voice and visual judgment in [`../TASTE.md`](../.horsemen/DESIGN.md). Read both before making visual decisions.
 
 Brand v3 (current): warm-cream + warm-ink palette, Soft Yellow primary, Dusty Pink secondary, Muted Green accent. Fraunces (display) + Be Vietnam Pro (body) + Source Code Pro (code). Light + Dark only. No glassmorphism, no gradients, no `backdrop-filter`. Tagline: **"Room to think."** Mark: the arch with a face (`src/components/shared/LogoMark.tsx`).
 

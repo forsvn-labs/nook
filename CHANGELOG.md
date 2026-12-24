@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Canvas: click to select, double-click to open, resize from every side, undo and redo, `Alt`-drag to copy, and [hotkeys](FEATURES.md#hotkeys). Zoom keeps the point under the pointer.
+- Canvas: click to select, double-click to open, resize from every side, undo and redo, `Alt`-drag to copy, and [hotkeys](.horsemen/FEATURES.md#hotkeys). Zoom keeps the point under the pointer.
 - Themes: four text-note objects per theme, with styled titles, lists, checks and quotes inside the cards.
 - Icons: the Squishy Toy Box tangerine replaces the arch on the site, in the tab and in the installed app. An open board shows its theme's icon.
 - Fixes: cards no longer jump or reorder on hover and drop, hidden card tools no longer take clicks, and toasts no longer cover the selection bar.
@@ -11,7 +11,7 @@
 
 Boards can use eight themes: Fridge Door, Sticker Bomb, Scrapbook Zine, Salon
 Wall, Neo-Brutal Pop, Squishy Toy Box, Night Pond and Desktop OS. New visitors
-pick one on their first board visit and can [change it any time](FEATURES.md#themes).
+pick one on their first board visit and can [change it any time](.horsemen/FEATURES.md#themes).
 A merge to `main` now deploys production through Cloudflare Workers Builds.
 [Themes #39](https://github.com/forsvn-labs/nook/pull/39) · [First-visit picker #54](https://github.com/forsvn-labs/nook/pull/54) · [Sticker Bomb #49](https://github.com/forsvn-labs/nook/pull/49).
 
@@ -87,7 +87,7 @@ public hosts fetched each script once and restored the pasted card after reload.
   `d5afc931-6f36-478e-bc2c-65f232d62b63`. Preserves drafts, rejects malformed
   boards, closes HTML/PDF preview bypasses, and fixes cancellation,
   metadata, image activation, and mapped-IP guards. CI and read-only live
-  checks pass. [PROGRESS.md](PROGRESS.md) owns remaining limits.
+  checks pass. [PROGRESS.md](.horsemen/PROGRESS.md) owns remaining limits.
 
 ## 2026-10-08
 
