@@ -4,6 +4,7 @@ import {
   getTextSerializersFromSchema,
   type Editor,
 } from "@tiptap/react";
+import { looksLikeMarkdown, markdownToHtml, sanitizeHtml } from "@/lib/ingest";
 
 // A stored paragraph is editor content, not HTML layout whitespace. Reopening
 // it to change only the title must preserve indentation and repeated spaces.
@@ -30,4 +31,32 @@ export function editorText(editor: Editor | null | undefined): string | undefine
 /** The editor while its view is mounted. Commands throw on a destroyed editor. */
 export function liveEditor(editor: Editor | null | undefined): Editor | null {
   return editor && !editor.isDestroyed ? editor : null;
+}
+
+function isSelectionInCodeBlock(state: Editor["state"]): boolean {
+  const { $from } = state.selection;
+  for (let depth = $from.depth; depth >= 0; depth--) {
+    if ($from.node(depth).type.name === "codeBlock") return true;
+  }
+  return false;
+}
+
+/**
+ * When pasting plain text without HTML (and outside a code block), convert
+ * Markdown text to sanitized rich HTML and insert it into the Tiptap editor.
+ */
+export function handleMarkdownPaste(
+  editor: Editor | null | undefined,
+  clipboardData: Pick<DataTransfer, "getData"> | null | undefined,
+): boolean {
+  const live = liveEditor(editor);
+  if (!live || !clipboardData) return false;
+  if (clipboardData.getData("text/html").trim()) return false;
+  const plain = clipboardData.getData("text/plain");
+  if (!plain.trim()) return false;
+  if (isSelectionInCodeBlock(live.state)) return false;
+  if (!looksLikeMarkdown(plain)) return false;
+  const html = sanitizeHtml(markdownToHtml(plain));
+  if (!html) return false;
+  return live.commands.insertContent(html, { parseOptions: noteParseOptions });
 }

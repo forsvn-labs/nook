@@ -1,5 +1,5 @@
 export { blobFromDataUrl } from "./data-url";
-export { guessText, isHttpUrl } from "./guess";
+export { guessText, isHttpUrl, looksLikeMarkdown } from "./guess";
 export type { TextGuess, GuessKind } from "./guess";
 export {
   extForMime,
@@ -13,7 +13,13 @@ export {
   labelForMime,
   mimeForName,
 } from "./mime";
-export { formatBytes, nameForPastedFile, nameFromUrl, sanitizeFileStem, timestampName } from "./names";
+export {
+  formatBytes,
+  nameForPastedFile,
+  nameFromUrl,
+  sanitizeFileStem,
+  timestampName,
+} from "./names";
 export { CARD_KINDS, cardKindOrNote, isCardKind } from "./kinds";
 export type { CardKind } from "./kinds";
 export {
@@ -23,7 +29,13 @@ export {
   blobCapForMime,
   sizeRefusalMessage,
 } from "./sizes";
-export { csvFromHtmlTable, markdownToHtml, sanitizeHtml, textFromHtml } from "./html";
+export {
+  csvFromHtmlTable,
+  markdownToHtml,
+  sanitizeHtml,
+  stripYamlFrontmatter,
+  textFromHtml,
+} from "./html";
 export {
   isDirectFileUrl,
   itemFromFile,
@@ -33,6 +45,7 @@ export {
   itemsFromFileList,
   kindFromGuess,
   kindFromMime,
+  noteHtmlFromPaste,
   textVariants,
   urlsFromUriList,
   vimeoId,

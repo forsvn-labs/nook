@@ -144,7 +144,7 @@
       text-decoration: underline 2px;
       text-decoration-color: var(--zine-blue);
     }
-    code {
+    :not(pre) > code {
       background: var(--foreground);
       color: var(--card);
       border-radius: 0;

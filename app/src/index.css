@@ -101,9 +101,21 @@
   letter-spacing: -0.01em;
 }
 
+.prose-editor h4,
+.prose-editor h5,
+.prose-editor h6 {
+  @apply font-semibold;
+  font-size: 1.05em;
+  line-height: 1.4;
+  margin: 0.9em 0 0.3em;
+}
+
 .prose-editor h1:first-child,
 .prose-editor h2:first-child,
-.prose-editor h3:first-child {
+.prose-editor h3:first-child,
+.prose-editor h4:first-child,
+.prose-editor h5:first-child,
+.prose-editor h6:first-child {
   margin-top: 0;
 }
 
@@ -122,7 +134,8 @@
   text-decoration-thickness: 1.5px;
 }
 
-.prose-editor s {
+.prose-editor s,
+.prose-editor del {
   @apply text-muted-foreground;
   text-decoration: line-through;
   text-decoration-thickness: 1.5px;
@@ -176,6 +189,11 @@
   list-style: none;
   padding-left: 0;
   margin: 0.3em 0;
+}
+
+.prose-editor ul[data-type="taskList"] ul[data-type="taskList"] {
+  padding-left: 1.5em;
+  margin-top: 0.2em;
 }
 
 .prose-editor ul[data-type="taskList"] li {
@@ -268,6 +286,32 @@
 .prose-editor hr {
   @apply border-border/40;
   margin: 1.5em 0;
+}
+
+/* ── Tables ── */
+.prose-editor table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0.75em 0;
+  font-size: 0.92em;
+  table-layout: auto;
+}
+
+.prose-editor th,
+.prose-editor td {
+  border: 1px solid color-mix(in oklch, var(--border) 60%, transparent);
+  padding: 0.4em 0.65em;
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose-editor th {
+  @apply bg-muted/40 font-semibold;
+}
+
+.prose-editor th p,
+.prose-editor td p {
+  margin: 0;
 }
 
 /* Toolbar is rendered with Tailwind classes inline — no custom CSS needed */

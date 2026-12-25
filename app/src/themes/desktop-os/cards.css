@@ -500,7 +500,7 @@
     .note-rich li {
       padding-left: 20px;
     }
-    .note-rich ul > li::before {
+    .note-rich ul:not([data-type="taskList"]) > li::before {
       content: "-";
       left: 4px;
       top: 0;

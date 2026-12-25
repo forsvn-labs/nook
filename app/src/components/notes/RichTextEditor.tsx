@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { EditorContent, useEditor, type Editor } from "@tiptap/react";
-import { editorHtml, liveEditor, noteParseOptions } from "./editor-content";
+import { editorHtml, handleMarkdownPaste, liveEditor, noteParseOptions } from "./editor-content";
 import StarterKit from "@tiptap/starter-kit";
 import Placeholder from "@tiptap/extension-placeholder";
 import Typography from "@tiptap/extension-typography";
 import TaskList from "@tiptap/extension-task-list";
 import TaskItem from "@tiptap/extension-task-item";
+import { TableKit } from "@tiptap/extension-table";
 import {
   IconArrowBackUp,
   IconArrowForwardUp,
@@ -207,6 +208,7 @@ function LinkPopover({
 export function RichTextEditor({ content, placeholder, onUpdate, editorRef }: RichTextEditorProps) {
   const [showLinkPopover, setShowLinkPopover] = useState(false);
   const onUpdateRef = useRef(onUpdate);
+  const instanceRef = useRef<Editor | null>(null);
 
   onUpdateRef.current = onUpdate;
 
@@ -224,12 +226,17 @@ export function RichTextEditor({ content, placeholder, onUpdate, editorRef }: Ri
       Typography,
       TaskList,
       TaskItem.configure({ nested: true }),
+      TableKit,
     ],
     content,
     parseOptions: noteParseOptions,
+    onCreate: ({ editor: created }) => {
+      instanceRef.current = created;
+    },
     editorProps: {
       // Tiptap 3.3x gives the editable area role="textbox", which needs a name.
       attributes: { class: "prose-editor", "aria-label": "Note text", "aria-multiline": "true" },
+      handlePaste: (_view, event) => handleMarkdownPaste(instanceRef.current, event.clipboardData),
       handleKeyDown: (_view, event) => {
         if ((event.metaKey || event.ctrlKey) && event.key === "k") {
           event.preventDefault();
@@ -243,6 +250,7 @@ export function RichTextEditor({ content, placeholder, onUpdate, editorRef }: Ri
   });
 
   useEffect(() => {
+    instanceRef.current = editor;
     if (editorRef) editorRef.current = editor;
   }, [editor, editorRef]);
 

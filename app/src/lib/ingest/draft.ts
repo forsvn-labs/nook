@@ -10,7 +10,7 @@ import {
   noteHtmlFromPaste,
   type PasteItem,
 } from "./clipboard";
-import { csvFromHtmlTable, sanitizeHtml } from "./html";
+import { csvFromHtmlTable, sanitizeHtml, stripYamlFrontmatter } from "./html";
 
 export const DEFAULT_NOTE_SIZE = { width: 240, height: 240 } as const;
 export const DEFAULT_IMAGE_WIDTH = 320;
@@ -41,9 +41,7 @@ export interface CardDraft {
   aspectRatio?: number;
 }
 
-export type DraftResult =
-  | { ok: true; draft: CardDraft }
-  | { ok: false; reason: string };
+export type DraftResult = { ok: true; draft: CardDraft } | { ok: false; reason: string };
 
 export interface CardSize {
   width: number;
@@ -75,7 +73,7 @@ export function sizeForKind(kind: CardKind, aspectRatio?: number): CardSize {
       };
     }
     case "video":
-      return { width: DEFAULT_VIDEO_WIDTH, height: Math.round(DEFAULT_VIDEO_WIDTH * 9 / 16) };
+      return { width: DEFAULT_VIDEO_WIDTH, height: Math.round((DEFAULT_VIDEO_WIDTH * 9) / 16) };
     case "audio":
       return { width: DEFAULT_AUDIO_SIZE.width, height: DEFAULT_AUDIO_SIZE.height };
     case "link":
@@ -172,13 +170,49 @@ export function draftFromPasteItem(item: PasteItem, aspectRatio?: number): Draft
   return { ok: true, draft };
 }
 
+function cleanMarkdownTitle(line: string): string {
+  return line
+    .trim()
+    .replace(/^#{1,6}\s+/, "")
+    .replace(/\s+#+\s*$/, "")
+    .replace(/^(?:>\s*)+/, "")
+    .replace(/^(?:[-*+]\s+)?\[[ xX]\]\s+/, "")
+    .replace(/^(?:[-*+]|\d+\.)\s+/, "")
+    .replace(/^\|(.*)\|$/, "$1")
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/(\*\*|__|~~)(.*?)\1/g, "$2")
+    .replace(/(^|[^\w*])\*([^\s*](?:[^*]*[^\s*])?)\*(?=[^\w*]|$)/g, "$1$2")
+    .replace(/(^|[^\w_])_([^\s_](?:[^_]*[^\s_])?)_(?=[^\w_]|$)/g, "$1$2")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 function titleForItem(item: PasteItem, kind: CardKind): string {
   if (kind === "link") return item.href ?? item.name;
   if (kind === "note") {
-    const text = (item.text ?? "").trim();
-    if (!text) return "New note";
-    const first = text.split(/\r?\n/).find((line) => line.trim()) ?? text;
-    return first.replace(/^#+\s*/, "").slice(0, 80);
+    const raw = (item.text ?? "").trim();
+    if (!raw) return "New note";
+    const mime = item.mime.split(";")[0]?.trim().toLowerCase() ?? "";
+    const isMarkdown = mime === "text/markdown" || guessText(raw).kind === "markdown";
+    if (!isMarkdown) {
+      const first = raw.split(/\r?\n/).find((line) => line.trim()) ?? raw;
+      return first.replace(/^#+\s*/, "").slice(0, 80);
+    }
+    const body = stripYamlFrontmatter(raw).trim();
+    const lines = body.split(/\r?\n/);
+    const meaningful = lines.find((line) => {
+      const trimmed = line.trim();
+      if (!trimmed) return false;
+      if (/^(?:```|~~~)/.test(trimmed) || /^(?:---+|\*\*\*+|___+)$/.test(trimmed)) return false;
+      if (/^\|?[\s:]*-{3,}[\s:]*(?:\|[\s:]*-{3,}[\s:]*)+\|?$/.test(trimmed)) return false;
+      return true;
+    });
+    const cleaned = meaningful ? cleanMarkdownTitle(meaningful) : "";
+    if (cleaned) return cleaned.slice(0, 80);
+    const stem = item.name.replace(/\.(?:md|markdown)$/i, "").trim();
+    return (stem || "New note").slice(0, 80);
   }
   if (kind === "data") return item.name;
   return item.name || labelForMime(item.mime);
@@ -196,7 +230,9 @@ export function isTypingTarget(target: EventTarget | null): boolean {
   if (target.isContentEditable) return true;
   const tag = target.tagName;
   if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
-  return Boolean(target.closest("input, textarea, select, [contenteditable='true'], [data-paste-capture]"));
+  return Boolean(
+    target.closest("input, textarea, select, [contenteditable='true'], [data-paste-capture]"),
+  );
 }
 
 export { itemFromPlainAndHtml };

@@ -65,6 +65,11 @@ export const StickyNote = React.memo(
       [note.title, note.description],
     );
     const item = itemType(note);
+    const cardPreviewHtml = useMemo(
+      () =>
+        item === "rich" || item === "short" ? notePreviewHtml(note.title, note.description) : "",
+      [item, note.title, note.description],
+    );
     const colorLabel = NOTE_COLORS.find((color) => color.name === localColor)?.label ?? "Paper";
 
     const openModal = useCallback(() => {
@@ -208,10 +213,15 @@ export const StickyNote = React.memo(
                 {item === "color" ? cardPreviewText || note.title : note.title}
               </h3>
               <div ref={previewRef}>
-                {cardPreviewText && item !== "color" && (
-                  <NotePreview note={note} item={item} text={cardPreviewText} />
+                {(cardPreviewText || cardPreviewHtml) && item !== "color" && (
+                  <NotePreview
+                    note={note}
+                    item={item}
+                    text={cardPreviewText}
+                    html={cardPreviewHtml}
+                  />
                 )}
-                {!cardPreviewText && note.title === DEFAULT_NOTE_TITLE && (
+                {!cardPreviewText && !cardPreviewHtml && note.title === DEFAULT_NOTE_TITLE && (
                   <p className="text-sm leading-6 text-muted-foreground">
                     Double-click to write something down.
                   </p>
@@ -318,12 +328,49 @@ export const StickyNote = React.memo(
   },
 );
 
-function NotePreview({ note, item, text }: { note: NoteData; item: Item; text: string }) {
+function checklistItemsFromHtml(html: string): { checked: boolean; label: string }[] | null {
+  if (!/data-type=["']taskItem/i.test(html) || typeof DOMParser === "undefined") return null;
+  const doc = new DOMParser().parseFromString(sanitizeHtml(html), "text/html");
+  const nodes = Array.from(doc.body.querySelectorAll('li[data-type="taskItem"]'));
+  if (nodes.length === 0) return null;
+  return nodes.slice(0, 8).map((li) => {
+    const clone = li.cloneNode(true);
+    if (clone instanceof Element) {
+      for (const nested of Array.from(clone.querySelectorAll("ul, ol"))) nested.remove();
+    }
+    return {
+      checked: li.getAttribute("data-checked") === "true",
+      label: (clone.textContent ?? "").replace(/\s+/g, " ").trim(),
+    };
+  });
+}
+
+function NotePreview({
+  note,
+  item,
+  text,
+  html,
+}: {
+  note: NoteData;
+  item: Item;
+  text: string;
+  html: string;
+}) {
   if (item === "code") return <pre>{text}</pre>;
   if (item === "checklist") {
-    const checks = Array.from(
-      (note.description ?? "").matchAll(/data-checked=["'](true|false)["']/gi),
-    );
+    const structured = checklistItemsFromHtml(note.description ?? "");
+    if (structured) {
+      return (
+        <ul className="task-preview">
+          {structured.map((entry, index) => (
+            <li key={index}>
+              <span>{entry.checked ? <IconCheck size={15} /> : null}</span>
+              {entry.label}
+            </li>
+          ))}
+        </ul>
+      );
+    }
     return (
       <ul className="task-preview">
         {text
@@ -332,11 +379,7 @@ function NotePreview({ note, item, text }: { note: NoteData; item: Item; text: s
           .slice(0, 8)
           .map((line, index) => (
             <li key={index}>
-              <span>
-                {checks[index]?.[1] === "true" || /^(?:[-*] )?\[x\]/i.test(line) ? (
-                  <IconCheck size={15} />
-                ) : null}
-              </span>
+              <span>{/^(?:[-*] )?\[x\]/i.test(line) ? <IconCheck size={15} /> : null}</span>
               {line.replace(/^(?:[-*] )?\[[ xX]\]\s*/, "")}
             </li>
           ))}
@@ -348,7 +391,7 @@ function NotePreview({ note, item, text }: { note: NoteData; item: Item; text: s
     <div
       inert
       className="note-rich pointer-events-none text-sm leading-6 text-foreground"
-      dangerouslySetInnerHTML={{ __html: notePreviewHtml(note.title, note.description) }}
+      dangerouslySetInnerHTML={{ __html: html }}
     />
   );
 }
