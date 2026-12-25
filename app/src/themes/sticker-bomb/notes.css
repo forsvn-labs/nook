@@ -160,7 +160,7 @@
           font-weight: 700;
         }
       }
-      code {
+      :not(pre) > code {
         font: 600 0.84em/1.4 var(--font-mono);
         letter-spacing: 0;
         color: #ddff38;

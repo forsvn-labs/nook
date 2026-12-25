@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
   await page.route("**/*", (route) => {
@@ -10,12 +10,77 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
+async function dispatchPaste(page: Page, text: string, selector?: string) {
+  await page.evaluate(
+    ({ value, targetSelector }) => {
+      const target: EventTarget = targetSelector
+        ? (document.querySelector(targetSelector) ?? window)
+        : window;
+      const dt = new DataTransfer();
+      dt.setData("text/plain", value);
+      const data = dt.getData("text/plain")
+        ? dt
+        : {
+            files: [],
+            items: [],
+            types: ["text/plain"],
+            getData: (type: string) => (type === "text/plain" ? value : ""),
+          };
+      const clip = new ClipboardEvent("paste", {
+        clipboardData: dt,
+        bubbles: true,
+        cancelable: true,
+      });
+      if (clip.clipboardData?.getData("text/plain")) {
+        target.dispatchEvent(clip);
+        return;
+      }
+      const fallback = new Event("paste", { bubbles: true, cancelable: true });
+      Object.defineProperty(fallback, "clipboardData", { value: data });
+      target.dispatchEvent(fallback);
+    },
+    { value: text, targetSelector: selector ?? null },
+  );
+}
+
+async function dispatchMarkdownDrop(page: Page, name: string, content: string) {
+  await page.evaluate(
+    ({ fileName, fileContent }) => {
+      const file = new File([fileContent], fileName, { type: "text/markdown" });
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      const data = dt.files.length
+        ? dt
+        : {
+            files: [file],
+            items: [{ kind: "file", type: "text/markdown", getAsFile: () => file }],
+            types: ["Files"],
+            getData: () => "",
+          };
+      const drop = new DragEvent("drop", {
+        dataTransfer: dt,
+        bubbles: true,
+        cancelable: true,
+      });
+      if (drop.dataTransfer?.files?.length) {
+        window.dispatchEvent(drop);
+        return;
+      }
+      const fallback = new Event("drop", { bubbles: true, cancelable: true });
+      Object.defineProperty(fallback, "dataTransfer", { value: data });
+      window.dispatchEvent(fallback);
+    },
+    { fileName: name, fileContent: content },
+  );
+}
+
 test("pasted Markdown renders as a rich card, opens with tables & task lists, and survives reload", async ({
   page,
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
+  await expect(page.getByRole("region", { name: "Cards canvas" })).toBeVisible();
 
   const markdown = [
     "# Release **Checklist**",
@@ -37,11 +102,7 @@ test("pasted Markdown renders as a rich card, opens with tables & task lists, an
     "| Unit | Pass |",
   ].join("\n");
 
-  await page.evaluate((text) => {
-    const dt = new DataTransfer();
-    dt.setData("text/plain", text);
-    window.dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt, bubbles: true }));
-  }, markdown);
+  await dispatchPaste(page, markdown);
 
   const card = page.locator('[data-item="rich"]').first();
   await expect(card).toBeVisible();
@@ -60,12 +121,15 @@ test("pasted Markdown renders as a rich card, opens with tables & task lists, an
   await expect(rich.locator("del")).toHaveText("legacy");
   await expect(rich.locator("blockquote")).toContainText("Keep cards readable.");
 
-  // Check styling in dark theme (night-pond) and salon-wall
+  // Check styling in dark theme (night-pond), including variant 1
   await page.getByRole("button", { name: "Board theme", exact: true }).click();
   await page.locator('[data-choice="night-pond"]').click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "night-pond");
   await expect(rich.locator('ul[data-type="taskList"]')).toHaveCSS("list-style-type", "none");
-  await expect(rich.locator("pre > code")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  for (const variant of ["0", "1", "2", "3"]) {
+    await card.evaluate((el, v) => el.setAttribute("data-variant", v), variant);
+    await expect(rich.locator("pre > code")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  }
 
   // Open in editor, verify table/code/task list render inside Tiptap, save, reload
   await card.dblclick();
@@ -91,6 +155,7 @@ test("pasted Markdown renders as a rich card, opens with tables & task lists, an
 
 test("dropping a .md file with frontmatter and code creates a rich note card", async ({ page }) => {
   await page.goto("/");
+  await expect(page.getByRole("region", { name: "Cards canvas" })).toBeVisible();
 
   const mdContent = [
     "---",
@@ -108,11 +173,7 @@ test("dropping a .md file with frontmatter and code creates a rich note card", a
     "- [x] Ready",
   ].join("\n");
 
-  await page.evaluate((content) => {
-    const dt = new DataTransfer();
-    dt.items.add(new File([content], "field-guide.md", { type: "text/markdown" }));
-    window.dispatchEvent(new DragEvent("drop", { dataTransfer: dt, bubbles: true }));
-  }, mdContent);
+  await dispatchMarkdownDrop(page, "field-guide.md", mdContent);
 
   const card = page.locator('[data-item="rich"]').first();
   await expect(card).toBeVisible();
@@ -157,11 +218,7 @@ test("pasting Markdown inside the open Tiptap note editor formats rich content",
     "| 1 | 2 |",
   ].join("\n");
 
-  await editor.evaluate((el, text) => {
-    const dt = new DataTransfer();
-    dt.setData("text/plain", text);
-    el.dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt, bubbles: true }));
-  }, pastedMarkdown);
+  await dispatchPaste(page, pastedMarkdown, ".tiptap");
 
   await expect(editor.locator("h2")).toHaveText("Pasted Heading");
   await expect(editor.locator("strong")).toHaveText("strong");

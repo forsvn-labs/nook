@@ -119,7 +119,7 @@
           font-style: italic;
         }
       }
-      code {
+      :not(pre) > code {
         font: 600 0.74em/1.3 var(--font-mono);
         background: #fffaf0b3;
         border: 1px solid #533a2966;

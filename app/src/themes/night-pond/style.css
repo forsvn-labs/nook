@@ -181,7 +181,7 @@
       box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pop) 34%, transparent);
       font-style: italic;
     }
-    code {
+    :not(pre) > code {
       background: #03121b80;
       color: var(--pop);
       border-radius: 6px;
@@ -366,7 +366,7 @@
       background: linear-gradient(transparent 54%, #fffbe6 54% 92%, transparent 92%);
       font-weight: 800;
     }
-    .note-rich code,
+    .note-rich :not(pre) > code,
     .note-rich pre {
       background: #1c21301c;
     }

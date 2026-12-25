@@ -161,7 +161,7 @@
       color: var(--biro);
       font-weight: 800;
     }
-    code {
+    :not(pre) > code {
       background: #182d44;
       color: #fff;
       border-radius: 5px;
