@@ -146,7 +146,7 @@
       margin-top: 0.22em;
     }
     /* A bullet is a tiny lily pad. */
-    ul > li::before {
+    ul:not([data-type="taskList"]) > li::before {
       content: "";
       position: absolute;
       left: -1.3em;

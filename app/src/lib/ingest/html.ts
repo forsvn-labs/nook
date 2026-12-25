@@ -1,3 +1,5 @@
+import { Marked, type Tokens } from "marked";
+
 const ALLOWED_TAGS = new Set([
   "a",
   "b",
@@ -32,7 +34,7 @@ const ALLOWED_TAGS = new Set([
   "ul",
 ]);
 
-const ALLOWED_ATTRS = new Set(["href", "colspan", "rowspan", "data-type", "data-checked"]);
+const ALLOWED_ATTRS = new Set(["href", "colspan", "rowspan", "start", "data-type", "data-checked"]);
 
 function canUseDom(): boolean {
   return typeof DOMParser !== "undefined";
@@ -69,6 +71,9 @@ export function sanitizeHtml(html: string): string {
       if (name === "data-checked" && attr.value !== "true" && attr.value !== "false") {
         node.removeAttribute(attr.name);
       }
+      if (name === "start" && !/^\d+$/.test(attr.value.trim())) {
+        node.removeAttribute(attr.name);
+      }
     }
   }
   return doc.body.innerHTML;
@@ -82,7 +87,9 @@ export function csvFromHtmlTable(html: string): string | null {
   const rows = Array.from(table.querySelectorAll("tr"));
   if (rows.length === 0) return null;
   const lines = rows.map((row) => {
-    const cells = Array.from(row.querySelectorAll("th,td")).map((cell) => csvEscape(cell.textContent ?? ""));
+    const cells = Array.from(row.querySelectorAll("th,td")).map((cell) =>
+      csvEscape(cell.textContent ?? ""),
+    );
     return cells.join(",");
   });
   return lines.join("\n");
@@ -100,30 +107,89 @@ function csvEscape(value: string): string {
   return trimmed;
 }
 
+const FRONTMATTER_RE = /^\uFEFF?---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/;
+
+/** Strip leading YAML frontmatter (`---\n...\n---`) from a Markdown document if present. */
+export function stripYamlFrontmatter(markdown: string): string {
+  const match = FRONTMATTER_RE.exec(markdown);
+  if (!match) return markdown;
+  const block = match[1] ?? "";
+  if (block.trim() === "") return markdown.slice(match[0].length);
+  const nonEmpty = block.split(/\r?\n/).filter((line) => line.trim() !== "");
+  const hasKey = nonEmpty.some((line) => /^[A-Za-z_][\w-]*\s*:/.test(line));
+  const allYaml = nonEmpty.every(
+    (line) =>
+      /^[A-Za-z_][\w-]*\s*:/.test(line) ||
+      /^[ \t]+/.test(line) ||
+      /^-\s+/.test(line) ||
+      line.trim().startsWith("#"),
+  );
+  return hasKey && allYaml ? markdown.slice(match[0].length) : markdown;
+}
+
+const markdownParser = new Marked({
+  gfm: true,
+  breaks: false,
+  renderer: {
+    code({ text }: Tokens.Code) {
+      return `<pre><code>${escapeText(text)}</code></pre>\n`;
+    },
+    checkbox() {
+      return "";
+    },
+    list(token: Tokens.List) {
+      if (token.ordered) {
+        const startAttr = token.start && token.start !== 1 ? ` start="${token.start}"` : "";
+        const body = token.items.map((item) => this.listitem(item)).join("");
+        return `<ol${startAttr}>\n${body}</ol>\n`;
+      }
+      const chunks: string[] = [];
+      let currentTask: boolean | null = null;
+      let buffer: string[] = [];
+      const flush = () => {
+        if (buffer.length === 0) return;
+        const attrs = currentTask ? ' data-type="taskList"' : "";
+        chunks.push(`<ul${attrs}>\n${buffer.join("")}</ul>\n`);
+        buffer = [];
+      };
+      for (const item of token.items) {
+        const isTask = Boolean(item.task);
+        if (currentTask !== null && currentTask !== isTask) flush();
+        currentTask = isTask;
+        buffer.push(this.listitem(item));
+      }
+      flush();
+      return chunks.join("");
+    },
+    listitem(item: Tokens.ListItem) {
+      if (!item.task) {
+        return `<li>${this.parser.parse(item.tokens)}</li>\n`;
+      }
+      const checked = item.checked ? "true" : "false";
+      const parts: string[] = [];
+      for (const token of item.tokens) {
+        if (token.type === "checkbox") continue;
+        if (token.type === "text") {
+          const inline = this.parser.parse([token]).trim();
+          if (inline) parts.push(`<p>${inline}</p>`);
+        } else {
+          const block = this.parser.parse([token]);
+          if (block) parts.push(block);
+        }
+      }
+      const body = parts.join("").trim() || "<p></p>";
+      return `<li data-type="taskItem" data-checked="${checked}">${body}</li>\n`;
+    },
+  },
+});
+
 export function markdownToHtml(markdown: string): string {
-  const escaped = escapeText(markdown);
-  const withCode = escaped.replace(/```([\s\S]*?)```/g, (_all, body: string) => `<pre><code>${body}</code></pre>`);
-  const withInline = withCode
-    .replace(/`([^`]+)`/g, "<code>$1</code>")
-    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-    .replace(/\*([^*]+)\*/g, "<em>$1</em>")
-    .replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '<a href="$2">$1</a>');
-  const lines = withInline.split(/\r?\n/);
-  const html: string[] = [];
-  for (const line of lines) {
-    if (/^###\s+/.test(line)) html.push(`<h3>${line.replace(/^###\s+/, "")}</h3>`);
-    else if (/^##\s+/.test(line)) html.push(`<h2>${line.replace(/^##\s+/, "")}</h2>`);
-    else if (/^#\s+/.test(line)) html.push(`<h1>${line.replace(/^#\s+/, "")}</h1>`);
-    else if (/^[-*]\s+/.test(line)) html.push(`<ul><li>${line.replace(/^[-*]\s+/, "")}</li></ul>`);
-    else if (line.trim() === "") html.push("");
-    else html.push(`<p>${line}</p>`);
-  }
-  return html.join("\n").replace(/<\/ul>\s*<ul>/g, "");
+  const stripped = stripYamlFrontmatter(markdown);
+  if (!stripped.trim()) return "";
+  const rawHtml = markdownParser.parse(stripped, { async: false });
+  return sanitizeHtml(rawHtml).trim();
 }
 
 function escapeText(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }

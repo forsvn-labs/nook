@@ -181,7 +181,7 @@
       margin-top: 0.28em;
     }
     /* A bullet is a jelly bean. */
-    ul > li::before {
+    ul:not([data-type="taskList"]) > li::before {
       content: "";
       position: absolute;
       left: -1.3em;
