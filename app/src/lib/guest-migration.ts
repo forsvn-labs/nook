@@ -3,7 +3,7 @@ import type { NoteData } from "./note-context";
 import { api } from "../../convex/_generated/api";
 import type { FunctionArgs } from "convex/server";
 import type { Id } from "../../convex/_generated/dataModel";
-import { getGuestBlob } from "./guest-blobs";
+import { getGuestBlob, hasGuestBlobs } from "./guest-blobs";
 import { uploadBlobToConvex } from "./ingest/preview";
 
 export type GuestMigrationOutcome =
@@ -62,6 +62,15 @@ export async function withUploadedGuestBlobs(
   generateUploadUrl: () => Promise<string>,
   claim?: (storageId: string) => Promise<void>,
 ): Promise<NoteData[]> {
+  // Legacy text cards can have bytes. Only skip per-card reads for an empty store.
+  if (
+    notes.length > 1 &&
+    notes.every((note) =>
+      !note.trashed && !note.storageId && (note.kind === undefined || note.kind === "note")
+    ) &&
+    !(await hasGuestBlobs())
+  ) return notes.slice();
+
   const next: NoteData[] = [];
   for (const note of notes) {
     if (note.trashed || note.storageId) {

@@ -121,6 +121,14 @@ export async function clearGuestBlobs(): Promise<void> {
   });
 }
 
+export async function hasGuestBlobs(): Promise<boolean> {
+  if (!idbAvailable()) return memory.size > 0;
+  return transact("readonly", store => {
+    const request = store.getAllKeys(undefined, 1);
+    return () => request.result.length > 0;
+  });
+}
+
 export async function listGuestBlobIds(): Promise<string[]> {
   if (!idbAvailable()) return Array.from(memory.keys());
   return transact("readonly", store => {
