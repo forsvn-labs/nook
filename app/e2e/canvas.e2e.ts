@@ -353,8 +353,13 @@ test("shift-click selects cards, Delete removes them, and one undo restores all"
 test("arrow keys nudge the selection and Escape clears it", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === "mobile", "keyboard nudge is checked on desktop");
   await page.goto("/");
-  await openPack(page, [card("nudge", 200, 200)]);
+  await openPack(page, [
+    { ...card("nudge", 200, 200), description: "<p><strong>Keep me</strong></p>" },
+  ]);
   await page.getByRole("heading", { name: "Card nudge" }).click();
+  // Rewriting innerHTML would replace this child even if its text stayed the same.
+  const preview = page.locator(".note-rich strong");
+  const original = await preview.elementHandle();
   const before = (await page.locator("[data-note-id]").boundingBox())!;
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("Shift+ArrowDown");
@@ -364,8 +369,39 @@ test("arrow keys nudge the selection and Escape clears it", async ({ page }, tes
       return [Math.round(after.x - before.x), Math.round(after.y - before.y)];
     })
     .toEqual([8, 40]);
+  expect(await preview.evaluate((node, before) => node === before, original)).toBe(true);
   await page.keyboard.press("Escape");
   await expect(page.getByRole("toolbar", { name: /selected cards/ })).toHaveCount(0);
+});
+
+test("rich previews reflect formatting and title edits before and after reload", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await openPack(page, [
+    {
+      ...card("plan", 200, 200),
+      description: "<p>Card plan</p><p>Ship it</p>",
+      fields: { htmlAlt: "<p>Card plan</p><p><strong>Ship it</strong></p>" },
+    },
+  ]);
+  const preview = page.locator(".note-rich");
+  await expect(preview).toHaveText("Ship it");
+  await expect(preview.locator("strong")).toHaveCount(0);
+  await page.getByRole("button", { name: "rich HTML" }).click();
+  await expect(preview.locator("strong")).toHaveText("Ship it");
+
+  await page.getByRole("heading", { name: "Card plan" }).dblclick();
+  await page.getByLabel("Note title").fill("Release");
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  const checkPreview = async () => {
+    await expect(page.getByRole("heading", { name: "Release" })).toBeVisible();
+    await expect(preview.locator("p")).toHaveText(["Card plan", "Ship it"]);
+    await expect(preview.locator("strong")).toHaveText("Ship it");
+  };
+  await checkPreview();
+  await page.reload();
+  await checkPreview();
 });
 
 test("marquee selection uses each card's real size", async ({ page }, testInfo) => {
