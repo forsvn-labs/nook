@@ -84,6 +84,8 @@ const result = await build({
   entrypoints,
   outdir,
   plugins: [plugin],
+  // Keep the cached /fonts/ URLs when Tailwind rebases the imported font rules.
+  external: ["./fonts/*"],
   minify: true,
   target: "browser",
   format: "esm",
@@ -199,7 +201,7 @@ await cp(
   path.join(outdir, "pdf.worker.min.mjs"),
 );
 
-// Absolute /fonts/*.woff2 URLs in CSS are not bundled; copy faces next to dist.
+// Serve each font separately so browsers download only the faces they use.
 const fontsSrc = path.join(process.cwd(), "src", "fonts");
 const fontsDest = path.join(outdir, "fonts");
 if (existsSync(fontsSrc)) {
@@ -213,6 +215,7 @@ if (existsSync(fontsSrc)) {
   }
 }
 
+// Older HTML still requests the standalone font stylesheet.
 const fontsCssSrc = path.join(process.cwd(), "src", "styles", "fonts.css");
 if (existsSync(fontsCssSrc)) {
   await cp(fontsCssSrc, path.join(outdir, "fonts.css"));

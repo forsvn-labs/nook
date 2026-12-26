@@ -178,6 +178,16 @@ test("media and spaces survive import, reload, and export without losing bytes",
 
 test("data cards read only the raw tab opened offline and reuse its text", async ({ page }) => {
   await page.addInitScript(() => {
+    const get = IDBObjectStore.prototype.get;
+    IDBObjectStore.prototype.get = function (key) {
+      if (this.transaction.db.name === "nook-guest-blobs") performance.mark("original-read");
+      return get.call(this, key);
+    };
+    const create = URL.createObjectURL;
+    URL.createObjectURL = (blob) => {
+      if (blob instanceof Blob && blob.type === "text/csv") performance.mark("csv-url");
+      return create(blob);
+    };
     const text = Response.prototype.text;
     const gate = new Promise<void>((resolve) => {
       window.releaseRawRead = resolve;
@@ -191,6 +201,11 @@ test("data cards read only the raw tab opened offline and reuse its text", async
     };
   });
   const reads = () => page.evaluate(() => performance.getEntriesByName("blob-text").length);
+  const originals = () =>
+    page.evaluate(() => ({
+      reads: performance.getEntriesByName("original-read").length,
+      urls: performance.getEntriesByName("csv-url").length,
+    }));
   const mime = "text/csv";
   const original = "name,value\nHà Nội,42\n";
   const dataUrl = `data:${mime};base64,${Buffer.from(original).toString("base64")}`;
@@ -209,6 +224,8 @@ test("data cards read only the raw tab opened offline and reuse its text", async
   await page.context().setOffline(true);
   const exported = await downloadPack(page);
   expect(exported.notes[0].blob.dataUrl).toBe(dataUrl);
+  // Only the board export should have read the two originals.
+  expect(await originals()).toEqual({ reads: 2, urls: 0 });
   expect(await reads()).toBe(0);
 
   const raw = first.getByRole("tab", { name: "raw" });
@@ -226,6 +243,7 @@ test("data cards read only the raw tab opened offline and reuse its text", async
   await raw.press("Enter");
   await expect(text).toHaveJSProperty("textContent", original);
   expect(await reads()).toBe(1);
+  expect(await originals()).toEqual({ reads: 3, urls: 1 });
 });
 
 test("data cards show fallback text for missing files and failed blob reads", async ({ page }) => {
@@ -426,6 +444,28 @@ test("pointer cancellation restores a dragged card instead of committing its pos
   const exported = await downloadPack(page);
   expect(exported.notes[0].x).toBe(70);
   expect(exported.notes[0].y).toBe(140);
+});
+
+test("renaming a note keeps unchanged rich preview nodes and updates a repeated title", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const description = "<p><strong>River</strong></p><p>Walk along the bank</p>";
+  await openPack(page, pack([{ ...card("draft"), description }]));
+  const cardTitle = page.locator(".sticky-note h3");
+  const first = page.locator(".note-rich strong");
+  await page.locator("[data-note-id]").dblclick();
+  const title = page.getByRole("textbox", { name: "Note title" });
+  await title.selectText();
+  const original = await first.elementHandle();
+  await title.press("x");
+  await expect(cardTitle).toHaveText("x");
+  expect(await original.evaluate((node) => node.isConnected)).toBe(true);
+
+  await title.fill("River");
+  await expect(first).toHaveCount(0);
+  await title.fill("River walk");
+  await expect(first).toHaveText("River");
 });
 
 test("reloading an open editor preserves a draft before the three-second autosave", async ({

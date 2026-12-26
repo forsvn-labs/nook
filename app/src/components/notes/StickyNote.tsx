@@ -344,6 +344,9 @@ const NotePreview = React.memo(function NotePreview({
     () => (item === "code" || item === "checklist" ? "" : notePreviewHtml(title, description)),
     [item, title, description],
   );
+  // A new wrapper makes React replace every preview node even when a rename
+  // leaves the HTML unchanged. Compare the result because titles can hide a line.
+  const markup = useMemo(() => ({ __html: html }), [html]);
   if (item === "code") return <pre>{text}</pre>;
   if (item === "checklist") {
     const checks = Array.from((description ?? "").matchAll(/data-checked=["'](true|false)["']/gi));
@@ -371,7 +374,7 @@ const NotePreview = React.memo(function NotePreview({
     <div
       inert
       className="note-rich pointer-events-none text-sm leading-6 text-foreground"
-      dangerouslySetInnerHTML={{ __html: html }}
+      dangerouslySetInnerHTML={markup}
     />
   );
 });
