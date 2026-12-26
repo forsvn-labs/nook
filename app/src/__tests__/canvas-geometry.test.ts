@@ -58,6 +58,20 @@ describe("paste placement", () => {
     expect(points[49]).toEqual(points[0]);
   });
 
+  test("a fractional step allows the exact gap and rejects a smaller one", () => {
+    const card = { x: 0.25, y: 0.25, width: 96.5, height: 96.5 };
+    const place = (x: number) => findOpenSpot(card, [card, { ...card, x }], 120.5, 1);
+    expect(place(241.25)).toEqual({ x: 120.75, y: 0.25 });
+    expect(place(241.249)).toEqual({ x: 0.25, y: 120.75 });
+  });
+
+  test("extreme coordinates preserve the original rounded edges", () => {
+    const x = 2 ** 58;
+    const card = { x: x + 64, y: 0, width: 8, height: 240 };
+    const blocker = { x: x - 2048, y: -600, width: 4096, height: 1200 };
+    expect(findOpenSpot(card, [blocker])).toEqual({ x: x + 128, y: 0 });
+  });
+
   test("an empty board centers the card on the requested point", () => {
     expect(placeCards([{ width: 240, height: 200 }], { x: 500, y: 400 }, [])).toEqual([
       { x: 380, y: 300 },
