@@ -127,6 +127,50 @@ test.describe("mouse and keyboard", () => {
     await expect(page.getByRole("dialog", { name: "Edit note" })).toHaveCount(0);
   });
 
+  for (const feature of ["editor", "search"]) {
+    test(`a failed ${feature} download leaves the board usable and can be retried`, async ({
+      page,
+      context,
+    }) => {
+      const scripts: string[] = [];
+      page.on("request", (request) => {
+        if (request.resourceType() === "script") scripts.push(request.url());
+      });
+      await open(page, [card("one", 100, 200)]);
+      await dragBy(page, 200, 300, 120, 40);
+      await expect.poll(() => world(page, "one")).toEqual([220, 240, 240, 200]);
+      await page.getByRole("heading", { name: "Card one" }).click();
+      const shortcut = feature === "editor" ? "Enter" : "ControlOrMeta+k";
+      const startup = scripts.slice();
+      await context.setOffline(true);
+      const failed = page.waitForEvent("requestfailed", (r) => r.resourceType() === "script");
+      await page.keyboard.press(shortcut);
+      const url = (await failed).url();
+      expect(startup).not.toContain(url);
+      await expect(page.getByText(/Check your connection and try again/)).toBeVisible();
+      await page.keyboard.press("ArrowRight");
+      await expect.poll(() => world(page, "one")).toEqual([228, 240, 240, 200]);
+      expect(scripts.filter((s) => s === url)).toHaveLength(1);
+
+      await context.setOffline(false);
+      await page.keyboard.press(shortcut);
+      const dialog = page.getByRole("dialog");
+      if (feature === "editor") {
+        await expect(dialog.getByRole("textbox", { name: "Note title" })).toHaveValue("Card one");
+      } else {
+        await dialog.getByRole("combobox").fill("Card one");
+        await expect(dialog.getByText("Card one")).toBeVisible();
+      }
+      expect(scripts.filter((s) => s === url)).toHaveLength(2);
+      await page.keyboard.press("Escape");
+      await expect(dialog).toHaveCount(0);
+      await page.keyboard.press("ControlOrMeta+z");
+      await expect.poll(() => world(page, "one")).toEqual([220, 240, 240, 200]);
+      await page.keyboard.press("ControlOrMeta+z");
+      await expect.poll(() => world(page, "one")).toEqual([100, 200, 240, 200]);
+    });
+  }
+
   test("click selects, Enter and double-click open, Escape clears", async ({ page }) => {
     await open(page, [card("one", 100, 200), card("two", 420, 200)]);
     await page.getByRole("heading", { name: "Card one" }).click();
