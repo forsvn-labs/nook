@@ -468,6 +468,34 @@ test.describe("mouse and keyboard", () => {
     expect(await rect()).toBe(before);
   });
 
+  test("only active card tools track zoom, including during fade-out", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await open(page, [card("one", 300, 200)]);
+    await page.keyboard.press("-");
+    await expect(page.locator(".canvas-container")).not.toHaveCSS("--canvas-zoom", "1");
+    const note = cards(page);
+    const grip = note.getByRole("button", { name: /Resize card/ });
+    await expect(note).toHaveCSS("--canvas-zoom", "1");
+
+    await note.hover();
+    await expect(grip).toHaveCSS("opacity", "1");
+    expect((await grip.boundingBox())!.width).toBeCloseTo(26, 1);
+    await page.mouse.move(0, 0);
+    await expect(note).toHaveCSS("--canvas-zoom", "1");
+
+    await page.locator(".canvas-grid").focus();
+    await page.keyboard.press("Tab");
+    await expect(grip).toHaveCSS("opacity", "1");
+    // Force layout in the same frame as blur, while the grip is still visible.
+    const width = await grip.evaluate((el) => {
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      return el.getBoundingClientRect().width;
+    });
+    expect(width).toBeCloseTo(26, 1);
+    await expect(grip).toHaveCSS("opacity", "0");
+    await expect(note).toHaveCSS("--canvas-zoom", "1");
+  });
+
   test("hidden card tools do not catch clicks above a card", async ({ page }) => {
     await open(page, [card("one", 200, 260)]);
     await page.mouse.dblclick(260, 240);
