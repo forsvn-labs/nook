@@ -112,18 +112,6 @@ export function useCanvasInteraction(canvasRef: RefObject<HTMLDivElement | null>
     [canvasRef],
   );
 
-  const updateCursor = useCallback(() => {
-    const el = canvasRef.current;
-    if (!el) return;
-    if (isPanningRef.current || isSpacePanningRef.current) {
-      el.classList.add("cursor-grabbing");
-      el.classList.remove("cursor-default");
-    } else {
-      el.classList.remove("cursor-grabbing");
-      el.classList.add("cursor-default");
-    }
-  }, [canvasRef]);
-
   const setInteracting = useCallback(
     (active: boolean) => {
       const el = canvasRef.current;
@@ -137,24 +125,24 @@ export function useCanvasInteraction(canvasRef: RefObject<HTMLDivElement | null>
   const stopPanning = useCallback(() => {
     isPanningRef.current = false;
     panStartRef.current = null;
-    updateCursor();
+    canvasRef.current?.classList.remove("canvas-panning");
     setInteracting(false);
     useCanvasStore.getState().commitCanvas();
-  }, [updateCursor, setInteracting]);
+  }, [canvasRef, setInteracting]);
 
   const handleCanvasMouseDown = useCallback(
     (e: React.MouseEvent) => {
       if (e.button === 1 || (e.button === 0 && isSpacePanningRef.current)) {
         e.preventDefault();
         isPanningRef.current = true;
-        updateCursor();
+        canvasRef.current?.classList.add("canvas-panning");
         setInteracting(true);
         panStartRef.current = { x: e.clientX, y: e.clientY };
         return true;
       }
       return false;
     },
-    [updateCursor, setInteracting],
+    [canvasRef, setInteracting],
   );
 
   useEffect(() => {
@@ -398,11 +386,28 @@ export function useCanvasInteraction(canvasRef: RefObject<HTMLDivElement | null>
   }, [canvasRef, setInteracting]);
 
   useEffect(() => {
-    const release = () => {
-      if (!isSpacePanningRef.current) return;
+    const el = canvasRef.current;
+    if (!el) return;
+
+    // Until the press starts a pan, keep the real hit target (including resize handles).
+    // Mark just that element. Changing an inherited cursor restyles every card.
+    let hovered: Element | null = null;
+    const mark = (target: EventTarget | null) => {
+      hovered?.removeAttribute("data-pan-cursor");
+      hovered = target instanceof Element ? target : null;
+      hovered?.setAttribute("data-pan-cursor", "");
+    };
+    const onOver = (event: PointerEvent) => mark(event.target);
+    const onLeave = () => mark(null);
+    const clearSpace = () => {
       isSpacePanningRef.current = false;
+      el.removeEventListener("pointerover", onOver);
+      el.removeEventListener("pointerleave", onLeave);
+      mark(null);
+    };
+    const release = () => {
+      clearSpace();
       if (isPanningRef.current) stopPanning();
-      else updateCursor();
     };
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.code !== "Space" || e.defaultPrevented) return;
@@ -413,10 +418,13 @@ export function useCanvasInteraction(canvasRef: RefObject<HTMLDivElement | null>
       if (e.repeat || !spacePans(e.target)) return;
       e.preventDefault();
       isSpacePanningRef.current = true;
-      updateCursor();
+      el.addEventListener("pointerover", onOver);
+      el.addEventListener("pointerleave", onLeave);
+      const path = el.querySelectorAll(":hover");
+      mark(path[path.length - 1] ?? (el.matches(":hover") ? el : null));
     };
     const handleKeyUp = (e: KeyboardEvent) => {
-      if (e.code === "Space") release();
+      if (e.code === "Space" && isSpacePanningRef.current) release();
     };
     window.addEventListener("keydown", handleKeyDown);
     window.addEventListener("keyup", handleKeyUp);
@@ -426,8 +434,9 @@ export function useCanvasInteraction(canvasRef: RefObject<HTMLDivElement | null>
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("keyup", handleKeyUp);
       window.removeEventListener("blur", release);
+      clearSpace();
     };
-  }, [updateCursor, stopPanning]);
+  }, [canvasRef, stopPanning]);
 
   return {
     isSpacePanningRef,
