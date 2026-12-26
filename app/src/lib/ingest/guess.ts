@@ -91,8 +91,8 @@ export function guessText(raw: string): TextGuess {
 }
 
 function looksLikeYaml(text: string): boolean {
-  if (!text.includes(":")) return false;
-  if (/^---\s*$/m.test(text) && /:\s+\S/.test(text)) return true;
+  if (!text.includes(":") || !/:\s+\S/.test(text)) return false;
+  if (/^---\s*$/m.test(text)) return true;
   const lines = text.split(/\r?\n/).filter((line) => line.trim() && !line.trim().startsWith("#"));
   if (lines.length < 2) return false;
   const keyed = lines.filter((line) => /^[A-Za-z_][\w-]*:\s+\S/.test(line));
