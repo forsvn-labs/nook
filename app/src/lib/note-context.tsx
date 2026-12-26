@@ -84,13 +84,16 @@ interface GuestNoteProviderProps {
 }
 
 export function GuestNoteProvider({ children }: GuestNoteProviderProps) {
-  const notes = useGuestStore(s => s.notes);
-  const actions = useGuestStore(s => s.actions);
+  const notes = useGuestStore((s) => s.notes);
+  const actions = useGuestStore((s) => s.actions);
 
-  const value: NoteContextValue = useMemo(() => ({
-    notes,
-    actions,
-  }), [notes, actions]);
+  const value: NoteContextValue = useMemo(
+    () => ({
+      notes,
+      actions,
+    }),
+    [notes, actions],
+  );
 
   return <NoteProvider value={value}>{children}</NoteProvider>;
 }

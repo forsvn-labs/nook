@@ -1,18 +1,21 @@
-import type { NoteData, NoteUpdates } from './note-context';
+import type { NoteData, NoteUpdates } from "./note-context";
 
-export const GUEST_DATABASE = 'nook-guest-state';
-export const LEGACY_GUEST_STORAGE_KEY = 'nook_guest_notes';
+export const GUEST_DATABASE = "nook-guest-state";
+export const LEGACY_GUEST_STORAGE_KEY = "nook_guest_notes";
 
 export function readLegacyGuestNotes(): NoteData[] {
   const raw = localStorage.getItem(LEGACY_GUEST_STORAGE_KEY);
   const notes: unknown = raw === null ? [] : JSON.parse(raw);
-  if (!Array.isArray(notes) || notes.some(n => !n || Object.prototype.toString.call(n._id) !== '[object String]')) {
-    throw new Error('Guest storage cannot be read. Keep the original browser data for recovery.');
+  if (
+    !Array.isArray(notes) ||
+    notes.some((n) => !n || Object.prototype.toString.call(n._id) !== "[object String]")
+  ) {
+    throw new Error("Guest storage cannot be read. Keep the original browser data for recovery.");
   }
   return notes;
 }
 
-const EDIT_PREFIX = 'nook_guest_edit_';
+const EDIT_PREFIX = "nook_guest_edit_";
 const writer = crypto.randomUUID();
 let sequence = 0;
 
@@ -20,61 +23,106 @@ let sequence = 0;
 // Each edit has its own key, so a stale tab cannot replace another tab's journal.
 export function journalGuestEdit(id: string, updates: NoteUpdates) {
   const seq = ++sequence;
-  const key = EDIT_PREFIX + writer + '_' + seq;
+  const key = EDIT_PREFIX + writer + "_" + seq;
   localStorage.setItem(key, JSON.stringify({ id, updates, issued: Date.now(), writer, seq }));
 }
 
 function pendingEdits() {
-  const edits: Array<{ key: string; id: string; updates: NoteUpdates; issued: number; writer: string; seq: number }> = [];
+  const edits: Array<{
+    key: string;
+    id: string;
+    updates: NoteUpdates;
+    issued: number;
+    writer: string;
+    seq: number;
+  }> = [];
   for (let i = 0; i < localStorage.length; i++) {
     const key = localStorage.key(i);
     if (!key?.startsWith(EDIT_PREFIX)) continue;
     const raw = localStorage.getItem(key);
     if (!raw) continue;
     const edit = JSON.parse(raw);
-    if (!edit || Object.prototype.toString.call(edit.id) !== '[object String]'
-      || Object.prototype.toString.call(edit.writer) !== '[object String]'
-      || !Number.isSafeInteger(edit.seq) || edit.seq < 1 || !Number.isFinite(edit.issued)
-      || Object.prototype.toString.call(edit.updates) !== '[object Object]') {
-      throw new Error('Cannot recover a guest edit. Keep browser storage for recovery.');
+    if (
+      !edit ||
+      Object.prototype.toString.call(edit.id) !== "[object String]" ||
+      Object.prototype.toString.call(edit.writer) !== "[object String]" ||
+      !Number.isSafeInteger(edit.seq) ||
+      edit.seq < 1 ||
+      !Number.isFinite(edit.issued) ||
+      Object.prototype.toString.call(edit.updates) !== "[object Object]"
+    ) {
+      throw new Error("Cannot recover a guest edit. Keep browser storage for recovery.");
     }
-    const stringFields = new Set(['title','description','color','kind','mime','fileName','storageId','href','htmlAlt','unfurlTitle','unfurlDescription','unfurlImage','unfurlFavicon','textPreview']);
-    const numberFields = new Set(['x','y','width','height','zIndex','fileSize','aspectRatio']);
-    for (const [field,value] of Object.entries(edit.updates)) {
-      if (stringFields.has(field) && Object.prototype.toString.call(value) === '[object String]') continue;
+    const stringFields = new Set([
+      "title",
+      "description",
+      "color",
+      "kind",
+      "mime",
+      "fileName",
+      "storageId",
+      "href",
+      "htmlAlt",
+      "unfurlTitle",
+      "unfurlDescription",
+      "unfurlImage",
+      "unfurlFavicon",
+      "textPreview",
+    ]);
+    const numberFields = new Set([
+      "x",
+      "y",
+      "width",
+      "height",
+      "zIndex",
+      "fileSize",
+      "aspectRatio",
+    ]);
+    for (const [field, value] of Object.entries(edit.updates)) {
+      if (stringFields.has(field) && Object.prototype.toString.call(value) === "[object String]")
+        continue;
       if (numberFields.has(field) && Number.isFinite(value)) continue;
-      throw new Error('Cannot recover an invalid guest edit. Keep browser storage for recovery.');
+      throw new Error("Cannot recover an invalid guest edit. Keep browser storage for recovery.");
     }
     edits.push({ ...edit, key });
   }
-  return edits.sort((a,b) => a.writer === b.writer ? a.seq - b.seq : a.issued - b.issued);
+  return edits.sort((a, b) => (a.writer === b.writer ? a.seq - b.seq : a.issued - b.issued));
 }
 
 /** A single readwrite transaction owns initialization, limits, and each mutation.
  * The legacy key is never overwritten or removed. Blobs stay in their existing DB.
  */
-export async function transactGuestNotes(change: (notes: NoteData[]) => NoteData[]): Promise<NoteData[]> {
-  const db = await new Promise<IDBDatabase>((resolve,reject) => {
-    const request = indexedDB.open(GUEST_DATABASE,1);
-    request.onupgradeneeded = () => request.result.createObjectStore('state');
+export async function transactGuestNotes(
+  change: (notes: NoteData[]) => NoteData[],
+): Promise<NoteData[]> {
+  const db = await new Promise<IDBDatabase>((resolve, reject) => {
+    const request = indexedDB.open(GUEST_DATABASE, 1);
+    request.onupgradeneeded = () => request.result.createObjectStore("state");
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error ?? new Error('Cannot open guest storage'));
-    request.onblocked = () => reject(new Error('Close older Nook tabs, then try again.'));
+    request.onerror = () => reject(request.error ?? new Error("Cannot open guest storage"));
+    request.onblocked = () => reject(new Error("Close older Nook tabs, then try again."));
   });
   try {
-    return await new Promise<NoteData[]>((resolve,reject) => {
-      const tx = db.transaction('state','readwrite');
-      const store = tx.objectStore('state');
+    return await new Promise<NoteData[]>((resolve, reject) => {
+      const tx = db.transaction("state", "readwrite");
+      const store = tx.objectStore("state");
       let next: NoteData[];
       let consumed: string[] = [];
       tx.oncomplete = () => {
         // Failure to remove a journal entry is safe: its ID is committed too.
-        for (const key of consumed) { try { localStorage.removeItem(key); } catch { /* replay dedupes */ } }
+        for (const key of consumed) {
+          try {
+            localStorage.removeItem(key);
+          } catch {
+            /* replay dedupes */
+          }
+        }
         resolve(next);
       };
-      tx.onabort = () => reject(tx.error ?? new Error('Guest save was interrupted. Try again.'));
-      tx.onerror = () => reject(tx.error ?? new Error('Guest storage is full or unavailable. Try again.'));
-      const request = store.get('notes');
+      tx.onabort = () => reject(tx.error ?? new Error("Guest save was interrupted. Try again."));
+      tx.onerror = () =>
+        reject(tx.error ?? new Error("Guest storage is full or unavailable. Try again."));
+      const request = store.get("notes");
       request.onsuccess = () => {
         try {
           const edits = pendingEdits();
@@ -84,14 +132,23 @@ export async function transactGuestNotes(change: (notes: NoteData[]) => NoteData
           for (const edit of edits) {
             if ((applied.get(edit.writer) ?? 0) >= edit.seq) continue;
             applied.set(edit.writer, edit.seq);
-            notes = notes.map(n => n._id === edit.id ? { ...n, ...edit.updates, _id: n._id, boardId: n.boardId, userId: n.userId } : n);
+            notes = notes.map((n) =>
+              n._id === edit.id
+                ? { ...n, ...edit.updates, _id: n._id, boardId: n.boardId, userId: n.userId }
+                : n,
+            );
           }
           next = change(notes);
-          consumed = edits.map(edit => edit.key);
+          consumed = edits.map((edit) => edit.key);
           // One watermark per editor tab prevents replay after interrupted cleanup.
-          store.put({ notes: next, applied: [...applied] },'notes');
-        } catch (error) { tx.abort(); reject(error); }
+          store.put({ notes: next, applied: [...applied] }, "notes");
+        } catch (error) {
+          tx.abort();
+          reject(error);
+        }
       };
     });
-  } finally { db.close(); }
+  } finally {
+    db.close();
+  }
 }
