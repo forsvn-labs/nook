@@ -154,6 +154,116 @@ test.describe("mouse and keyboard", () => {
     await expect(cards(page)).toHaveCount(1);
   });
 
+  test("Ctrl+D commits 25 guest notes once and selects only the copies", async ({ page }) => {
+    await open(
+      page,
+      Array.from({ length: 25 }, (_, i) =>
+        card(String(i), 50 + (i % 5) * 225, 50 + Math.floor(i / 5) * 120, { zIndex: 25 - i }),
+      ),
+    );
+    await page.keyboard.press("Control+a");
+    const picked = page.locator(".canvas-card-shell.is-selected");
+    await expect(picked).toHaveCount(25);
+    const profile = process.env.NOOK_DUPLICATE_PROFILE;
+    if (profile) {
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+      await cdp.send("Network.enable");
+      await cdp.send("Network.emulateNetworkConditions", {
+        offline: profile === "offline",
+        latency: 150,
+        downloadThroughput: 200000,
+        uploadThroughput: 93750,
+      });
+    }
+    await page.evaluate(() => {
+      const put = IDBObjectStore.prototype.put;
+      IDBObjectStore.prototype.put = function (...args) {
+        if (this.transaction.db.name === "nook-guest-state" && args[1] === "notes") {
+          this.transaction.addEventListener("complete", () => performance.mark("commit"), true);
+        }
+        return put.apply(this, args);
+      };
+      const originals = new Set(
+        [...document.querySelectorAll("[data-note-id]")].map((el) =>
+          el.getAttribute("data-note-id"),
+        ),
+      );
+      window.addEventListener(
+        "keydown",
+        (e) => {
+          if (e.ctrlKey && e.key === "d") performance.mark("duplicate");
+        },
+        true,
+      );
+      const observer = new MutationObserver(() => {
+        const selected = [...document.querySelectorAll(".canvas-card-shell.is-selected")];
+        if (
+          selected.length === 25 &&
+          selected.every((el) => !originals.has(el.getAttribute("data-note-id")))
+        ) {
+          performance.mark("copies-selected");
+          observer.disconnect();
+        }
+      });
+      observer.observe(document.body, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        attributeFilter: ["class"],
+      });
+    });
+    await page.keyboard.press("Control+d");
+    await expect(cards(page)).toHaveCount(50);
+    await page.waitForFunction(() => performance.getEntriesByName("copies-selected").length);
+    const result = await page.evaluate(() => {
+      const start = performance.getEntriesByName("duplicate")[0].startTime;
+      const commits = performance.getEntriesByName("commit");
+      return {
+        commits: commits.length,
+        saved: commits.at(-1)!.startTime - start,
+        selected: performance.getEntriesByName("copies-selected")[0].startTime - start,
+      };
+    });
+    console.log(JSON.stringify(result));
+    expect(result.commits).toBe(1);
+    await page.keyboard.press("Control+z");
+    await expect(cards(page)).toHaveCount(25);
+  });
+
+  for (const reason of ["limit", "quota"]) {
+    test(`Ctrl+D keeps and undoes the copies that fit before the ${reason}`, async ({ page }) => {
+      const count = reason === "limit" ? 48 : 3;
+      await open(
+        page,
+        Array.from({ length: count }, (_, i) => card(String(i), 100, 200, { zIndex: count - i })),
+      );
+      if (reason === "quota") {
+        await page.evaluate(() => {
+          const put = IDBObjectStore.prototype.put;
+          IDBObjectStore.prototype.put = function (...args) {
+            if (args[1] === "notes" && args[0].notes.length > 5)
+              throw new DOMException("Full", "QuotaExceededError");
+            return put.apply(this, args);
+          };
+        });
+      }
+      await page.keyboard.press("Control+a");
+      await page.keyboard.press("Control+d");
+      if (reason === "limit") await page.getByRole("button", { name: "got it" }).click();
+      else await expect(page.getByText("We couldn't add that card. Try again.")).toBeVisible();
+      await expect(cards(page)).toHaveCount(count + 2);
+      const selected = page.locator(".canvas-card-shell.is-selected h3");
+      await expect(selected).toHaveCount(2);
+      expect((await selected.allTextContents()).sort()).toEqual([
+        `Card ${count - 2}`,
+        `Card ${count - 1}`,
+      ]);
+      await page.keyboard.press("Control+z");
+      await expect(cards(page)).toHaveCount(count);
+    });
+  }
+
   test("duplicate, move, resize, and color each undo and redo", async ({ page }) => {
     await open(page, [card("one", 100, 200)]);
     await page.getByRole("heading", { name: "Card one" }).click();
@@ -197,35 +307,97 @@ test.describe("mouse and keyboard", () => {
     await open(page, [card("one", 300, 250)]);
     await page.getByRole("heading", { name: "Card one" }).click();
     const cases = [
-      ["nw", 300, 250, [260, 220, 280, 230]],
-      ["ne", 540, 250, [300, 220, 200, 230]],
-      ["sw", 300, 450, [260, 250, 280, 170]],
-      ["se", 540, 450, [300, 250, 200, 170]],
-      ["n", 420, 247, [300, 220, 240, 230]],
-      ["s", 420, 453, [300, 250, 240, 170]],
-      ["w", 297, 350, [260, 250, 280, 200]],
-      ["e", 543, 350, [300, 250, 200, 200]],
+      ["nw", [260, 220, 280, 230]],
+      ["ne", [300, 220, 200, 230]],
+      ["sw", [260, 250, 280, 170]],
+      ["se", [300, 250, 200, 170]],
+      ["n", [300, 220, 240, 230]],
+      ["s", [300, 250, 240, 170]],
+      ["w", [260, 250, 280, 200]],
+      ["e", [300, 250, 200, 200]],
     ] as const;
-    for (const [handle, x, y, expected] of cases) {
-      const px = x + (handle.includes("w") && handle.length === 2 ? -5 : 0);
-      await dragBy(page, handle === "ne" || handle === "se" ? x + 5 : px, y, -40, -30);
+    for (const [handle, expected] of cases) {
+      const grip = cards(page).locator(`[data-handle="${handle}"]`);
+      await grip.hover();
+      const box = (await grip.boundingBox())!;
+      await dragBy(page, box.x + box.width / 2, box.y + box.height / 2, -40, -30);
       await expect.poll(() => world(page, "one"), `${handle} handle`).toEqual([...expected]);
       await page.keyboard.press("ControlOrMeta+z");
       await expect.poll(() => world(page, "one")).toEqual([300, 250, 240, 200]);
     }
   });
 
-  test("two selected cards scale together from the corner", async ({ page }) => {
+  for (const count of [1, 2]) {
+    test(`immediate undo clears the resize preview for ${count === 1 ? "a card" : "a selection"}`, async ({
+      page,
+    }) => {
+      await open(page, [card("one", 100, 200), card("two", 400, 200)].slice(0, count));
+      await page.keyboard.press("ControlOrMeta+a");
+      const frame = page.locator(".selection-box");
+      const grip = (count === 1 ? cards(page) : frame).locator('[data-handle="se"]');
+      await grip.hover();
+      const box = (await grip.boundingBox())!;
+      await page.mouse.down();
+      await page.mouse.move(
+        box.x + box.width / 2 + (count === 1 ? 120 : 270),
+        box.y + box.height / 2 + 100,
+      );
+      expect(await world(page, "one")).toEqual([100, 200, 360, 300]);
+      // Run after the gesture's pointerup listener, before IndexedDB can complete.
+      await page.evaluate(() => {
+        window.addEventListener(
+          "pointerup",
+          () => {
+            window.dispatchEvent(
+              new KeyboardEvent("keydown", { key: "z", ctrlKey: true, cancelable: true }),
+            );
+          },
+          { once: true },
+        );
+      });
+      await page.mouse.up();
+      await expect(page.getByText("Undid resize.", { exact: true })).toBeAttached();
+      expect(await world(page, "one")).toEqual([100, 200, 240, 200]);
+      if (count === 2) {
+        expect(await world(page, "two")).toEqual([400, 200, 240, 200]);
+        await expect(frame).toHaveCSS("width", "540px");
+      }
+      await page.keyboard.press("ControlOrMeta+Shift+z");
+      await expect.poll(() => world(page, "one")).toEqual([100, 200, 360, 300]);
+      await page.reload();
+      await expect.poll(() => world(page, "one")).toEqual([100, 200, 360, 300]);
+    });
+  }
+
+  test("two selected cards scale together with one guest write per resize, undo and redo", async ({
+    page,
+  }) => {
     await open(page, [card("one", 100, 200), card("two", 400, 200)]);
     await page.keyboard.press("ControlOrMeta+a");
     await expect(selection(page, 2)).toBeVisible();
+    await page.evaluate(() => {
+      const open = indexedDB.open.bind(indexedDB);
+      indexedDB.open = (name, version) => {
+        if (name === "nook-guest-state") performance.mark("guest-open");
+        return open(name, version);
+      };
+    });
+    const opens = () => page.evaluate(() => performance.getEntriesByName("guest-open").length);
     const handle = page.locator('.selection-box [data-handle="se"]');
     const box = (await handle.boundingBox())!;
     await dragBy(page, box.x + 6, box.y + 6, 270, 100);
     await expect.poll(() => world(page, "one")).toEqual([100, 200, 360, 300]);
     await expect.poll(() => world(page, "two")).toEqual([550, 200, 360, 300]);
+    expect(await opens()).toBe(1);
     await page.keyboard.press("ControlOrMeta+z");
     await expect.poll(() => world(page, "two")).toEqual([400, 200, 240, 200]);
+    expect(await opens()).toBe(2);
+    await page.keyboard.press("ControlOrMeta+Shift+z");
+    await expect.poll(() => world(page, "two")).toEqual([550, 200, 360, 300]);
+    expect(await opens()).toBe(3);
+    await page.reload();
+    await expect.poll(() => world(page, "one")).toEqual([100, 200, 360, 300]);
+    await expect.poll(() => world(page, "two")).toEqual([550, 200, 360, 300]);
   });
 
   test("a drop space resizes from its corner and undoes", async ({ page }) => {
@@ -350,6 +522,25 @@ test.describe("mouse and keyboard", () => {
     const after = await read();
     expect(after[0]).toBeCloseTo(before[0]!, 0);
     expect(after[1]).toBeCloseTo(before[1]!, 0);
+  });
+
+  test("panning blocks hits on selected resize handles until release", async ({ page }) => {
+    await open(page, [card("one", 300, 200)]);
+    await page.getByRole("heading", { name: "Card one" }).click();
+    const grip = shell(page, "one").getByRole("button", { name: /Resize card/ });
+    const hitsGrip = () =>
+      grip.evaluate((el) => {
+        const { x, y, width, height } = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+      });
+    await expect.poll(hitsGrip).toBe(true);
+    await page.mouse.move(700, 500);
+    await page.mouse.down({ button: "middle" });
+    await page.mouse.move(750, 510);
+    await expect(page.locator(".canvas-grid")).toHaveClass(/canvas-interacting/);
+    expect(await hitsGrip()).toBe(false);
+    await page.mouse.up({ button: "middle" });
+    await expect.poll(hitsGrip).toBe(true);
   });
 
   test("Space pans even right after clicking a card", async ({ page }) => {

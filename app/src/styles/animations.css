@@ -125,13 +125,13 @@
   transform: translateX(-50%) rotate(8deg);
 }
 
-.canvas-interacting .canvas-container {
-  pointer-events: none !important;
-}
-
-.canvas-interacting .sticky-note,
-.canvas-interacting .canvas-card-face {
-  transition: none !important;
+/* Catch hits above the transformed card layer. Changing inherited pointer-events
+   restyles the whole board and still misses handles that set pointer-events: auto. */
+.canvas-grid.canvas-interacting::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
 }
 
 .dnd-dragging {

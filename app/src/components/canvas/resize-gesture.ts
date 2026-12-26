@@ -2,6 +2,7 @@ import type { PointerEvent as ReactPointerEvent } from "react";
 import { getLiveViewport, subscribeLiveViewport } from "@/lib/canvas-store";
 import {
   resizeRect,
+  unionRect,
   worldDeltaBetween,
   type Rect,
   type ResizeHandleId,
@@ -116,4 +117,21 @@ export function placeShell(shell: HTMLElement, rect: Rect) {
   shell.style.transform = `translate3d(${rect.x}px, ${rect.y}px, 0)`;
   shell.style.width = `${rect.width}px`;
   shell.style.height = `${rect.height}px`;
+}
+
+/** Reset the drag preview without moving the frame of a different selection. */
+export function restoreResizePreview(
+  canvas: HTMLElement,
+  saved: ReadonlyMap<string, Rect>,
+  selected: ReadonlySet<string>,
+) {
+  for (const shell of canvas.querySelectorAll<HTMLElement>("[data-note-id]")) {
+    const rect = saved.get(shell.dataset.noteId);
+    if (rect) placeShell(shell, rect);
+  }
+  const frame = canvas.querySelector<HTMLElement>(".selection-box");
+  if (frame && selected.size === saved.size && [...selected].every((id) => saved.has(id))) {
+    const box = unionRect([...saved.values()]);
+    if (box) placeShell(frame, box);
+  }
 }

@@ -8,10 +8,10 @@ export default function StorageUrl({
   children,
 }: {
   storageId: string;
-  children: (url: string | null) => ReactNode;
+  children: (url: string | null, loading?: boolean) => ReactNode;
 }) {
   // SAFETY: signed-in media ids are Convex _storage ids.
   const id = storageId as Id<"_storage">;
   const url = useQuery(api.files.getUrl, { storageId: id });
-  return <>{children(url ?? null)}</>;
+  return <>{children(url ?? null, url === undefined)}</>;
 }

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { IconCheck, IconCopy, IconDownload } from "@tabler/icons-react";
-import type { NoteData } from "@/lib/note-context";
+import { noteKind, type NoteData } from "@/lib/note-context";
 import { CardMedia } from "./CardMedia";
 import { copyCardToClipboard, resolveCardBlob, saveCardToFile } from "@/lib/card-export";
 import { addToast } from "@/lib/toast-store";
@@ -15,9 +15,15 @@ export function CardExportActions({
   className?: string;
   labeled?: boolean;
 }) {
+  const buttons = (src: string | null) => (
+    <ExportButtons note={note} src={src} className={className} labeled={labeled} />
+  );
+  const kind = noteKind(note);
+  if (!note.storageId && (kind === "note" || kind === "link")) return buttons(null);
+
   return (
     <CardMedia noteId={note._id} storageId={note.storageId}>
-      {(src) => <ExportButtons note={note} src={src} className={className} labeled={labeled} />}
+      {buttons}
     </CardMedia>
   );
 }

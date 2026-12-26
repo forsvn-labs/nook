@@ -515,49 +515,49 @@ function DocumentPdfPreview({ note, src }: { note: NoteData; src: string | null 
 }
 
 function DataBody({ note }: { note: NoteData }) {
-  const formatted = note.textPreview || "";
   return (
-    <CardMedia noteId={note._id} storageId={note.storageId}>
-      {(src) => <DataBytes note={note} src={src} formatted={formatted} />}
+    <CardMedia noteId={note._id} storageId={note.storageId} trackLoading>
+      {(src, loading) => <DataBytes note={note} src={loading ? undefined : src} />}
     </CardMedia>
   );
 }
 
-function DataBytes({
-  note,
-  src,
-  formatted,
-}: {
-  note: NoteData;
-  src: string | null;
-  formatted: string;
-}) {
+function DataBytes({ note, src }: { note: NoteData; src: string | null | undefined }) {
+  const formatted = note.textPreview || "";
   const fallback = note.description || formatted;
-  const [raw, setRaw] = useState(fallback);
+  const [rawOpened, setRawOpened] = useState(false);
+  // Guest files stay available offline. Keep loading remote originals while connected.
+  const rawSrc = rawOpened || note.storageId ? src : null;
+  const [decoded, setDecoded] = useState<{ src: string; text: string | null }>();
   useEffect(() => {
-    if (!src) {
-      setRaw(fallback);
-      return;
-    }
+    if (!rawSrc) return;
     let cancelled = false;
-    void fetch(src)
-      .then((response) => response.text())
+    void fetch(rawSrc)
+      .then((response) => (response.ok ? response.text() : null))
+      .catch(() => null)
       .then((text) => {
-        if (!cancelled) setRaw(text);
-      })
-      .catch(() => {
-        if (!cancelled) setRaw(fallback);
+        if (!cancelled) setDecoded({ src: rawSrc, text });
       });
     return () => {
       cancelled = true;
     };
-  }, [src, fallback]);
+  }, [rawSrc]);
+
+  // Never expose a partial description or the previous file while a read is pending.
+  const pending = src === undefined || (src !== null && decoded?.src !== src);
+  const raw = src ? (decoded?.text ?? fallback) : fallback;
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between gap-2 px-3 pb-1 pt-3">
         <Badge variant="outline">{labelForMime(note.mime ?? "text/plain")}</Badge>
       </div>
-      <Tabs defaultValue="preview" className="flex min-h-0 flex-1 flex-col px-3 pb-3">
+      <Tabs
+        defaultValue="preview"
+        onValueChange={(tab) => {
+          if (tab === "raw") setRawOpened(true);
+        }}
+        className="flex min-h-0 flex-1 flex-col px-3 pb-3"
+      >
         <TabsList className="h-9 self-start">
           <TabsTrigger value="preview">preview</TabsTrigger>
           <TabsTrigger value="raw">raw</TabsTrigger>
@@ -571,9 +571,15 @@ function DataBytes({
         </TabsContent>
         <TabsContent value="raw" className="mt-2 min-h-0 flex-1">
           <ScrollArea className="h-full">
-            <pre className="p-1 font-[family-name:var(--font-mono)] text-[11px] leading-relaxed text-foreground/80">
-              {raw || "// empty"}
-            </pre>
+            {pending ? (
+              <p role="status" className="select-none text-sm text-muted-foreground">
+                loading data…
+              </p>
+            ) : (
+              <pre className="p-1 font-[family-name:var(--font-mono)] text-[11px] leading-relaxed text-foreground/80">
+                {raw || "// empty"}
+              </pre>
+            )}
           </ScrollArea>
         </TabsContent>
       </Tabs>

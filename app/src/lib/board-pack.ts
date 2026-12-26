@@ -171,6 +171,7 @@ function dataUrlToBlob(dataUrl: string, mime: string): Blob | null {
   const payload = match[3] ?? "";
   try {
     if (match[2]) {
+      if (Uint8Array.fromBase64) return new Blob([Uint8Array.fromBase64(payload)], { type });
       const binary = atob(payload);
       const bytes = new Uint8Array(binary.length);
       for (let index = 0; index < binary.length; index += 1) {

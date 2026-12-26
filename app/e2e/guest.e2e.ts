@@ -10,6 +10,7 @@ declare global {
     restoreNookStorage?: () => void;
     importReadStarted?: boolean;
     releaseImportRead?: () => void;
+    releaseRawRead?: () => void;
   }
 }
 
@@ -173,6 +174,94 @@ test("media and spaces survive import, reload, and export without losing bytes",
   const exported = await downloadPack(page);
   expect(exported.notes[0].blob.dataUrl.split(",")[1]).toBe(png);
   expect(exported.groups[0].noteIds).toEqual([exported.notes[0].id]);
+});
+
+test("data cards read only the raw tab opened offline and reuse its text", async ({ page }) => {
+  await page.addInitScript(() => {
+    const text = Response.prototype.text;
+    const gate = new Promise<void>((resolve) => {
+      window.releaseRawRead = resolve;
+    });
+    Response.prototype.text = async function () {
+      if (this.url.startsWith("blob:")) {
+        performance.mark("blob-text");
+        await gate;
+      }
+      return text.call(this);
+    };
+  });
+  const reads = () => page.evaluate(() => performance.getEntriesByName("blob-text").length);
+  const mime = "text/csv";
+  const original = "name,value\nHà Nội,42\n";
+  const dataUrl = `data:${mime};base64,${Buffer.from(original).toString("base64")}`;
+  const csv = {
+    ...card("csv", { kind: "data", mime, fileName: "city.csv", textPreview: "name,value" }),
+    description: "name,value\nHà",
+    blob: { mime, dataUrl },
+  };
+  await page.goto("/");
+  await openPack(page, pack([csv, { ...csv, id: "second", title: "Second", x: 360 }]));
+  await expect(page.locator("[data-note-id]")).toHaveCount(2);
+  await page.reload();
+  const first = page.getByRole("group", { name: /data card, Fixture csv/ });
+  const text = first.locator("pre");
+  await expect(text).toHaveText("name,value");
+  await page.context().setOffline(true);
+  const exported = await downloadPack(page);
+  expect(exported.notes[0].blob.dataUrl).toBe(dataUrl);
+  expect(await reads()).toBe(0);
+
+  const raw = first.getByRole("tab", { name: "raw" });
+  await raw.click();
+  try {
+    await expect.poll(reads).toBe(1);
+    expect(await first.getByRole("tabpanel").textContent()).not.toContain(csv.description);
+    expect(await text.count()).toBe(0);
+  } finally {
+    await page.evaluate(() => window.releaseRawRead!());
+  }
+  await expect(text).toHaveJSProperty("textContent", original);
+  await first.getByRole("tab", { name: "preview" }).click();
+  await expect(text).toHaveText("name,value");
+  await raw.press("Enter");
+  await expect(text).toHaveJSProperty("textContent", original);
+  expect(await reads()).toBe(1);
+});
+
+test("data cards show fallback text for missing files and failed blob reads", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    const create = URL.createObjectURL;
+    URL.createObjectURL = (blob) => {
+      const url = create(blob);
+      URL.revokeObjectURL(url);
+      return url;
+    };
+  });
+  const mime = "application/json";
+  const preview = '{"preview":true}';
+  const description = '{"description":true}';
+  const fields = { kind: "data", mime, textPreview: preview } satisfies CardFields;
+  await openPack(
+    page,
+    pack([
+      card("missing", fields),
+      {
+        ...card("revoked", fields),
+        x: 360,
+        description,
+        blob: { mime, dataUrl: "data:application/json;base64,e30=" },
+      },
+    ]),
+  );
+  for (const [name, fallback] of [
+    ["missing", preview],
+    ["revoked", description],
+  ]) {
+    const group = page.getByRole("group", { name: new RegExp("data card, Fixture " + name) });
+    await group.getByRole("tab", { name: "raw" }).press("Enter");
+    await expect(group.locator("pre")).toHaveText(fallback);
+  }
 });
 
 test("image preview opens from its named button with keyboard and pointer activation", async ({

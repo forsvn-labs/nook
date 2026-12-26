@@ -176,17 +176,20 @@ function defaultMimeForKind(kind: CardKind, mime: string): string {
 export function downloadPlanForCard(card: CardExportInput): DownloadPlan {
   const kind = kindOf(card);
   const mime = defaultMimeForKind(kind, card.mime ?? "");
-  const ext = card.fileName && extFromName(card.fileName)
-    ? extFromName(card.fileName)
-    : defaultExtForKind(kind, mime);
-  const rawStem = card.fileName || titleOf(card) || timestampName("nook", ext).replace(`.${ext}`, "");
+  const ext =
+    card.fileName && extFromName(card.fileName)
+      ? extFromName(card.fileName)
+      : defaultExtForKind(kind, mime);
+  const rawStem =
+    card.fileName || titleOf(card) || timestampName("nook", ext).replace(`.${ext}`, "");
   const stem = sanitizeFileStem(rawStem);
   const filename = extFromName(stem) === ext ? stem : `${stem.replace(/\.[^.]+$/, "")}.${ext}`;
-  const textBody = kind === "link" || kind === "note"
-    ? markdownForCard(card)
-    : kind === "data"
-      ? (card.textPreview || plainTextForCard(card))
-      : plainTextForCard(card);
+  const textBody =
+    kind === "link" || kind === "note"
+      ? markdownForCard(card)
+      : kind === "data"
+        ? card.textPreview || plainTextForCard(card)
+        : plainTextForCard(card);
   return {
     filename,
     mime: kind === "note" || kind === "link" ? "text/markdown" : mime,
@@ -200,7 +203,10 @@ export function downloadBlobForCard(plan: DownloadPlan, blob: Blob | null): Blob
   return new Blob([plan.textBody], { type: plan.mime || "text/plain" });
 }
 
-export async function resolveCardBlob(card: CardExportInput, mediaSrc: string | null): Promise<Blob | null> {
+export async function resolveCardBlob(
+  card: CardExportInput,
+  mediaSrc: string | null,
+): Promise<Blob | null> {
   const guest = await getGuestBlob(card._id);
   if (guest) return guest;
   const peek = peekPreviewUrl(card._id);
@@ -282,7 +288,10 @@ async function writeClipboardItem(item: ClipboardItem): Promise<boolean> {
   }
 }
 
-export async function copyCardToClipboard(card: CardExportInput, blob: Blob | null): Promise<boolean> {
+export async function copyCardToClipboard(
+  card: CardExportInput,
+  blob: Blob | null,
+): Promise<boolean> {
   const plan = clipboardPlanForCard(card);
   if (plan.prefersImage && blob) {
     const png = await pngForClipboard(blob);
@@ -303,12 +312,11 @@ export async function copyCardToClipboard(card: CardExportInput, blob: Blob | nu
   return writeText(text);
 }
 
-export async function copyCardsToClipboard(payloads: CardExportPayload[]): Promise<boolean> {
-  if (payloads.length === 0) return false;
-  if (payloads.length === 1) {
-    return copyCardToClipboard(payloads[0].card, payloads[0].blob);
-  }
-  return writeText(markdownForCards(payloads.map((payload) => payload.card)));
+export async function copyCardsToClipboard(cards: CardExportInput[]): Promise<boolean> {
+  if (cards.length === 0) return false;
+  if (cards.length > 1) return writeText(markdownForCards(cards));
+  const [card] = cards;
+  return copyCardToClipboard(card, await resolveCardBlob(card, null));
 }
 
 export function triggerDownload(filename: string, blob: Blob): boolean {
