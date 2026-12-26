@@ -428,6 +428,28 @@ test("pointer cancellation restores a dragged card instead of committing its pos
   expect(exported.notes[0].y).toBe(140);
 });
 
+test("renaming a note keeps unchanged rich preview nodes and updates a repeated title", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const description = "<p><strong>River</strong></p><p>Walk along the bank</p>";
+  await openPack(page, pack([{ ...card("draft"), description }]));
+  const cardTitle = page.locator(".sticky-note h3");
+  const first = page.locator(".note-rich strong");
+  await page.locator("[data-note-id]").dblclick();
+  const title = page.getByRole("textbox", { name: "Note title" });
+  await title.selectText();
+  const original = await first.elementHandle();
+  await title.press("x");
+  await expect(cardTitle).toHaveText("x");
+  expect(await original.evaluate((node) => node.isConnected)).toBe(true);
+
+  await title.fill("River");
+  await expect(first).toHaveCount(0);
+  await title.fill("River walk");
+  await expect(first).toHaveText("River");
+});
+
 test("reloading an open editor preserves a draft before the three-second autosave", async ({
   page,
 }) => {
