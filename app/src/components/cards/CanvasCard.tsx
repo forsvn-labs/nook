@@ -533,14 +533,17 @@ function DataBytes({
   formatted: string;
 }) {
   const fallback = note.description || formatted;
+  const [rawOpened, setRawOpened] = useState(false);
+  // Guest files stay available offline. Keep loading remote originals while connected.
+  const rawSrc = rawOpened || note.storageId ? src : null;
   const [raw, setRaw] = useState(fallback);
   useEffect(() => {
-    if (!src) {
+    if (!rawSrc) {
       setRaw(fallback);
       return;
     }
     let cancelled = false;
-    void fetch(src)
+    void fetch(rawSrc)
       .then((response) => response.text())
       .then((text) => {
         if (!cancelled) setRaw(text);
@@ -551,13 +554,19 @@ function DataBytes({
     return () => {
       cancelled = true;
     };
-  }, [src, fallback]);
+  }, [rawSrc, fallback]);
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between gap-2 px-3 pb-1 pt-3">
         <Badge variant="outline">{labelForMime(note.mime ?? "text/plain")}</Badge>
       </div>
-      <Tabs defaultValue="preview" className="flex min-h-0 flex-1 flex-col px-3 pb-3">
+      <Tabs
+        defaultValue="preview"
+        onValueChange={(tab) => {
+          if (tab === "raw") setRawOpened(true);
+        }}
+        className="flex min-h-0 flex-1 flex-col px-3 pb-3"
+      >
         <TabsList className="h-9 self-start">
           <TabsTrigger value="preview">preview</TabsTrigger>
           <TabsTrigger value="raw">raw</TabsTrigger>
