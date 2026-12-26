@@ -64,7 +64,7 @@ export const StickyNote = React.memo(
       () => notePreviewText(note.title, note.description),
       [note.title, note.description],
     );
-    const item = useMemo(() => itemType(note), [note]);
+    const item = useMemo(() => itemType(note, cardPreviewText), [note, cardPreviewText]);
     const colorLabel = NOTE_COLORS.find((color) => color.name === localColor)?.label ?? "Paper";
 
     const openModal = useCallback(() => {
@@ -332,6 +332,12 @@ const NotePreview = React.memo(function NotePreview({
   item: Item;
   text: string;
 }) {
+  // Keep only this card's current preview. Selection and movement reuse it.
+  const html = useMemo(
+    () =>
+      item === "code" || item === "checklist" ? "" : notePreviewHtml(note.title, note.description),
+    [item, note.title, note.description],
+  );
   if (item === "code") return <pre>{text}</pre>;
   if (item === "checklist") {
     const checks = Array.from(
@@ -361,7 +367,7 @@ const NotePreview = React.memo(function NotePreview({
     <div
       inert
       className="note-rich pointer-events-none text-sm leading-6 text-foreground"
-      dangerouslySetInnerHTML={{ __html: notePreviewHtml(note.title, note.description) }}
+      dangerouslySetInnerHTML={{ __html: html }}
     />
   );
 });

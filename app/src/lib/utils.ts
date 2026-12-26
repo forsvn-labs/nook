@@ -201,14 +201,7 @@ export function relativeTime(timestamp: number): string {
   return `${month} ${date.getDate()}`;
 }
 
-// Cache stripHtml results to avoid redundant DOMParser calls
-const stripHtmlCache = new Map<string, string>();
-const STRIP_HTML_CACHE_MAX = 500;
-
 export function stripHtml(html: string): string {
-  const cached = stripHtmlCache.get(html);
-  if (cached !== undefined) return cached;
-
   const doc = getDomParser().parseFromString(html, "text/html");
   const blocks = doc.body.querySelectorAll(
     "p, h1, h2, h3, h4, h5, h6, li, br, hr, blockquote, pre",
@@ -220,16 +213,7 @@ export function stripHtml(html: string): string {
       el.append("\n");
     }
   });
-  const result = (doc.body.textContent || "").replace(/\n{3,}/g, "\n\n").trim();
-
-  if (stripHtmlCache.size >= STRIP_HTML_CACHE_MAX) {
-    const keys = stripHtmlCache.keys();
-    for (let i = 0; i < STRIP_HTML_CACHE_MAX / 4; i++) {
-      stripHtmlCache.delete(keys.next().value!);
-    }
-  }
-  stripHtmlCache.set(html, result);
-  return result;
+  return (doc.body.textContent || "").replace(/\n{3,}/g, "\n\n").trim();
 }
 
 /** Card preview body: plain text without a first line that repeats the title. */
