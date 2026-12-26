@@ -231,6 +231,39 @@ test.describe("mouse and keyboard", () => {
     await expect(cards(page)).toHaveCount(25);
   });
 
+  for (const reason of ["limit", "quota"]) {
+    test(`Ctrl+D keeps and undoes the copies that fit before the ${reason}`, async ({ page }) => {
+      const count = reason === "limit" ? 48 : 3;
+      await open(
+        page,
+        Array.from({ length: count }, (_, i) => card(String(i), 100, 200, { zIndex: count - i })),
+      );
+      if (reason === "quota") {
+        await page.evaluate(() => {
+          const put = IDBObjectStore.prototype.put;
+          IDBObjectStore.prototype.put = function (...args) {
+            if (args[1] === "notes" && args[0].notes.length > 5)
+              throw new DOMException("Full", "QuotaExceededError");
+            return put.apply(this, args);
+          };
+        });
+      }
+      await page.keyboard.press("Control+a");
+      await page.keyboard.press("Control+d");
+      if (reason === "limit") await page.getByRole("button", { name: "got it" }).click();
+      else await expect(page.getByText("We couldn't add that card. Try again.")).toBeVisible();
+      await expect(cards(page)).toHaveCount(count + 2);
+      const selected = page.locator(".canvas-card-shell.is-selected h3");
+      await expect(selected).toHaveCount(2);
+      expect((await selected.allTextContents()).sort()).toEqual([
+        `Card ${count - 2}`,
+        `Card ${count - 1}`,
+      ]);
+      await page.keyboard.press("Control+z");
+      await expect(cards(page)).toHaveCount(count);
+    });
+  }
+
   test("duplicate, move, resize, and color each undo and redo", async ({ page }) => {
     await open(page, [card("one", 100, 200)]);
     await page.getByRole("heading", { name: "Card one" }).click();
