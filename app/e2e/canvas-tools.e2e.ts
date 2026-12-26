@@ -215,17 +215,35 @@ test.describe("mouse and keyboard", () => {
     }
   });
 
-  test("two selected cards scale together from the corner", async ({ page }) => {
+  test("two selected cards scale together with one guest write per resize, undo and redo", async ({
+    page,
+  }) => {
     await open(page, [card("one", 100, 200), card("two", 400, 200)]);
     await page.keyboard.press("ControlOrMeta+a");
     await expect(selection(page, 2)).toBeVisible();
+    await page.evaluate(() => {
+      const open = indexedDB.open.bind(indexedDB);
+      indexedDB.open = (name, version) => {
+        if (name === "nook-guest-state") performance.mark("guest-open");
+        return open(name, version);
+      };
+    });
+    const opens = () => page.evaluate(() => performance.getEntriesByName("guest-open").length);
     const handle = page.locator('.selection-box [data-handle="se"]');
     const box = (await handle.boundingBox())!;
     await dragBy(page, box.x + 6, box.y + 6, 270, 100);
     await expect.poll(() => world(page, "one")).toEqual([100, 200, 360, 300]);
     await expect.poll(() => world(page, "two")).toEqual([550, 200, 360, 300]);
+    expect(await opens()).toBe(1);
     await page.keyboard.press("ControlOrMeta+z");
     await expect.poll(() => world(page, "two")).toEqual([400, 200, 240, 200]);
+    expect(await opens()).toBe(2);
+    await page.keyboard.press("ControlOrMeta+Shift+z");
+    await expect.poll(() => world(page, "two")).toEqual([550, 200, 360, 300]);
+    expect(await opens()).toBe(3);
+    await page.reload();
+    await expect.poll(() => world(page, "one")).toEqual([100, 200, 360, 300]);
+    await expect.poll(() => world(page, "two")).toEqual([550, 200, 360, 300]);
   });
 
   test("a drop space resizes from its corner and undoes", async ({ page }) => {

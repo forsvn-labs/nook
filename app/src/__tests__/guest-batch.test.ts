@@ -1,0 +1,139 @@
+import { expect, spyOn, test } from "bun:test";
+import { gen, property } from "@anomaly/tear/pbt";
+import { propTest } from "@anomaly/tear/pbt/bun";
+import { IDBFactory, IDBObjectStore } from "fake-indexeddb";
+import { Window } from "happy-dom";
+import { journalGuestEdit } from "../lib/guest-database";
+import {
+  GUEST_NOTE_LIMIT,
+  GUEST_STORAGE_KEY,
+  readGuestNotes,
+  useGuestStore,
+} from "../lib/guest-store";
+import type { NoteData } from "../lib/note-context";
+
+function card(i: number): NoteData {
+  return {
+    _id: String(i),
+    _creationTime: 1,
+    boardId: "guest-board",
+    userId: "guest",
+    title: "saved",
+    color: "yellow",
+    trashed: false,
+    x: i,
+    y: 0,
+    width: 240,
+    height: 200,
+    zIndex: i,
+  };
+}
+
+async function withBoard(notes: NoteData[], run: () => Promise<void>) {
+  const database = Object.getOwnPropertyDescriptor(globalThis, "indexedDB")!;
+  const storage = Object.getOwnPropertyDescriptor(globalThis, "localStorage")!;
+  const previous = useGuestStore.getState();
+  try {
+    Object.defineProperty(globalThis, "indexedDB", { configurable: true, value: new IDBFactory() });
+    Object.defineProperty(globalThis, "localStorage", {
+      configurable: true,
+      value: new Window({ url: "https://nook.test/" }).localStorage,
+    });
+    localStorage.setItem(GUEST_STORAGE_KEY, JSON.stringify(notes));
+    useGuestStore.setState({ notes: [] });
+    await run();
+  } finally {
+    useGuestStore.setState(previous, true);
+    Object.defineProperty(globalThis, "localStorage", storage);
+    Object.defineProperty(globalThis, "indexedDB", database);
+  }
+}
+
+const { actions } = useGuestStore.getState();
+const changes = [
+  { id: "0", updates: { width: 360 } },
+  { id: "1", updates: { color: "blue" } },
+];
+
+propTest(
+  "one guest write patches only selected fields on the latest board",
+  { seed: 20261226, maxRuns: 50 },
+  property(gen.int({ min: 2, max: GUEST_NOTE_LIMIT }), async (count) => {
+    const notes = Array.from({ length: count + 1 }, (_, i) => card(i));
+    await withBoard(notes, async () => {
+      journalGuestEdit("0", { title: "newer" });
+      const edits = notes.slice(0, count).map((n) => ({
+        id: n._id,
+        updates: { width: 300 + n.x, color: n.x % 2 ? "blue" : "pink" },
+      }));
+      const put = spyOn(IDBObjectStore.prototype, "put");
+      try {
+        await actions.bulkUpdateNotes(edits);
+        expect(put, "one write").toHaveBeenCalledTimes(1);
+      } finally {
+        put.mockRestore();
+      }
+      notes[0].title = "newer";
+      const expected = notes.map((n, i) => ({ ...n, ...edits[i]?.updates }));
+      expect(useGuestStore.getState().notes, "published board").toEqual(expected);
+      expect(await readGuestNotes(), "durable board").toEqual(expected);
+    });
+  }),
+);
+
+test("a full journal rejects the whole selection before opening IndexedDB", async () => {
+  const notes = [card(0), card(1)];
+  await withBoard(notes, async () => {
+    const open = spyOn(indexedDB, "open");
+    const full = spyOn(localStorage, "setItem").mockImplementation(() => {
+      throw new DOMException("Full", "QuotaExceededError");
+    });
+    try {
+      await expect(actions.bulkUpdateNotes(changes)).rejects.toThrow("Full");
+      expect(open).not.toHaveBeenCalled();
+    } finally {
+      full.mockRestore();
+      open.mockRestore();
+    }
+    expect(await readGuestNotes()).toEqual(notes);
+  });
+});
+
+test("failed IndexedDB write leaves one recoverable selection and no acknowledgement", async () => {
+  await withBoard([card(0), card(1)], async () => {
+    const put = spyOn(IDBObjectStore.prototype, "put").mockImplementation(() => {
+      throw new DOMException("Full", "QuotaExceededError");
+    });
+    try {
+      await expect(actions.bulkUpdateNotes(changes)).rejects.toThrow("Full");
+      expect(useGuestStore.getState().notes).toEqual([]);
+      expect(localStorage.length).toBe(2); // Legacy board plus one journal entry.
+    } finally {
+      put.mockRestore();
+    }
+    expect(await readGuestNotes()).toEqual([
+      { ...card(0), width: 360 },
+      { ...card(1), color: "blue" },
+    ]);
+    expect(localStorage.length).toBe(1);
+  });
+});
+
+test("restore checks room for the entire selection and commits once on retry", async () => {
+  const notes = Array.from({ length: GUEST_NOTE_LIMIT + 1 }, (_, i) => card(i));
+  notes[0].trashed = notes[1].trashed = true;
+  await withBoard(notes, async () => {
+    const ids = ["0", "1", "1", "missing"];
+    await expect(actions.bulkRestore(ids)).rejects.toThrow("NoteLimitReached");
+    expect(await readGuestNotes()).toEqual(notes);
+    await actions.trashNote("2");
+    const put = spyOn(IDBObjectStore.prototype, "put");
+    try {
+      await actions.bulkRestore(ids);
+      expect(put).toHaveBeenCalledTimes(1);
+    } finally {
+      put.mockRestore();
+    }
+    expect((await readGuestNotes()).filter((n) => n.trashed).map((n) => n._id)).toEqual(["2"]);
+  });
+});
