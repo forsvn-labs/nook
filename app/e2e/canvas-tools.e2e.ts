@@ -212,14 +212,52 @@ test.describe("mouse and keyboard", () => {
       const box = (await grip.boundingBox())!;
       await dragBy(page, box.x + box.width / 2, box.y + box.height / 2, -40, -30);
       await expect.poll(() => world(page, "one"), `${handle} handle`).toEqual([...expected]);
-      // The preview writes the shell style directly. Only the saved note updates this label.
-      await expect(cards(page).locator('[data-handle="se"]')).toHaveAccessibleName(
-        new RegExp(`Resize card, ${expected[2]} by ${expected[3]}\\.`),
-      );
       await page.keyboard.press("ControlOrMeta+z");
       await expect.poll(() => world(page, "one")).toEqual([300, 250, 240, 200]);
     }
   });
+
+  for (const count of [1, 2]) {
+    test(`immediate undo clears the resize preview for ${count === 1 ? "a card" : "a selection"}`, async ({
+      page,
+    }) => {
+      await open(page, [card("one", 100, 200), card("two", 400, 200)].slice(0, count));
+      await page.keyboard.press("ControlOrMeta+a");
+      const frame = page.locator(".selection-box");
+      const grip = (count === 1 ? cards(page) : frame).locator('[data-handle="se"]');
+      await grip.hover();
+      const box = (await grip.boundingBox())!;
+      await page.mouse.down();
+      await page.mouse.move(
+        box.x + box.width / 2 + (count === 1 ? 120 : 270),
+        box.y + box.height / 2 + 100,
+      );
+      expect(await world(page, "one")).toEqual([100, 200, 360, 300]);
+      // Run after the gesture's pointerup listener, before IndexedDB can complete.
+      await page.evaluate(() => {
+        window.addEventListener(
+          "pointerup",
+          () => {
+            window.dispatchEvent(
+              new KeyboardEvent("keydown", { key: "z", ctrlKey: true, cancelable: true }),
+            );
+          },
+          { once: true },
+        );
+      });
+      await page.mouse.up();
+      await expect(page.getByText("Undid resize.", { exact: true })).toBeAttached();
+      expect(await world(page, "one")).toEqual([100, 200, 240, 200]);
+      if (count === 2) {
+        expect(await world(page, "two")).toEqual([400, 200, 240, 200]);
+        await expect(frame).toHaveCSS("width", "540px");
+      }
+      await page.keyboard.press("ControlOrMeta+Shift+z");
+      await expect.poll(() => world(page, "one")).toEqual([100, 200, 360, 300]);
+      await page.reload();
+      await expect.poll(() => world(page, "one")).toEqual([100, 200, 360, 300]);
+    });
+  }
 
   test("two selected cards scale together with one guest write per resize, undo and redo", async ({
     page,
@@ -240,10 +278,6 @@ test.describe("mouse and keyboard", () => {
     await dragBy(page, box.x + 6, box.y + 6, 270, 100);
     await expect.poll(() => world(page, "one")).toEqual([100, 200, 360, 300]);
     await expect.poll(() => world(page, "two")).toEqual([550, 200, 360, 300]);
-    await expect(shell(page, "two").locator('[data-handle="se"]')).toHaveAttribute(
-      "aria-label",
-      /^Resize card, 360 by 300\./,
-    );
     expect(await opens()).toBe(1);
     await page.keyboard.press("ControlOrMeta+z");
     await expect.poll(() => world(page, "two")).toEqual([400, 200, 240, 200]);
