@@ -245,6 +245,19 @@ html[data-theme] .dialog-panel[role="dialog"] {
   padding: 12px;
   overflow: hidden;
 }
+/* Stop settled zoom changes at idle cards. Delay only the tools' scale
+   reset through fade-out so clearing a selection never animates every shell. */
+@supports (transition-behavior: allow-discrete) {
+  :where(.canvas-card-shell:not(:is(:hover, :focus-within, .is-selected, .is-resizing))) {
+    --canvas-zoom: 1;
+
+    & .card-chrome {
+      transition:
+        opacity var(--duration-fast) var(--ease-out),
+        --unzoom 0s var(--duration-fast) allow-discrete;
+    }
+  }
+}
 /* Selection frame and handles belong to the shell, so a theme's clip or tilt
    cannot cut them. Themes may set --select and --select-fill. */
 .canvas-card-shell::after {
