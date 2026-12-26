@@ -3,13 +3,15 @@ import { gen, property } from "@anomaly/tear/pbt";
 import { propTest } from "@anomaly/tear/pbt/bun";
 import { IDBFactory, IDBObjectStore } from "fake-indexeddb";
 import { Storage } from "happy-dom";
-import { journalGuestEdit, journalGuestEdits } from "../lib/guest-database";
+import { journalGuestEdit, journalGuestEdits, transactGuestNotes } from "../lib/guest-database";
 import {
   GUEST_NOTE_LIMIT,
   GUEST_STORAGE_KEY,
   readGuestNotes,
+  refreshGuestNotes,
   useGuestStore,
 } from "../lib/guest-store";
+import { forgetPreviewUrl, peekPreviewUrl, rememberPreviewUrl } from "../lib/ingest/preview";
 import type { NoteData } from "../lib/note-context";
 
 function card(i: number): NoteData {
@@ -194,5 +196,57 @@ test("an older tab can consume single edits without skipping a pending batch", a
     journalGuestEdit("1", { title: "next" });
     expect(legacyKeys()).toHaveLength(1);
     expect((await readGuestNotes())[1].title).toBe("next");
+  });
+});
+
+propTest(
+  "only committed guest trash releases previews, including late reads",
+  { seed: 20261226, maxRuns: 32 },
+  property(gen.int({ min: 1, max: 8 }), gen.bool(), async (count, otherTab) => {
+    const notes = Array.from({ length: count + 1 }, (_, i) => card(i));
+    const ids = notes.slice(1).map((n) => n._id);
+    await withBoard(notes, async () => {
+      await refreshGuestNotes();
+      const original = new Blob(["original"]);
+      const keep = rememberPreviewUrl("0", original);
+      try {
+        for (const id of ids) rememberPreviewUrl(id, original);
+        if (otherTab) {
+          await transactGuestNotes((current) =>
+            current.map((n) => (ids.includes(n._id) ? { ...n, trashed: true } : n)),
+          );
+          await refreshGuestNotes();
+        } else if (ids.length === 1) await actions.trashNote(ids[0]);
+        else await actions.bulkTrash(ids);
+        for (const id of ids) expect(peekPreviewUrl(id), "trashed preview").toBeNull();
+        rememberPreviewUrl(ids[0], original);
+        expect(peekPreviewUrl(ids[0]), "read finished after trash").toBeNull();
+        expect(peekPreviewUrl("0"), "unrelated preview").toBe(keep);
+        await actions.bulkRestore(ids);
+        const rebuilt = rememberPreviewUrl(ids[0], original);
+        expect(peekPreviewUrl(ids[0]), "restored preview").toBe(rebuilt);
+      } finally {
+        for (const n of notes) forgetPreviewUrl(n._id);
+      }
+    });
+  })
+    .example([1, false])
+    .example([2, true]),
+);
+
+test("failed guest trash keeps its preview", async () => {
+  await withBoard([card(0)], async () => {
+    await refreshGuestNotes();
+    const url = rememberPreviewUrl("0", new Blob(["original"]));
+    const put = spyOn(IDBObjectStore.prototype, "put").mockImplementation(() => {
+      throw new DOMException("Full", "QuotaExceededError");
+    });
+    try {
+      await expect(actions.trashNote("0")).rejects.toThrow("Full");
+      expect(peekPreviewUrl("0")).toBe(url);
+    } finally {
+      put.mockRestore();
+      forgetPreviewUrl("0");
+    }
   });
 });
