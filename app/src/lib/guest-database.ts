@@ -115,7 +115,7 @@ function pendingEdits() {
  * The legacy key is never overwritten or removed. Blobs stay in their existing DB.
  */
 export async function transactGuestNotes(
-  change: (notes: NoteData[]) => NoteData[],
+  change: "read" | ((notes: NoteData[]) => NoteData[]),
 ): Promise<NoteData[]> {
   const db = await new Promise<IDBDatabase>((resolve, reject) => {
     const request = indexedDB.open(GUEST_DATABASE, 1);
@@ -168,7 +168,9 @@ export async function transactGuestNotes(
                 : n;
             });
           }
-          next = change(notes);
+          next = change === "read" ? notes : change(notes);
+          // A callback can mutate in place. Only a clean read can skip the write.
+          if (change === "read" && state?.notes != null && edits.length === 0) return;
           consumed = edits.map((edit) => edit.key);
           // One watermark per editor tab prevents replay after interrupted cleanup.
           store.put({ notes: next, applied: [...applied] }, "notes");

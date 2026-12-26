@@ -91,6 +91,17 @@ test("a guest mutation that returns the same array still persists in-place chang
   });
 });
 
+test("a refresh rejects a broken journal even after board initialization", async () => {
+  await withBoard([card(0)], async () => {
+    await readGuestNotes();
+    const key = "nook_guest_batch_broken_1";
+    localStorage.setItem(key, "{}");
+    await expect(refreshGuestNotes()).rejects.toThrow("Cannot recover a guest edit");
+    expect(localStorage.getItem(key)).toBe("{}");
+    expect(useGuestStore.getState().notes).toEqual([]);
+  });
+});
+
 propTest(
   "one guest write patches only selected fields on the latest board",
   { seed: 20261226, maxRuns: 50 },
