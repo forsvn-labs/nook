@@ -307,18 +307,20 @@ test.describe("mouse and keyboard", () => {
     await open(page, [card("one", 300, 250)]);
     await page.getByRole("heading", { name: "Card one" }).click();
     const cases = [
-      ["nw", 300, 250, [260, 220, 280, 230]],
-      ["ne", 540, 250, [300, 220, 200, 230]],
-      ["sw", 300, 450, [260, 250, 280, 170]],
-      ["se", 540, 450, [300, 250, 200, 170]],
-      ["n", 420, 247, [300, 220, 240, 230]],
-      ["s", 420, 453, [300, 250, 240, 170]],
-      ["w", 297, 350, [260, 250, 280, 200]],
-      ["e", 543, 350, [300, 250, 200, 200]],
+      ["nw", [260, 220, 280, 230]],
+      ["ne", [300, 220, 200, 230]],
+      ["sw", [260, 250, 280, 170]],
+      ["se", [300, 250, 200, 170]],
+      ["n", [300, 220, 240, 230]],
+      ["s", [300, 250, 240, 170]],
+      ["w", [260, 250, 280, 200]],
+      ["e", [300, 250, 200, 200]],
     ] as const;
-    for (const [handle, x, y, expected] of cases) {
-      const px = x + (handle.includes("w") && handle.length === 2 ? -5 : 0);
-      await dragBy(page, handle === "ne" || handle === "se" ? x + 5 : px, y, -40, -30);
+    for (const [handle, expected] of cases) {
+      const grip = cards(page).locator(`[data-handle="${handle}"]`);
+      await grip.hover();
+      const box = (await grip.boundingBox())!;
+      await dragBy(page, box.x + box.width / 2, box.y + box.height / 2, -40, -30);
       await expect.poll(() => world(page, "one"), `${handle} handle`).toEqual([...expected]);
       await page.keyboard.press("ControlOrMeta+z");
       await expect.poll(() => world(page, "one")).toEqual([300, 250, 240, 200]);
