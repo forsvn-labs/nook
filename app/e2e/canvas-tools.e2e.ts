@@ -586,13 +586,25 @@ test.describe("mouse and keyboard", () => {
   test("Space pans even right after clicking a card", async ({ page }) => {
     await open(page, [card("one", 300, 200)]);
     await page.getByRole("heading", { name: "Card one" }).click();
-    const before = (await shell(page, "one").boundingBox())!;
+    const position = () =>
+      shell(page, "one").evaluate(async (card) => {
+        const layer = card.closest<HTMLElement>(".canvas-container")!;
+        // Even the 0.01 ms reduced-motion transition can show the previous frame at keyup.
+        const transition = layer
+          .getAnimations()
+          .find((a) => a instanceof CSSTransition && a.transitionProperty === "transform");
+        await transition?.finished;
+        const { x, y } = card.getBoundingClientRect();
+        const pan = new DOMMatrix(layer.style.transform);
+        return { x, y, panX: pan.m41, panY: pan.m42 };
+      });
+    const before = await position();
     await page.keyboard.down("Space");
     await dragBy(page, 400, 300, 80, 50);
     await page.keyboard.up("Space");
-    const after = (await shell(page, "one").boundingBox())!;
-    expect(Math.round(after.x - before.x)).toBe(80);
-    expect(Math.round(after.y - before.y)).toBe(50);
+    const after = await position();
+    expect([after.panX - before.panX, after.panY - before.panY]).toEqual([80, 50]);
+    expect([after.x - before.x, after.y - before.y]).toEqual([80, 50]);
     expect(await world(page, "one")).toEqual([300, 200, 240, 200]);
     await expect(selection(page, 1)).toBeVisible();
   });
