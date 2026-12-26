@@ -230,7 +230,20 @@ const channel =
   typeof window !== "undefined" && typeof BroadcastChannel !== "undefined"
     ? new BroadcastChannel("nook-guest-state")
     : null;
-if (channel)
-  channel.onmessage = () => {
-    void refreshGuestNotes().catch(() => {});
+if (channel) {
+  let refreshing = false;
+  let refreshAgain = false;
+  channel.onmessage = async () => {
+    if (refreshing) {
+      refreshAgain = true;
+      return;
+    }
+    refreshing = true;
+    do {
+      // A commit during this read may be newer than its snapshot, even if the read fails.
+      refreshAgain = false;
+      await refreshGuestNotes().catch(() => {});
+    } while (refreshAgain);
+    refreshing = false;
   };
+}
