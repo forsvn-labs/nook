@@ -515,33 +515,51 @@ function DocumentPdfPreview({ note, src }: { note: NoteData; src: string | null 
 }
 
 function DataBody({ note }: { note: NoteData }) {
+  const [rawOpened, setRawOpened] = useState(false);
+  // Remote originals need the connection. Guest previews already have their text.
   return (
-    <CardMedia noteId={note._id} storageId={note.storageId} trackLoading>
-      {(src, loading) => <DataBytes note={note} src={loading ? undefined : src} />}
+    <CardMedia
+      noteId={note._id}
+      storageId={note.storageId}
+      trackLoading
+      deferGuest={!rawOpened && !note.storageId}
+    >
+      {(src, loading) => (
+        <DataBytes
+          note={note}
+          src={loading ? undefined : src}
+          onRawOpen={() => setRawOpened(true)}
+        />
+      )}
     </CardMedia>
   );
 }
 
-function DataBytes({ note, src }: { note: NoteData; src: string | null | undefined }) {
+function DataBytes({
+  note,
+  src,
+  onRawOpen,
+}: {
+  note: NoteData;
+  src: string | null | undefined;
+  onRawOpen: () => void;
+}) {
   const formatted = note.textPreview || "";
   const fallback = note.description || formatted;
-  const [rawOpened, setRawOpened] = useState(false);
-  // Guest files stay available offline. Keep loading remote originals while connected.
-  const rawSrc = rawOpened || note.storageId ? src : null;
   const [decoded, setDecoded] = useState<{ src: string; text: string | null }>();
   useEffect(() => {
-    if (!rawSrc) return;
+    if (!src) return;
     let cancelled = false;
-    void fetch(rawSrc)
+    void fetch(src)
       .then((response) => (response.ok ? response.text() : null))
       .catch(() => null)
       .then((text) => {
-        if (!cancelled) setDecoded({ src: rawSrc, text });
+        if (!cancelled) setDecoded({ src, text });
       });
     return () => {
       cancelled = true;
     };
-  }, [rawSrc]);
+  }, [src]);
 
   // Never expose a partial description or the previous file while a read is pending.
   const pending = src === undefined || (src !== null && decoded?.src !== src);
@@ -554,7 +572,7 @@ function DataBytes({ note, src }: { note: NoteData; src: string | null | undefin
       <Tabs
         defaultValue="preview"
         onValueChange={(tab) => {
-          if (tab === "raw") setRawOpened(true);
+          if (tab === "raw") onRawOpen();
         }}
         className="flex min-h-0 flex-1 flex-col px-3 pb-3"
       >
