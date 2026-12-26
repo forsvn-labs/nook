@@ -7,7 +7,7 @@ test("notes and links without stored files skip startup media reads and save as 
   await page.addInitScript(() => {
     const cards = [
       { _id: "legacy" },
-      { _id: "note", kind: "note" },
+      { _id: "note", kind: "note", description: "<p>Text</p>" },
       { _id: "link", kind: "link", href: "https://example.org/" },
       { _id: "data", kind: "data", textPreview: "a,b" },
       { _id: "stored", kind: "link", storageId: "file", href: "https://example.org/file" },
@@ -51,7 +51,7 @@ test("notes and links without stored files skip startup media reads and save as 
   expect(reads).toEqual(["blob:data", "blob:stored"]);
 
   for (const [id, text] of [
-    ["note", "# note"],
+    ["note", "# note\n\nText"],
     ["link", "[link](https://example.org/)"],
   ]) {
     const card = page.locator(`[data-note-id="${id}"]`);
