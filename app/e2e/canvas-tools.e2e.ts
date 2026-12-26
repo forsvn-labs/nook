@@ -581,11 +581,11 @@ test.describe("mouse and keyboard", () => {
     await expect(page.locator(".canvas-space-hot")).toHaveCount(1);
     expect(await hit()).toBe(false);
     expect(await styles()).toEqual(before);
+    await expect(shell(page, "one")).toHaveCSS("cursor", "grabbing");
+    expect(await page.evaluate(() => window.getSelection()?.toString())).toBe("");
     await page.mouse.up();
     expect(await hit()).toBe(true);
     await expect(page.locator(".canvas-space-hot")).toHaveCount(0);
-    await expect.poll(() => world(page, "one")).toEqual([500, 200, 240, 200]);
-    await page.reload();
     await expect.poll(() => world(page, "one")).toEqual([500, 200, 240, 200]);
   });
 

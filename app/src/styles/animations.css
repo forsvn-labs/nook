@@ -127,19 +127,19 @@
 
 /* Catch hits above the transformed card layer. Changing inherited pointer-events
    restyles the whole board and still misses handles that set pointer-events: auto. */
-.canvas-grid.canvas-interacting::after {
+.canvas-grid.canvas-interacting::after,
+.canvas-grid.dnd-dragging::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 1;
 }
 
-.dnd-dragging {
+/* The moving shell captures the pointer. Drop spaces use world coordinates. */
+.canvas-grid.dnd-dragging::after,
+.is-live-dragging {
+  cursor: grabbing;
   user-select: none;
-}
-
-.dnd-dragging .canvas-card-shell:not(.is-live-dragging) {
-  pointer-events: none;
 }
 
 .is-live-dragging .sticky-note,
@@ -465,16 +465,10 @@
 
 .is-live-dragging {
   z-index: 2147482000 !important;
-  cursor: grabbing;
 }
 
 .canvas-card-face {
   cursor: grab;
-}
-
-.dnd-dragging,
-.dnd-dragging * {
-  cursor: grabbing !important;
 }
 
 @keyframes note-pop-in {
