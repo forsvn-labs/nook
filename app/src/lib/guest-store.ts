@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { forgetPreviewUrl, hasPreviewUrls, subscribePreview } from "./ingest/preview";
 import type { NoteData, NoteActions, CreateNoteArgs } from "./note-context";
 import { transactGuestNotes, journalGuestEdit, journalGuestEdits } from "./guest-database";
 import { putGuestBlob, deleteGuestBlob } from "./guest-blobs";
@@ -223,6 +224,39 @@ export const useGuestStore = create<GuestStoreState>(() => {
     notes: [],
     actions,
   };
+});
+
+// Share the board's existing filter. Only active cards (at most 50) participate
+// in the comparison, even when the history contains years of trash.
+const activeBySnapshot = new WeakMap<NoteData[], NoteData[]>();
+export function activeGuestNotes(notes: NoteData[]) {
+  let active = activeBySnapshot.get(notes);
+  if (!active) {
+    active = notes.filter((note) => !note.trashed);
+    activeBySnapshot.set(notes, active);
+  }
+  return active;
+}
+
+// Both local commits and cross-tab refreshes publish here. Optimistic UI
+// changes and aborted transactions never reach the store.
+useGuestStore.subscribe(({ notes }, previous) => {
+  if (!hasPreviewUrls() || notes === previous.notes) return;
+  const before = activeGuestNotes(previous.notes);
+  const after = activeGuestNotes(notes);
+  if (before.every((note, i) => note._id === after[i]?._id)) return;
+  const remaining = new Set(after.map((note) => note._id));
+  for (const note of before) {
+    if (!remaining.has(note._id)) forgetPreviewUrl(note._id);
+  }
+});
+
+// A read or link fetch can finish after trash. A missing ID can still be a
+// staged import or a remote card, so only discard confirmed guest trash.
+subscribePreview((id) => {
+  const { notes } = useGuestStore.getState();
+  if (activeGuestNotes(notes).some((note) => note._id === id)) return;
+  if (notes.some((note) => note._id === id && note.trashed)) forgetPreviewUrl(id);
 });
 
 // Notifications carry no user data. The database remains the authority.

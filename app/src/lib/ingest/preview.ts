@@ -17,6 +17,10 @@ export function rememberPreviewUrl(id: string, blob: Blob): string {
   return url;
 }
 
+export function hasPreviewUrls(): boolean {
+  return previewUrls.size > 0;
+}
+
 export function peekPreviewUrl(id: string): string | null {
   return previewUrls.get(id) ?? null;
 }
@@ -27,10 +31,7 @@ export function forgetPreviewUrl(id: string): void {
   previewUrls.delete(id);
 }
 
-export async function uploadBlobToConvex(
-  uploadUrl: string,
-  blob: Blob,
-): Promise<string> {
+export async function uploadBlobToConvex(uploadUrl: string, blob: Blob): Promise<string> {
   const response = await fetch(uploadUrl, {
     method: "POST",
     headers: { "Content-Type": blob.type || "application/octet-stream" },
