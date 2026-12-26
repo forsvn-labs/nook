@@ -25,7 +25,7 @@ import type { BoardChoice } from "./CanvasCommandPalette";
 import { GroupFrame } from "./GroupFrame";
 import { landCard } from "./land-card";
 import { SelectionBox } from "./SelectionBox";
-import { placeShell } from "./resize-gesture";
+import { restoreResizePreview } from "./resize-gesture";
 import { ShortcutsDialog } from "./ShortcutsDialog";
 import { DropOverlay } from "../ingest/DropOverlay";
 import { PasteCaptureDialog } from "../ingest/PasteCaptureDialog";
@@ -77,7 +77,7 @@ import { createGuestCard, GUEST_BOARD_ID, nudgeGuestNotes, useGuestStore } from 
 import { getGuestBlob } from "@/lib/guest-blobs";
 import { rememberPreviewUrl } from "@/lib/ingest/preview";
 import { copyCardsToClipboard, payloadsForCards } from "@/lib/card-export";
-import { cardRect, placeCards, unionRect, type Rect } from "@/lib/canvas-geometry";
+import { cardRect, placeCards, type Rect } from "@/lib/canvas-geometry";
 import type { PasteAnchor } from "@/hooks/use-canvas-ingest";
 import {
   boundsForNotes,
@@ -598,16 +598,7 @@ export default function BoardWorkspace({
           const saved = new Map(
             guest.notes.filter((n) => before.has(n._id)).map((n) => [n._id, cardRect(n)]),
           );
-          for (const shell of canvas.querySelectorAll<HTMLElement>("[data-note-id]")) {
-            const rect = saved.get(shell.dataset.noteId);
-            if (rect) placeShell(shell, rect);
-          }
-          const selected = useUIStore.getState().selectedNoteIds;
-          const frame = canvas.querySelector<HTMLElement>(".selection-box");
-          if (frame && selected.size === saved.size && [...selected].every((id) => saved.has(id))) {
-            const box = unionRect([...saved.values()]);
-            if (box) placeShell(frame, box);
-          }
+          restoreResizePreview(canvas, saved, useUIStore.getState().selectedNoteIds);
         },
         redo: () => applyRects(rects),
       });
