@@ -6,11 +6,7 @@ import type { Id } from "../../convex/_generated/dataModel";
 import { getGuestBlob, hasGuestBlobs } from "./guest-blobs";
 import { uploadBlobToConvex } from "./ingest/preview";
 
-export type GuestMigrationOutcome =
-  | "imported"
-  | "not-imported"
-  | "failed"
-  | "skipped";
+export type GuestMigrationOutcome = "imported" | "not-imported" | "failed" | "skipped";
 
 export function applyGuestMigrationOutcome(
   outcome: GuestMigrationOutcome,
@@ -23,9 +19,7 @@ export function buildGuestImportPayload(
   notes: NoteData[],
 ): FunctionArgs<typeof api.migration.importLocalData> {
   return {
-    boards: [
-      { localId: GUEST_BOARD_ID, name: "Welcome", creationTime: Date.now() },
-    ],
+    boards: [{ localId: GUEST_BOARD_ID, name: "Welcome", creationTime: Date.now() }],
     notes: notes
       .filter((note) => !note.trashed)
       .map((note) => ({
@@ -65,11 +59,13 @@ export async function withUploadedGuestBlobs(
   // Legacy text cards can have bytes. Only skip per-card reads for an empty store.
   if (
     notes.length > 1 &&
-    notes.every((note) =>
-      !note.trashed && !note.storageId && (note.kind === undefined || note.kind === "note")
+    notes.every(
+      (note) =>
+        !note.trashed && !note.storageId && (note.kind === undefined || note.kind === "note"),
     ) &&
     !(await hasGuestBlobs())
-  ) return notes.slice();
+  )
+    return notes.slice();
 
   const next: NoteData[] = [];
   for (const note of notes) {
@@ -79,8 +75,10 @@ export async function withUploadedGuestBlobs(
     }
     const blob = await getGuestBlob(note._id);
     if (!blob) {
-      if (note.kind && ['image', 'video', 'audio', 'document'].includes(note.kind)) {
-        throw new Error("Original media is missing. Browser cards were kept; restore the file before syncing.");
+      if (note.kind && ["image", "video", "audio", "document"].includes(note.kind)) {
+        throw new Error(
+          "Original media is missing. Browser cards were kept; restore the file before syncing.",
+        );
       }
       next.push(note);
       continue;
