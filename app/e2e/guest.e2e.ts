@@ -9,6 +9,7 @@ declare global {
     restoreNookStorage?: () => void;
     importReadStarted?: boolean;
     releaseImportRead?: () => void;
+    releaseRawRead?: () => void;
   }
 }
 
@@ -160,8 +161,14 @@ test("media and spaces survive import, reload, and export without losing bytes",
 test("data cards read only the raw tab opened offline and reuse its text", async ({ page }) => {
   await page.addInitScript(() => {
     const text = Response.prototype.text;
-    Response.prototype.text = function () {
-      if (this.url.startsWith("blob:")) performance.mark("blob-text");
+    const gate = new Promise<void>((resolve) => {
+      window.releaseRawRead = resolve;
+    });
+    Response.prototype.text = async function () {
+      if (this.url.startsWith("blob:")) {
+        performance.mark("blob-text");
+        await gate;
+      }
       return text.call(this);
     };
   });
@@ -188,12 +195,55 @@ test("data cards read only the raw tab opened offline and reuse its text", async
 
   const raw = first.getByRole("tab", { name: "raw" });
   await raw.click();
+  try {
+    await expect.poll(reads).toBe(1);
+    expect(await first.getByRole("tabpanel").textContent()).not.toContain(csv.description);
+    expect(await text.count()).toBe(0);
+  } finally {
+    await page.evaluate(() => window.releaseRawRead!());
+  }
   await expect(text).toHaveJSProperty("textContent", original);
   await first.getByRole("tab", { name: "preview" }).click();
   await expect(text).toHaveText("name,value");
   await raw.press("Enter");
   await expect(text).toHaveJSProperty("textContent", original);
   expect(await reads()).toBe(1);
+});
+
+test("data cards show fallback text for missing files and failed blob reads", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    const create = URL.createObjectURL;
+    URL.createObjectURL = (blob) => {
+      const url = create(blob);
+      URL.revokeObjectURL(url);
+      return url;
+    };
+  });
+  const mime = "application/json";
+  const preview = '{"preview":true}';
+  const description = '{"description":true}';
+  const fields = { kind: "data", mime, textPreview: preview } satisfies CardFields;
+  await openPack(
+    page,
+    pack([
+      card("missing", fields),
+      {
+        ...card("revoked", fields),
+        x: 360,
+        description,
+        blob: { mime, dataUrl: "data:application/json;base64,e30=" },
+      },
+    ]),
+  );
+  for (const [name, fallback] of [
+    ["missing", preview],
+    ["revoked", description],
+  ]) {
+    const group = page.getByRole("group", { name: new RegExp("data card, Fixture " + name) });
+    await group.getByRole("tab", { name: "raw" }).press("Enter");
+    await expect(group.locator("pre")).toHaveText(fallback);
+  }
 });
 
 test("image preview opens from its named button with keyboard and pointer activation", async ({
