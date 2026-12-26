@@ -154,6 +154,116 @@ test.describe("mouse and keyboard", () => {
     await expect(cards(page)).toHaveCount(1);
   });
 
+  test("Ctrl+D commits 25 guest notes once and selects only the copies", async ({ page }) => {
+    await open(
+      page,
+      Array.from({ length: 25 }, (_, i) =>
+        card(String(i), 50 + (i % 5) * 225, 50 + Math.floor(i / 5) * 120, { zIndex: 25 - i }),
+      ),
+    );
+    await page.keyboard.press("Control+a");
+    const picked = page.locator(".canvas-card-shell.is-selected");
+    await expect(picked).toHaveCount(25);
+    const profile = process.env.NOOK_DUPLICATE_PROFILE;
+    if (profile) {
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+      await cdp.send("Network.enable");
+      await cdp.send("Network.emulateNetworkConditions", {
+        offline: profile === "offline",
+        latency: 150,
+        downloadThroughput: 200000,
+        uploadThroughput: 93750,
+      });
+    }
+    await page.evaluate(() => {
+      const put = IDBObjectStore.prototype.put;
+      IDBObjectStore.prototype.put = function (...args) {
+        if (this.transaction.db.name === "nook-guest-state" && args[1] === "notes") {
+          this.transaction.addEventListener("complete", () => performance.mark("commit"), true);
+        }
+        return put.apply(this, args);
+      };
+      const originals = new Set(
+        [...document.querySelectorAll("[data-note-id]")].map((el) =>
+          el.getAttribute("data-note-id"),
+        ),
+      );
+      window.addEventListener(
+        "keydown",
+        (e) => {
+          if (e.ctrlKey && e.key === "d") performance.mark("duplicate");
+        },
+        true,
+      );
+      const observer = new MutationObserver(() => {
+        const selected = [...document.querySelectorAll(".canvas-card-shell.is-selected")];
+        if (
+          selected.length === 25 &&
+          selected.every((el) => !originals.has(el.getAttribute("data-note-id")))
+        ) {
+          performance.mark("copies-selected");
+          observer.disconnect();
+        }
+      });
+      observer.observe(document.body, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        attributeFilter: ["class"],
+      });
+    });
+    await page.keyboard.press("Control+d");
+    await expect(cards(page)).toHaveCount(50);
+    await page.waitForFunction(() => performance.getEntriesByName("copies-selected").length);
+    const result = await page.evaluate(() => {
+      const start = performance.getEntriesByName("duplicate")[0].startTime;
+      const commits = performance.getEntriesByName("commit");
+      return {
+        commits: commits.length,
+        saved: commits.at(-1)!.startTime - start,
+        selected: performance.getEntriesByName("copies-selected")[0].startTime - start,
+      };
+    });
+    console.log(JSON.stringify(result));
+    expect(result.commits).toBe(1);
+    await page.keyboard.press("Control+z");
+    await expect(cards(page)).toHaveCount(25);
+  });
+
+  for (const reason of ["limit", "quota"]) {
+    test(`Ctrl+D keeps and undoes the copies that fit before the ${reason}`, async ({ page }) => {
+      const count = reason === "limit" ? 48 : 3;
+      await open(
+        page,
+        Array.from({ length: count }, (_, i) => card(String(i), 100, 200, { zIndex: count - i })),
+      );
+      if (reason === "quota") {
+        await page.evaluate(() => {
+          const put = IDBObjectStore.prototype.put;
+          IDBObjectStore.prototype.put = function (...args) {
+            if (args[1] === "notes" && args[0].notes.length > 5)
+              throw new DOMException("Full", "QuotaExceededError");
+            return put.apply(this, args);
+          };
+        });
+      }
+      await page.keyboard.press("Control+a");
+      await page.keyboard.press("Control+d");
+      if (reason === "limit") await page.getByRole("button", { name: "got it" }).click();
+      else await expect(page.getByText("We couldn't add that card. Try again.")).toBeVisible();
+      await expect(cards(page)).toHaveCount(count + 2);
+      const selected = page.locator(".canvas-card-shell.is-selected h3");
+      await expect(selected).toHaveCount(2);
+      expect((await selected.allTextContents()).sort()).toEqual([
+        `Card ${count - 2}`,
+        `Card ${count - 1}`,
+      ]);
+      await page.keyboard.press("Control+z");
+      await expect(cards(page)).toHaveCount(count);
+    });
+  }
+
   test("duplicate, move, resize, and color each undo and redo", async ({ page }) => {
     await open(page, [card("one", 100, 200)]);
     await page.getByRole("heading", { name: "Card one" }).click();
