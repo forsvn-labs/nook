@@ -9,19 +9,23 @@ export function CardMedia({
   noteId,
   storageId,
   trackLoading = false,
+  deferGuest = false,
   children,
 }: {
   noteId: string;
   storageId?: string;
   trackLoading?: boolean;
+  deferGuest?: boolean;
   children: (src: string | null, loading?: boolean) => ReactNode;
 }) {
   // Only callers that distinguish pending from missing need an update on a miss.
-  const [guestUrl, setGuestUrl] = useState<string | null | undefined>(
-    () => peekPreviewUrl(noteId) ?? (trackLoading ? undefined : null),
-  );
+  const [guestUrl, setGuestUrl] = useState<string | null | undefined>(() => {
+    if (deferGuest) return undefined;
+    return peekPreviewUrl(noteId) ?? (trackLoading ? undefined : null);
+  });
 
   useEffect(() => {
+    if (deferGuest) return;
     let cancelled = false;
     const applyPeek = (id: string) => {
       if (id !== noteId || cancelled) return;
@@ -44,7 +48,7 @@ export function CardMedia({
       cancelled = true;
       unsubscribe();
     };
-  }, [noteId]);
+  }, [noteId, deferGuest]);
 
   if (storageId && isConvexConfigured) {
     return (

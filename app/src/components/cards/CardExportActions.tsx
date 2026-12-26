@@ -19,7 +19,10 @@ export function CardExportActions({
     <ExportButtons note={note} src={src} className={className} labeled={labeled} />
   );
   const kind = noteKind(note);
-  if (!note.storageId && (kind === "note" || kind === "link")) return buttons(null);
+  // resolveCardBlob looks up the guest original when Copy or Save is pressed.
+  if (!note.storageId && (kind === "note" || kind === "link" || kind === "data")) {
+    return buttons(null);
+  }
 
   return (
     <CardMedia noteId={note._id} storageId={note.storageId}>
