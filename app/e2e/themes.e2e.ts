@@ -45,6 +45,22 @@ async function glyphs(page: Page) {
   await client.detach();
 }
 
+test("guest board gets font rules with the cached app styles", async ({ page }) => {
+  const styles: string[] = [];
+  page.on("request", (request) => {
+    if (request.resourceType() === "stylesheet") styles.push(new URL(request.url()).pathname);
+  });
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "squishy-toy-box");
+  await page.evaluate(() => document.fonts.ready);
+  const fonts = await page.evaluate(() =>
+    [...document.fonts].filter((face) => face.status === "loaded").map((face) => face.family),
+  );
+  expect(fonts).toEqual(expect.arrayContaining(["Baloo 2", "Nunito"]));
+  expect(styles).not.toContain("/fonts.css");
+});
+
 test("unpinned boards follow system changes; sound starts off", async ({
   page,
   isMobile,
