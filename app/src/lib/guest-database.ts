@@ -16,6 +16,8 @@ export function readLegacyGuestNotes(): NoteData[] {
 }
 
 const EDIT_PREFIX = "nook_guest_edit_";
+const BATCH_PREFIX = "nook_guest_batch_";
+let batchTail: string | undefined;
 const writer = crypto.randomUUID();
 let sequence = 0;
 
@@ -29,9 +31,13 @@ export function journalGuestEdit(id: string, updates: NoteUpdates) {
 // on quota failure. Keep the original wire format for single-card edits.
 export function journalGuestEdits(patches: NotePatch[]) {
   const seq = ++sequence;
-  const key = EDIT_PREFIX + writer + "_" + seq;
+  // Older tabs understand only single edits. Hide the batch and following
+  // edits until commit so an old reader cannot advance past this writer's batch.
+  const prefix = patches.length > 1 || batchTail ? BATCH_PREFIX : EDIT_PREFIX;
+  const key = prefix + writer + "_" + seq;
   const entry = patches.length === 1 ? patches[0] : { patches };
   localStorage.setItem(key, JSON.stringify({ ...entry, issued: Date.now(), writer, seq }));
+  if (prefix === BATCH_PREFIX) batchTail = key;
 }
 
 function pendingEdits() {
@@ -44,7 +50,7 @@ function pendingEdits() {
   }> = [];
   for (let i = 0; i < localStorage.length; i++) {
     const key = localStorage.key(i);
-    if (!key?.startsWith(EDIT_PREFIX)) continue;
+    if (!key?.startsWith(EDIT_PREFIX) && !key?.startsWith(BATCH_PREFIX)) continue;
     const raw = localStorage.getItem(key);
     if (!raw) continue;
     const edit = JSON.parse(raw);
@@ -127,6 +133,7 @@ export async function transactGuestNotes(
       tx.oncomplete = () => {
         // Failure to remove a journal entry is safe: its ID is committed too.
         for (const key of consumed) {
+          if (key === batchTail) batchTail = undefined;
           try {
             localStorage.removeItem(key);
           } catch {
