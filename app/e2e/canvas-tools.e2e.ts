@@ -540,6 +540,14 @@ test.describe("mouse and keyboard", () => {
     await expect(grip).toHaveCSS("cursor", "grabbing");
     await page.keyboard.up("Space");
     await expect(grip).toHaveCSS("cursor", "nwse-resize");
+
+    await title.hover();
+    const before = (await title.boundingBox())!;
+    await page.mouse.wheel(0, 40);
+    await expect.poll(async () => (await title.boundingBox())!.y).toBeLessThan(before.y);
+    await expect(page.locator(".canvas-grid")).not.toHaveClass(/canvas-interacting/);
+    await title.hover();
+    await expect(title).toHaveCSS("cursor", normal);
   });
 
   test("window blur releases a middle-button pan", async ({ page }) => {
@@ -548,6 +556,7 @@ test.describe("mouse and keyboard", () => {
     await page.mouse.move(400, 300);
     await page.mouse.down({ button: "middle" });
     await expect(grid).toHaveClass(/canvas-interacting/);
+    expect(await grid.evaluate((el) => getComputedStyle(el, "::after").cursor)).toBe("grabbing");
     await page.evaluate(() => window.dispatchEvent(new Event("blur")));
     expect(await grid.evaluate((el) => el.classList.contains("canvas-interacting"))).toBe(false);
     await page.mouse.up({ button: "middle" });
