@@ -524,6 +524,35 @@ test.describe("mouse and keyboard", () => {
     expect(after[1]).toBeCloseTo(before[1]!, 0);
   });
 
+  test("Space changes the cursor at the pointer without covering cards or handles", async ({
+    page,
+  }) => {
+    await open(page, [card("one", 300, 200), card("two", 600, 200)]);
+    const title = page.getByRole("heading", { name: "Card one" });
+    await title.click();
+    const other = page.getByRole("heading", { name: "Card two" });
+    const normal = await other.evaluate((el) => getComputedStyle(el).cursor);
+    const grip = shell(page, "one").getByRole("button", { name: /Resize card/ });
+    await page.keyboard.down("Space");
+    await expect(title).toHaveCSS("cursor", "grabbing");
+    expect(await other.evaluate((el) => getComputedStyle(el).cursor)).toBe(normal);
+    await grip.hover();
+    await expect(grip).toHaveCSS("cursor", "grabbing");
+    await page.keyboard.up("Space");
+    await expect(grip).toHaveCSS("cursor", "nwse-resize");
+  });
+
+  test("window blur releases a middle-button pan", async ({ page }) => {
+    await open(page, [card("one", 300, 200)]);
+    const grid = page.locator(".canvas-grid");
+    await page.mouse.move(400, 300);
+    await page.mouse.down({ button: "middle" });
+    await expect(grid).toHaveClass(/canvas-interacting/);
+    await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+    expect(await grid.evaluate((el) => el.classList.contains("canvas-interacting"))).toBe(false);
+    await page.mouse.up({ button: "middle" });
+  });
+
   test("panning blocks hits on selected resize handles until release", async ({ page }) => {
     await open(page, [card("one", 300, 200)]);
     await page.getByRole("heading", { name: "Card one" }).click();
