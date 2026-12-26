@@ -1060,11 +1060,13 @@ export default function BoardWorkspace({
       }
       const step = far ? 40 : 8;
       const ids = cards.map((note) => note._id);
-      const guest = cards[0].boardId === GUEST_BOARD_ID;
+      if (cards[0].boardId === GUEST_BOARD_ID) {
+        void canvasHistory
+          .nudge(ids, dx * step, dy * step, nudgeGuestNotes)
+          .catch((error) => asError(error, "Couldn't move those cards."));
+        return;
+      }
       const move = (sign: 1 | -1) => {
-        // Guest storage adds the step to the saved position, so key repeat never
-        // works from an old render.
-        if (guest) return nudgeGuestNotes(ids, dx * step * sign, dy * step * sign);
         const now = notesRef.current.filter((note) => ids.includes(note._id));
         return movePositions(now, dx * step * sign, dy * step * sign);
       };
