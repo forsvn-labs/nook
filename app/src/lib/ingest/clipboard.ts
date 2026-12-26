@@ -81,8 +81,8 @@ export function textVariants(plain: string, html: string | null): TextVariant[] 
       mime: "text/html",
       ext: "html",
     });
-    const csv = csvFromHtmlTable(htmlText);
-    if (csv && guess.kind !== "csv") {
+    const csv = guess.kind !== "csv" ? csvFromHtmlTable(htmlText) : null;
+    if (csv) {
       variants.push({ key: "csv", label: "Table (CSV)", text: csv, mime: "text/csv", ext: "csv" });
     }
   }
