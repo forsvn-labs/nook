@@ -489,7 +489,7 @@ test.describe("mouse and keyboard", () => {
     for (let i = 0; i < 3; i += 1) await page.mouse.wheel(0, -120);
     await page.keyboard.up("ControlOrMeta");
     await expect(zoomLabel(page)).not.toHaveText("100%");
-    // The first wheel event changes the label. Measure only after the last one settles.
+    // The label updates live. Measure the next anchor after the wheel gesture settles.
     await expect(page.locator(".canvas-grid")).not.toHaveClass(/canvas-interacting/);
     const after = await point(360, 260);
     expect(after[0]).toBeCloseTo(at[0], 1);
