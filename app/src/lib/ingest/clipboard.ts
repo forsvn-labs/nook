@@ -64,11 +64,23 @@ export function textVariants(plain: string, html: string | null): TextVariant[] 
     });
   }
   if (guess.kind !== "text" && guess.kind !== "url") {
-    variants.push({ key: "plain", label: "Plain text", text: plain, mime: "text/plain", ext: "txt" });
+    variants.push({
+      key: "plain",
+      label: "Plain text",
+      text: plain,
+      mime: "text/plain",
+      ext: "txt",
+    });
   }
   const htmlText = html?.trim() ?? "";
   if (htmlText && htmlText !== plain.trim()) {
-    variants.push({ key: "html", label: "Rich HTML", text: htmlText, mime: "text/html", ext: "html" });
+    variants.push({
+      key: "html",
+      label: "Rich HTML",
+      text: htmlText,
+      mime: "text/html",
+      ext: "html",
+    });
     const csv = csvFromHtmlTable(htmlText);
     if (csv && guess.kind !== "csv") {
       variants.push({ key: "csv", label: "Table (CSV)", text: csv, mime: "text/csv", ext: "csv" });
@@ -156,7 +168,9 @@ export async function itemsFromClipboardParts(parts: ClipboardPart[]): Promise<P
     return Promise.all(
       files.map((part) =>
         itemFromFile(
-          new File([part.blob], timestampName("clipboard", extForMime(part.type)), { type: part.type }),
+          new File([part.blob], timestampName("clipboard", extForMime(part.type)), {
+            type: part.type,
+          }),
         ),
       ),
     );
@@ -173,13 +187,16 @@ export async function itemsFromClipboardParts(parts: ClipboardPart[]): Promise<P
   const item = itemFromPlainAndHtml(plain, html);
   if (item) return [item];
   const leftovers = parts.filter(
-    (part) => part.type !== "text/plain" && part.type !== "text/html" && part.type !== "text/uri-list",
+    (part) =>
+      part.type !== "text/plain" && part.type !== "text/html" && part.type !== "text/uri-list",
   );
   if (leftovers.length === 0) return [];
   return Promise.all(
     leftovers.map((part) =>
       itemFromFile(
-        new File([part.blob], timestampName("clipboard", extForMime(part.type)), { type: part.type }),
+        new File([part.blob], timestampName("clipboard", extForMime(part.type)), {
+          type: part.type,
+        }),
       ),
     ),
   );
@@ -204,12 +221,18 @@ export interface ClipboardTransfer {
   getData: (type: string) => string;
 }
 
-export async function itemsFromDataTransfer(data: ClipboardTransfer, source: "paste" | "drop"): Promise<PasteItem[]> {
+export async function itemsFromDataTransfer(
+  data: ClipboardTransfer,
+  source: "paste" | "drop",
+): Promise<PasteItem[]> {
   const files = filesFromDataTransfer(data);
   if (files.length > 0) {
     return Promise.all(
       files.map((file) =>
-        itemFromFile(file, source === "paste" ? nameForPastedFile(file.name, file.type) : file.name),
+        itemFromFile(
+          file,
+          source === "paste" ? nameForPastedFile(file.name, file.type) : file.name,
+        ),
       ),
     );
   }
@@ -217,10 +240,7 @@ export async function itemsFromDataTransfer(data: ClipboardTransfer, source: "pa
   if (urls.length > 0) {
     return itemsFromUrls(urls, data.getData("text/html") || null);
   }
-  const item = itemFromPlainAndHtml(
-    data.getData("text/plain"),
-    data.getData("text/html") || null,
-  );
+  const item = itemFromPlainAndHtml(data.getData("text/plain"), data.getData("text/html") || null);
   if (item) return [item];
   const known = new Set(["text/plain", "text/html", "text/uri-list", "Files", "text/rtf"]);
   // Read every type synchronously: browsers clear event clipboard data once the
@@ -293,7 +313,10 @@ export function youtubeId(url: string): string | null {
   try {
     const parsed = new URL(url.trim());
     if (parsed.hostname === "youtu.be") return parsed.pathname.slice(1).split("/")[0] || null;
-    if (parsed.hostname.endsWith("youtube.com") || parsed.hostname.endsWith("youtube-nocookie.com")) {
+    if (
+      parsed.hostname.endsWith("youtube.com") ||
+      parsed.hostname.endsWith("youtube-nocookie.com")
+    ) {
       if (parsed.searchParams.get("v")) return parsed.searchParams.get("v");
       const parts = parsed.pathname.split("/").filter(Boolean);
       if (parts[0] === "embed" || parts[0] === "shorts") return parts[1] ?? null;
@@ -339,8 +362,5 @@ export function noteHtmlFromPaste(item: PasteItem): string | undefined {
 }
 
 function escapeText(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
