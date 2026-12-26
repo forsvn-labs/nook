@@ -22,7 +22,7 @@ const CODE_START =
   /^(?:import |export |function |const |let |var |class |def |package |#include|using |<\?php|SELECT |#!\/)/m;
 
 function looksLikeTable(text: string): boolean {
-  const lines = text.trim().split(/\r?\n/).slice(0, 12);
+  const lines = text.split(/\r?\n/, 12);
   if (lines.length < 2) return false;
   for (const delimiter of [",", "\t", ";"]) {
     const counts = lines.map((line) => line.split(delimiter).length - 1);
@@ -54,7 +54,11 @@ export function guessText(raw: string): TextGuess {
       // fall through
     }
   }
-  if (/^<!doctype html/i.test(text) || /^<html[\s>]/i.test(text) || /<\/(?:div|p|body|table|span|a)>/i.test(text)) {
+  if (
+    /^<!doctype html/i.test(text) ||
+    /^<html[\s>]/i.test(text) ||
+    /<\/(?:div|p|body|table|span|a)>/i.test(text)
+  ) {
     return { kind: "html", ext: "html", mime: "text/html", label: "HTML" };
   }
   if (/^<\?xml/i.test(text) || /^<[a-z][\w:-]*[\s\S]*<\/[a-z][\w:-]*>$/i.test(text)) {
@@ -67,7 +71,7 @@ export function guessText(raw: string): TextGuess {
     return { kind: "yaml", ext: "yml", mime: "text/yaml", label: "YAML" };
   }
   if (looksLikeTable(text)) {
-    if (text.split(/\r?\n/)[0]?.includes("\t")) {
+    if (text.split(/\r?\n/, 1)[0]?.includes("\t")) {
       return { kind: "csv", ext: "tsv", mime: "text/tab-separated-values", label: "Table (TSV)" };
     }
     return { kind: "csv", ext: "csv", mime: "text/csv", label: "Table (CSV)" };
@@ -87,7 +91,8 @@ export function guessText(raw: string): TextGuess {
 }
 
 function looksLikeYaml(text: string): boolean {
-  if (/^---\s*$/m.test(text) && /:\s+\S/.test(text)) return true;
+  if (!text.includes(":") || !/:\s+\S/.test(text)) return false;
+  if (/^---\s*$/m.test(text)) return true;
   const lines = text.split(/\r?\n/).filter((line) => line.trim() && !line.trim().startsWith("#"));
   if (lines.length < 2) return false;
   const keyed = lines.filter((line) => /^[A-Za-z_][\w-]*:\s+\S/.test(line));
