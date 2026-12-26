@@ -3,7 +3,7 @@ import { gen, property } from "@anomaly/tear/pbt";
 import { propTest } from "@anomaly/tear/pbt/bun";
 import { IDBFactory, IDBObjectStore } from "fake-indexeddb";
 import { Storage } from "happy-dom";
-import { journalGuestEdit, journalGuestEdits, transactGuestNotes } from "../lib/guest-database";
+import { journalGuestEdit, journalGuestEdits } from "../lib/guest-database";
 import {
   GUEST_NOTE_LIMIT,
   GUEST_STORAGE_KEY,
@@ -81,6 +81,7 @@ propTest(
 );
 
 test("a guest mutation that returns the same array still persists in-place changes", async () => {
+  const { transactGuestNotes } = await import("../lib/guest-database");
   await withBoard([card(0)], async () => {
     await readGuestNotes();
     await transactGuestNotes((notes) => {
