@@ -287,6 +287,39 @@ test.describe("mouse and keyboard", () => {
     await expect.poll(() => world(page, "one")).toEqual([220, 240, 240, 200]);
   });
 
+  test("held arrows undo and redo in one write each, relative to another tab", async ({ page }) => {
+    await open(page, [card("one", 100, 200)]);
+    await page.keyboard.press("Control+a");
+    for (let i = 0; i < 4; i++) await page.keyboard.down("ArrowRight");
+    await page.keyboard.up("ArrowRight");
+    await page.keyboard.press("Shift+ArrowUp");
+    await expect.poll(() => world(page, "one")).toEqual([132, 160, 240, 200]);
+
+    const other = await page.context().newPage();
+    await other.goto("/");
+    await expect.poll(() => world(other, "one")).toEqual([132, 160, 240, 200]);
+    await other.keyboard.press("Control+a");
+    await other.keyboard.press("ArrowLeft");
+    await expect.poll(() => world(page, "one")).toEqual([124, 160, 240, 200]);
+    await other.close();
+
+    const writes = await page.evaluateHandle(() => {
+      const count = { writes: 0 };
+      const put = IDBObjectStore.prototype.put;
+      IDBObjectStore.prototype.put = function (...args) {
+        if (args[1] === "notes") count.writes++;
+        return put.apply(this, args);
+      };
+      return count;
+    });
+    await page.keyboard.press("Control+z");
+    await expect.poll(() => world(page, "one")).toEqual([92, 200, 240, 200]);
+    expect(await writes.jsonValue()).toEqual({ writes: 1 });
+    await page.keyboard.press("Control+Shift+z");
+    await expect.poll(() => world(page, "one")).toEqual([124, 160, 240, 200]);
+    expect(await writes.jsonValue()).toEqual({ writes: 2 });
+  });
+
   test("undoing a delete restores the drop space membership", async ({ page }) => {
     await open(
       page,
