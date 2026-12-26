@@ -214,7 +214,12 @@ export const StickyNote = React.memo(
               </h3>
               <div ref={previewRef}>
                 {cardPreviewText && item !== "color" && (
-                  <NotePreview note={note} item={item} text={cardPreviewText} />
+                  <NotePreview
+                    title={note.title}
+                    description={note.description}
+                    item={item}
+                    text={cardPreviewText}
+                  />
                 )}
                 {!cardPreviewText && note.title === DEFAULT_NOTE_TITLE && (
                   <p className="text-sm leading-6 text-muted-foreground">
@@ -324,25 +329,24 @@ export const StickyNote = React.memo(
 );
 
 const NotePreview = React.memo(function NotePreview({
-  note,
+  title,
+  description,
   item,
   text,
 }: {
-  note: NoteData;
+  title: string;
+  description?: string;
   item: Item;
   text: string;
 }) {
-  // Keep only this card's current preview. Selection and movement reuse it.
+  // Pass only content so moving a card doesn't replace the preview DOM.
   const html = useMemo(
-    () =>
-      item === "code" || item === "checklist" ? "" : notePreviewHtml(note.title, note.description),
-    [item, note.title, note.description],
+    () => (item === "code" || item === "checklist" ? "" : notePreviewHtml(title, description)),
+    [item, title, description],
   );
   if (item === "code") return <pre>{text}</pre>;
   if (item === "checklist") {
-    const checks = Array.from(
-      (note.description ?? "").matchAll(/data-checked=["'](true|false)["']/gi),
-    );
+    const checks = Array.from((description ?? "").matchAll(/data-checked=["'](true|false)["']/gi));
     return (
       <ul className="task-preview">
         {text
