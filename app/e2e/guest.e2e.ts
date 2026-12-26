@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 import type { BoardPackNote } from "../src/lib/board-pack";
 import type { CardFields } from "../src/lib/card-fields";
 import AxeBuilder from "@axe-core/playwright";
@@ -81,6 +82,23 @@ test("create, edit, close, reload, and export a guest note", async ({ page }) =>
   expect(saved.notes).toHaveLength(1);
   expect(saved.notes[0].description).toContain("A local fixture");
   expect(errors).toEqual([]);
+});
+
+test("saving an ordered list as Markdown keeps every number offline", async ({ page }) => {
+  const items = Array.from({ length: 100 }, (_, i) => `step ${i + 1}`);
+  const description = `<ol>${items.map((item) => `<li><p>${item}</p></li>`).join("")}</ol>`;
+  await page.goto("/");
+  await openPack(page, pack([{ ...card("list"), description }]));
+  await page.locator("[data-note-id]").dblclick();
+  await expect(page.locator(".tiptap ol li")).toHaveCount(items.length);
+  await page.context().setOffline(true);
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Save as a markdown file" }).click();
+  const file = await download;
+  const markdown = await readFile(await file.path(), "utf8");
+  expect(markdown).toBe(
+    `# Fixture list\n\n${items.map((item, i) => `${i + 1}. ${item}`).join("\n")}`,
+  );
 });
 
 test("clipboard refusal falls back to a cancellable manual paste dialog", async ({ page }) => {
