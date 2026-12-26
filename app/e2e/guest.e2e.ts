@@ -157,6 +157,45 @@ test("media and spaces survive import, reload, and export without losing bytes",
   expect(exported.groups[0].noteIds).toEqual([exported.notes[0].id]);
 });
 
+test("data cards read only the raw tab opened offline and reuse its text", async ({ page }) => {
+  await page.addInitScript(() => {
+    const text = Response.prototype.text;
+    Response.prototype.text = function () {
+      if (this.url.startsWith("blob:")) performance.mark("blob-text");
+      return text.call(this);
+    };
+  });
+  const reads = () => page.evaluate(() => performance.getEntriesByName("blob-text").length);
+  const mime = "text/csv";
+  const original = "name,value\nHà Nội,42\n";
+  const dataUrl = `data:${mime};base64,${Buffer.from(original).toString("base64")}`;
+  const csv = {
+    ...card("csv", { kind: "data", mime, fileName: "city.csv", textPreview: "name,value" }),
+    description: "name,value\nHà",
+    blob: { mime, dataUrl },
+  };
+  await page.goto("/");
+  await openPack(page, pack([csv, { ...csv, id: "second", title: "Second", x: 360 }]));
+  await expect(page.locator("[data-note-id]")).toHaveCount(2);
+  await page.reload();
+  const first = page.getByRole("group", { name: /data card, Fixture csv/ });
+  const text = first.locator("pre");
+  await expect(text).toHaveText("name,value");
+  await page.context().setOffline(true);
+  const exported = await downloadPack(page);
+  expect(exported.notes[0].blob.dataUrl).toBe(dataUrl);
+  expect(await reads()).toBe(0);
+
+  const raw = first.getByRole("tab", { name: "raw" });
+  await raw.click();
+  await expect(text).toHaveJSProperty("textContent", original);
+  await first.getByRole("tab", { name: "preview" }).click();
+  await expect(text).toHaveText("name,value");
+  await raw.press("Enter");
+  await expect(text).toHaveJSProperty("textContent", original);
+  expect(await reads()).toBe(1);
+});
+
 test("image preview opens from its named button with keyboard and pointer activation", async ({
   page,
 }) => {
