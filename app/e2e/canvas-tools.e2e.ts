@@ -557,6 +557,38 @@ test.describe("mouse and keyboard", () => {
     await expect(selection(page, 1)).toBeVisible();
   });
 
+  test("drag blocks hits without changing inherited styles on stationary cards", async ({
+    page,
+  }) => {
+    await open(
+      page,
+      [card("one", 120, 200), card("two", 900, 200)],
+      [{ id: "trip", title: "Trip", x: 500, y: 180, width: 320, height: 300, noteIds: [] }],
+    );
+    const stationary = shell(page, "two");
+    const styles = () =>
+      stationary.evaluate((el) => {
+        const { cursor, pointerEvents, userSelect } = getComputedStyle(el);
+        return { cursor, pointerEvents, userSelect };
+      });
+    const hit = () =>
+      stationary.evaluate((el) => el.contains(document.elementFromPoint(1000, 300)));
+    const before = await styles();
+    expect(await hit()).toBe(true);
+    await page.mouse.move(220, 300);
+    await page.mouse.down();
+    await page.mouse.move(600, 300, { steps: 4 });
+    await expect(page.locator(".canvas-space-hot")).toHaveCount(1);
+    expect(await hit()).toBe(false);
+    expect(await styles()).toEqual(before);
+    await page.mouse.up();
+    expect(await hit()).toBe(true);
+    await expect(page.locator(".canvas-space-hot")).toHaveCount(0);
+    await expect.poll(() => world(page, "one")).toEqual([500, 200, 240, 200]);
+    await page.reload();
+    await expect.poll(() => world(page, "one")).toEqual([500, 200, 240, 200]);
+  });
+
   test("Escape cancels a drag and keeps the selection", async ({ page }) => {
     await open(page, [card("one", 300, 200)]);
     await page.mouse.move(400, 300);
