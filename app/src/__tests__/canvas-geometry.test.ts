@@ -4,6 +4,7 @@ import { join } from "node:path";
 import {
   cardsInBounds,
   edgePanStep,
+  findOpenSpot,
   overlapArea,
   placeCards,
   worldDeltaBetween,
@@ -22,6 +23,41 @@ function anyOverlap(rects: Rect[]): boolean {
 }
 
 describe("paste placement", () => {
+  test("a full search reads each occupied card a bounded number of times", () => {
+    let reads = 0;
+    const blocker = {
+      get x() {
+        reads += 1;
+        return -960;
+      },
+      y: -960,
+      width: 1920,
+      height: 1920,
+    };
+    const desired = { x: 0, y: 0, width: 240, height: 240 };
+    expect(findOpenSpot(desired, [blocker])).toEqual({ x: 0, y: 0 });
+    expect(reads).toBeLessThanOrEqual(4);
+  });
+
+  test("a crowded paste keeps the gap, tie order and fallback on card 50", () => {
+    const sizes = Array.from({ length: 50 }, () => ({ width: 240, height: 240 }));
+    const points = placeCards(sizes, { x: 120, y: 120 }, []);
+    expect(points.slice(0, 5)).toEqual([
+      { x: 0, y: 0 },
+      { x: 264, y: 0 },
+      { x: 0, y: 264 },
+      { x: -264, y: 0 },
+      { x: 0, y: -264 },
+    ]);
+    // Equal scores keep the first point visited on the ring.
+    expect(points.slice(13, 15)).toEqual([
+      { x: 264, y: 528 },
+      { x: 528, y: 264 },
+    ]);
+    expect(new Set(points.map(({ x, y }) => `${x},${y}`)).size).toBe(49);
+    expect(points[49]).toEqual(points[0]);
+  });
+
   test("an empty board centers the card on the requested point", () => {
     expect(placeCards([{ width: 240, height: 200 }], { x: 500, y: 400 }, [])).toEqual([
       { x: 380, y: 300 },
