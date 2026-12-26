@@ -448,7 +448,19 @@
   transition: none !important;
 }
 
-.canvas-grid.cursor-grabbing * {
+/* The background cursor belongs to the empty surface behind the cards.
+   The existing hit shield takes over when the pointer starts a pan. */
+.canvas-grid[data-pan-cursor]::before,
+.canvas-container[data-pan-cursor]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  cursor: grabbing;
+}
+
+.canvas-grid.canvas-panning::after,
+.canvas-grid[data-pan-cursor]::after,
+[data-pan-cursor]:not(.canvas-grid, .canvas-container) {
   cursor: grabbing !important;
 }
 

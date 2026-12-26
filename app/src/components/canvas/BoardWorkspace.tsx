@@ -1,13 +1,5 @@
-import React, {
-  lazy,
-  Suspense,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { lazyDialog } from "../shared/lazyDialog";
 import { useUIStore } from "@/lib/store";
 import {
   getLiveViewport,
@@ -95,8 +87,10 @@ const DUPLICATE_OFFSET = 24;
 const asError = (error: Error, message: string) =>
   handleMutationError(error instanceof Error ? error : { message });
 
-const CanvasCommandPalette = lazy(() =>
-  import("./CanvasCommandPalette").then((m) => ({ default: m.CanvasCommandPalette })),
+const CanvasCommandPalette = lazyDialog(
+  () => import("./CanvasCommandPalette").then((m) => m.CanvasCommandPalette),
+  "Couldn't load search",
+  ({ onOpenChange }) => onOpenChange(false),
 );
 
 function cardWidth(note: NoteData): number {
@@ -421,10 +415,10 @@ export default function BoardWorkspace({
     [screenToCanvas, viewportCenter],
   );
   const occupiedRects = useCallback(
-    () => [
-      // Guest writes are synchronous; React may not have rendered a preceding paste yet.
+    (active?: NoteData[]) => [
+      // Use the transaction snapshot when available. React may still show an earlier paste.
       ...(emptyState === "guest" || currentBoardId === GUEST_BOARD_ID
-        ? useGuestStore.getState().notes.filter((note) => !note.trashed)
+        ? (active ?? useGuestStore.getState().notes.filter((note) => !note.trashed))
         : notesRef.current
       ).map(cardRect),
       ...groupsRef.current
@@ -1425,26 +1419,24 @@ export default function BoardWorkspace({
         onSubmit={(text) => void ingest.submitPasteCapture(text)}
       />
       {commandOpen ? (
-        <Suspense fallback={null}>
-          <CanvasCommandPalette
-            open={commandOpen}
-            onOpenChange={setCommandOpen}
-            notes={notes}
-            boards={boards}
-            onAddNote={handleAddNoteButton}
-            onPaste={() => void ingest.pasteFromClipboard()}
-            onChooseFiles={ingest.chooseFiles}
-            onFitToScreen={fitToScreen}
-            onShowCard={revealCard}
-            onShowShortcuts={() => setShortcutsOpen(true)}
-            onSwitchBoard={onSwitchBoard}
-            onCreateSpace={() => createSpace(false)}
-            onGroupSelection={() => createSpace(true)}
-            onDownload={() => void pack.exportPack(false)}
-            onShare={() => void pack.exportPack(true)}
-            onImport={pack.openFilePicker}
-          />
-        </Suspense>
+        <CanvasCommandPalette
+          open={commandOpen}
+          onOpenChange={setCommandOpen}
+          notes={notes}
+          boards={boards}
+          onAddNote={handleAddNoteButton}
+          onPaste={() => void ingest.pasteFromClipboard()}
+          onChooseFiles={ingest.chooseFiles}
+          onFitToScreen={fitToScreen}
+          onShowCard={revealCard}
+          onShowShortcuts={() => setShortcutsOpen(true)}
+          onSwitchBoard={onSwitchBoard}
+          onCreateSpace={() => createSpace(false)}
+          onGroupSelection={() => createSpace(true)}
+          onDownload={() => void pack.exportPack(false)}
+          onShare={() => void pack.exportPack(true)}
+          onImport={pack.openFilePicker}
+        />
       ) : null}
       <CanvasControls
         onSearch={() => setCommandOpen(true)}

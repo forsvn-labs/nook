@@ -2,6 +2,8 @@ import { create } from "zustand";
 import type { NoteData, NoteActions, CreateNoteArgs } from "./note-context";
 import { transactGuestNotes, journalGuestEdit, journalGuestEdits } from "./guest-database";
 import { putGuestBlob, deleteGuestBlob } from "./guest-blobs";
+import type { CardDraft } from "./ingest";
+import { placeCards, type Point, type Rect } from "./canvas-geometry";
 import { PLAN_LIMITS } from "../../shared/plans";
 
 export const GUEST_NOTE_LIMIT = PLAN_LIMITS.free.maxNotesPerBoard;
@@ -10,7 +12,7 @@ export { LEGACY_GUEST_STORAGE_KEY } from "./guest-database";
 export const GUEST_STORAGE_KEY = "nook_guest_notes"; // Legacy recovery source only.
 
 export async function readGuestNotes(): Promise<NoteData[]> {
-  return transactGuestNotes((notes) => notes);
+  return transactGuestNotes("read");
 }
 
 export async function refreshGuestNotes() {
@@ -18,7 +20,10 @@ export async function refreshGuestNotes() {
 }
 
 async function writeGuestNotes(change: (notes: NoteData[]) => NoteData[]) {
-  const next = await transactGuestNotes(change);
+  publishGuestNotes(await transactGuestNotes(change));
+}
+
+function publishGuestNotes(next: NoteData[]) {
   useGuestStore.setState({ notes: next });
   channel?.postMessage("changed");
 }
@@ -73,6 +78,41 @@ function cardFromArgs(id: string, args: CreateNoteArgs): NoteData {
     textPreview: args.textPreview,
     storageId: args.storageId,
   };
+}
+
+/** Return null to use per-file saves for mixed drops or a failed transaction. */
+export async function tryDropGuestNotes(
+  drafts: CardDraft[],
+  origin: Point,
+  occupiedRects: (active: NoteData[]) => Rect[],
+  topZ: number,
+) {
+  if (drafts.length < 2 || drafts.some((draft) => draft.kind !== "note" || draft.blob)) return null;
+
+  const ids: string[] = [];
+  let zIndex = topZ;
+  // Capacity, placement and stacking must include cards committed by other tabs.
+  const next = await transactGuestNotes((notes) => {
+    const active = notes.filter((note) => !note.trashed);
+    const incoming = drafts.slice(0, Math.max(0, GUEST_NOTE_LIMIT - active.length));
+    const points = placeCards(incoming, origin, occupiedRects(active));
+    for (const note of active) zIndex = Math.max(zIndex, note.zIndex);
+    const added = incoming.map((draft, i) => {
+      const id = crypto.randomUUID();
+      ids.push(id);
+      return cardFromArgs(id, {
+        ...draft,
+        ...points[i],
+        boardId: GUEST_BOARD_ID,
+        zIndex: ++zIndex,
+      });
+    });
+    return [...notes, ...added];
+  }).catch(() => null);
+  // Only retry before commit. A failed notification must never duplicate the drop.
+  if (!next) return null;
+  publishGuestNotes(next);
+  return { ids, zIndex };
 }
 
 export async function createGuestCard(args: CreateNoteArgs, blob?: Blob) {

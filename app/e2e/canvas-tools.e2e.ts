@@ -127,6 +127,50 @@ test.describe("mouse and keyboard", () => {
     await expect(page.getByRole("dialog", { name: "Edit note" })).toHaveCount(0);
   });
 
+  for (const feature of ["editor", "search"]) {
+    test(`a failed ${feature} download leaves the board usable and can be retried`, async ({
+      page,
+      context,
+    }) => {
+      const scripts: string[] = [];
+      page.on("request", (request) => {
+        if (request.resourceType() === "script") scripts.push(request.url());
+      });
+      await open(page, [card("one", 100, 200)]);
+      await dragBy(page, 200, 300, 120, 40);
+      await expect.poll(() => world(page, "one")).toEqual([220, 240, 240, 200]);
+      await page.getByRole("heading", { name: "Card one" }).click();
+      const shortcut = feature === "editor" ? "Enter" : "ControlOrMeta+k";
+      const startup = scripts.slice();
+      await context.setOffline(true);
+      const failed = page.waitForEvent("requestfailed", (r) => r.resourceType() === "script");
+      await page.keyboard.press(shortcut);
+      const url = (await failed).url();
+      expect(startup).not.toContain(url);
+      await expect(page.getByText(/Check your connection and try again/)).toBeVisible();
+      await page.keyboard.press("ArrowRight");
+      await expect.poll(() => world(page, "one")).toEqual([228, 240, 240, 200]);
+      expect(scripts.filter((s) => s === url)).toHaveLength(1);
+
+      await context.setOffline(false);
+      await page.keyboard.press(shortcut);
+      const dialog = page.getByRole("dialog");
+      if (feature === "editor") {
+        await expect(dialog.getByRole("textbox", { name: "Note title" })).toHaveValue("Card one");
+      } else {
+        await dialog.getByRole("combobox").fill("Card one");
+        await expect(dialog.getByText("Card one")).toBeVisible();
+      }
+      expect(scripts.filter((s) => s === url)).toHaveLength(2);
+      await page.keyboard.press("Escape");
+      await expect(dialog).toHaveCount(0);
+      await page.keyboard.press("ControlOrMeta+z");
+      await expect.poll(() => world(page, "one")).toEqual([220, 240, 240, 200]);
+      await page.keyboard.press("ControlOrMeta+z");
+      await expect.poll(() => world(page, "one")).toEqual([100, 200, 240, 200]);
+    });
+  }
+
   test("click selects, Enter and double-click open, Escape clears", async ({ page }) => {
     await open(page, [card("one", 100, 200), card("two", 420, 200)]);
     await page.getByRole("heading", { name: "Card one" }).click();
@@ -501,6 +545,36 @@ test.describe("mouse and keyboard", () => {
     expect(await rect()).toBe(before);
   });
 
+  test("only active card tools track zoom, including during fade-out", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await open(page, [card("one", 300, 200), card("two", 650, 200)]);
+    await page.keyboard.press("-");
+    await expect(page.locator(".canvas-container")).not.toHaveCSS("--canvas-zoom", "1");
+    const note = cards(page).first();
+    const grip = note.getByRole("button", { name: /Resize card/ });
+    await expect(note).toHaveCSS("--canvas-zoom", "1");
+
+    await note.hover();
+    await expect(grip).toHaveCSS("opacity", "1");
+    expect((await grip.boundingBox())!.width).toBeCloseTo(26, 1);
+    await page.mouse.move(0, 0);
+    await expect(grip).toHaveCSS("opacity", "0");
+
+    await page.locator(".canvas-grid").focus();
+    await page.keyboard.press("Tab");
+    await expect(note.getByRole("group")).toBeFocused();
+    await expect(cards(page).last()).toHaveCSS("--canvas-zoom", "1");
+    await expect(grip).toHaveCSS("opacity", "1");
+    // Force layout in the same frame as blur, while the grip is still visible.
+    const width = await grip.evaluate((el) => {
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      return el.getBoundingClientRect().width;
+    });
+    expect(width).toBeCloseTo(26, 1);
+    await expect(grip).toHaveCSS("opacity", "0");
+    await expect(note).toHaveCSS("--canvas-zoom", "1");
+  });
+
   test("hidden card tools do not catch clicks above a card", async ({ page }) => {
     await open(page, [card("one", 200, 260)]);
     await page.mouse.dblclick(260, 240);
@@ -522,6 +596,8 @@ test.describe("mouse and keyboard", () => {
     for (let i = 0; i < 3; i += 1) await page.mouse.wheel(0, -120);
     await page.keyboard.up("ControlOrMeta");
     await expect(zoomLabel(page)).not.toHaveText("100%");
+    // The label updates live. Measure the next anchor after the wheel gesture settles.
+    await expect(page.locator(".canvas-grid")).not.toHaveClass(/canvas-interacting/);
     const after = await point(360, 260);
     expect(after[0]).toBeCloseTo(at[0], 1);
     expect(after[1]).toBeCloseTo(at[1], 1);
@@ -557,6 +633,44 @@ test.describe("mouse and keyboard", () => {
     expect(after[1]).toBeCloseTo(before[1]!, 0);
   });
 
+  test("Space changes the cursor at the pointer without covering cards or handles", async ({
+    page,
+  }) => {
+    await open(page, [card("one", 300, 200), card("two", 600, 200)]);
+    const title = page.getByRole("heading", { name: "Card one" });
+    await title.click();
+    const other = page.getByRole("heading", { name: "Card two" });
+    const normal = await other.evaluate((el) => getComputedStyle(el).cursor);
+    const grip = shell(page, "one").getByRole("button", { name: /Resize card/ });
+    await page.keyboard.down("Space");
+    await expect(title).toHaveCSS("cursor", "grabbing");
+    expect(await other.evaluate((el) => getComputedStyle(el).cursor)).toBe(normal);
+    await grip.hover();
+    await expect(grip).toHaveCSS("cursor", "grabbing");
+    await page.keyboard.up("Space");
+    await expect(grip).toHaveCSS("cursor", "nwse-resize");
+
+    await title.hover();
+    const before = (await title.boundingBox())!;
+    await page.mouse.wheel(0, 40);
+    await expect.poll(async () => (await title.boundingBox())!.y).toBeLessThan(before.y);
+    await expect(page.locator(".canvas-grid")).not.toHaveClass(/canvas-interacting/);
+    await title.hover();
+    await expect(title).toHaveCSS("cursor", normal);
+  });
+
+  test("window blur releases a middle-button pan", async ({ page }) => {
+    await open(page, [card("one", 300, 200)]);
+    const grid = page.locator(".canvas-grid");
+    await page.mouse.move(400, 300);
+    await page.mouse.down({ button: "middle" });
+    await expect(grid).toHaveClass(/canvas-interacting/);
+    expect(await grid.evaluate((el) => getComputedStyle(el, "::after").cursor)).toBe("grabbing");
+    await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+    expect(await grid.evaluate((el) => el.classList.contains("canvas-interacting"))).toBe(false);
+    await page.mouse.up({ button: "middle" });
+  });
+
   test("panning blocks hits on selected resize handles until release", async ({ page }) => {
     await open(page, [card("one", 300, 200)]);
     await page.getByRole("heading", { name: "Card one" }).click();
@@ -579,13 +693,25 @@ test.describe("mouse and keyboard", () => {
   test("Space pans even right after clicking a card", async ({ page }) => {
     await open(page, [card("one", 300, 200)]);
     await page.getByRole("heading", { name: "Card one" }).click();
-    const before = (await shell(page, "one").boundingBox())!;
+    const position = () =>
+      shell(page, "one").evaluate(async (card) => {
+        const layer = card.closest<HTMLElement>(".canvas-container")!;
+        // Even the 0.01 ms reduced-motion transition can show the previous frame at keyup.
+        const transition = layer
+          .getAnimations()
+          .find((a) => a instanceof CSSTransition && a.transitionProperty === "transform");
+        await transition?.finished;
+        const { x, y } = card.getBoundingClientRect();
+        const pan = new DOMMatrix(layer.style.transform);
+        return { x, y, panX: pan.m41, panY: pan.m42 };
+      });
+    const before = await position();
     await page.keyboard.down("Space");
     await dragBy(page, 400, 300, 80, 50);
     await page.keyboard.up("Space");
-    const after = (await shell(page, "one").boundingBox())!;
-    expect(Math.round(after.x - before.x)).toBe(80);
-    expect(Math.round(after.y - before.y)).toBe(50);
+    const after = await position();
+    expect([after.panX - before.panX, after.panY - before.panY]).toEqual([80, 50]);
+    expect([after.x - before.x, after.y - before.y]).toEqual([80, 50]);
     expect(await world(page, "one")).toEqual([300, 200, 240, 200]);
     await expect(selection(page, 1)).toBeVisible();
   });
