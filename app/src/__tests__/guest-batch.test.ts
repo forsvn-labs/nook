@@ -3,11 +3,12 @@ import { gen, property } from "@anomaly/tear/pbt";
 import { propTest } from "@anomaly/tear/pbt/bun";
 import { IDBFactory, IDBObjectStore } from "fake-indexeddb";
 import { Storage } from "happy-dom";
-import { journalGuestEdit, journalGuestEdits } from "../lib/guest-database";
+import { journalGuestEdit, journalGuestEdits, transactGuestNotes } from "../lib/guest-database";
 import {
   GUEST_NOTE_LIMIT,
   GUEST_STORAGE_KEY,
   readGuestNotes,
+  refreshGuestNotes,
   useGuestStore,
 } from "../lib/guest-store";
 import type { NoteData } from "../lib/note-context";
@@ -54,6 +55,41 @@ const changes = [
   { id: "0", updates: { width: 360 } },
   { id: "1", updates: { color: "blue" } },
 ];
+
+propTest(
+  "guest reads initialize the board once and refresh without rewriting it",
+  { seed: 20261226, maxRuns: 20 },
+  property(gen.int({ min: 0, max: GUEST_NOTE_LIMIT }), async (count) => {
+    const notes = Array.from({ length: count }, (_, i) => card(i));
+    await withBoard(notes, async () => {
+      const put = spyOn(IDBObjectStore.prototype, "put");
+      try {
+        expect(await readGuestNotes(), "legacy board").toEqual(notes);
+        expect(put, "initialization").toHaveBeenCalledTimes(1);
+        localStorage.setItem(GUEST_STORAGE_KEY, "{broken");
+        const [snapshot] = await Promise.all([readGuestNotes(), refreshGuestNotes()]);
+        expect(snapshot, "stored board").toEqual(notes);
+        expect(useGuestStore.getState().notes, "refreshed board").toEqual(notes);
+        expect(put, "no extra writes").toHaveBeenCalledTimes(1);
+      } finally {
+        put.mockRestore();
+      }
+    });
+  })
+    .example([0])
+    .example([GUEST_NOTE_LIMIT]),
+);
+
+test("a guest mutation that returns the same array still persists in-place changes", async () => {
+  await withBoard([card(0)], async () => {
+    await readGuestNotes();
+    await transactGuestNotes((notes) => {
+      notes[0].title = "changed";
+      return notes;
+    });
+    expect((await readGuestNotes())[0].title).toBe("changed");
+  });
+});
 
 propTest(
   "one guest write patches only selected fields on the latest board",
