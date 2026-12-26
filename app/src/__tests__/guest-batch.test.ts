@@ -6,6 +6,7 @@ import { Storage } from "happy-dom";
 import { journalGuestEdit, journalGuestEdits } from "../lib/guest-database";
 import {
   GUEST_NOTE_LIMIT,
+  tryDropGuestNotes,
   GUEST_STORAGE_KEY,
   readGuestNotes,
   useGuestStore,
@@ -196,3 +197,46 @@ test("an older tab can consume single edits without skipping a pending batch", a
     expect((await readGuestNotes())[1].title).toBe("next");
   });
 });
+
+propTest(
+  "guest drops append the ordered prefix that fits on the durable board",
+  { seed: 20261226, maxRuns: 50 },
+  property(
+    gen.int({ min: 0, max: GUEST_NOTE_LIMIT }),
+    gen.int({ min: 2, max: 55 }),
+    async (active, count) => {
+      const notes = Array.from({ length: active + 1 }, (_, i) => card(i));
+      notes[0].trashed = true;
+      const drafts = Array.from({ length: count }, (_, i) => ({
+        kind: "note" as const,
+        title: "File " + i,
+        description: "<p>Text</p>",
+        mime: "text/plain",
+        fileName: i + ".txt",
+        fileSize: 4,
+        width: 240,
+        height: 240,
+        color: "yellow",
+      }));
+      await withBoard(notes, async () => {
+        const result = await tryDropGuestNotes(drafts, { x: 120, y: 120 }, (current) => current, 0);
+        const saved = await readGuestNotes();
+        const added = saved.slice(notes.length);
+        const expected = drafts.slice(0, GUEST_NOTE_LIMIT - active);
+        expect(saved.slice(0, notes.length), "existing cards including trash").toEqual(notes);
+        expect(added.length, "capacity").toBe(expected.length);
+        expect(result.ids, "undo ids").toEqual(added.map((note) => note._id));
+        expect(new Set(result.ids).size, "unique ids").toBe(expected.length);
+        for (const [i, draft] of expected.entries()) {
+          expect(added[i], "metadata and stacking order").toMatchObject({
+            ...draft,
+            zIndex: active + i + 1,
+          });
+        }
+      });
+    },
+  )
+    .example([48, 3])
+    .example([0, 50])
+    .example([50, 2]),
+);
