@@ -25,6 +25,7 @@ import type { BoardChoice } from "./CanvasCommandPalette";
 import { GroupFrame } from "./GroupFrame";
 import { landCard } from "./land-card";
 import { SelectionBox } from "./SelectionBox";
+import { restoreResizePreview } from "./resize-gesture";
 import { ShortcutsDialog } from "./ShortcutsDialog";
 import { DropOverlay } from "../ingest/DropOverlay";
 import { PasteCaptureDialog } from "../ingest/PasteCaptureDialog";
@@ -471,7 +472,7 @@ export default function BoardWorkspace({
     [],
   );
   const restoreMany = useCallback(async (ids: string[]) => {
-    await Promise.all(ids.map((id) => mutRef.current.restoreNote(id)));
+    await mutRef.current.bulkRestore(ids);
   }, []);
   const recordCreated = useCallback(
     (label: string, ids: string[], groupsBefore?: CanvasGroup[]) =>
@@ -562,12 +563,14 @@ export default function BoardWorkspace({
   );
 
   const applyRects = useCallback(async (rects: Map<string, Rect>) => {
-    await Promise.all(
-      Array.from(rects, ([id, { x, y, width, height }]) =>
-        mutRef.current.updateNote(id, { x, y, width, height }),
-      ),
+    await mutRef.current.bulkUpdateNotes(
+      Array.from(rects, ([id, { x, y, width, height }]) => ({
+        id,
+        updates: { x, y, width, height },
+      })),
     );
   }, []);
+  const lastResize = useRef<Map<string, Rect> | null>(null);
   const handleResizeMany = useCallback(
     (rects: Map<string, Rect>) => {
       const before = new Map(
@@ -575,8 +578,30 @@ export default function BoardWorkspace({
           .filter((note) => rects.has(note._id))
           .map((note) => [note._id, cardRect(note)]),
       );
+      lastResize.current = rects;
       void applyRects(rects).catch((error) => asError(error, "Couldn't resize that card."));
-      record("resize", { undo: () => applyRects(before), redo: () => applyRects(rects) });
+      record("resize", {
+        undo: async () => {
+          await applyRects(before);
+          // Resize and undo can land in the same journal replay. React then sees no
+          // geometry change and leaves the pointer preview on the shells and frame.
+          const canvas = canvasContainerRef.current;
+          const guest = useGuestStore.getState();
+          if (
+            lastResize.current !== rects ||
+            mutRef.current !== guest.actions ||
+            !canvas ||
+            canvas.closest(".canvas-resizing, .dnd-dragging")
+          )
+            return;
+          lastResize.current = null;
+          const saved = new Map(
+            guest.notes.filter((n) => before.has(n._id)).map((n) => [n._id, cardRect(n)]),
+          );
+          restoreResizePreview(canvas, saved, useUIStore.getState().selectedNoteIds);
+        },
+        redo: () => applyRects(rects),
+      });
     },
     [applyRects, record],
   );
@@ -1196,11 +1221,10 @@ export default function BoardWorkspace({
       const apply = () => mutRef.current.bulkUpdateColor(ids, color);
       void apply().catch((error) => asError(error, "Couldn't recolor that card."));
       record("color", {
-        undo: async () => {
-          await Promise.all(
-            before.map((note) => mutRef.current.updateNote(note._id, { color: note.color })),
-          );
-        },
+        undo: () =>
+          mutRef.current.bulkUpdateNotes(
+            before.map((note) => ({ id: note._id, updates: { color: note.color } })),
+          ),
         redo: apply,
       });
     },

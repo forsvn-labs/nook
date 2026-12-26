@@ -197,35 +197,97 @@ test.describe("mouse and keyboard", () => {
     await open(page, [card("one", 300, 250)]);
     await page.getByRole("heading", { name: "Card one" }).click();
     const cases = [
-      ["nw", 300, 250, [260, 220, 280, 230]],
-      ["ne", 540, 250, [300, 220, 200, 230]],
-      ["sw", 300, 450, [260, 250, 280, 170]],
-      ["se", 540, 450, [300, 250, 200, 170]],
-      ["n", 420, 247, [300, 220, 240, 230]],
-      ["s", 420, 453, [300, 250, 240, 170]],
-      ["w", 297, 350, [260, 250, 280, 200]],
-      ["e", 543, 350, [300, 250, 200, 200]],
+      ["nw", [260, 220, 280, 230]],
+      ["ne", [300, 220, 200, 230]],
+      ["sw", [260, 250, 280, 170]],
+      ["se", [300, 250, 200, 170]],
+      ["n", [300, 220, 240, 230]],
+      ["s", [300, 250, 240, 170]],
+      ["w", [260, 250, 280, 200]],
+      ["e", [300, 250, 200, 200]],
     ] as const;
-    for (const [handle, x, y, expected] of cases) {
-      const px = x + (handle.includes("w") && handle.length === 2 ? -5 : 0);
-      await dragBy(page, handle === "ne" || handle === "se" ? x + 5 : px, y, -40, -30);
+    for (const [handle, expected] of cases) {
+      const grip = cards(page).locator(`[data-handle="${handle}"]`);
+      await grip.hover();
+      const box = (await grip.boundingBox())!;
+      await dragBy(page, box.x + box.width / 2, box.y + box.height / 2, -40, -30);
       await expect.poll(() => world(page, "one"), `${handle} handle`).toEqual([...expected]);
       await page.keyboard.press("ControlOrMeta+z");
       await expect.poll(() => world(page, "one")).toEqual([300, 250, 240, 200]);
     }
   });
 
-  test("two selected cards scale together from the corner", async ({ page }) => {
+  for (const count of [1, 2]) {
+    test(`immediate undo clears the resize preview for ${count === 1 ? "a card" : "a selection"}`, async ({
+      page,
+    }) => {
+      await open(page, [card("one", 100, 200), card("two", 400, 200)].slice(0, count));
+      await page.keyboard.press("ControlOrMeta+a");
+      const frame = page.locator(".selection-box");
+      const grip = (count === 1 ? cards(page) : frame).locator('[data-handle="se"]');
+      await grip.hover();
+      const box = (await grip.boundingBox())!;
+      await page.mouse.down();
+      await page.mouse.move(
+        box.x + box.width / 2 + (count === 1 ? 120 : 270),
+        box.y + box.height / 2 + 100,
+      );
+      expect(await world(page, "one")).toEqual([100, 200, 360, 300]);
+      // Run after the gesture's pointerup listener, before IndexedDB can complete.
+      await page.evaluate(() => {
+        window.addEventListener(
+          "pointerup",
+          () => {
+            window.dispatchEvent(
+              new KeyboardEvent("keydown", { key: "z", ctrlKey: true, cancelable: true }),
+            );
+          },
+          { once: true },
+        );
+      });
+      await page.mouse.up();
+      await expect(page.getByText("Undid resize.", { exact: true })).toBeAttached();
+      expect(await world(page, "one")).toEqual([100, 200, 240, 200]);
+      if (count === 2) {
+        expect(await world(page, "two")).toEqual([400, 200, 240, 200]);
+        await expect(frame).toHaveCSS("width", "540px");
+      }
+      await page.keyboard.press("ControlOrMeta+Shift+z");
+      await expect.poll(() => world(page, "one")).toEqual([100, 200, 360, 300]);
+      await page.reload();
+      await expect.poll(() => world(page, "one")).toEqual([100, 200, 360, 300]);
+    });
+  }
+
+  test("two selected cards scale together with one guest write per resize, undo and redo", async ({
+    page,
+  }) => {
     await open(page, [card("one", 100, 200), card("two", 400, 200)]);
     await page.keyboard.press("ControlOrMeta+a");
     await expect(selection(page, 2)).toBeVisible();
+    await page.evaluate(() => {
+      const open = indexedDB.open.bind(indexedDB);
+      indexedDB.open = (name, version) => {
+        if (name === "nook-guest-state") performance.mark("guest-open");
+        return open(name, version);
+      };
+    });
+    const opens = () => page.evaluate(() => performance.getEntriesByName("guest-open").length);
     const handle = page.locator('.selection-box [data-handle="se"]');
     const box = (await handle.boundingBox())!;
     await dragBy(page, box.x + 6, box.y + 6, 270, 100);
     await expect.poll(() => world(page, "one")).toEqual([100, 200, 360, 300]);
     await expect.poll(() => world(page, "two")).toEqual([550, 200, 360, 300]);
+    expect(await opens()).toBe(1);
     await page.keyboard.press("ControlOrMeta+z");
     await expect.poll(() => world(page, "two")).toEqual([400, 200, 240, 200]);
+    expect(await opens()).toBe(2);
+    await page.keyboard.press("ControlOrMeta+Shift+z");
+    await expect.poll(() => world(page, "two")).toEqual([550, 200, 360, 300]);
+    expect(await opens()).toBe(3);
+    await page.reload();
+    await expect.poll(() => world(page, "one")).toEqual([100, 200, 360, 300]);
+    await expect.poll(() => world(page, "two")).toEqual([550, 200, 360, 300]);
   });
 
   test("a drop space resizes from its corner and undoes", async ({ page }) => {
