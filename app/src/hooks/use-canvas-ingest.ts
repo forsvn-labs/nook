@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { NoteActions } from "@/lib/note-context";
+import type { NoteActions, NoteData } from "@/lib/note-context";
 import {
   aspectRatioFromBlob,
   draftFromPasteItem,
@@ -23,7 +23,7 @@ import { forgetPreviewUrl, rememberPreviewUrl, uploadBlobToConvex } from "@/lib/
 import { useMediaRemote } from "@/lib/media-remote";
 import { addToast } from "@/lib/toast-store";
 import { handleMutationError } from "@/lib/mutation-error";
-import { GUEST_BOARD_ID, createGuestCard } from "@/lib/guest-store";
+import { GUEST_BOARD_ID, createGuestCard, tryDropGuestNotes } from "@/lib/guest-store";
 import { placeCards, type Point, type Rect } from "@/lib/canvas-geometry";
 
 /** Where a paste should land: under the pointer when it rests on the canvas, else the view center. */
@@ -37,7 +37,7 @@ interface UseCanvasIngestArgs {
   /** World point for a paste anchor. */
   anchorPoint: (anchor: PasteAnchor) => Point;
   /** World rectangles of cards already on the board. */
-  occupiedRects: () => Rect[];
+  occupiedRects: (active?: NoteData[]) => Rect[];
   maxZIndex: number;
   /** Called with the ids of cards created by one paste or drop. */
   onCreated?: (ids: string[]) => void;
@@ -88,6 +88,20 @@ export function useCanvasIngest({
     const placed: Rect[] = [];
     const created: string[] = [];
     try {
+      if (boardId === GUEST_BOARD_ID) {
+        const batch = await tryDropGuestNotes(
+          drafts,
+          origin,
+          occupiedRef.current,
+          Math.max(zRef.current, zIssuedRef.current),
+        );
+        if (batch) {
+          created.push(...batch.ids);
+          zIssuedRef.current = batch.zIndex;
+          if (created.length < drafts.length) onLimit();
+          return;
+        }
+      }
       for (let index = 0; index < drafts.length; index += 1) {
         const draft = drafts[index];
         const [point] = placeCards([draft], origin, [...occupiedRef.current(), ...placed]);

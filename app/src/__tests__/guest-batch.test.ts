@@ -3,6 +3,7 @@ import { gen, property } from "@anomaly/tear/pbt";
 import { propTest } from "@anomaly/tear/pbt/bun";
 import { IDBFactory, IDBObjectStore } from "fake-indexeddb";
 import { Storage } from "happy-dom";
+import { placeCards } from "../lib/canvas-geometry";
 import { journalGuestEdit, journalGuestEdits } from "../lib/guest-database";
 import {
   GUEST_NOTE_LIMIT,
@@ -219,10 +220,12 @@ propTest(
         color: "yellow",
       }));
       await withBoard(notes, async () => {
-        const result = await tryDropGuestNotes(drafts, { x: 120, y: 120 }, (current) => current, 0);
+        const origin = { x: 120, y: 120 };
+        const result = await tryDropGuestNotes(drafts, origin, (current) => current, 0);
         const saved = await readGuestNotes();
         const added = saved.slice(notes.length);
         const expected = drafts.slice(0, GUEST_NOTE_LIMIT - active);
+        const positions = placeCards(expected, origin, notes.slice(1));
         expect(saved.slice(0, notes.length), "existing cards including trash").toEqual(notes);
         expect(added.length, "capacity").toBe(expected.length);
         expect(result.ids, "undo ids").toEqual(added.map((note) => note._id));
@@ -230,6 +233,7 @@ propTest(
         for (const [i, draft] of expected.entries()) {
           expect(added[i], "metadata and stacking order").toMatchObject({
             ...draft,
+            ...positions[i],
             zIndex: active + i + 1,
           });
         }
@@ -240,3 +244,26 @@ propTest(
     .example([0, 50])
     .example([50, 2]),
 );
+
+test("a mixed drop stays on the file path without committing its notes first", async () => {
+  await withBoard([], async () => {
+    const note = {
+      kind: "note" as const,
+      title: "First",
+      mime: "text/plain",
+      fileName: "first.txt",
+      fileSize: 5,
+      width: 240,
+      height: 240,
+      color: "yellow",
+    };
+    const file = {
+      ...note,
+      kind: "data" as const,
+      mime: "application/json",
+      blob: new Blob(["{}"]),
+    };
+    expect(await tryDropGuestNotes([note, file], { x: 0, y: 0 }, () => [], 0)).toBeNull();
+    expect(await readGuestNotes()).toEqual([]);
+  });
+});

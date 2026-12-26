@@ -421,10 +421,10 @@ export default function BoardWorkspace({
     [screenToCanvas, viewportCenter],
   );
   const occupiedRects = useCallback(
-    () => [
-      // Guest writes are synchronous; React may not have rendered a preceding paste yet.
+    (active?: NoteData[]) => [
+      // Use the transaction snapshot when available. React may still show an earlier paste.
       ...(emptyState === "guest" || currentBoardId === GUEST_BOARD_ID
-        ? useGuestStore.getState().notes.filter((note) => !note.trashed)
+        ? (active ?? useGuestStore.getState().notes.filter((note) => !note.trashed))
         : notesRef.current
       ).map(cardRect),
       ...groupsRef.current

@@ -77,9 +77,7 @@ test("overlapping text drops in two tabs keep the first files that fit after rel
   ] as const)
     await expect(cards.nth(i)).toContainText(title);
   expect(
-    await cards.evaluateAll(
-      (nodes) => new Set(nodes.map((n) => (n as HTMLElement).style.zIndex)).size,
-    ),
+    await cards.evaluateAll((nodes) => new Set(nodes.map((n) => getComputedStyle(n).zIndex)).size),
   ).toBe(50);
 });
 
