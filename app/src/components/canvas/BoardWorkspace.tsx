@@ -25,6 +25,7 @@ import type { BoardChoice } from "./CanvasCommandPalette";
 import { GroupFrame } from "./GroupFrame";
 import { landCard } from "./land-card";
 import { SelectionBox } from "./SelectionBox";
+import { placeShell } from "./resize-gesture";
 import { ShortcutsDialog } from "./ShortcutsDialog";
 import { DropOverlay } from "../ingest/DropOverlay";
 import { PasteCaptureDialog } from "../ingest/PasteCaptureDialog";
@@ -76,7 +77,7 @@ import { createGuestCard, GUEST_BOARD_ID, nudgeGuestNotes, useGuestStore } from 
 import { getGuestBlob } from "@/lib/guest-blobs";
 import { rememberPreviewUrl } from "@/lib/ingest/preview";
 import { copyCardsToClipboard, payloadsForCards } from "@/lib/card-export";
-import { cardRect, placeCards, type Rect } from "@/lib/canvas-geometry";
+import { cardRect, placeCards, unionRect, type Rect } from "@/lib/canvas-geometry";
 import type { PasteAnchor } from "@/hooks/use-canvas-ingest";
 import {
   boundsForNotes,
@@ -569,6 +570,7 @@ export default function BoardWorkspace({
       })),
     );
   }, []);
+  const lastResize = useRef<Map<string, Rect> | null>(null);
   const handleResizeMany = useCallback(
     (rects: Map<string, Rect>) => {
       const before = new Map(
@@ -576,8 +578,39 @@ export default function BoardWorkspace({
           .filter((note) => rects.has(note._id))
           .map((note) => [note._id, cardRect(note)]),
       );
+      lastResize.current = rects;
       void applyRects(rects).catch((error) => asError(error, "Couldn't resize that card."));
-      record("resize", { undo: () => applyRects(before), redo: () => applyRects(rects) });
+      record("resize", {
+        undo: async () => {
+          await applyRects(before);
+          // Resize and undo can land in the same journal replay. React then sees no
+          // geometry change and leaves the pointer preview on the shells and frame.
+          const canvas = canvasContainerRef.current;
+          const guest = useGuestStore.getState();
+          if (
+            lastResize.current !== rects ||
+            mutRef.current !== guest.actions ||
+            !canvas ||
+            canvas.closest(".canvas-resizing, .dnd-dragging")
+          )
+            return;
+          lastResize.current = null;
+          const saved = new Map(
+            guest.notes.filter((n) => before.has(n._id)).map((n) => [n._id, cardRect(n)]),
+          );
+          for (const shell of canvas.querySelectorAll<HTMLElement>("[data-note-id]")) {
+            const rect = saved.get(shell.dataset.noteId);
+            if (rect) placeShell(shell, rect);
+          }
+          const selected = useUIStore.getState().selectedNoteIds;
+          const frame = canvas.querySelector<HTMLElement>(".selection-box");
+          if (frame && selected.size === saved.size && [...selected].every((id) => saved.has(id))) {
+            const box = unionRect([...saved.values()]);
+            if (box) placeShell(frame, box);
+          }
+        },
+        redo: () => applyRects(rects),
+      });
     },
     [applyRects, record],
   );
