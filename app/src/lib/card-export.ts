@@ -303,12 +303,11 @@ export async function copyCardToClipboard(card: CardExportInput, blob: Blob | nu
   return writeText(text);
 }
 
-export async function copyCardsToClipboard(payloads: CardExportPayload[]): Promise<boolean> {
-  if (payloads.length === 0) return false;
-  if (payloads.length === 1) {
-    return copyCardToClipboard(payloads[0].card, payloads[0].blob);
-  }
-  return writeText(markdownForCards(payloads.map((payload) => payload.card)));
+export async function copyCardsToClipboard(cards: CardExportInput[]): Promise<boolean> {
+  if (cards.length === 0) return false;
+  if (cards.length > 1) return writeText(markdownForCards(cards));
+  const [card] = cards;
+  return copyCardToClipboard(card, await resolveCardBlob(card, null));
 }
 
 export function triggerDownload(filename: string, blob: Blob): boolean {

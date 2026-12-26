@@ -75,7 +75,7 @@ import {
 import { createGuestCard, GUEST_BOARD_ID, nudgeGuestNotes, useGuestStore } from "@/lib/guest-store";
 import { getGuestBlob } from "@/lib/guest-blobs";
 import { rememberPreviewUrl } from "@/lib/ingest/preview";
-import { copyCardsToClipboard, payloadsForCards } from "@/lib/card-export";
+import { copyCardsToClipboard } from "@/lib/card-export";
 import { cardRect, placeCards, type Rect } from "@/lib/canvas-geometry";
 import type { PasteAnchor } from "@/hooks/use-canvas-ingest";
 import {
@@ -512,7 +512,7 @@ export default function BoardWorkspace({
 
   const copySelection = useCallback(async () => {
     const cards = selectedNotes();
-    const ok = await copyCardsToClipboard(await payloadsForCards(cards));
+    const ok = await copyCardsToClipboard(cards);
     if (ok) addToast({ title: cards.length > 1 ? "copied cards" : "copied", variant: "success" });
     else addToast({ title: "couldn't copy just now", variant: "warning" });
     return ok;

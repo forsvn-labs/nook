@@ -3,7 +3,7 @@ import { gen, property } from "@anomaly/tear/pbt";
 import { propTest } from "@anomaly/tear/pbt/bun";
 import { Window } from "happy-dom";
 import { CARD_KINDS } from "../lib/ingest";
-import { copyCardsToClipboard, markdownForCards, payloadsForCards } from "../lib/card-export";
+import { copyCardsToClipboard, markdownForCards } from "../lib/card-export";
 import { putGuestBlob } from "../lib/guest-blobs";
 
 let previous: PropertyDescriptor | undefined;
@@ -31,9 +31,7 @@ propTest(
       const cards = kinds.map((kind, i) => ({ _id: String(i), title: `Card ${i}`, kind }));
       const open = spyOn(indexedDB, "open");
       try {
-        expect(await copyCardsToClipboard(await payloadsForCards(cards)), "copy succeeded").toBe(
-          true,
-        );
+        expect(await copyCardsToClipboard(cards), "copy succeeded").toBe(true);
         expect(await navigator.clipboard.readText(), "ordered Markdown").toBe(
           markdownForCards(cards),
         );
@@ -49,7 +47,7 @@ test("a single SVG copies its original content", async () => {
   const svg = '<svg xmlns="http://www.w3.org/2000/svg"><title>Original</title></svg>';
   await putGuestBlob("logo", new Blob([svg], { type: "image/svg+xml" }));
   const cards = [{ _id: "logo", title: "Logo", kind: "image" as const }];
-  expect(await copyCardsToClipboard(await payloadsForCards(cards))).toBe(true);
+  expect(await copyCardsToClipboard(cards)).toBe(true);
   expect(await navigator.clipboard.readText()).toBe(svg);
 });
 
@@ -61,5 +59,5 @@ test("empty selections and refused writes report failure", async () => {
     { _id: "a", title: "A" },
     { _id: "b", title: "B" },
   ];
-  expect(await copyCardsToClipboard(await payloadsForCards(cards))).toBe(false);
+  expect(await copyCardsToClipboard(cards)).toBe(false);
 });

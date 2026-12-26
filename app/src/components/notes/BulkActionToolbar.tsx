@@ -86,16 +86,14 @@ function BulkActionToolbarContent({
   );
 
   const handleCopy = () => {
-    void payloadsForCards(selectedNotes)
-      .then((payloads) => copyCardsToClipboard(payloads))
-      .then((ok) => {
-        if (ok)
-          addToast({
-            title: selectedNotes.length > 1 ? "copied cards" : "copied",
-            variant: "success",
-          });
-        else addToast({ title: "couldn't copy just now", variant: "warning" });
-      });
+    void copyCardsToClipboard(selectedNotes).then((ok) => {
+      if (ok)
+        addToast({
+          title: selectedNotes.length > 1 ? "copied cards" : "copied",
+          variant: "success",
+        });
+      else addToast({ title: "couldn't copy just now", variant: "warning" });
+    });
   };
 
   const handleSave = () => {
