@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { IconFile } from "@tabler/icons-react";
-import { getDocument, GlobalWorkerOptions } from "pdfjs-dist";
+import { GlobalWorkerOptions } from "pdfjs-dist";
+import { loadPdfPreview } from "./pdf-workers";
 
 GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
 
@@ -10,7 +11,7 @@ export default function PdfPage({ src }: { src: string }) {
   const [pages, setPages] = useState(0);
   useEffect(() => {
     let cancelled = false;
-    const task = getDocument({ url: src, maxImageSize: 8_000_000, disableFontFace: true });
+    const task = loadPdfPreview(src);
     void task.promise
       .then(async (document) => {
         const page = await document.getPage(1);
