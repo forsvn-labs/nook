@@ -12,7 +12,7 @@ export { LEGACY_GUEST_STORAGE_KEY } from "./guest-database";
 export const GUEST_STORAGE_KEY = "nook_guest_notes"; // Legacy recovery source only.
 
 export async function readGuestNotes(): Promise<NoteData[]> {
-  return transactGuestNotes((notes) => notes);
+  return transactGuestNotes("read");
 }
 
 export async function refreshGuestNotes() {
