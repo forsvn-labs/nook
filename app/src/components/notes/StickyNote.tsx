@@ -64,7 +64,7 @@ export const StickyNote = React.memo(
       () => notePreviewText(note.title, note.description),
       [note.title, note.description],
     );
-    const item = itemType(note, cardPreviewText);
+    const item = useMemo(() => itemType(note, cardPreviewText), [note, cardPreviewText]);
     const colorLabel = NOTE_COLORS.find((color) => color.name === localColor)?.label ?? "Paper";
 
     const openModal = useCallback(() => {
@@ -96,13 +96,18 @@ export const StickyNote = React.memo(
           Number.parseFloat(style.paddingTop) -
           Number.parseFloat(style.paddingBottom);
         const text = title.offsetHeight + 8 + preview.offsetHeight;
-        content.toggleAttribute("data-overflow", text > innerHeight + 2);
         setShowMetaActions(hasMetaActions && innerHeight >= text + 30);
+        return text > innerHeight + 2;
       };
 
-      measure();
+      // Let sibling layout effects finish reading before a fade invalidates layout.
+      // The microtask still runs before paint. ResizeObserver runs after layout.
+      const overflow = measure();
+      queueMicrotask(() => content.toggleAttribute("data-overflow", overflow));
       if (typeof ResizeObserver === "undefined") return;
-      const observer = new ResizeObserver(measure);
+      const observer = new ResizeObserver(() =>
+        content.toggleAttribute("data-overflow", measure()),
+      );
       observer.observe(content);
       observer.observe(title);
       observer.observe(preview);
@@ -318,7 +323,15 @@ export const StickyNote = React.memo(
   },
 );
 
-function NotePreview({ note, item, text }: { note: NoteData; item: Item; text: string }) {
+const NotePreview = React.memo(function NotePreview({
+  note,
+  item,
+  text,
+}: {
+  note: NoteData;
+  item: Item;
+  text: string;
+}) {
   // Keep only this card's current preview. Selection and movement reuse it.
   const html = useMemo(
     () =>
@@ -357,4 +370,4 @@ function NotePreview({ note, item, text }: { note: NoteData; item: Item; text: s
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );
-}
+});

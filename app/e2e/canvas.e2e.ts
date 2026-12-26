@@ -144,6 +144,61 @@ test("Vietnamese diacritics render with bundled fonts, not a system fallback", a
   expect(used["font-probe-display"]).toEqual(["Fraunces"]);
 });
 
+test("sticky notes batch overflow layout and reuse previews on select-all", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "desktop", "Chromium layout counters");
+  // Keep more previews mounted than the shared HTML cache holds. Select-all
+  // must also mount the distant cards, without re-parsing the near ones.
+  const near = 320;
+  const total = 400;
+  await page.addInitScript(
+    ({ near, total }) => {
+      const notes = Array.from({ length: total }, (_, i) => ({
+        _id: `card${i}`,
+        _creationTime: 1,
+        boardId: "guest-board",
+        userId: "guest",
+        title: `Note ${i}`,
+        description: `<p><strong>${i < near ? "near" : "far"} ${i}</strong></p><p>${"Long line. ".repeat(30)}</p>`,
+        color: "pink",
+        x: i < near ? (i % 20) * 40 : 3000,
+        y: Math.floor(i / 20) * 30,
+        width: 240,
+        height: 240,
+        zIndex: i + 1,
+        trashed: false,
+      }));
+      localStorage.setItem("nook_guest_notes", JSON.stringify(notes));
+    },
+    { near, total },
+  );
+  const client = await page.context().newCDPSession(page);
+  await client.send("Performance.enable");
+  const layouts = async () => {
+    const { metrics } = await client.send("Performance.getMetrics");
+    return metrics.find((metric) => metric.name === "LayoutCount")!.value;
+  };
+  await page.goto("/");
+  const faded = page.locator(".sticky-note > [data-overflow]");
+  await expect(faded).toHaveCount(near);
+  const mount = await layouts();
+  await page.evaluate(() => {
+    const parse = DOMParser.prototype.parseFromString;
+    DOMParser.prototype.parseFromString = function (source, type) {
+      if (String(source).includes("<strong>near ")) performance.mark("reparsed");
+      return parse.call(this, source, type);
+    };
+  });
+  await page.keyboard.press("ControlOrMeta+a");
+  await expect(page.locator(".is-selected .note-rich")).toHaveCount(total);
+  await expect(faded).toHaveCount(total);
+  // Allow startup, font and paint work. A layout per overflowing note fails by a wide margin.
+  expect.soft(mount, "mount layouts").toBeLessThan(40);
+  expect.soft((await layouts()) - mount, "select-all layouts").toBeLessThan(20);
+  expect(await page.evaluate(() => performance.getEntriesByName("reparsed").length)).toBe(0);
+});
+
 test("card meta actions stay clear of the text on short cards", async ({ page }, testInfo) => {
   test.skip(
     testInfo.project.name === "mobile",
