@@ -352,6 +352,25 @@ test.describe("mouse and keyboard", () => {
     expect(after[1]).toBeCloseTo(before[1]!, 0);
   });
 
+  test("panning blocks hits on selected resize handles until release", async ({ page }) => {
+    await open(page, [card("one", 300, 200)]);
+    await page.getByRole("heading", { name: "Card one" }).click();
+    const grip = shell(page, "one").getByRole("button", { name: /Resize card/ });
+    const hitsGrip = () =>
+      grip.evaluate((el) => {
+        const { x, y, width, height } = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+      });
+    await expect.poll(hitsGrip).toBe(true);
+    await page.mouse.move(700, 500);
+    await page.mouse.down({ button: "middle" });
+    await page.mouse.move(750, 510);
+    await expect(page.locator(".canvas-grid")).toHaveClass(/canvas-interacting/);
+    expect(await hitsGrip()).toBe(false);
+    await page.mouse.up({ button: "middle" });
+    await expect.poll(hitsGrip).toBe(true);
+  });
+
   test("Space pans even right after clicking a card", async ({ page }) => {
     await open(page, [card("one", 300, 200)]);
     await page.getByRole("heading", { name: "Card one" }).click();
