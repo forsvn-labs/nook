@@ -108,12 +108,17 @@ function getDomParser(): DOMParser {
 export function htmlToMarkdown(html: string): string {
   const doc = getDomParser().parseFromString(html, "text/html");
 
-  function convert(node: Node): string {
+  function convert(node: Node, listPosition = 0): string {
     if (node.nodeType === Node.TEXT_NODE) return node.textContent || "";
     if (!(node instanceof HTMLElement)) return "";
     const el = node;
     const tag = el.tagName.toLowerCase();
-    const children = Array.from(el.childNodes).map(convert).join("");
+    let position = 0;
+    const children = Array.from(el.childNodes, (child) => {
+      // Match the position in ol.children, including non-li elements.
+      if (tag === "ol" && child.nodeType === Node.ELEMENT_NODE) position++;
+      return convert(child, position);
+    }).join("");
 
     switch (tag) {
       case "strong":
@@ -139,11 +144,7 @@ export function htmlToMarkdown(html: string): string {
       case "ol":
         return `${children}\n`;
       case "li": {
-        const parent = el.parentElement;
-        const prefix =
-          parent?.tagName.toLowerCase() === "ol"
-            ? `${Array.from(parent.children).indexOf(el) + 1}. `
-            : "- ";
+        const prefix = listPosition ? `${listPosition}. ` : "- ";
         return `${prefix}${children.trim()}\n`;
       }
       case "h1":
