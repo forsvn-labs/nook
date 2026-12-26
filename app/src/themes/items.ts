@@ -3,7 +3,7 @@ import { vimeoId, youtubeId } from "@/lib/ingest";
 import { notePreviewText } from "@/lib/utils";
 import type { Item } from "./contract";
 
-export function itemType(note: NoteData): Item {
+export function itemType(note: NoteData, previewText?: string): Item {
   switch (note.kind) {
     case "image":
       return note.mime?.split(";")[0] === "image/gif" ? "gif" : "image";
@@ -36,7 +36,7 @@ export function itemType(note: NoteData): Item {
     }
     default: {
       const body = note.description ?? "";
-      const text = notePreviewText(note.title, body);
+      const text = previewText ?? notePreviewText(note.title, body);
       if (/^#(?:[a-f0-9]{3}|[a-f0-9]{6})$/i.test(text || note.title.trim())) return "color";
       if (
         /<pre\b/i.test(body) ||
