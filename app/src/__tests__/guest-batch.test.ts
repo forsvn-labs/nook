@@ -3,7 +3,7 @@ import { gen, property } from "@anomaly/tear/pbt";
 import { propTest } from "@anomaly/tear/pbt/bun";
 import { IDBFactory, IDBObjectStore } from "fake-indexeddb";
 import { Storage } from "happy-dom";
-import { journalGuestEdit } from "../lib/guest-database";
+import { journalGuestEdit, journalGuestEdits } from "../lib/guest-database";
 import {
   GUEST_NOTE_LIMIT,
   GUEST_STORAGE_KEY,
@@ -150,7 +150,7 @@ test("restore checks room for the entire selection and commits once on retry", a
 test("a stale batch cannot undo a later edit after interrupted journal cleanup", async () => {
   await withBoard([card(0), card(1)], async () => {
     const save = actions.bulkUpdateNotes(changes);
-    const key = Object.keys(localStorage).find((name) => name.startsWith("nook_guest_edit_"));
+    const key = Object.keys(localStorage).find((name) => name !== GUEST_STORAGE_KEY);
     const entry = localStorage.getItem(key);
     await save;
     await actions.updateNote("1", { color: "pink" });
@@ -172,5 +172,27 @@ test("overlapping updates preserve fields from the batch and the editor", async 
       { ...card(0), title: "edited", width: 320 },
       { ...card(1), color: "blue" },
     ]);
+  });
+});
+
+test("an older tab can consume single edits without skipping a pending batch", async () => {
+  await withBoard([card(0), card(1)], async () => {
+    const legacyKeys = () =>
+      Object.keys(localStorage).filter((k) => k.startsWith("nook_guest_edit_"));
+    journalGuestEdit("0", { title: "first" });
+    const first = legacyKeys();
+    expect(first).toHaveLength(1);
+    journalGuestEdits(changes);
+    journalGuestEdit("1", { color: "pink" });
+    // Old tabs advance one watermark per writer. They must not see an edit
+    // after a batch they cannot apply, or the whole batch would be skipped.
+    expect(legacyKeys()).toEqual(first);
+    expect(await readGuestNotes()).toEqual([
+      { ...card(0), title: "first", width: 360 },
+      { ...card(1), color: "pink" },
+    ]);
+    journalGuestEdit("1", { title: "next" });
+    expect(legacyKeys()).toHaveLength(1);
+    expect((await readGuestNotes())[1].title).toBe("next");
   });
 });
