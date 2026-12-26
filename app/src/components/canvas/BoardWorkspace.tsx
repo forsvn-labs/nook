@@ -471,7 +471,7 @@ export default function BoardWorkspace({
     [],
   );
   const restoreMany = useCallback(async (ids: string[]) => {
-    await Promise.all(ids.map((id) => mutRef.current.restoreNote(id)));
+    await mutRef.current.bulkRestore(ids);
   }, []);
   const recordCreated = useCallback(
     (label: string, ids: string[], groupsBefore?: CanvasGroup[]) =>
@@ -562,10 +562,11 @@ export default function BoardWorkspace({
   );
 
   const applyRects = useCallback(async (rects: Map<string, Rect>) => {
-    await Promise.all(
-      Array.from(rects, ([id, { x, y, width, height }]) =>
-        mutRef.current.updateNote(id, { x, y, width, height }),
-      ),
+    await mutRef.current.bulkUpdateNotes(
+      Array.from(rects, ([id, { x, y, width, height }]) => ({
+        id,
+        updates: { x, y, width, height },
+      })),
     );
   }, []);
   const handleResizeMany = useCallback(
@@ -1196,11 +1197,10 @@ export default function BoardWorkspace({
       const apply = () => mutRef.current.bulkUpdateColor(ids, color);
       void apply().catch((error) => asError(error, "Couldn't recolor that card."));
       record("color", {
-        undo: async () => {
-          await Promise.all(
-            before.map((note) => mutRef.current.updateNote(note._id, { color: note.color })),
-          );
-        },
+        undo: () =>
+          mutRef.current.bulkUpdateNotes(
+            before.map((note) => ({ id: note._id, updates: { color: note.color } })),
+          ),
         redo: apply,
       });
     },

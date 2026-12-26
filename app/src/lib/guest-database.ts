@@ -1,4 +1,4 @@
-import type { NoteData, NoteUpdates } from "./note-context";
+import type { NoteData, NotePatch, NoteUpdates } from "./note-context";
 
 export const GUEST_DATABASE = "nook-guest-state";
 export const LEGACY_GUEST_STORAGE_KEY = "nook_guest_notes";
@@ -22,16 +22,22 @@ let sequence = 0;
 // A synchronous write-ahead record protects editor input before an async save.
 // Each edit has its own key, so a stale tab cannot replace another tab's journal.
 export function journalGuestEdit(id: string, updates: NoteUpdates) {
+  journalGuestEdits([{ id, updates }]);
+}
+
+// One synchronous write makes the entire selection recoverable or rejects it
+// on quota failure. Keep the original wire format for single-card edits.
+export function journalGuestEdits(patches: NotePatch[]) {
   const seq = ++sequence;
   const key = EDIT_PREFIX + writer + "_" + seq;
-  localStorage.setItem(key, JSON.stringify({ id, updates, issued: Date.now(), writer, seq }));
+  const entry = patches.length === 1 ? patches[0] : { patches };
+  localStorage.setItem(key, JSON.stringify({ ...entry, issued: Date.now(), writer, seq }));
 }
 
 function pendingEdits() {
   const edits: Array<{
     key: string;
-    id: string;
-    updates: NoteUpdates;
+    patches: NotePatch[];
     issued: number;
     writer: string;
     seq: number;
@@ -42,14 +48,15 @@ function pendingEdits() {
     const raw = localStorage.getItem(key);
     if (!raw) continue;
     const edit = JSON.parse(raw);
+    const patches = edit?.patches ?? [edit];
     if (
       !edit ||
-      Object.prototype.toString.call(edit.id) !== "[object String]" ||
+      !Array.isArray(patches) ||
+      patches.length === 0 ||
       Object.prototype.toString.call(edit.writer) !== "[object String]" ||
       !Number.isSafeInteger(edit.seq) ||
       edit.seq < 1 ||
-      !Number.isFinite(edit.issued) ||
-      Object.prototype.toString.call(edit.updates) !== "[object Object]"
+      !Number.isFinite(edit.issued)
     ) {
       throw new Error("Cannot recover a guest edit. Keep browser storage for recovery.");
     }
@@ -78,13 +85,22 @@ function pendingEdits() {
       "fileSize",
       "aspectRatio",
     ]);
-    for (const [field, value] of Object.entries(edit.updates)) {
-      if (stringFields.has(field) && Object.prototype.toString.call(value) === "[object String]")
-        continue;
-      if (numberFields.has(field) && Number.isFinite(value)) continue;
-      throw new Error("Cannot recover an invalid guest edit. Keep browser storage for recovery.");
+    for (const patch of patches) {
+      if (
+        !patch ||
+        Object.prototype.toString.call(patch.id) !== "[object String]" ||
+        Object.prototype.toString.call(patch.updates) !== "[object Object]"
+      ) {
+        throw new Error("Cannot recover a guest edit. Keep browser storage for recovery.");
+      }
+      for (const [field, value] of Object.entries(patch.updates)) {
+        if (stringFields.has(field) && Object.prototype.toString.call(value) === "[object String]")
+          continue;
+        if (numberFields.has(field) && Number.isFinite(value)) continue;
+        throw new Error("Cannot recover an invalid guest edit. Keep browser storage for recovery.");
+      }
     }
-    edits.push({ ...edit, key });
+    edits.push({ ...edit, patches, key });
   }
   return edits.sort((a, b) => (a.writer === b.writer ? a.seq - b.seq : a.issued - b.issued));
 }
@@ -129,14 +145,21 @@ export async function transactGuestNotes(
           const state = request.result;
           const applied = new Map<string, number>(state?.applied ?? []);
           let notes: NoteData[] = state?.notes ?? readLegacyGuestNotes();
+          const changes = new Map<string, NoteUpdates>();
           for (const edit of edits) {
             if ((applied.get(edit.writer) ?? 0) >= edit.seq) continue;
             applied.set(edit.writer, edit.seq);
-            notes = notes.map((n) =>
-              n._id === edit.id
-                ? { ...n, ...edit.updates, _id: n._id, boardId: n.boardId, userId: n.userId }
-                : n,
-            );
+            for (const { id, updates } of edit.patches) {
+              changes.set(id, { ...changes.get(id), ...updates });
+            }
+          }
+          if (changes.size) {
+            notes = notes.map((n) => {
+              const patch = changes.get(n._id);
+              return patch
+                ? { ...n, ...patch, _id: n._id, boardId: n.boardId, userId: n.userId }
+                : n;
+            });
           }
           next = change(notes);
           consumed = edits.map((edit) => edit.key);

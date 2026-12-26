@@ -2,7 +2,7 @@ import { expect, spyOn, test } from "bun:test";
 import { gen, property } from "@anomaly/tear/pbt";
 import { propTest } from "@anomaly/tear/pbt/bun";
 import { IDBFactory, IDBObjectStore } from "fake-indexeddb";
-import { Window } from "happy-dom";
+import { Storage } from "happy-dom";
 import { journalGuestEdit } from "../lib/guest-database";
 import {
   GUEST_NOTE_LIMIT,
@@ -37,7 +37,7 @@ async function withBoard(notes: NoteData[], run: () => Promise<void>) {
     Object.defineProperty(globalThis, "indexedDB", { configurable: true, value: new IDBFactory() });
     Object.defineProperty(globalThis, "localStorage", {
       configurable: true,
-      value: new Window({ url: "https://nook.test/" }).localStorage,
+      value: new Storage(),
     });
     localStorage.setItem(GUEST_STORAGE_KEY, JSON.stringify(notes));
     useGuestStore.setState({ notes: [] });
@@ -69,7 +69,10 @@ propTest(
       const put = spyOn(IDBObjectStore.prototype, "put");
       try {
         await actions.bulkUpdateNotes(edits);
-        expect(put, "one write").toHaveBeenCalledTimes(1);
+        expect(
+          put.mock.calls.filter(([, key]) => key === "notes"),
+          "one board write",
+        ).toHaveLength(1);
       } finally {
         put.mockRestore();
       }
@@ -78,21 +81,27 @@ propTest(
       expect(useGuestStore.getState().notes, "published board").toEqual(expected);
       expect(await readGuestNotes(), "durable board").toEqual(expected);
     });
-  }),
+  }).example([2]),
 );
 
 test("a full journal rejects the whole selection before opening IndexedDB", async () => {
   const notes = [card(0), card(1)];
   await withBoard(notes, async () => {
     const open = spyOn(indexedDB, "open");
-    const full = spyOn(localStorage, "setItem").mockImplementation(() => {
-      throw new DOMException("Full", "QuotaExceededError");
+    const original = localStorage;
+    Object.defineProperty(globalThis, "localStorage", {
+      configurable: true,
+      value: {
+        setItem() {
+          throw new DOMException("Full", "QuotaExceededError");
+        },
+      },
     });
     try {
       await expect(actions.bulkUpdateNotes(changes)).rejects.toThrow("Full");
       expect(open).not.toHaveBeenCalled();
     } finally {
-      full.mockRestore();
+      Object.defineProperty(globalThis, "localStorage", { configurable: true, value: original });
       open.mockRestore();
     }
     expect(await readGuestNotes()).toEqual(notes);
@@ -130,10 +139,38 @@ test("restore checks room for the entire selection and commits once on retry", a
     const put = spyOn(IDBObjectStore.prototype, "put");
     try {
       await actions.bulkRestore(ids);
-      expect(put).toHaveBeenCalledTimes(1);
+      expect(put.mock.calls.filter(([, key]) => key === "notes")).toHaveLength(1);
     } finally {
       put.mockRestore();
     }
     expect((await readGuestNotes()).filter((n) => n.trashed).map((n) => n._id)).toEqual(["2"]);
+  });
+});
+
+test("a stale batch cannot undo a later edit after interrupted journal cleanup", async () => {
+  await withBoard([card(0), card(1)], async () => {
+    const save = actions.bulkUpdateNotes(changes);
+    const key = Object.keys(localStorage).find((name) => name.startsWith("nook_guest_edit_"));
+    const entry = localStorage.getItem(key);
+    await save;
+    await actions.updateNote("1", { color: "pink" });
+    localStorage.setItem(key, entry);
+    expect(await readGuestNotes()).toEqual([
+      { ...card(0), width: 360 },
+      { ...card(1), color: "pink" },
+    ]);
+  });
+});
+
+test("overlapping updates preserve fields from the batch and the editor", async () => {
+  await withBoard([card(0), card(1)], async () => {
+    await Promise.all([
+      actions.bulkUpdateNotes(changes),
+      actions.updateNote("0", { title: "edited", width: 320 }),
+    ]);
+    expect(await readGuestNotes()).toEqual([
+      { ...card(0), title: "edited", width: 320 },
+      { ...card(1), color: "blue" },
+    ]);
   });
 });

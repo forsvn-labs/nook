@@ -26,8 +26,14 @@ export function AuthNoteProvider({ boardId, children }: AuthNoteProviderProps) {
   const allNotes = useNotes(bid(boardId));
   const mutations = useNoteMutations();
 
-  const actions: NoteActions = useMemo(
-    () => ({
+  const actions: NoteActions = useMemo(() => {
+    const updateNote: NoteActions["updateNote"] = (id, updates) =>
+      mutations.updateNote(nid(id), {
+        ...updates,
+        // SAFETY: storage ids are minted by Convex _storage after upload.
+        storageId: updates.storageId as Id<"_storage"> | undefined,
+      });
+    return {
       createNote: (args) =>
         mutations.createNote({
           ...args,
@@ -35,12 +41,13 @@ export function AuthNoteProvider({ boardId, children }: AuthNoteProviderProps) {
           // SAFETY: storage ids are minted by Convex _storage after upload.
           storageId: args.storageId as Id<"_storage"> | undefined,
         }),
-      updateNote: (id, updates) =>
-        mutations.updateNote(nid(id), {
-          ...updates,
-          // SAFETY: storage ids are minted by Convex _storage after upload.
-          storageId: updates.storageId as Id<"_storage"> | undefined,
-        }),
+      updateNote,
+      bulkUpdateNotes: async (patches) => {
+        await Promise.all(patches.map(({ id, updates }) => updateNote(id, updates)));
+      },
+      bulkRestore: async (ids) => {
+        await Promise.all(ids.map((id) => mutations.restoreNote(nid(id))));
+      },
       updateNotePosition: (id, x, y) => mutations.updateNotePosition(nid(id), x, y),
       bringToFront: (id) => mutations.bringToFront(nid(id)),
       trashNote: (id) => mutations.trashNote(nid(id)),
@@ -49,9 +56,8 @@ export function AuthNoteProvider({ boardId, children }: AuthNoteProviderProps) {
       bulkUpdatePositions: (updates) =>
         mutations.bulkUpdatePositions(updates.map((u) => ({ ...u, id: nid(u.id) }))),
       bulkUpdateColor: (ids, color) => mutations.bulkUpdateColor(ids.map(nid), color),
-    }),
-    [mutations],
-  );
+    };
+  }, [mutations]);
 
   const value: NoteContextValue = useMemo(
     () => ({

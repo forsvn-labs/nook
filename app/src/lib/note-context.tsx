@@ -43,6 +43,11 @@ export interface NoteUpdates extends CardFields {
   zIndex?: number;
 }
 
+export interface NotePatch {
+  id: string;
+  updates: NoteUpdates;
+}
+
 export interface NoteActions {
   createNote: (args: CreateNoteArgs) => Promise<string>;
   updateNote: (id: string, updates: NoteUpdates) => Promise<void>;
@@ -50,6 +55,8 @@ export interface NoteActions {
   bringToFront: (id: string) => Promise<void>;
   trashNote: (id: string) => Promise<void>;
   restoreNote: (id: string) => Promise<void>;
+  bulkRestore: (ids: string[]) => Promise<void>;
+  bulkUpdateNotes: (patches: NotePatch[]) => Promise<void>;
   bulkTrash: (ids: string[]) => Promise<void>;
   bulkUpdatePositions: (updates: { id: string; x: number; y: number }[]) => Promise<void>;
   bulkUpdateColor: (ids: string[], color: string) => Promise<void>;

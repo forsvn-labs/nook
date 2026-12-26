@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import type { NoteData, NoteActions, CreateNoteArgs } from "./note-context";
-import { transactGuestNotes, journalGuestEdit } from "./guest-database";
+import { transactGuestNotes, journalGuestEdit, journalGuestEdits } from "./guest-database";
 import { putGuestBlob, deleteGuestBlob } from "./guest-blobs";
 import { PLAN_LIMITS } from "../../shared/plans";
 
@@ -98,6 +98,18 @@ export const useGuestStore = create<GuestStoreState>(() => {
   const patchNote = (id: string, patch: Partial<NoteData>) =>
     mutateNotes((notes) => notes.map((n) => (n._id === id ? { ...n, ...patch } : n)));
 
+  const bulkRestore = async (ids: string[]) => {
+    if (!ids.length) return;
+    const selected = new Set(ids);
+    await mutateNotes((notes) => {
+      const active = notes.filter((n) => !n.trashed || selected.has(n._id));
+      if (active.length > GUEST_NOTE_LIMIT) throw new Error("NoteLimitReached");
+      return notes.map((n) =>
+        selected.has(n._id) ? { ...n, trashed: false, trashedAt: undefined } : n,
+      );
+    });
+  };
+
   const actions: NoteActions = {
     createNote: createGuestCard,
 
@@ -121,14 +133,13 @@ export const useGuestStore = create<GuestStoreState>(() => {
       await patchNote(id, { trashed: true, trashedAt: Date.now() });
     },
 
-    restoreNote: async (id) => {
-      await mutateNotes((notes) => {
-        if (notes.filter((n) => !n.trashed && n._id !== id).length >= GUEST_NOTE_LIMIT)
-          throw new Error("NoteLimitReached");
-        return notes.map((n) =>
-          n._id === id ? { ...n, trashed: false, trashedAt: undefined } : n,
-        );
-      });
+    restoreNote: (id) => bulkRestore([id]),
+    bulkRestore,
+
+    bulkUpdateNotes: async (patches) => {
+      if (!patches.length) return;
+      journalGuestEdits(patches);
+      await writeGuestNotes((notes) => notes);
     },
 
     bulkTrash: async (ids) => {
