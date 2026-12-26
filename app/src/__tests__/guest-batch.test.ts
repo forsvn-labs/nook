@@ -1,4 +1,5 @@
 import { expect, spyOn, test } from "bun:test";
+import { resolveObjectURL } from "node:buffer";
 import { gen, property } from "@anomaly/tear/pbt";
 import { propTest } from "@anomaly/tear/pbt/bun";
 import { IDBFactory, IDBObjectStore } from "fake-indexeddb";
@@ -209,8 +210,10 @@ propTest(
       await refreshGuestNotes();
       const original = new Blob(["original"]);
       const keep = rememberPreviewUrl("0", original);
+      const staged = rememberPreviewUrl("staged", original);
       try {
-        for (const id of ids) rememberPreviewUrl(id, original);
+        const urls = ids.map((id) => rememberPreviewUrl(id, original));
+        expect(resolveObjectURL(urls[0])?.size, "live before trash").toBe(original.size);
         if (otherTab) {
           await transactGuestNotes((current) =>
             current.map((n) => (ids.includes(n._id) ? { ...n, trashed: true } : n)),
@@ -219,13 +222,18 @@ propTest(
         } else if (ids.length === 1) await actions.trashNote(ids[0]);
         else await actions.bulkTrash(ids);
         for (const id of ids) expect(peekPreviewUrl(id), "trashed preview").toBeNull();
-        rememberPreviewUrl(ids[0], original);
+        for (const url of urls) expect(resolveObjectURL(url), "revoked URL").toBeUndefined();
+        const late = rememberPreviewUrl(ids[0], original);
+        expect(resolveObjectURL(late), "late URL revoked").toBeUndefined();
         expect(peekPreviewUrl(ids[0]), "read finished after trash").toBeNull();
+        expect(peekPreviewUrl("staged"), "unpublished preview").toBe(staged);
         expect(peekPreviewUrl("0"), "unrelated preview").toBe(keep);
+        expect(resolveObjectURL(keep)?.size, "unrelated URL still live").toBe(original.size);
         await actions.bulkRestore(ids);
         const rebuilt = rememberPreviewUrl(ids[0], original);
         expect(peekPreviewUrl(ids[0]), "restored preview").toBe(rebuilt);
       } finally {
+        forgetPreviewUrl("staged");
         for (const n of notes) forgetPreviewUrl(n._id);
       }
     });
