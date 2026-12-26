@@ -35,7 +35,7 @@ import {
   ZOOM_FACTOR,
 } from "@/lib/constants";
 import { noteFieldsEqual } from "@/lib/utils";
-import { copyArgs } from "@/lib/card-copy";
+import { copyArgs, guestNoteCopies } from "@/lib/card-copy";
 import { suppressNextClick, watchPointer } from "@/lib/canvas-pointer";
 import { fitNotesToViewport, gridScale, viewportCenterNotePosition } from "@/lib/canvas-viewport";
 import { cameraTarget, moveCamera, zoomAround } from "@/lib/canvas-camera";
@@ -525,7 +525,19 @@ export default function BoardWorkspace({
       const ids: string[] = [];
       let zIndex = Math.max(0, ...notesRef.current.map((note) => note.zIndex));
       try {
-        for (const card of cards.slice().sort((a, b) => a.zIndex - b.zIndex)) {
+        const ordered = cards.slice().sort((a, b) => a.zIndex - b.zIndex);
+        const copies = guestNoteCopies(ordered, offset, zIndex);
+        if (copies && mutRef.current.importNotes) {
+          try {
+            await mutRef.current.importNotes(copies);
+            return copies.map((copy) => copy._id);
+          } catch (error) {
+            // The batch is atomic. Save the prefix that fits using the original path.
+            if (error.message !== "NoteLimitReached" && error.name !== "QuotaExceededError")
+              throw error;
+          }
+        }
+        for (const card of ordered) {
           zIndex += 1;
           const args = copyArgs(card, offset, zIndex);
           if (card.boardId === GUEST_BOARD_ID) {
