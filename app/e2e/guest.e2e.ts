@@ -438,11 +438,10 @@ test("renaming a note keeps unchanged rich preview nodes and updates a repeated 
   const first = page.locator(".note-rich strong");
   await page.locator("[data-note-id]").dblclick();
   const title = page.getByRole("textbox", { name: "Note title" });
-  await title.focus();
+  await title.selectText();
   const original = await first.elementHandle();
-  await title.press("End");
   await title.press("x");
-  await expect(cardTitle).toHaveText("Fixture draftx");
+  await expect(cardTitle).toHaveText("x");
   expect(await original.evaluate((node) => node.isConnected)).toBe(true);
 
   await title.fill("River");
