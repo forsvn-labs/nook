@@ -28,3 +28,19 @@ test("YAML keys after the table sample still take precedence", () => {
   expect(guessText(table + "key: x,y\n".repeat(12)).kind).toBe("yaml");
   expect(guessText(table + "key: x,y\n".repeat(11)).kind).toBe("csv");
 });
+
+propTest(
+  "YAML whitespace still counts after timestamps and URLs",
+  { seed: 4217, maxRuns: 100 },
+  property(
+    gen.constantFrom(" ", "\t", "\u00a0", "\u2003", "\u2028", "\ufeff"),
+    gen.constantFrom("\n", "\r\n"),
+    (space, newline) => {
+      const rows = ["12:30,https://example.org", "14:00,https://example.net"];
+      expect(guessText(rows.join(newline)).ext, "ordinary colons").toBe("csv");
+      rows.push(`start:${space}12:30,a`, `end:${space}14:00,b`);
+      expect(guessText(rows.join(newline)).kind, "keyed rows").toBe("yaml");
+      expect(guessText(`---${newline}key:${newline}${space}value`).kind, "marker").toBe("yaml");
+    },
+  ),
+);
