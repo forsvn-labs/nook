@@ -45,7 +45,7 @@ function isPurePlainChecklist(body: string, title: string, text: string): boolea
   return lines.length > 0 && lines.every((line) => /^(?:[-*] )?\[[ xX]\]/.test(line));
 }
 
-export function itemType(note: NoteData): Item {
+export function itemType(note: NoteData, previewText?: string): Item {
   switch (note.kind) {
     case "image":
       return note.mime?.split(";")[0] === "image/gif" ? "gif" : "image";
@@ -78,7 +78,7 @@ export function itemType(note: NoteData): Item {
     }
     default: {
       const body = note.description ?? "";
-      const text = notePreviewText(note.title, body);
+      const text = previewText ?? notePreviewText(note.title, body);
       if (/^#(?:[a-f0-9]{3}|[a-f0-9]{6})$/i.test(text || note.title.trim())) return "color";
       const hasRichMarkup =
         /<(strong|em|b|i|u|code|del|s|h[1-6]|ul|ol|blockquote|table|hr|pre|a)\b|<\/p>\s*<p/i.test(

@@ -18,7 +18,7 @@ import type { NoteColor } from "@/lib/constants";
 import { noteFieldsEqual, notePreviewText } from "@/lib/utils";
 import { NoteColorPicker } from "./NoteColorPicker";
 import { noteJitterDegrees, noteVariant } from "@/lib/canvas-viewport";
-import { notePreviewHtml } from "./note-preview";
+import { cardPreviewTextFor, checklistItemsFromHtml, notePreviewHtml } from "./note-preview";
 import { CardToolbar } from "@/components/cards/CardToolbar";
 import { clickOpens, focusCameFromPointer } from "@/lib/canvas-pointer";
 import { Skin } from "@/themes/appearance";
@@ -60,11 +60,15 @@ export const StickyNote = React.memo(
     const titleRef = useRef<HTMLHeadingElement>(null);
     const previewRef = useRef<HTMLDivElement>(null);
 
-    const cardPreviewText = useMemo(
+    const previewText = useMemo(
       () => notePreviewText(note.title, note.description),
       [note.title, note.description],
     );
-    const item = itemType(note);
+    const item = useMemo(() => itemType(note, previewText), [note, previewText]);
+    const cardPreviewText = useMemo(
+      () => cardPreviewTextFor(item, previewText, note.description),
+      [item, note.description, previewText],
+    );
     const cardPreviewHtml = useMemo(
       () =>
         item === "rich" || item === "short" ? notePreviewHtml(note.title, note.description) : "",
@@ -101,13 +105,18 @@ export const StickyNote = React.memo(
           Number.parseFloat(style.paddingTop) -
           Number.parseFloat(style.paddingBottom);
         const text = title.offsetHeight + 8 + preview.offsetHeight;
-        content.toggleAttribute("data-overflow", text > innerHeight + 2);
         setShowMetaActions(hasMetaActions && innerHeight >= text + 30);
+        return text > innerHeight + 2;
       };
 
-      measure();
+      // Let sibling layout effects finish reading before a fade invalidates layout.
+      // The microtask still runs before paint. ResizeObserver runs after layout.
+      const overflow = measure();
+      queueMicrotask(() => content.toggleAttribute("data-overflow", overflow));
       if (typeof ResizeObserver === "undefined") return;
-      const observer = new ResizeObserver(measure);
+      const observer = new ResizeObserver(() =>
+        content.toggleAttribute("data-overflow", measure()),
+      );
       observer.observe(content);
       observer.observe(title);
       observer.observe(preview);
@@ -213,14 +222,15 @@ export const StickyNote = React.memo(
                 {item === "color" ? cardPreviewText || note.title : note.title}
               </h3>
               <div ref={previewRef}>
-                {(cardPreviewText || cardPreviewHtml) && item !== "color" && (
-                  <NotePreview
-                    note={note}
-                    item={item}
-                    text={cardPreviewText}
-                    html={cardPreviewHtml}
-                  />
-                )}
+                {(cardPreviewText || cardPreviewHtml || item === "checklist") &&
+                  item !== "color" && (
+                    <NotePreview
+                      description={note.description}
+                      item={item}
+                      text={cardPreviewText}
+                      html={cardPreviewHtml}
+                    />
+                  )}
                 {!cardPreviewText && !cardPreviewHtml && note.title === DEFAULT_NOTE_TITLE && (
                   <p className="text-sm leading-6 text-muted-foreground">
                     Double-click to write something down.
@@ -328,37 +338,23 @@ export const StickyNote = React.memo(
   },
 );
 
-function checklistItemsFromHtml(html: string): { checked: boolean; label: string }[] | null {
-  if (!/data-type=["']taskItem/i.test(html) || typeof DOMParser === "undefined") return null;
-  const doc = new DOMParser().parseFromString(sanitizeHtml(html), "text/html");
-  const nodes = Array.from(doc.body.querySelectorAll('li[data-type="taskItem"]'));
-  if (nodes.length === 0) return null;
-  return nodes.slice(0, 8).map((li) => {
-    const clone = li.cloneNode(true);
-    if (clone instanceof Element) {
-      for (const nested of Array.from(clone.querySelectorAll("ul, ol"))) nested.remove();
-    }
-    return {
-      checked: li.getAttribute("data-checked") === "true",
-      label: (clone.textContent ?? "").replace(/\s+/g, " ").trim(),
-    };
-  });
-}
-
-function NotePreview({
-  note,
+const NotePreview = React.memo(function NotePreview({
+  description,
   item,
   text,
   html,
 }: {
-  note: NoteData;
+  description?: string;
   item: Item;
   text: string;
   html: string;
 }) {
+  // A new wrapper makes React replace every preview node even when a rename
+  // leaves the HTML unchanged. Compare the result because titles can hide a line.
+  const markup = useMemo(() => ({ __html: html }), [html]);
   if (item === "code") return <pre>{text}</pre>;
   if (item === "checklist") {
-    const structured = checklistItemsFromHtml(note.description ?? "");
+    const structured = checklistItemsFromHtml(description ?? "");
     if (structured) {
       return (
         <ul className="task-preview">
@@ -371,6 +367,7 @@ function NotePreview({
         </ul>
       );
     }
+    const checks = Array.from((description ?? "").matchAll(/data-checked=["'](true|false)["']/gi));
     return (
       <ul className="task-preview">
         {text
@@ -379,7 +376,11 @@ function NotePreview({
           .slice(0, 8)
           .map((line, index) => (
             <li key={index}>
-              <span>{/^(?:[-*] )?\[x\]/i.test(line) ? <IconCheck size={15} /> : null}</span>
+              <span>
+                {checks[index]?.[1] === "true" || /^(?:[-*] )?\[x\]/i.test(line) ? (
+                  <IconCheck size={15} />
+                ) : null}
+              </span>
               {line.replace(/^(?:[-*] )?\[[ xX]\]\s*/, "")}
             </li>
           ))}
@@ -391,7 +392,7 @@ function NotePreview({
     <div
       inert
       className="note-rich pointer-events-none text-sm leading-6 text-foreground"
-      dangerouslySetInnerHTML={{ __html: html }}
+      dangerouslySetInnerHTML={markup}
     />
   );
-}
+});

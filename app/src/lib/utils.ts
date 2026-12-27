@@ -128,7 +128,7 @@ export function htmlToMarkdown(html: string): string {
           })
           .map((cell) =>
             Array.from(cell.childNodes)
-              .map((child) => convert(child, 0))
+              .map((child) => convert(child))
               .join("")
               .replace(/\s*\n+\s*/g, " ")
               .replace(/\|/g, "\\|")
@@ -150,74 +150,100 @@ export function htmlToMarkdown(html: string): string {
     return `${lines.join("\n")}\n\n`;
   }
 
-  function convertListItem(li: HTMLElement, listDepth: number, prefix: string): string {
-    const indent = "  ".repeat(listDepth);
-    const ownParts: string[] = [];
-    const nestedLists: string[] = [];
+  function convertList(list: HTMLElement, indent: string): string {
+    const isOrdered = list.tagName.toLowerCase() === "ol";
+    const isTaskList = list.getAttribute("data-type") === "taskList";
+    let body = "";
+    let position = 0;
+    // One pass over childNodes: ordered numbering follows element positions.
+    for (const child of Array.from(list.childNodes)) {
+      if (child.nodeType !== Node.ELEMENT_NODE) continue;
+      position++;
+      if (!(child instanceof HTMLElement)) continue;
+      if (child.tagName.toLowerCase() !== "li") {
+        body += convert(child, indent);
+        continue;
+      }
+      const isTaskItem = isTaskList || child.getAttribute("data-type") === "taskItem";
+      const marker = isOrdered ? `${position}. ` : "- ";
+      const prefix = isTaskItem
+        ? `${marker}${child.getAttribute("data-checked") === "true" ? "[x] " : "[ ] "}`
+        : marker;
+      body += convertListItem(child, indent, prefix, marker.length);
+    }
+    return indent === "" ? `${body}\n` : body;
+  }
 
-    const collectChildren = (container: HTMLElement) => {
+  function convertListItem(
+    li: HTMLElement,
+    indent: string,
+    prefix: string,
+    markerWidth: number,
+  ): string {
+    const continuationIndent = indent + " ".repeat(markerWidth);
+    const parts: ({ type: "text"; text: string } | { type: "list"; element: HTMLElement })[] = [];
+    let pendingText = "";
+    const flushText = () => {
+      if (!pendingText) return;
+      parts.push({ type: "text", text: pendingText });
+      pendingText = "";
+    };
+    const collect = (container: HTMLElement) => {
       for (const child of Array.from(container.childNodes)) {
         if (child instanceof HTMLElement) {
           const childTag = child.tagName.toLowerCase();
           if (childTag === "ul" || childTag === "ol") {
-            nestedLists.push(convertList(child, listDepth + 1));
+            flushText();
+            parts.push({ type: "list", element: child });
             continue;
           }
-          if (childTag === "label" && li.getAttribute("data-type") === "taskItem") {
-            continue;
-          }
-          if (childTag === "input" && child.getAttribute("type") === "checkbox") {
-            continue;
-          }
+          if (childTag === "label" && li.getAttribute("data-type") === "taskItem") continue;
+          if (childTag === "input" && child.getAttribute("type") === "checkbox") continue;
           if (childTag === "div" && li.getAttribute("data-type") === "taskItem") {
-            collectChildren(child);
+            collect(child);
             continue;
           }
         }
-        ownParts.push(convert(child, listDepth));
+        pendingText += convert(child, continuationIndent);
       }
     };
+    collect(li);
+    flushText();
 
-    collectChildren(li);
-    const ownText = ownParts
-      .join("")
-      .replace(/\n{2,}/g, "\n")
-      .trim();
-    const firstLine = `${indent}${prefix}${ownText}\n`;
-    return `${firstLine}${nestedLists.join("")}`;
+    let output = "";
+    let hasMarkerLine = false;
+    for (const part of parts) {
+      if (part.type === "list") {
+        output += convertList(part.element, continuationIndent);
+        continue;
+      }
+      const normalized = part.text.replace(/\r\n?/g, "\n").trim();
+      if (!normalized) continue;
+      for (const line of normalized.split("\n")) {
+        const trimmed = line.trimEnd();
+        if (!hasMarkerLine) {
+          output += `${indent}${prefix}${trimmed.trimStart()}\n`;
+          hasMarkerLine = true;
+        } else if (trimmed === "") {
+          output += "\n";
+        } else {
+          output += `${continuationIndent}${trimmed.trimStart()}\n`;
+        }
+      }
+    }
+    if (!hasMarkerLine && output === "") {
+      return `${indent}${prefix.trimEnd()}\n`;
+    }
+    return output;
   }
 
-  function convertList(list: HTMLElement, listDepth: number): string {
-    const isOrdered = list.tagName.toLowerCase() === "ol";
-    const start = isOrdered ? Number.parseInt(list.getAttribute("start") || "1", 10) || 1 : 1;
-    const isTaskList = list.getAttribute("data-type") === "taskList";
-    const items = Array.from(list.children).filter(
-      (child): child is HTMLElement =>
-        child instanceof HTMLElement && child.tagName.toLowerCase() === "li",
-    );
-    const body = items
-      .map((item, index) => {
-        const isTaskItem = isTaskList || item.getAttribute("data-type") === "taskItem";
-        const prefix = isTaskItem
-          ? item.getAttribute("data-checked") === "true"
-            ? "- [x] "
-            : "- [ ] "
-          : isOrdered
-            ? `${start + index}. `
-            : "- ";
-        return convertListItem(item, listDepth, prefix);
-      })
-      .join("");
-    return listDepth === 0 ? `${body}\n` : body;
-  }
-
-  function convert(node: Node, listDepth: number): string {
+  function convert(node: Node, listIndent = ""): string {
     if (node.nodeType === Node.TEXT_NODE) return node.textContent || "";
     if (!(node instanceof HTMLElement)) return "";
     const el = node;
     const tag = el.tagName.toLowerCase();
 
-    if (tag === "ul" || tag === "ol") return convertList(el, listDepth);
+    if (tag === "ul" || tag === "ol") return convertList(el, listIndent);
     if (tag === "table") return convertTable(el);
     if (tag === "pre") {
       const code = el.querySelector("code");
@@ -229,7 +255,7 @@ export function htmlToMarkdown(html: string): string {
     }
 
     const children = Array.from(el.childNodes)
-      .map((child) => convert(child, listDepth))
+      .map((child) => convert(child, listIndent))
       .join("");
 
     switch (tag) {
@@ -278,7 +304,7 @@ export function htmlToMarkdown(html: string): string {
     }
   }
 
-  return convert(doc.body, 0)
+  return convert(doc.body)
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 }
@@ -298,14 +324,7 @@ export function relativeTime(timestamp: number): string {
   return `${month} ${date.getDate()}`;
 }
 
-// Cache stripHtml results to avoid redundant DOMParser calls
-const stripHtmlCache = new Map<string, string>();
-const STRIP_HTML_CACHE_MAX = 500;
-
 export function stripHtml(html: string): string {
-  const cached = stripHtmlCache.get(html);
-  if (cached !== undefined) return cached;
-
   const doc = getDomParser().parseFromString(html, "text/html");
   for (const cell of doc.body.querySelectorAll("th, td")) {
     if (cell.nextElementSibling) cell.append(" ");
@@ -320,21 +339,12 @@ export function stripHtml(html: string): string {
       el.tagName === "P" &&
       (el.parentElement?.tagName === "TH" || el.parentElement?.tagName === "TD")
     ) {
-      return;
+      if (el.nextElementSibling) el.append("\n");
     } else {
       el.append("\n");
     }
   });
-  const result = (doc.body.textContent || "").replace(/\n{3,}/g, "\n\n").trim();
-
-  if (stripHtmlCache.size >= STRIP_HTML_CACHE_MAX) {
-    const keys = stripHtmlCache.keys();
-    for (let i = 0; i < STRIP_HTML_CACHE_MAX / 4; i++) {
-      stripHtmlCache.delete(keys.next().value!);
-    }
-  }
-  stripHtmlCache.set(html, result);
-  return result;
+  return (doc.body.textContent || "").replace(/\n{3,}/g, "\n\n").trim();
 }
 
 /** Card preview body: plain text without a first line that repeats the title. */

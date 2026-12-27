@@ -1,7 +1,40 @@
 import { sanitizeHtml } from "@/lib/ingest";
+import { notePreviewText } from "@/lib/utils";
+import type { Item } from "@/themes/contract";
 
-const cache = new Map<string, string>();
-const CACHE_MAX = 300;
+/** A code note takes its title from the first code line, so keep that line. */
+export function cardPreviewTextFor(
+  item: Item,
+  previewText: string,
+  description: string | undefined,
+): string {
+  return item === "code" ? notePreviewText("", description) : previewText;
+}
+
+/** Structured checklist entries for the card preview, including nested plain lists. */
+export function checklistItemsFromHtml(html: string): { checked: boolean; label: string }[] | null {
+  if (!/data-type=["']taskItem/i.test(html) || typeof DOMParser === "undefined") return null;
+  const doc = new DOMParser().parseFromString(sanitizeHtml(html), "text/html");
+  const nodes = Array.from(doc.body.querySelectorAll('li[data-type="taskItem"]'));
+  if (nodes.length === 0) return null;
+  return nodes.slice(0, 8).map((li) => {
+    const clone = li.cloneNode(true);
+    if (clone instanceof HTMLElement) {
+      // Nested task items render as their own entries. Ordinary nested lists
+      // stay inline so details such as "- [ ] Parent\n  - detail" are shown.
+      for (const nested of Array.from(clone.querySelectorAll('ul[data-type="taskList"]'))) {
+        nested.remove();
+      }
+      for (const nested of Array.from(clone.querySelectorAll("ul, ol"))) {
+        nested.replaceWith(` ${nested.textContent?.replace(/\s+/g, " ").trim() ?? ""} `);
+      }
+    }
+    return {
+      checked: li.getAttribute("data-checked") === "true",
+      label: (clone.textContent ?? "").replace(/\s+/g, " ").trim(),
+    };
+  });
+}
 
 /**
  * Card body as safe HTML that keeps bold, lists, quotes and code. Headings
@@ -10,9 +43,6 @@ const CACHE_MAX = 300;
  */
 export function notePreviewHtml(title: string, description: string | undefined): string {
   if (!description) return "";
-  const key = `${title}\u0000${description}`;
-  const cached = cache.get(key);
-  if (cached !== undefined) return cached;
   const body = new DOMParser().parseFromString(sanitizeHtml(description), "text/html").body;
   for (const heading of Array.from(body.querySelectorAll("h1,h2,h3,h4,h5,h6"))) {
     const line = body.ownerDocument.createElement("p");
@@ -26,8 +56,5 @@ export function notePreviewHtml(title: string, description: string | undefined):
   const first = body.firstElementChild;
   if (first?.tagName === "P" && (first.textContent ?? "").trim() === title.trim()) first.remove();
   while (blank(body.lastElementChild)) body.lastElementChild?.remove();
-  const html = body.innerHTML.trim();
-  if (cache.size >= CACHE_MAX) cache.clear();
-  cache.set(key, html);
-  return html;
+  return body.innerHTML.trim();
 }

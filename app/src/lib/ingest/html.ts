@@ -139,8 +139,22 @@ const markdownParser = new Marked({
     },
     list(token: Tokens.List) {
       if (token.ordered) {
-        const startAttr = token.start && token.start !== 1 ? ` start="${token.start}"` : "";
-        const body = token.items.map((item) => this.listitem(item)).join("");
+        const start = token.start ?? 1;
+        const startAttr = start !== 1 ? ` start="${start}"` : "";
+        const body = token.items
+          .map((item) => {
+            if (!item.task) return this.listitem(item);
+            // Tiptap task lists accept only bullet containers. Keep ordered task
+            // items as ordinary numbered items with their checkbox as text so
+            // numbering, start value, and re-export survive.
+            const marker = item.checked ? "[x] " : "[ ] ";
+            const parsed = this.parser.parse(item.tokens).trim();
+            const content = parsed.startsWith("<p>")
+              ? parsed.replace("<p>", `<p>${marker}`)
+              : `${marker}${parsed}`;
+            return `<li>${content}</li>\n`;
+          })
+          .join("");
         return `<ol${startAttr}>\n${body}</ol>\n`;
       }
       const chunks: string[] = [];

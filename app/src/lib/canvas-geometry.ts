@@ -69,26 +69,82 @@ function isFree(candidate: Rect, occupied: Rect[]): boolean {
   return true;
 }
 
+const PLACEMENT_RINGS = 40;
+
+/** Each occupied rectangle blocks a rectangle of candidate grid points. */
+function blockedSpots(desired: Rect, occupied: Rect[], step: number, rings: number) {
+  const reach = Math.abs(step) * rings;
+  // At extreme coordinates, rounding can make the padded span discontinuous.
+  if (Math.max(Math.abs(desired.x), Math.abs(desired.y)) + reach > Number.MAX_SAFE_INTEGER)
+    return null;
+  const side = 2 * rings + 1;
+  const blocked = new Uint8Array(side * side);
+
+  // Keep the same arithmetic as inflate and overlapArea at fractional edges.
+  function span(origin: number, size: number, start: number, length: number) {
+    const left = origin - reach - PLACEMENT_GAP / 2;
+    const right = origin + reach - PLACEMENT_GAP / 2 + (size + PLACEMENT_GAP);
+    if (left >= start + length || right <= start) return null;
+
+    let first = -1;
+    let end = 0;
+    for (let k = 0; k < side; k += 1) {
+      const low = origin + (k - rings) * step - PLACEMENT_GAP / 2;
+      const high = low + (size + PLACEMENT_GAP);
+      if (Math.min(high, start + length) > Math.max(low, start)) {
+        if (first < 0) first = k;
+        end = k + 1;
+      } else if (first >= 0) break;
+    }
+    return first < 0 ? null : { first, end };
+  }
+
+  for (const rect of occupied) {
+    const padded = inflate(rect, PLACEMENT_GAP / 2);
+    const xs = span(desired.x, desired.width, padded.x, padded.width);
+    if (!xs) continue;
+    const ys = span(desired.y, desired.height, padded.y, padded.height);
+    if (!ys) continue;
+    for (let y = ys.first; y < ys.end; y += 1) {
+      blocked.fill(1, y * side + xs.first, y * side + xs.end);
+    }
+  }
+  return (i: number, j: number) => blocked[(j + rings) * side + i + rings];
+}
+
 /**
  * Find the free top-left position closest to `desired`. Searches square rings
  * around the desired spot and returns the nearest free candidate. Falls back to
  * the desired spot when the neighbourhood is full, so a paste never fails.
  */
-export function findOpenSpot(desired: Rect, occupied: Rect[], step = 24, maxRings = 40): Point {
+export function findOpenSpot(
+  desired: Rect,
+  occupied: Rect[],
+  step = 24,
+  maxRings = PLACEMENT_RINGS,
+): Point {
   if (isFree(desired, occupied)) return { x: desired.x, y: desired.y };
+  // Bound the grid to 81 × 81 bytes. Larger custom searches keep the direct check.
+  const blocked =
+    maxRings > 0 && maxRings <= PLACEMENT_RINGS
+      ? blockedSpots(desired, occupied, step, Math.floor(maxRings))
+      : null;
   for (let ring = 1; ring <= maxRings; ring += 1) {
     let best: Point | null = null;
     let bestDistance = Infinity;
     for (let i = -ring; i <= ring; i += 1) {
-      for (let j = -ring; j <= ring; j += 1) {
-        if (Math.max(Math.abs(i), Math.abs(j)) !== ring) continue;
-        const candidate = { ...desired, x: desired.x + i * step, y: desired.y + j * step };
+      // Only the outer columns visit more than the top and bottom edges.
+      const stride = Math.abs(i) === ring ? 1 : 2 * ring;
+      for (let j = -ring; j <= ring; j += stride) {
+        if (blocked?.(i, j)) continue;
         // Prefer right and down a little, which reads as "next to" the anchor.
         const distance = Math.hypot(i, j) - (i > 0 ? 0.01 : 0) - (j > 0 ? 0.005 : 0);
-        if (distance < bestDistance && isFree(candidate, occupied)) {
-          best = { x: candidate.x, y: candidate.y };
-          bestDistance = distance;
-        }
+        if (distance >= bestDistance) continue;
+        const x = desired.x + i * step;
+        const y = desired.y + j * step;
+        if (!blocked && !isFree({ ...desired, x, y }, occupied)) continue;
+        best = { x, y };
+        bestDistance = distance;
       }
     }
     if (best) return best;

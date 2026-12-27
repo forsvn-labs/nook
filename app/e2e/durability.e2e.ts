@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 
 declare global {
   interface Window {
+    guestReceiver?: BroadcastChannel;
     fixture?: typeof import("./storage-entry");
     guestWrite?: Promise<unknown>;
     releaseGuestLock?: () => void;
@@ -228,4 +229,80 @@ test("simultaneous group and viewport snapshots stay board-scoped and cannot rem
   expect(result.otherGroups).toEqual([]);
   expect(result.otherViewport.panX).not.toBe(result.viewport.panX);
   await b.close();
+});
+
+test("guest tab refreshes once per overlapping burst, even after an abort", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      "nook_guest_notes",
+      JSON.stringify([
+        {
+          _id: "a",
+          _creationTime: 1,
+          userId: "guest",
+          trashed: false,
+          title: "Original",
+          x: 100,
+          y: 100,
+          width: 240,
+          height: 200,
+          zIndex: 1,
+          color: "yellow",
+          boardId: "guest-board",
+        },
+      ]),
+    );
+    window.BroadcastChannel = class extends BroadcastChannel {
+      constructor(name: string) {
+        super(name);
+        if (name === "nook-guest-state") window.guestReceiver ??= this;
+      }
+    };
+  });
+  await page.goto("/");
+  await expect(page.getByText("Original", { exact: true })).toBeAttached();
+  const counts = await page.evaluateHandle(() => {
+    const counts = { opens: 0 };
+    const open = indexedDB.open.bind(indexedDB);
+    indexedDB.open = (name, version) => {
+      if (name === "nook-guest-state") counts.opens++;
+      return open(name, version);
+    };
+    const burst = () => {
+      for (let i = 0; i < 30; i++) {
+        window.guestReceiver.dispatchEvent(new MessageEvent("message", { data: "changed" }));
+      }
+    };
+    const get = IDBObjectStore.prototype.get;
+    let reads = 0;
+    IDBObjectStore.prototype.get = function (key) {
+      const request = get.call(this, key);
+      if (key !== "notes") return request;
+      const tx = this.transaction;
+      if (++reads === 1) {
+        burst();
+        tx.abort();
+      } else if (reads === 2) {
+        // Notify during recovery. Only the next read can see this journal entry.
+        burst();
+        tx.addEventListener("complete", () => {
+          const edit = {
+            id: "a",
+            updates: { title: "Latest" },
+            issued: 1,
+            writer: "other",
+            seq: 1,
+          };
+          localStorage.setItem("nook_guest_edit_other_1", JSON.stringify(edit));
+        });
+      }
+      return request;
+    };
+    const sender = new BroadcastChannel("nook-guest-state");
+    sender.postMessage("changed");
+    sender.close();
+    return counts;
+  });
+  await expect(page.getByText("Latest", { exact: true })).toBeAttached();
+  expect(await counts.jsonValue()).toEqual({ opens: 3 });
 });

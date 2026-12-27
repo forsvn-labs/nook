@@ -1,4 +1,6 @@
 import { describe, expect, test } from "bun:test";
+import { gen, property } from "@anomaly/tear/pbt";
+import { propTest } from "@anomaly/tear/pbt/bun";
 import { createHistory, HISTORY_LIMIT } from "../lib/canvas-history";
 
 function counter() {
@@ -114,4 +116,168 @@ describe("canvas history", () => {
     expect(await history.undo()).toBeNull();
     expect(state.value).toBe(before);
   });
+});
+
+propTest(
+  "one relative write replays all successful nudges on the latest position",
+  { seed: 4221, maxRuns: 100 },
+  property(
+    gen.array(gen.constantFrom([8, 0], [-40, 0], [0, 40], [0, -8]), {
+      minLength: 2,
+      maxLength: 30,
+    }),
+    async (steps) => {
+      const history = createHistory();
+      let x = 0,
+        y = 0,
+        writes = 0;
+      const move = async (_ids: string[], dx: number, dy: number) => {
+        writes++;
+        x += dx;
+        y += dy;
+      };
+      const pending = steps.map(([dx, dy], i) => history.nudge(["a"], dx, dy, move, i));
+      await Promise.all(pending);
+      const moved = [x, y];
+      x += 13;
+      y -= 3;
+      await history.undo();
+      expect([x, y], "keep other edits").toEqual([13, -3]);
+      const count = moved.some(Boolean) ? 1 : 0;
+      expect(writes, "one undo").toBe(steps.length + count);
+      await history.redo();
+      expect([x, y], "apply once").toEqual([moved[0] + 13, moved[1] - 3]);
+      expect(writes, "one redo").toBe(steps.length + count * 2);
+    },
+  ),
+);
+
+test("failed nudges do not move cards on replay and failed undo can retry", async () => {
+  const history = createHistory();
+  let x = 0;
+  let fail = false;
+  const move = async (_ids: string[], dx: number) => {
+    if (fail) throw new Error("full");
+    x += dx;
+  };
+  await history.nudge(["a"], 8, 0, move, 0);
+  fail = true;
+  await expect(history.nudge(["a"], 40, 0, move, 1)).rejects.toThrow("full");
+  await expect(history.undo()).rejects.toThrow("full");
+  fail = false;
+  await history.undo();
+  expect(x).toBe(0);
+  fail = true;
+  await expect(history.nudge(["a"], 8, 0, move, 2)).rejects.toThrow("full");
+  fail = false;
+  expect(await history.redo()).toBe("move");
+  expect(x).toBe(8);
+  await history.undo();
+  expect(await history.undo()).toBeNull();
+});
+
+test("nudges keep selection, time, and other actions separate", async () => {
+  const history = createHistory();
+  const log: string[] = [];
+  const move = async (ids: string[], dx: number) => void log.push(ids.join("|") + dx);
+  await history.nudge(["a,b"], 8, 0, move, 0);
+  await history.nudge(["a", "b"], 8, 0, move, 1);
+  await history.nudge(["a", "b"], 40, 0, move, 801);
+  history.push({ label: "other", undo: async () => void log.push("other"), redo: async () => {} });
+  await history.nudge(["a", "b"], 8, 0, move, 802);
+  log.length = 0;
+  while (await history.undo()) {
+    // Drain the history.
+  }
+  expect(log).toEqual(["a|b-8", "other", "a|b-40", "a|b-8", "a,b-8"]);
+});
+
+test("immediate undo waits for pending nudges and ignores a rejected write", async () => {
+  const history = createHistory();
+  const pending = Promise.withResolvers<void>();
+  const moves: number[] = [];
+  const move = async (_ids: string[], dx: number) => {
+    if (dx === 8) await pending.promise;
+    if (dx === 40) throw new Error("full");
+    moves.push(dx);
+  };
+  const first = history.nudge(["a"], 8, 0, move, 0);
+  const second = history.nudge(["a"], 40, 0, move, 1);
+  const undo = history.undo();
+  await expect(second).rejects.toThrow("full");
+  pending.resolve();
+  await Promise.all([first, undo]);
+  expect(moves).toEqual([8, -8]);
+  await history.redo();
+  expect(moves).toEqual([8, -8, 8]);
+});
+
+test("a nudge after immediate undo starts a new step while storage is busy", async () => {
+  const history = createHistory();
+  const pending = Promise.withResolvers<void>();
+  let x = 0;
+  const move = async (_ids: string[], dx: number) => {
+    await pending.promise;
+    x += dx;
+  };
+  const first = history.nudge(["a"], 8, 0, move, 0);
+  const undo = history.undo();
+  await Promise.resolve();
+  const next = history.nudge(["a"], 40, 0, move, 1);
+  pending.resolve();
+  await Promise.all([first, undo, next]);
+  expect(x).toBe(40);
+  expect(await history.redo()).toBeNull();
+  await history.undo();
+  expect(x).toBe(0);
+});
+
+test("new nudges follow an in-flight redo", async () => {
+  const history = createHistory();
+  const pending = Promise.withResolvers<void>();
+  let x = 0;
+  let wait = false;
+  const move = async (_ids: string[], dx: number) => {
+    if (wait && dx === 8) await pending.promise;
+    x += dx;
+  };
+  await history.nudge(["a"], 8, 0, move, 0);
+  await history.undo();
+  wait = true;
+  const redo = history.redo();
+  await Promise.resolve();
+  const next = history.nudge(["a"], 40, 0, move, 1);
+  pending.resolve();
+  await Promise.all([redo, next]);
+  await history.undo();
+  expect(x).toBe(8);
+});
+
+test("clearing a board discards history that is still waiting on storage", async () => {
+  const history = createHistory();
+  const pending = Promise.withResolvers<void>();
+  const nudge = history.nudge(["a"], 8, 0, () => pending.promise);
+  history.push(counter().step(1));
+  history.clear();
+  pending.resolve();
+  await nudge;
+  expect(await history.undo()).toBeNull();
+});
+
+test("clearing a board during a nudge replay cannot restore the old step", async () => {
+  const history = createHistory();
+  const started = Promise.withResolvers<void>();
+  const pending = Promise.withResolvers<void>();
+  await history.nudge(["a"], 8, 0, async (_ids, dx) => {
+    if (dx < 0) {
+      started.resolve();
+      await pending.promise;
+    }
+  });
+  const undo = history.undo();
+  await started.promise;
+  history.clear();
+  pending.resolve();
+  await undo;
+  expect(await history.redo()).toBeNull();
 });

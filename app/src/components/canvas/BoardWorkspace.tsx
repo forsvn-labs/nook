@@ -1,13 +1,5 @@
-import React, {
-  lazy,
-  Suspense,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { lazyDialog } from "../shared/lazyDialog";
 import { useUIStore } from "@/lib/store";
 import {
   getLiveViewport,
@@ -25,6 +17,7 @@ import type { BoardChoice } from "./CanvasCommandPalette";
 import { GroupFrame } from "./GroupFrame";
 import { landCard } from "./land-card";
 import { SelectionBox } from "./SelectionBox";
+import { restoreResizePreview } from "./resize-gesture";
 import { ShortcutsDialog } from "./ShortcutsDialog";
 import { DropOverlay } from "../ingest/DropOverlay";
 import { PasteCaptureDialog } from "../ingest/PasteCaptureDialog";
@@ -35,7 +28,7 @@ import {
   ZOOM_FACTOR,
 } from "@/lib/constants";
 import { noteFieldsEqual } from "@/lib/utils";
-import { copyArgs } from "@/lib/card-copy";
+import { copyArgs, guestNoteCopies } from "@/lib/card-copy";
 import { suppressNextClick, watchPointer } from "@/lib/canvas-pointer";
 import { fitNotesToViewport, gridScale, viewportCenterNotePosition } from "@/lib/canvas-viewport";
 import { cameraTarget, moveCamera, zoomAround } from "@/lib/canvas-camera";
@@ -75,7 +68,7 @@ import {
 import { createGuestCard, GUEST_BOARD_ID, nudgeGuestNotes, useGuestStore } from "@/lib/guest-store";
 import { getGuestBlob } from "@/lib/guest-blobs";
 import { rememberPreviewUrl } from "@/lib/ingest/preview";
-import { copyCardsToClipboard, payloadsForCards } from "@/lib/card-export";
+import { copyCardsToClipboard } from "@/lib/card-export";
 import { cardRect, placeCards, type Rect } from "@/lib/canvas-geometry";
 import type { PasteAnchor } from "@/hooks/use-canvas-ingest";
 import {
@@ -94,8 +87,10 @@ const DUPLICATE_OFFSET = 24;
 const asError = (error: Error, message: string) =>
   handleMutationError(error instanceof Error ? error : { message });
 
-const CanvasCommandPalette = lazy(() =>
-  import("./CanvasCommandPalette").then((m) => ({ default: m.CanvasCommandPalette })),
+const CanvasCommandPalette = lazyDialog(
+  () => import("./CanvasCommandPalette").then((m) => m.CanvasCommandPalette),
+  "Couldn't load search",
+  ({ onOpenChange }) => onOpenChange(false),
 );
 
 function cardWidth(note: NoteData): number {
@@ -420,10 +415,10 @@ export default function BoardWorkspace({
     [screenToCanvas, viewportCenter],
   );
   const occupiedRects = useCallback(
-    () => [
-      // Guest writes are synchronous; React may not have rendered a preceding paste yet.
+    (active?: NoteData[]) => [
+      // Use the transaction snapshot when available. React may still show an earlier paste.
       ...(emptyState === "guest" || currentBoardId === GUEST_BOARD_ID
-        ? useGuestStore.getState().notes.filter((note) => !note.trashed)
+        ? (active ?? useGuestStore.getState().notes.filter((note) => !note.trashed))
         : notesRef.current
       ).map(cardRect),
       ...groupsRef.current
@@ -471,7 +466,7 @@ export default function BoardWorkspace({
     [],
   );
   const restoreMany = useCallback(async (ids: string[]) => {
-    await Promise.all(ids.map((id) => mutRef.current.restoreNote(id)));
+    await mutRef.current.bulkRestore(ids);
   }, []);
   const recordCreated = useCallback(
     (label: string, ids: string[], groupsBefore?: CanvasGroup[]) =>
@@ -512,7 +507,7 @@ export default function BoardWorkspace({
 
   const copySelection = useCallback(async () => {
     const cards = selectedNotes();
-    const ok = await copyCardsToClipboard(await payloadsForCards(cards));
+    const ok = await copyCardsToClipboard(cards);
     if (ok) addToast({ title: cards.length > 1 ? "copied cards" : "copied", variant: "success" });
     else addToast({ title: "couldn't copy just now", variant: "warning" });
     return ok;
@@ -525,7 +520,19 @@ export default function BoardWorkspace({
       const ids: string[] = [];
       let zIndex = Math.max(0, ...notesRef.current.map((note) => note.zIndex));
       try {
-        for (const card of cards.slice().sort((a, b) => a.zIndex - b.zIndex)) {
+        const ordered = cards.slice().sort((a, b) => a.zIndex - b.zIndex);
+        const copies = guestNoteCopies(ordered, offset, zIndex);
+        if (copies && mutRef.current.importNotes) {
+          try {
+            await mutRef.current.importNotes(copies);
+            return copies.map((copy) => copy._id);
+          } catch (error) {
+            // The batch is atomic. Save the prefix that fits using the original path.
+            if (error.message !== "NoteLimitReached" && error.name !== "QuotaExceededError")
+              throw error;
+          }
+        }
+        for (const card of ordered) {
           zIndex += 1;
           const args = copyArgs(card, offset, zIndex);
           if (card.boardId === GUEST_BOARD_ID) {
@@ -562,12 +569,14 @@ export default function BoardWorkspace({
   );
 
   const applyRects = useCallback(async (rects: Map<string, Rect>) => {
-    await Promise.all(
-      Array.from(rects, ([id, { x, y, width, height }]) =>
-        mutRef.current.updateNote(id, { x, y, width, height }),
-      ),
+    await mutRef.current.bulkUpdateNotes(
+      Array.from(rects, ([id, { x, y, width, height }]) => ({
+        id,
+        updates: { x, y, width, height },
+      })),
     );
   }, []);
+  const lastResize = useRef<Map<string, Rect> | null>(null);
   const handleResizeMany = useCallback(
     (rects: Map<string, Rect>) => {
       const before = new Map(
@@ -575,8 +584,30 @@ export default function BoardWorkspace({
           .filter((note) => rects.has(note._id))
           .map((note) => [note._id, cardRect(note)]),
       );
+      lastResize.current = rects;
       void applyRects(rects).catch((error) => asError(error, "Couldn't resize that card."));
-      record("resize", { undo: () => applyRects(before), redo: () => applyRects(rects) });
+      record("resize", {
+        undo: async () => {
+          await applyRects(before);
+          // Resize and undo can land in the same journal replay. React then sees no
+          // geometry change and leaves the pointer preview on the shells and frame.
+          const canvas = canvasContainerRef.current;
+          const guest = useGuestStore.getState();
+          if (
+            lastResize.current !== rects ||
+            mutRef.current !== guest.actions ||
+            !canvas ||
+            canvas.closest(".canvas-resizing, .dnd-dragging")
+          )
+            return;
+          lastResize.current = null;
+          const saved = new Map(
+            guest.notes.filter((n) => before.has(n._id)).map((n) => [n._id, cardRect(n)]),
+          );
+          restoreResizePreview(canvas, saved, useUIStore.getState().selectedNoteIds);
+        },
+        redo: () => applyRects(rects),
+      });
     },
     [applyRects, record],
   );
@@ -1023,11 +1054,13 @@ export default function BoardWorkspace({
       }
       const step = far ? 40 : 8;
       const ids = cards.map((note) => note._id);
-      const guest = cards[0].boardId === GUEST_BOARD_ID;
+      if (cards[0].boardId === GUEST_BOARD_ID) {
+        void canvasHistory
+          .nudge(ids, dx * step, dy * step, nudgeGuestNotes)
+          .catch((error) => asError(error, "Couldn't move those cards."));
+        return;
+      }
       const move = (sign: 1 | -1) => {
-        // Guest storage adds the step to the saved position, so key repeat never
-        // works from an old render.
-        if (guest) return nudgeGuestNotes(ids, dx * step * sign, dy * step * sign);
         const now = notesRef.current.filter((note) => ids.includes(note._id));
         return movePositions(now, dx * step * sign, dy * step * sign);
       };
@@ -1196,11 +1229,10 @@ export default function BoardWorkspace({
       const apply = () => mutRef.current.bulkUpdateColor(ids, color);
       void apply().catch((error) => asError(error, "Couldn't recolor that card."));
       record("color", {
-        undo: async () => {
-          await Promise.all(
-            before.map((note) => mutRef.current.updateNote(note._id, { color: note.color })),
-          );
-        },
+        undo: () =>
+          mutRef.current.bulkUpdateNotes(
+            before.map((note) => ({ id: note._id, updates: { color: note.color } })),
+          ),
         redo: apply,
       });
     },
@@ -1387,26 +1419,24 @@ export default function BoardWorkspace({
         onSubmit={(text) => void ingest.submitPasteCapture(text)}
       />
       {commandOpen ? (
-        <Suspense fallback={null}>
-          <CanvasCommandPalette
-            open={commandOpen}
-            onOpenChange={setCommandOpen}
-            notes={notes}
-            boards={boards}
-            onAddNote={handleAddNoteButton}
-            onPaste={() => void ingest.pasteFromClipboard()}
-            onChooseFiles={ingest.chooseFiles}
-            onFitToScreen={fitToScreen}
-            onShowCard={revealCard}
-            onShowShortcuts={() => setShortcutsOpen(true)}
-            onSwitchBoard={onSwitchBoard}
-            onCreateSpace={() => createSpace(false)}
-            onGroupSelection={() => createSpace(true)}
-            onDownload={() => void pack.exportPack(false)}
-            onShare={() => void pack.exportPack(true)}
-            onImport={pack.openFilePicker}
-          />
-        </Suspense>
+        <CanvasCommandPalette
+          open={commandOpen}
+          onOpenChange={setCommandOpen}
+          notes={notes}
+          boards={boards}
+          onAddNote={handleAddNoteButton}
+          onPaste={() => void ingest.pasteFromClipboard()}
+          onChooseFiles={ingest.chooseFiles}
+          onFitToScreen={fitToScreen}
+          onShowCard={revealCard}
+          onShowShortcuts={() => setShortcutsOpen(true)}
+          onSwitchBoard={onSwitchBoard}
+          onCreateSpace={() => createSpace(false)}
+          onGroupSelection={() => createSpace(true)}
+          onDownload={() => void pack.exportPack(false)}
+          onShare={() => void pack.exportPack(true)}
+          onImport={pack.openFilePicker}
+        />
       ) : null}
       <CanvasControls
         onSearch={() => setCommandOpen(true)}

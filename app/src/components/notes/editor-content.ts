@@ -58,5 +58,18 @@ export function handleMarkdownPaste(
   if (!looksLikeMarkdown(plain)) return false;
   const html = sanitizeHtml(markdownToHtml(plain));
   if (!html) return false;
-  return live.commands.insertContent(html, { parseOptions: noteParseOptions });
+  const inline = inlineParagraphHtml(html);
+  return live.commands.insertContent(inline ?? html, { parseOptions: noteParseOptions });
+}
+
+/** A single paragraph pastes inline so it does not split the current paragraph. */
+function inlineParagraphHtml(html: string): string | null {
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const nodes = Array.from(doc.body.childNodes).filter(
+    (node) => node.nodeType !== Node.TEXT_NODE || (node.textContent ?? "").trim() !== "",
+  );
+  if (nodes.length !== 1) return null;
+  const only = nodes[0];
+  if (!(only instanceof HTMLElement) || only.tagName !== "P") return null;
+  return only.innerHTML;
 }

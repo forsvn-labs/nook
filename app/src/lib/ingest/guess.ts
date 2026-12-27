@@ -23,18 +23,35 @@ export interface TextGuess {
 const CODE_START =
   /^(?:import |export |function |const |let |var |class |def |package |#include|using |<\?php|SELECT |#!\/)/m;
 
-const GFM_TABLE_RE = /^\|?[^\n]*\|[^\n]*\r?\n\|?[\s:]*-{3,}[\s:]*(?:\|[\s:]*-{3,}[\s:]*)+\|?\s*$/m;
-const GFM_SINGLE_COL_TABLE_RE = /^\|[^\n]+\|\r?\n\|[\s:]*-{3,}[\s:]*\|\s*$/m;
+function gfmTableCells(line: string): string[] {
+  let cells = line.trim();
+  if (cells.startsWith("|")) cells = cells.slice(1);
+  if (cells.endsWith("|")) cells = cells.slice(0, -1);
+  return cells.split("|");
+}
+
+function isGfmTableDelimiterLine(line: string): boolean {
+  if (!line.includes("|")) return false;
+  return gfmTableCells(line).every((cell) => /^[\s:]*-{3,}[\s:]*$/.test(cell));
+}
+
+function hasGfmTable(text: string): boolean {
+  const lines = text.split(/\r?\n/);
+  for (let i = 0; i < lines.length - 1; i++) {
+    if (!lines[i].includes("|") || !isGfmTableDelimiterLine(lines[i + 1])) continue;
+    if (gfmTableCells(lines[i]).length === gfmTableCells(lines[i + 1]).length) return true;
+  }
+  return false;
+}
 
 function hasMarkdownBlockSyntax(text: string): boolean {
   return (
     /^#{1,6}\s+\S/m.test(text) ||
-    /^```/m.test(text) ||
+    /^(?:```|~~~)/m.test(text) ||
     /^\s*[-*+]\s+(?:\[[ xX]\]\s+)?\S/m.test(text) ||
     /^\s*\d+\.\s+\S/m.test(text) ||
     /^\s*>\s+\S/m.test(text) ||
-    GFM_TABLE_RE.test(text) ||
-    GFM_SINGLE_COL_TABLE_RE.test(text)
+    hasGfmTable(text)
   );
 }
 
@@ -53,10 +70,10 @@ function hasFrontmatterWithBody(text: string): boolean {
 }
 
 function looksLikeTable(text: string): boolean {
-  if (GFM_TABLE_RE.test(text) || GFM_SINGLE_COL_TABLE_RE.test(text)) return false;
-  const lines = text.trim().split(/\r?\n/).slice(0, 12);
+  if (hasGfmTable(text)) return false;
+  const lines = text.split(/\r?\n/, 12);
   if (lines.length < 2) return false;
-  if (lines.some((line) => /^(?:#{1,6}\s|```|>\s|[-*+]\s+\[[ xX]\])/.test(line))) return false;
+  if (lines.some((line) => /^(?:#{1,6}\s|```|~~~|>\s|[-*+]\s+\[[ xX]\])/.test(line))) return false;
   for (const delimiter of [",", "\t", ";"]) {
     const counts = lines.map((line) => line.split(delimiter).length - 1);
     if (counts[0] >= 1 && counts.every((count) => count === counts[0])) return true;
@@ -111,7 +128,7 @@ export function guessText(raw: string): TextGuess {
     return { kind: "yaml", ext: "yml", mime: "text/yaml", label: "YAML" };
   }
   if (looksLikeTable(text)) {
-    if (text.split(/\r?\n/)[0]?.includes("\t")) {
+    if (text.split(/\r?\n/, 1)[0]?.includes("\t")) {
       return { kind: "csv", ext: "tsv", mime: "text/tab-separated-values", label: "Table (TSV)" };
     }
     return { kind: "csv", ext: "csv", mime: "text/csv", label: "Table (CSV)" };
@@ -130,7 +147,8 @@ export function guessText(raw: string): TextGuess {
 
 function looksLikeYaml(text: string): boolean {
   if (hasFrontmatterWithBody(text)) return false;
-  if (/^---\s*(?:\r?\n|$)/.test(text) && /:\s+\S/.test(text)) return true;
+  if (!text.includes(":") || !/:\s+\S/.test(text)) return false;
+  if (/^---\s*(?:\r?\n|$)/.test(text)) return true;
   const lines = text.split(/\r?\n/).filter((line) => line.trim() && !line.trim().startsWith("#"));
   if (lines.length < 2) return false;
   const keyed = lines.filter((line) => /^[A-Za-z_][\w-]*:\s+\S/.test(line));

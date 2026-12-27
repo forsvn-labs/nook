@@ -16,9 +16,11 @@ import { cn, stripHtml, htmlToMarkdown } from "@/lib/utils";
 import {
   EDITOR_FOCUSABLE_SELECTOR,
   FLOATING_SURFACE_SELECTOR,
+  draftDescriptionForSave,
   planNoteSave,
   resolveDismissal,
 } from "@/lib/note-editor-policy";
+import { descriptionExceedsLimit, NOTE_TOO_LONG_MESSAGE } from "../../../shared/note-limits";
 import { FLAT_BUTTON_CHROME, MUTED_BUTTON_CHROME } from "./editor-surfaces";
 import { RichTextEditor } from "./RichTextEditor";
 import { editorHtml, editorText, liveEditor } from "./editor-content";
@@ -77,12 +79,13 @@ interface NoteEditorModalProps {
   onClose: () => void;
 }
 
-type SaveStatus = "idle" | "saving" | "saved" | "error";
+type SaveStatus = "idle" | "saving" | "saved" | "error" | "too-long";
 
 const STATUS_LABEL: Record<Exclude<SaveStatus, "idle">, string> = {
   saving: "Saving…",
   saved: "Saved",
   error: "Not saved — try again",
+  "too-long": "Too long to save",
 };
 
 export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps) {
@@ -108,6 +111,8 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
   const saveInFlightRef = useRef(false);
   const pendingCloseRef = useRef(false);
   const lastSavedRef = useRef({ title: note.title, description: note.description || "" });
+  const editorDirtyRef = useRef(false);
+  const tooLongWarnedRef = useRef(false);
   const requestCloseRef = useRef<(() => Promise<void>) | null>(null);
 
   const autoSaveTimer = useDebounceTimer();
@@ -144,6 +149,8 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
       setAutoSaveStatus("idle");
       setLocalColor(parseNoteColor(note.color));
       lastSavedRef.current = { title: note.title, description: clean };
+      editorDirtyRef.current = false;
+      tooLongWarnedRef.current = false;
       pendingCloseRef.current = false;
       saveInFlightRef.current = false;
       const text = note.description ? stripHtml(note.description) : "";
@@ -157,13 +164,29 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
   const persistUpdates = useCallback(
     async (updates: NoteUpdates): Promise<boolean> => {
       if (Object.keys(updates).length === 0) return true;
+      if (updates.description !== undefined && descriptionExceedsLimit(updates.description)) {
+        // Never send a body that Convex would cut off. Warn once per oversize run.
+        setAutoSaveStatus("too-long");
+        if (!tooLongWarnedRef.current) {
+          tooLongWarnedRef.current = true;
+          addToast({ title: NOTE_TOO_LONG_MESSAGE, variant: "error" });
+        }
+        return false;
+      }
       saveInFlightRef.current = true;
       setAutoSaveStatus("saving");
       try {
         await updateNote(note._id, updates);
         if (updates.title !== undefined) lastSavedRef.current.title = updates.title;
-        if (updates.description !== undefined)
+        if (updates.description !== undefined) {
           lastSavedRef.current.description = updates.description;
+          const editor = editorInstanceRef.current;
+          const current = editor
+            ? sanitizeHtml(editorHtml(editor) ?? modalDescriptionRef.current)
+            : modalDescriptionRef.current;
+          if (current === updates.description) editorDirtyRef.current = false;
+        }
+        tooLongWarnedRef.current = false;
         setAutoSaveStatus("saved");
         autoSaveStatusTimer.set(() => setAutoSaveStatus("idle"), 3000);
         return true;
@@ -189,7 +212,12 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
     autoSaveTimer.clear();
     titleAutoSaveTimer.clear();
 
-    const draftDescription = editorHtml(editorInstanceRef.current) ?? modalDescriptionRef.current;
+    const draftDescription = draftDescriptionForSave({
+      editorDirty: editorDirtyRef.current,
+      editorHtml: editorHtml(editorInstanceRef.current),
+      modalDescription: modalDescriptionRef.current,
+      savedDescription: lastSavedRef.current.description,
+    });
     const plan = planNoteSave({
       savedTitle: lastSavedRef.current.title,
       savedDescription: lastSavedRef.current.description,
@@ -220,16 +248,25 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
   const flushGuestDraftRef = useRef(() => {});
   flushGuestDraftRef.current = () => {
     if (note.boardId !== GUEST_BOARD_ID) return;
+    const draftDescription = draftDescriptionForSave({
+      editorDirty: editorDirtyRef.current,
+      editorHtml: editorHtml(editorInstanceRef.current),
+      modalDescription: modalDescriptionRef.current,
+      savedDescription: lastSavedRef.current.description,
+    });
     const plan = planNoteSave({
       savedTitle: lastSavedRef.current.title,
       savedDescription: lastSavedRef.current.description,
       draftTitle: modalTitle,
-      draftDescription: sanitizeHtml(
-        editorHtml(editorInstanceRef.current) ?? modalDescriptionRef.current,
-      ),
+      draftDescription: editorDirtyRef.current ? sanitizeHtml(draftDescription) : draftDescription,
     });
-    if (plan.hasChanges)
-      void updateNote(note._id, plan.updates).catch((error) => {
+    const updates = { ...plan.updates };
+    // Do not flush a body that the server would reject or truncate.
+    if (updates.description !== undefined && descriptionExceedsLimit(updates.description)) {
+      delete updates.description;
+    }
+    if (Object.keys(updates).length > 0)
+      void updateNote(note._id, updates).catch((error) => {
         handleMutationError(error instanceof Error ? error : { message: "This note didn't save." });
       });
     flushStorageWrites();
@@ -338,6 +375,7 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
   }, [isOpen]);
 
   const handleDescChange = useCallback(() => {
+    editorDirtyRef.current = true;
     setAutoSaveStatus("saving");
 
     statsTimer.set(() => {
@@ -504,7 +542,13 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
                       {autoSaveStatus === "saved" && (
                         <IconCheck className="h-3.5 w-3.5 text-[var(--green-700)]" aria-hidden />
                       )}
-                      <span className={autoSaveStatus === "error" ? "text-destructive" : undefined}>
+                      <span
+                        className={
+                          autoSaveStatus === "error" || autoSaveStatus === "too-long"
+                            ? "text-destructive"
+                            : undefined
+                        }
+                      >
                         {STATUS_LABEL[autoSaveStatus]}
                       </span>
                     </>

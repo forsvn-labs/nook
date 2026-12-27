@@ -144,6 +144,61 @@ test("Vietnamese diacritics render with bundled fonts, not a system fallback", a
   expect(used["font-probe-display"]).toEqual(["Fraunces"]);
 });
 
+test("sticky notes batch overflow layout and reuse previews on select-all", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "desktop", "Chromium layout counters");
+  // Keep more previews mounted than the shared HTML cache holds. Select-all
+  // must also mount the distant cards, without re-parsing the near ones.
+  const near = 320;
+  const total = 400;
+  await page.addInitScript(
+    ({ near, total }) => {
+      const notes = Array.from({ length: total }, (_, i) => ({
+        _id: `card${i}`,
+        _creationTime: 1,
+        boardId: "guest-board",
+        userId: "guest",
+        title: `Note ${i}`,
+        description: `<p><strong>${i < near ? "near" : "far"} ${i}</strong></p><p>${"Long line. ".repeat(30)}</p>`,
+        color: "pink",
+        x: i < near ? (i % 20) * 40 : 3000,
+        y: Math.floor(i / 20) * 30,
+        width: 240,
+        height: 240,
+        zIndex: i + 1,
+        trashed: false,
+      }));
+      localStorage.setItem("nook_guest_notes", JSON.stringify(notes));
+    },
+    { near, total },
+  );
+  const client = await page.context().newCDPSession(page);
+  await client.send("Performance.enable");
+  const layouts = async () => {
+    const { metrics } = await client.send("Performance.getMetrics");
+    return metrics.find((metric) => metric.name === "LayoutCount")!.value;
+  };
+  await page.goto("/");
+  const faded = page.locator(".sticky-note > [data-overflow]");
+  await expect(faded).toHaveCount(near);
+  const mount = await layouts();
+  await page.evaluate(() => {
+    const parse = DOMParser.prototype.parseFromString;
+    DOMParser.prototype.parseFromString = function (source, type) {
+      if (String(source).includes("<strong>near ")) performance.mark("reparsed");
+      return parse.call(this, source, type);
+    };
+  });
+  await page.keyboard.press("ControlOrMeta+a");
+  await expect(page.locator(".is-selected .note-rich")).toHaveCount(total);
+  await expect(faded).toHaveCount(total);
+  // Allow startup, font and paint work. A layout per overflowing note fails by a wide margin.
+  expect.soft(mount, "mount layouts").toBeLessThan(40);
+  expect.soft((await layouts()) - mount, "select-all layouts").toBeLessThan(20);
+  expect(await page.evaluate(() => performance.getEntriesByName("reparsed").length)).toBe(0);
+});
+
 test("card meta actions stay clear of the text on short cards", async ({ page }, testInfo) => {
   test.skip(
     testInfo.project.name === "mobile",
@@ -298,8 +353,13 @@ test("shift-click selects cards, Delete removes them, and one undo restores all"
 test("arrow keys nudge the selection and Escape clears it", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === "mobile", "keyboard nudge is checked on desktop");
   await page.goto("/");
-  await openPack(page, [card("nudge", 200, 200)]);
+  await openPack(page, [
+    { ...card("nudge", 200, 200), description: "<p><strong>Keep me</strong></p>" },
+  ]);
   await page.getByRole("heading", { name: "Card nudge" }).click();
+  // Rewriting innerHTML would replace this child even if its text stayed the same.
+  const preview = page.locator(".note-rich strong");
+  const original = await preview.elementHandle();
   const before = (await page.locator("[data-note-id]").boundingBox())!;
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("Shift+ArrowDown");
@@ -309,8 +369,39 @@ test("arrow keys nudge the selection and Escape clears it", async ({ page }, tes
       return [Math.round(after.x - before.x), Math.round(after.y - before.y)];
     })
     .toEqual([8, 40]);
+  expect(await preview.evaluate((node, before) => node === before, original)).toBe(true);
   await page.keyboard.press("Escape");
   await expect(page.getByRole("toolbar", { name: /selected cards/ })).toHaveCount(0);
+});
+
+test("rich previews reflect formatting and title edits before and after reload", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await openPack(page, [
+    {
+      ...card("plan", 200, 200),
+      description: "<p>Card plan</p><p>Ship it</p>",
+      fields: { htmlAlt: "<p>Card plan</p><p><strong>Ship it</strong></p>" },
+    },
+  ]);
+  const preview = page.locator(".note-rich");
+  await expect(preview).toHaveText("Ship it");
+  await expect(preview.locator("strong")).toHaveCount(0);
+  await page.getByRole("button", { name: "rich HTML" }).click();
+  await expect(preview.locator("strong")).toHaveText("Ship it");
+
+  await page.getByRole("heading", { name: "Card plan" }).dblclick();
+  await page.getByLabel("Note title").fill("Release");
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  const checkPreview = async () => {
+    await expect(page.getByRole("heading", { name: "Release" })).toBeVisible();
+    await expect(preview.locator("p")).toHaveText(["Card plan", "Ship it"]);
+    await expect(preview.locator("strong")).toHaveText("Ship it");
+  };
+  await checkPreview();
+  await page.reload();
+  await checkPreview();
 });
 
 test("marquee selection uses each card's real size", async ({ page }, testInfo) => {

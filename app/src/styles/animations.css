@@ -125,21 +125,21 @@
   transform: translateX(-50%) rotate(8deg);
 }
 
-.canvas-interacting .canvas-container {
-  pointer-events: none !important;
+/* Catch hits above the transformed card layer. Changing inherited pointer-events
+   restyles the whole board and still misses handles that set pointer-events: auto. */
+.canvas-grid.canvas-interacting::after,
+.canvas-grid.dnd-dragging::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
 }
 
-.canvas-interacting .sticky-note,
-.canvas-interacting .canvas-card-face {
-  transition: none !important;
-}
-
-.dnd-dragging {
+/* The moving shell captures the pointer. Drop spaces use world coordinates. */
+.canvas-grid.dnd-dragging::after,
+.is-live-dragging {
+  cursor: grabbing;
   user-select: none;
-}
-
-.dnd-dragging .canvas-card-shell:not(.is-live-dragging) {
-  pointer-events: none;
 }
 
 .is-live-dragging .sticky-note,
@@ -448,7 +448,19 @@
   transition: none !important;
 }
 
-.canvas-grid.cursor-grabbing * {
+/* The background cursor belongs to the empty surface behind the cards.
+   The existing hit shield takes over when the pointer starts a pan. */
+.canvas-grid[data-pan-cursor]::before,
+.canvas-container[data-pan-cursor]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  cursor: grabbing;
+}
+
+.canvas-grid.canvas-panning::after,
+.canvas-grid[data-pan-cursor]::after,
+[data-pan-cursor]:not(.canvas-grid, .canvas-container) {
   cursor: grabbing !important;
 }
 
@@ -465,16 +477,10 @@
 
 .is-live-dragging {
   z-index: 2147482000 !important;
-  cursor: grabbing;
 }
 
 .canvas-card-face {
   cursor: grab;
-}
-
-.dnd-dragging,
-.dnd-dragging * {
-  cursor: grabbing !important;
 }
 
 @keyframes note-pop-in {

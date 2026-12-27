@@ -8,15 +8,24 @@ const StorageUrl = lazy(() => import("./CardMediaStorage"));
 export function CardMedia({
   noteId,
   storageId,
+  trackLoading = false,
+  deferGuest = false,
   children,
 }: {
   noteId: string;
   storageId?: string;
-  children: (src: string | null) => ReactNode;
+  trackLoading?: boolean;
+  deferGuest?: boolean;
+  children: (src: string | null, loading?: boolean) => ReactNode;
 }) {
-  const [guestUrl, setGuestUrl] = useState<string | null>(() => peekPreviewUrl(noteId));
+  // Only callers that distinguish pending from missing need an update on a miss.
+  const [guestUrl, setGuestUrl] = useState<string | null | undefined>(() => {
+    if (deferGuest) return undefined;
+    return peekPreviewUrl(noteId) ?? (trackLoading ? undefined : null);
+  });
 
   useEffect(() => {
+    if (deferGuest) return;
     let cancelled = false;
     const applyPeek = (id: string) => {
       if (id !== noteId || cancelled) return;
@@ -24,23 +33,29 @@ export function CardMedia({
       if (peeked) setGuestUrl(peeked);
     };
     applyPeek(noteId);
-    if (!peekPreviewUrl(noteId)) void getGuestBlob(noteId).then((blob) => {
-      if (cancelled || !blob) return;
-      setGuestUrl(rememberPreviewUrl(noteId, blob));
-    }).catch(() => { /* Storage may be unavailable; retain the placeholder. */ });
+    if (!peekPreviewUrl(noteId)) {
+      void getGuestBlob(noteId)
+        .then((blob) => {
+          if (cancelled || peekPreviewUrl(noteId)) return;
+          setGuestUrl(blob ? rememberPreviewUrl(noteId, blob) : null);
+        })
+        .catch(() => {
+          if (!cancelled) setGuestUrl((current) => current ?? null);
+        });
+    }
     const unsubscribe = subscribePreview(applyPeek);
     return () => {
       cancelled = true;
       unsubscribe();
     };
-  }, [noteId]);
+  }, [noteId, deferGuest]);
 
   if (storageId && isConvexConfigured) {
     return (
-      <Suspense fallback={<>{children(guestUrl)}</>}>
+      <Suspense fallback={<>{children(guestUrl ?? null, !guestUrl)}</>}>
         <StorageUrl storageId={storageId}>{children}</StorageUrl>
       </Suspense>
     );
   }
-  return <>{children(guestUrl)}</>;
+  return <>{children(guestUrl ?? null, guestUrl === undefined)}</>;
 }

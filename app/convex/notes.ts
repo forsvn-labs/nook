@@ -5,11 +5,21 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { authComponent } from "./auth";
 import { NOTE_BOUNDS, PLAN_LIMITS, clampFiniteStrict, type AuthUser } from "./membershipHelpers";
 import { cardPayloadFields } from "./schema";
+import { descriptionExceedsLimit, dropsTablesWithoutSupport } from "../shared/note-limits";
 import { assertOwnsStorage, deleteOwnedStorage } from "./files";
 
 const MAX_BULK_SIZE = 100;
 
-const VALID_NOTE_COLORS = new Set(['default', 'yellow', 'pink', 'blue', 'green', 'lavender', 'peach', 'mint']);
+const VALID_NOTE_COLORS = new Set([
+  "default",
+  "yellow",
+  "pink",
+  "blue",
+  "green",
+  "lavender",
+  "peach",
+  "mint",
+]);
 
 interface NoteFieldsInput {
   title?: string;
@@ -38,25 +48,38 @@ interface NoteFieldsInput {
 function sanitizeNoteFields(fields: NoteFieldsInput): NoteFieldsInput {
   const out: NoteFieldsInput = {};
   if (fields.title !== undefined) out.title = fields.title.slice(0, 200);
-  if (fields.description !== undefined) out.description = fields.description.slice(0, 100_000);
-  if (fields.color !== undefined) out.color = VALID_NOTE_COLORS.has(fields.color) ? fields.color : 'default';
-  if (fields.x !== undefined) out.x = clampFiniteStrict(fields.x, NOTE_BOUNDS.x.min, NOTE_BOUNDS.x.max);
-  if (fields.y !== undefined) out.y = clampFiniteStrict(fields.y, NOTE_BOUNDS.y.min, NOTE_BOUNDS.y.max);
-  if (fields.width !== undefined) out.width = clampFiniteStrict(fields.width, NOTE_BOUNDS.width.min, NOTE_BOUNDS.width.max);
-  if (fields.height !== undefined) out.height = clampFiniteStrict(fields.height, NOTE_BOUNDS.height.min, NOTE_BOUNDS.height.max);
-  if (fields.zIndex !== undefined) out.zIndex = clampFiniteStrict(fields.zIndex, NOTE_BOUNDS.zIndex.min, NOTE_BOUNDS.zIndex.max);
+  if (fields.description !== undefined) {
+    // Refuse instead of silently dropping the tail of a long note.
+    if (descriptionExceedsLimit(fields.description)) throw new Error("NoteTooLong");
+    out.description = fields.description;
+  }
+  if (fields.color !== undefined)
+    out.color = VALID_NOTE_COLORS.has(fields.color) ? fields.color : "default";
+  if (fields.x !== undefined)
+    out.x = clampFiniteStrict(fields.x, NOTE_BOUNDS.x.min, NOTE_BOUNDS.x.max);
+  if (fields.y !== undefined)
+    out.y = clampFiniteStrict(fields.y, NOTE_BOUNDS.y.min, NOTE_BOUNDS.y.max);
+  if (fields.width !== undefined)
+    out.width = clampFiniteStrict(fields.width, NOTE_BOUNDS.width.min, NOTE_BOUNDS.width.max);
+  if (fields.height !== undefined)
+    out.height = clampFiniteStrict(fields.height, NOTE_BOUNDS.height.min, NOTE_BOUNDS.height.max);
+  if (fields.zIndex !== undefined)
+    out.zIndex = clampFiniteStrict(fields.zIndex, NOTE_BOUNDS.zIndex.min, NOTE_BOUNDS.zIndex.max);
   if (fields.kind !== undefined) out.kind = fields.kind;
   if (fields.mime !== undefined) out.mime = fields.mime.slice(0, 200);
   if (fields.fileName !== undefined) out.fileName = fields.fileName.slice(0, 240);
-  if (fields.fileSize !== undefined) out.fileSize = clampFiniteStrict(fields.fileSize, 0, 50_000_000);
+  if (fields.fileSize !== undefined)
+    out.fileSize = clampFiniteStrict(fields.fileSize, 0, 50_000_000);
   if (fields.storageId !== undefined) out.storageId = fields.storageId;
   if (fields.href !== undefined) out.href = fields.href.slice(0, 2000);
   if (fields.htmlAlt !== undefined) out.htmlAlt = fields.htmlAlt.slice(0, 100_000);
   if (fields.unfurlTitle !== undefined) out.unfurlTitle = fields.unfurlTitle.slice(0, 300);
-  if (fields.unfurlDescription !== undefined) out.unfurlDescription = fields.unfurlDescription.slice(0, 1000);
+  if (fields.unfurlDescription !== undefined)
+    out.unfurlDescription = fields.unfurlDescription.slice(0, 1000);
   if (fields.unfurlImage !== undefined) out.unfurlImage = fields.unfurlImage.slice(0, 2000);
   if (fields.unfurlFavicon !== undefined) out.unfurlFavicon = fields.unfurlFavicon.slice(0, 2000);
-  if (fields.aspectRatio !== undefined) out.aspectRatio = clampFiniteStrict(fields.aspectRatio, 0.1, 10);
+  if (fields.aspectRatio !== undefined)
+    out.aspectRatio = clampFiniteStrict(fields.aspectRatio, 0.1, 10);
   if (fields.textPreview !== undefined) out.textPreview = fields.textPreview.slice(0, 20_000);
   return out;
 }
@@ -71,10 +94,7 @@ async function requireNoteOwner(
   return { user, note };
 }
 
-async function countActiveNotes(
-  ctx: MutationCtx,
-  boardId: Id<"boards">,
-): Promise<number> {
+async function countActiveNotes(ctx: MutationCtx, boardId: Id<"boards">): Promise<number> {
   const activeNotes = await ctx.db
     .query("notes")
     .withIndex("by_board_trashed", (q) => q.eq("boardId", boardId).eq("trashed", false))
@@ -82,10 +102,7 @@ async function countActiveNotes(
   return activeNotes.length;
 }
 
-async function checkNoteLimitOrThrow(
-  ctx: MutationCtx,
-  boardId: Id<"boards">,
-): Promise<void> {
+async function checkNoteLimitOrThrow(ctx: MutationCtx, boardId: Id<"boards">): Promise<void> {
   const activeCount = await countActiveNotes(ctx, boardId);
   if (activeCount >= PLAN_LIMITS.free.maxNotesPerBoard) {
     throw new Error("NoteLimitReached");
@@ -168,12 +185,23 @@ export const update = mutation({
     width: v.optional(v.number()),
     height: v.optional(v.number()),
     zIndex: v.optional(v.number()),
+    // New editors that can round-trip tables send true. Older clients omit it.
+    editorSupportsTables: v.optional(v.boolean()),
     ...cardPayloadFields,
   },
   handler: async (ctx, args) => {
     const { user, note } = await requireNoteOwner(ctx, args.id);
-    const { id, ...updates } = args;
+    const { id, editorSupportsTables, ...updates } = args;
     const sanitized = sanitizeNoteFields(updates);
+    if (
+      dropsTablesWithoutSupport(
+        note.description,
+        sanitized.description,
+        editorSupportsTables === true,
+      )
+    ) {
+      throw new Error("TablesNotSupportedByEditor");
+    }
     if (sanitized.storageId) {
       await assertOwnsStorage(ctx, user._id, sanitized.storageId);
     }
@@ -190,9 +218,7 @@ export const bringToFront = mutation({
     const { note } = await requireNoteOwner(ctx, args.id);
     const activeNotes = await ctx.db
       .query("notes")
-      .withIndex("by_board_trashed", (q) =>
-        q.eq("boardId", note.boardId).eq("trashed", false)
-      )
+      .withIndex("by_board_trashed", (q) => q.eq("boardId", note.boardId).eq("trashed", false))
       .collect();
     let maxZ = 0;
     for (const n of activeNotes) {
@@ -266,11 +292,7 @@ export const bulkUpdatePositions = mutation({
   },
 });
 
-async function bulkUpdateField(
-  ctx: MutationCtx,
-  ids: Id<"notes">[],
-  fields: NoteFieldsInput,
-) {
+async function bulkUpdateField(ctx: MutationCtx, ids: Id<"notes">[], fields: NoteFieldsInput) {
   if (ids.length > MAX_BULK_SIZE) {
     throw new Error(`Cannot bulk update more than ${MAX_BULK_SIZE} notes at once`);
   }

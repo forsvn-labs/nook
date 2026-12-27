@@ -20,6 +20,7 @@ import {
 import { htmlToMarkdown, notePreviewText, stripHtml } from "../lib/utils";
 import { itemType } from "../themes/items";
 import { notePreviewHtml } from "../components/notes/note-preview";
+import { NOTE_TOO_LONG_MESSAGE } from "../../shared/note-limits";
 import {
   editorHtml,
   handleMarkdownPaste,
@@ -140,6 +141,32 @@ describe("markdownToHtml", () => {
     // Mixed non-task item is placed in its own regular <ul>
     const regularList = doc.body.querySelector("ul:not([data-type])");
     expect(regularList?.textContent?.trim()).toBe("Regular bullet");
+  });
+
+  test("keeps ordered task items as numbered markers instead of Tiptap task lists", () => {
+    const html = markdownToHtml("1. [x] a\n2. [ ] b");
+    expect(html).toBe("<ol>\n<li>[x] a</li>\n<li>[ ] b</li>\n</ol>");
+    expect(html).not.toContain('data-type="taskList"');
+
+    const fromZero = markdownToHtml("0. [x] zero\n1. [ ] one");
+    expect(fromZero).toBe('<ol start="0">\n<li>[x] zero</li>\n<li>[ ] one</li>\n</ol>');
+  });
+
+  test("splits mixed task and plain bullets into separate lists", () => {
+    const html = markdownToHtml("- [ ] task\n- plain\n- [x] done\n- [ ] again");
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const children = Array.from(doc.body.children);
+    expect(children.map((child) => child.tagName)).toEqual(["UL", "UL", "UL"]);
+    expect(children[0]?.getAttribute("data-type")).toBe("taskList");
+    expect(children[0]?.textContent?.trim()).toBe("task");
+    expect(children[1]?.getAttribute("data-type")).toBeNull();
+    expect(children[1]?.textContent?.trim()).toBe("plain");
+    expect(children[2]?.getAttribute("data-type")).toBe("taskList");
+    expect(
+      Array.from(children[2]!.querySelectorAll(":scope > li")).map((li) =>
+        li.getAttribute("data-checked"),
+      ),
+    ).toEqual(["true", "false"]);
   });
 
   test("renders blockquotes, horizontal rules, links, autolinks, and GFM tables", () => {
@@ -279,6 +306,16 @@ describe("guessText and .md ingest", () => {
     if (result.ok) {
       expect(result.draft.kind).toBe("document");
     }
+  });
+
+  test("refuses a Markdown paste whose rendered HTML would exceed the note cap", () => {
+    const plain = "**a** ".repeat(15_000);
+    expect(plain.length).toBeLessThan(100_000);
+    expect(markdownToHtml(plain).length).toBeGreaterThan(100_000);
+    const item = itemFromPlainAndHtml(plain, null)!;
+    const result = draftFromPasteItem(item);
+    expect(result.ok).toBe(false);
+    if (result.ok === false) expect(result.reason).toBe(NOTE_TOO_LONG_MESSAGE);
   });
 
   test("cleans Markdown syntax from auto-derived card titles", () => {
@@ -491,6 +528,23 @@ describe("Tiptap Markdown paste and table persistence", () => {
       } finally {
         reopened.destroy();
       }
+    } finally {
+      editor.destroy();
+    }
+  });
+
+  test("pastes a single-paragraph Markdown inline instead of splitting the paragraph", () => {
+    const editor = createEditor("<p>Hello world</p>");
+    try {
+      editor.commands.setTextSelection(7);
+      const handled = handleMarkdownPaste(
+        editor,
+        fakeClipboard({ "text/plain": "**bold** and `code`" }),
+      );
+      expect(handled).toBe(true);
+      expect(editorHtml(editor)).toBe(
+        "<p>Hello <strong>bold</strong> and <code>code</code>world</p>",
+      );
     } finally {
       editor.destroy();
     }

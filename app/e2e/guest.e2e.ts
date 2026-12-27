@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 import type { BoardPackNote } from "../src/lib/board-pack";
 import type { CardFields } from "../src/lib/card-fields";
 import AxeBuilder from "@axe-core/playwright";
@@ -9,6 +10,7 @@ declare global {
     restoreNookStorage?: () => void;
     importReadStarted?: boolean;
     releaseImportRead?: () => void;
+    releaseRawRead?: () => void;
   }
 }
 
@@ -83,6 +85,23 @@ test("create, edit, close, reload, and export a guest note", async ({ page }) =>
   expect(errors).toEqual([]);
 });
 
+test("saving an ordered list as Markdown keeps every number offline", async ({ page }) => {
+  const items = Array.from({ length: 100 }, (_, i) => `step ${i + 1}`);
+  const description = `<ol>${items.map((item) => `<li><p>${item}</p></li>`).join("")}</ol>`;
+  await page.goto("/");
+  await openPack(page, pack([{ ...card("list"), description }]));
+  await page.locator("[data-note-id]").dblclick();
+  await expect(page.locator(".tiptap ol li")).toHaveCount(items.length);
+  await page.context().setOffline(true);
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Save as a markdown file" }).click();
+  const file = await download;
+  const markdown = await readFile(await file.path(), "utf8");
+  expect(markdown).toBe(
+    `# Fixture list\n\n${items.map((item, i) => `${i + 1}. ${item}`).join("\n")}`,
+  );
+});
+
 test("clipboard refusal falls back to a cancellable manual paste dialog", async ({ page }) => {
   await page.addInitScript(() =>
     Object.defineProperty(navigator, "clipboard", {
@@ -155,6 +174,112 @@ test("media and spaces survive import, reload, and export without losing bytes",
   const exported = await downloadPack(page);
   expect(exported.notes[0].blob.dataUrl.split(",")[1]).toBe(png);
   expect(exported.groups[0].noteIds).toEqual([exported.notes[0].id]);
+});
+
+test("data cards read only the raw tab opened offline and reuse its text", async ({ page }) => {
+  await page.addInitScript(() => {
+    const get = IDBObjectStore.prototype.get;
+    IDBObjectStore.prototype.get = function (key) {
+      if (this.transaction.db.name === "nook-guest-blobs") performance.mark("original-read");
+      return get.call(this, key);
+    };
+    const create = URL.createObjectURL;
+    URL.createObjectURL = (blob) => {
+      if (blob instanceof Blob && blob.type === "text/csv") performance.mark("csv-url");
+      return create(blob);
+    };
+    const text = Response.prototype.text;
+    const gate = new Promise<void>((resolve) => {
+      window.releaseRawRead = resolve;
+    });
+    Response.prototype.text = async function () {
+      if (this.url.startsWith("blob:")) {
+        performance.mark("blob-text");
+        await gate;
+      }
+      return text.call(this);
+    };
+  });
+  const reads = () => page.evaluate(() => performance.getEntriesByName("blob-text").length);
+  const originals = () =>
+    page.evaluate(() => ({
+      reads: performance.getEntriesByName("original-read").length,
+      urls: performance.getEntriesByName("csv-url").length,
+    }));
+  const mime = "text/csv";
+  const original = "name,value\nHà Nội,42\n";
+  const dataUrl = `data:${mime};base64,${Buffer.from(original).toString("base64")}`;
+  const csv = {
+    ...card("csv", { kind: "data", mime, fileName: "city.csv", textPreview: "name,value" }),
+    description: "name,value\nHà",
+    blob: { mime, dataUrl },
+  };
+  await page.goto("/");
+  await openPack(page, pack([csv, { ...csv, id: "second", title: "Second", x: 360 }]));
+  await expect(page.locator("[data-note-id]")).toHaveCount(2);
+  await page.reload();
+  const first = page.getByRole("group", { name: /data card, Fixture csv/ });
+  const text = first.locator("pre");
+  await expect(text).toHaveText("name,value");
+  await page.context().setOffline(true);
+  const exported = await downloadPack(page);
+  expect(exported.notes[0].blob.dataUrl).toBe(dataUrl);
+  // Only the board export should have read the two originals.
+  expect(await originals()).toEqual({ reads: 2, urls: 0 });
+  expect(await reads()).toBe(0);
+
+  const raw = first.getByRole("tab", { name: "raw" });
+  await raw.click();
+  try {
+    await expect.poll(reads).toBe(1);
+    expect(await first.getByRole("tabpanel").textContent()).not.toContain(csv.description);
+    expect(await text.count()).toBe(0);
+  } finally {
+    await page.evaluate(() => window.releaseRawRead!());
+  }
+  await expect(text).toHaveJSProperty("textContent", original);
+  await first.getByRole("tab", { name: "preview" }).click();
+  await expect(text).toHaveText("name,value");
+  await raw.press("Enter");
+  await expect(text).toHaveJSProperty("textContent", original);
+  expect(await reads()).toBe(1);
+  expect(await originals()).toEqual({ reads: 3, urls: 1 });
+});
+
+test("data cards show fallback text for missing files and failed blob reads", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    const create = URL.createObjectURL;
+    URL.createObjectURL = (blob) => {
+      const url = create(blob);
+      URL.revokeObjectURL(url);
+      return url;
+    };
+  });
+  const mime = "application/json";
+  const preview = '{"preview":true}';
+  const description = '{"description":true}';
+  const fields = { kind: "data", mime, textPreview: preview } satisfies CardFields;
+  await openPack(
+    page,
+    pack([
+      card("missing", fields),
+      {
+        ...card("revoked", fields),
+        x: 360,
+        description,
+        blob: { mime, dataUrl: "data:application/json;base64,e30=" },
+      },
+    ]),
+  );
+  for (const [name, fallback] of [
+    ["missing", preview],
+    ["revoked", description],
+  ]) {
+    const group = page.getByRole("group", { name: new RegExp("data card, Fixture " + name) });
+    await group.getByRole("tab", { name: "raw" }).press("Enter");
+    await expect(group.locator("pre")).toHaveText(fallback);
+  }
 });
 
 test("image preview opens from its named button with keyboard and pointer activation", async ({
@@ -319,6 +444,28 @@ test("pointer cancellation restores a dragged card instead of committing its pos
   const exported = await downloadPack(page);
   expect(exported.notes[0].x).toBe(70);
   expect(exported.notes[0].y).toBe(140);
+});
+
+test("renaming a note keeps unchanged rich preview nodes and updates a repeated title", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const description = "<p><strong>River</strong></p><p>Walk along the bank</p>";
+  await openPack(page, pack([{ ...card("draft"), description }]));
+  const cardTitle = page.locator(".sticky-note h3");
+  const first = page.locator(".note-rich strong");
+  await page.locator("[data-note-id]").dblclick();
+  const title = page.getByRole("textbox", { name: "Note title" });
+  await title.selectText();
+  const original = await first.elementHandle();
+  await title.press("x");
+  await expect(cardTitle).toHaveText("x");
+  expect(await original.evaluate((node) => node.isConnected)).toBe(true);
+
+  await title.fill("River");
+  await expect(first).toHaveCount(0);
+  await title.fill("River walk");
+  await expect(first).toHaveText("River");
 });
 
 test("reloading an open editor preserves a draft before the three-second autosave", async ({

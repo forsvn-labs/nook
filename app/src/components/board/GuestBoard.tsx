@@ -2,7 +2,12 @@ import { useEffect, type ReactNode } from "react";
 import { useUIStore } from "@/lib/store";
 import { GuestNoteProvider } from "@/lib/note-context";
 import { NoteEditorModalWrapper } from "../notes/NoteEditorModalWrapper";
-import { GUEST_BOARD_ID, useGuestStore, refreshGuestNotes } from "@/lib/guest-store";
+import {
+  activeGuestNotes,
+  GUEST_BOARD_ID,
+  useGuestStore,
+  refreshGuestNotes,
+} from "@/lib/guest-store";
 import { isConvexConfigured } from "@/lib/convex-config";
 import { useRoute } from "@/lib/router";
 import { ChromeSlot } from "@/themes/appearance";
@@ -58,7 +63,7 @@ export function GuestBoard() {
 function GuestSignInChip() {
   const { navigate } = useRoute();
   const notes = useGuestStore((s) => s.notes);
-  const activeNoteCount = notes.filter((n) => !n.trashed).length;
+  const activeNoteCount = activeGuestNotes(notes).length;
   const shouldGraduate = activeNoteCount >= GRADUATE_AT_NOTES;
 
   if (shouldGraduate) {
@@ -92,7 +97,7 @@ function GuestPackChip() {
   const pack = useBoardPack({
     boardId: GUEST_BOARD_ID,
     boardName: "Nook",
-    notes: notes.filter((note) => !note.trashed),
+    notes: activeGuestNotes(notes),
     isGuest: true,
     createNote: actions.createNote,
     importNotes: actions.importNotes,

@@ -11,6 +11,7 @@ import {
   type PasteItem,
 } from "./clipboard";
 import { csvFromHtmlTable, sanitizeHtml, stripYamlFrontmatter } from "./html";
+import { descriptionExceedsLimit, NOTE_TOO_LONG_MESSAGE } from "../../../shared/note-limits";
 
 export const DEFAULT_NOTE_SIZE = { width: 240, height: 240 } as const;
 export const DEFAULT_IMAGE_WIDTH = 320;
@@ -137,6 +138,10 @@ export function draftFromPasteItem(item: PasteItem, aspectRatio?: number): Draft
   if (aspectRatio && aspectRatio > 0) draft.aspectRatio = aspectRatio;
   if (kind === "note") {
     const html = noteHtmlFromPaste(item);
+    if (html && descriptionExceedsLimit(html)) {
+      // Refuse before creating a note: Convex would drop the rendered tail.
+      return { ok: false, reason: NOTE_TOO_LONG_MESSAGE };
+    }
     if (html) draft.description = html;
     if (htmlVariant) draft.htmlAlt = sanitizeHtml(htmlVariant.text);
     const csvVariant = item.variants.find((variant) => variant.key === "csv");
