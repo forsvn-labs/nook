@@ -21,6 +21,14 @@ export interface TextGuess {
 const CODE_START =
   /^(?:import |export |function |const |let |var |class |def |package |#include|using |<\?php|SELECT |#!\/)/m;
 
+// Only infer a bare diagram from a distinct header followed by source.
+// Other diagram types can always use a fenced mermaid block.
+export function isMermaidSource(text: string): boolean {
+  return /^(?:(?:flowchart|graph)[ \t]+(?:LR|RL|TB|TD|BT)|sequenceDiagram|classDiagram|stateDiagram(?:-v2)?|erDiagram)[ \t]*;?[ \t]*\r?\n\s*\S/.test(
+    text.trimStart(),
+  );
+}
+
 export function hasMarkdownTable(text: string): boolean {
   return /^ {0,3}(?:\| *:?-+:? *\||\|? *:?-+:? *(?:\| *:?-+:? *)+\|?) *\r?$/m.test(text);
 }
@@ -58,6 +66,9 @@ export function guessText(raw: string): TextGuess {
       // fall through
     }
   }
+  if (isMermaidSource(text) || /^ {0,3}(?:```|~~~)/m.test(text)) {
+    return { kind: "markdown", ext: "md", mime: "text/markdown", label: "Markdown" };
+  }
   if (
     /^<!doctype html/i.test(text) ||
     /^<html[\s>]/i.test(text) ||
@@ -71,7 +82,7 @@ export function guessText(raw: string): TextGuess {
   if (/^https?:\/\/\S+$/i.test(text)) {
     return { kind: "url", ext: "txt", mime: "text/plain", label: "Link" };
   }
-  if (/^ {0,3}(?:```|~~~)/m.test(text) || hasMarkdownTable(text)) {
+  if (hasMarkdownTable(text)) {
     return { kind: "markdown", ext: "md", mime: "text/markdown", label: "Markdown" };
   }
   if (looksLikeYaml(text)) {

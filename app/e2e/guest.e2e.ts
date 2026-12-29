@@ -854,11 +854,14 @@ const diagram = "```mermaid\n" + flow + "\n```";
 
 async function pasteMarkdown(page: Page, text: string) {
   await page.evaluate((value) => {
-    const data = new DataTransfer();
-    data.setData("text/plain", value);
-    document.activeElement!.dispatchEvent(
-      new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }),
-    );
+    // Firefox creates its own transfer for synthetic paste events.
+    const event = new ClipboardEvent("paste", {
+      clipboardData: new DataTransfer(),
+      bubbles: true,
+      cancelable: true,
+    });
+    event.clipboardData!.setData("text/plain", value);
+    document.activeElement!.dispatchEvent(event);
   }, text);
 }
 
@@ -935,7 +938,7 @@ test("wide Mermaid labels stay readable on small screens", async ({ page }) => {
   await editor.click();
   await pasteMarkdown(
     page,
-    diagram.replace(
+    flow.replace(
       'C["Active"]',
       'C["Active"] --> D["Weekly email summary"] --> E["Open saved boards"]',
     ),

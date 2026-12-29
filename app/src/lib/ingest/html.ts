@@ -1,4 +1,5 @@
 import MarkdownIt from "markdown-it";
+import { isMermaidSource } from "./guess";
 
 const ALLOWED_TAGS = new Set([
   "a",
@@ -118,6 +119,9 @@ markdown.renderer.rules.fence = (tokens, index) => {
 };
 
 export function markdownToHtml(source: string): string {
+  if (isMermaidSource(source)) {
+    return `<pre><code class="language-mermaid">${markdown.utils.escapeHtml(source.trim())}</code></pre>`;
+  }
   const tokens = markdown.parse(source, {});
   // Markdown tables normally discard extra cells. Keep the source instead.
   if (tokens.some((token) => token.type === "table_open")) {

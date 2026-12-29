@@ -72,3 +72,22 @@ test("fence language, empty lines and pipes survive Markdown export", () => {
 test("a pasted row with extra cells remains readable", () => {
   expect(markdownToHtml(table + "\n| 1 | 2 | extra |")).toContain("extra");
 });
+
+test("standalone Mermaid pastes become fenced code without interpreting label markup", () => {
+  for (const source of [
+    'flowchart LR\n  A["Ready<br/>**now**"] --> B;',
+    "sequenceDiagram\n  Anna->>Bo: Hello",
+  ]) {
+    const result = draftFromPasteItem(itemFromPlainAndHtml(source, null)!);
+    expect(result.ok && result.draft.kind).toBe("note");
+    expect(result.ok && htmlToMarkdown(result.draft.description!)).toBe(
+      "```mermaid\n" + source + "\n```",
+    );
+  }
+});
+
+test("a fenced HTML example stays literal on board paste", () => {
+  const source = "```html\n<div>Example</div>\n```";
+  const result = draftFromPasteItem(itemFromPlainAndHtml(source, null)!);
+  expect(result.ok && htmlToMarkdown(result.draft.description!)).toBe(source);
+});
