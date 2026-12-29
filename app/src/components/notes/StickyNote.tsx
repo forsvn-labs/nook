@@ -354,11 +354,13 @@ const NotePreview = React.memo(function NotePreview({
     if (!root) return;
     let cancelled = false;
     for (const code of root.querySelectorAll("pre > code.language-mermaid")) {
-      void diagramImage(code.textContent ?? "").then(image => {
+      void diagramImage(code.textContent ?? "").then((image) => {
         if (image && !cancelled) code.parentElement?.replaceWith(image);
       });
     }
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [html]);
   if (item === "code") return <pre>{text}</pre>;
   if (item === "checklist") {

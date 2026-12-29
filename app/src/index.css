@@ -346,16 +346,28 @@
 .prose-editor .selectedCell {
   background: color-mix(in srgb, var(--primary) 18%, transparent);
 }
+.prose-editor .tableWrapper,
+.diagram-block > div {
+  overflow-x: auto;
+}
+.prose-editor :is(td, th) {
+  min-width: 5em;
+}
 .diagram-block {
   margin-block: 1em;
-  overflow-x: auto;
 }
 .note-diagram {
   display: block;
-  width: 100%;
   background: #fffdf7;
   border-radius: 6px;
   padding: 0.5em;
+}
+.note-rich .note-diagram {
+  width: 100%;
+}
+.diagram-block .note-diagram {
+  max-width: none;
+  margin-inline: auto;
 }
 .diagram-block button {
   font: 500 0.8rem var(--font-sans);

@@ -1,7 +1,12 @@
 import { expect, test } from "bun:test";
 import { gen, property } from "@anomaly/tear/pbt";
 import { propTest } from "@anomaly/tear/pbt/bun";
-import { draftFromPasteItem, itemFromPlainAndHtml, markdownToHtml, sanitizeHtml } from "../lib/ingest";
+import {
+  draftFromPasteItem,
+  itemFromPlainAndHtml,
+  markdownToHtml,
+  sanitizeHtml,
+} from "../lib/ingest";
 import { htmlToMarkdown } from "../lib/utils";
 import { notePreviewHtml } from "../components/notes/note-preview";
 
@@ -21,7 +26,9 @@ test("old tables render without changing literal code samples", () => {
 });
 
 test("Markdown keeps HTML inert and blocks unsafe links and remote images", () => {
-  const html = markdownToHtml('**safe** <script>alert(1)</script> [link](javascript:alert) ![alt](https://example.org/a)');
+  const html = markdownToHtml(
+    "**safe** <script>alert(1)</script> [link](javascript:alert) ![alt](https://example.org/a)",
+  );
   expect(html).toContain("<strong>safe</strong>");
   expect(html).not.toMatch(/<script|<img|href="javascript:/);
 });
@@ -37,11 +44,31 @@ propTest(
 
 test("both saved forms of the old Mermaid fence recover the original lines", () => {
   for (const legacy of [
-    '<pre><code>mermaid<p></p>\n<p>flowchart LR</p>\n<p>  A --&gt; B</p>\n</code></pre>',
-    '<pre><code>mermaid</code></pre><p></p><p><code>flowchart LR</code></p><p><code>  A --&gt; B</code></p>',
+    "<pre><code>mermaid<p></p>\n<p>flowchart LR</p>\n<p>  A --&gt; B</p>\n</code></pre>",
+    "<pre><code>mermaid</code></pre><p></p><p><code>flowchart LR</code></p><p><code>  A --&gt; B</code></p>",
   ]) {
     const preview = notePreviewHtml("Sketch", legacy + "<p>After</p>");
     expect(preview).toContain('<code class="language-mermaid">flowchart LR\n  A --&gt; B</code>');
     expect(preview).toEndWith("<p>After</p>");
   }
+});
+
+test("ordinary inline Markdown is recognized without a heading", () => {
+  const result = draftFromPasteItem(itemFromPlainAndHtml("A *quick* note", null)!);
+  expect(result.ok && result.draft.description).toContain("<em>quick</em>");
+});
+
+test("extra cells in a legacy note are never lost to Markdown table truncation", () => {
+  const old = "<p>| A | B |<br>| --- | --- |<br>| first | second | last |</p>";
+  expect(notePreviewHtml("Data", old)).toContain("last");
+});
+
+test("fence language, empty lines and pipes survive Markdown export", () => {
+  const source =
+    "| A | B |\n| --- | --- |\n| a \\| b | c |\n\n```js\nlet a = 1;\n\n\nlet b = 2;\n```";
+  expect(htmlToMarkdown(markdownToHtml(source))).toBe(source);
+});
+
+test("a pasted row with extra cells remains readable", () => {
+  expect(markdownToHtml(table + "\n| 1 | 2 | extra |")).toContain("extra");
 });

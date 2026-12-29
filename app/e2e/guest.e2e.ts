@@ -899,3 +899,49 @@ test("editor paste renders Markdown and leaves a broken diagram editable", async
   await expect(editor.locator("pre code")).toHaveText("invalid diagram");
   await expect(editor.locator("img")).toHaveCount(0);
 });
+
+test("old note with split Mermaid lines opens and redraws after a source edit", async ({
+  page,
+}) => {
+  const description =
+    "<p>| Stage | Accounts |<br>| --- | --- |<br>| Trial | 40 |</p>" +
+    "<pre><code>mermaid</code></pre><p></p><p><code>flowchart LR</code></p>" +
+    '<p><code>  A["First"] -- "People:&lt;br/&gt;signups" --&gt; B["Second"]</code></p>';
+  await page.goto("/");
+  await openPack(page, pack([{ ...card("old"), description }]));
+  const preview = page.locator("[data-note-id]");
+  await expect(preview.locator("td").last()).toHaveText("40");
+  await expect(preview.locator(".note-diagram")).toBeVisible();
+  await preview.dblclick();
+  const editor = page.locator(".tiptap");
+  await expect(editor.locator(".note-diagram")).toBeVisible();
+  await editor.getByRole("button", { name: "Show source" }).click();
+  const source = editor.locator("pre code");
+  await expect(source).toBeVisible();
+  await source.click();
+  await source.evaluate((code) => window.getSelection()!.collapse(code, code.childNodes.length));
+  await page.keyboard.type(" --> C[Finish]");
+  await expect(editor.locator(".note-diagram")).toHaveAttribute("src", /Finish/);
+  await editor.getByRole("button", { name: "Hide source" }).click();
+  await expect(source).toBeHidden();
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await expect(preview.locator(".note-diagram")).toHaveAttribute("src", /Finish/);
+});
+
+test("wide Mermaid labels stay readable on small screens", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Add note", exact: true }).click();
+  const editor = page.locator(".tiptap");
+  await editor.click();
+  await pasteMarkdown(
+    page,
+    diagram.replace(
+      'C["Active"]',
+      'C["Active"] --> D["Weekly email summary"] --> E["Open saved boards"]',
+    ),
+  );
+  const image = editor.locator(".note-diagram");
+  await expect(image).toBeVisible();
+  expect(await image.evaluate((img) => img.clientWidth)).toBeGreaterThan(600);
+  expect(await editor.evaluate((area) => area.scrollWidth <= area.clientWidth)).toBe(true);
+});

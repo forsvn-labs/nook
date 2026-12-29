@@ -86,7 +86,9 @@ export function csvFromHtmlTable(html: string): string | null {
   const rows = Array.from(table.querySelectorAll("tr"));
   if (rows.length === 0) return null;
   const lines = rows.map((row) => {
-    const cells = Array.from(row.querySelectorAll("th,td")).map((cell) => csvEscape(cell.textContent ?? ""));
+    const cells = Array.from(row.querySelectorAll("th,td")).map((cell) =>
+      csvEscape(cell.textContent ?? ""),
+    );
     return cells.join(",");
   });
   return lines.join("\n");
@@ -116,6 +118,30 @@ markdown.renderer.rules.fence = (tokens, index) => {
 };
 
 export function markdownToHtml(source: string): string {
+  const tokens = markdown.parse(source, {});
+  // Markdown tables normally discard extra cells. Keep the source instead.
+  if (tokens.some((token) => token.type === "table_open")) {
+    const lines = source.split(/\r?\n/);
+    const columns = (line: string) =>
+      line
+        .trim()
+        .replace(/^\||(?<!\\)\|$/g, "")
+        .split(/(?<!\\)\|/).length;
+    for (const token of tokens) {
+      if (token.type !== "table_open" || !token.map) continue;
+      const [start, end] = token.map;
+      const width = columns(lines[start]);
+      if (lines.slice(start + 2, end).some((line) => columns(line) > width)) {
+        return `<p>${markdown.utils.escapeHtml(source).replace(/\r?\n/g, "<br>")}</p>`;
+      }
+    }
+  }
   // Tiptap preserves whitespace. Formatting newlines between tags create empty paragraphs.
-  return sanitizeHtml(markdown.render(source).trim().replace(/>\n</g, "><").replace(/<br>\n/g, "<br>"));
+  return sanitizeHtml(
+    markdown.renderer
+      .render(tokens, markdown.options, {})
+      .trim()
+      .replace(/>\n</g, "><")
+      .replace(/<br>\n/g, "<br>"),
+  );
 }

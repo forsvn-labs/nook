@@ -4,10 +4,11 @@ export async function diagramImage(source: string): Promise<HTMLImageElement | n
   if (!source.trim() || source.length > 50_000) return null;
   try {
     const { render } = await import("mermaid");
-    const { svg } = await render("nook", source, { config: { securityLevel: "strict" } });
+    const { svg, width } = await render("nook", source, { config: { securityLevel: "strict" } });
     const image = new Image();
     image.alt = "Mermaid diagram";
     image.className = "note-diagram";
+    image.width = Math.ceil(width);
     image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     await image.decode();
     return image;

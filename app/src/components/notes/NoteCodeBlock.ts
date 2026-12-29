@@ -40,8 +40,9 @@ export const NoteCodeBlock = CodeBlock.extend({
       return {
         dom,
         contentDOM,
-        stopEvent: event => event.target === toggle,
-        ignoreMutation: mutation => mutation.type !== "selection" && !contentDOM.contains(mutation.target),
+        stopEvent: (event) => event.target === toggle,
+        ignoreMutation: (mutation) =>
+          mutation.type !== "selection" && !contentDOM.contains(mutation.target),
         update(next) {
           if (!node.sameMarkup(next)) return false;
           clearTimeout(timer);

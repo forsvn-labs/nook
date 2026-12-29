@@ -6,15 +6,19 @@ import { htmlToMarkdown } from "@/lib/utils";
 // paragraph per row. Only replace complete tables outside code and rich blocks.
 function recoverTables(body: HTMLElement) {
   for (const start of Array.from(body.children)) {
-    if (start.parentElement !== body || start.tagName !== "P" || !start.textContent?.includes("|")) continue;
+    if (start.parentElement !== body || start.tagName !== "P" || !start.textContent?.includes("|"))
+      continue;
+    const separator = start.querySelector("br")
+      ? htmlToMarkdown(start.innerHTML).split("\n", 2)[1]
+      : start.nextElementSibling?.textContent;
+    if (!separator || !hasMarkdownTable(separator)) continue;
     const rows = [start];
     let next = start.nextElementSibling;
     while (next?.tagName === "P" && next.textContent?.includes("|")) {
       rows.push(next);
       next = next.nextElementSibling;
     }
-    const source = rows.map(row => htmlToMarkdown(row.innerHTML)).join("\n");
-    if (!hasMarkdownTable(source.split("\n", 2)[1] ?? "")) continue;
+    const source = rows.map((row) => htmlToMarkdown(row.innerHTML)).join("\n");
     const fragment = body.ownerDocument.createElement("div");
     fragment.innerHTML = markdownToHtml(source);
     if (fragment.children.length !== 1 || fragment.firstElementChild?.tagName !== "TABLE") continue;
@@ -28,13 +32,22 @@ function recoverTables(body: HTMLElement) {
 function recoverDiagrams(body: HTMLElement) {
   for (const pre of body.querySelectorAll("pre")) {
     const code = pre.firstElementChild;
-    if (code?.tagName !== "CODE" || code.className || code.firstChild?.textContent?.trim() !== "mermaid") continue;
-    const lines = Array.from(code.querySelectorAll("p"), p => p.textContent ?? "");
+    if (
+      code?.tagName !== "CODE" ||
+      code.className ||
+      code.firstChild?.textContent?.trim() !== "mermaid"
+    )
+      continue;
+    const lines = Array.from(code.querySelectorAll("p"), (p) => p.textContent ?? "");
     if (!lines.length) {
       let next = pre.nextElementSibling;
       const gap = next?.tagName === "P" && !next.textContent?.trim() ? next : null;
       if (gap) next = gap.nextElementSibling;
-      while (next?.tagName === "P" && next.childNodes.length === 1 && next.firstElementChild?.tagName === "CODE") {
+      while (
+        next?.tagName === "P" &&
+        next.childNodes.length === 1 &&
+        next.firstElementChild?.tagName === "CODE"
+      ) {
         lines.push(next.textContent ?? "");
         const line = next;
         next = next.nextElementSibling;

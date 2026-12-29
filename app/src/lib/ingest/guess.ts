@@ -22,7 +22,7 @@ const CODE_START =
   /^(?:import |export |function |const |let |var |class |def |package |#include|using |<\?php|SELECT |#!\/)/m;
 
 export function hasMarkdownTable(text: string): boolean {
-  return /^ *\|? *:?-+:? *(?:\| *:?-+:? *)+\|? *\r?$/m.test(text);
+  return /^ {0,3}(?:\| *:?-+:? *\||\|? *:?-+:? *(?:\| *:?-+:? *)+\|?) *\r?$/m.test(text);
 }
 
 function looksLikeTable(text: string): boolean {
@@ -86,6 +86,7 @@ export function guessText(raw: string): TextGuess {
   if (
     /^#{1,6}\s/m.test(text) ||
     /^ {0,3}(?:>|\d+[.)])\s+\S/m.test(text) ||
+    /(?:^|\s)([*_])(?=\S)[^*_\n]+\1(?=\s|[.,!?]|$)/.test(text) ||
     /(\*\*|__|~~)\S[^\n]*?\1|`[^`\n]+`/.test(text) ||
     /^[-*]\s+\S/m.test(text) ||
     /\[[^\]]+\]\([^)]+\)/.test(text)

@@ -241,7 +241,11 @@ export function RichTextEditor({ content, placeholder, onUpdate, editorRef }: Ri
         const data = event.clipboardData;
         const text = data?.getData("text/plain");
         if (!text || view.state.selection.$from.parent.type.spec.code) return false;
-        if (guessText(text).kind !== "markdown" || data?.getData("text/html").includes("data-pm-slice")) return false;
+        if (
+          guessText(text).kind !== "markdown" ||
+          data?.getData("text/html").includes("data-pm-slice")
+        )
+          return false;
         return editor?.commands.insertContent(markdownToHtml(text)) ?? false;
       },
       handleKeyDown: (_view, event) => {

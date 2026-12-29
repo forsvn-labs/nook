@@ -120,7 +120,11 @@ export function htmlToMarkdown(html: string): string {
         ),
       );
       if (!rows.length) return "";
-      rows.splice(1, 0, rows[0].map(() => "---"));
+      rows.splice(
+        1,
+        0,
+        rows[0].map(() => "---"),
+      );
       return rows.map((cells) => `| ${cells.join(" | ")} |`).join("\n") + "\n\n";
     }
     let position = 0;
@@ -175,7 +179,9 @@ export function htmlToMarkdown(html: string): string {
         const code = el.querySelector("code");
         const text = code ? code.textContent || "" : children;
         const language = code?.className.match(/^language-([\w.+#-]+)$/)?.[1] ?? "";
-        const fence = "`".repeat(Math.max(3, ...Array.from(text.matchAll(/`+/g), ([run]) => run.length + 1)));
+        const fence = "`".repeat(
+          Math.max(3, ...Array.from(text.matchAll(/`+/g), ([run]) => run.length + 1)),
+        );
         return `${fence}${language}\n${text}\n${fence}\n\n`;
       }
       case "blockquote":
@@ -194,7 +200,9 @@ export function htmlToMarkdown(html: string): string {
   }
 
   return convert(doc.body)
-    .replace(/^(`{3,})[^\n]*\n[\s\S]*?^\1$|\n{3,}/gm, (part) => part.startsWith("`") ? part : "\n\n")
+    .replace(/^(`{3,})[^\n]*\n[\s\S]*?^\1$|\n{3,}/gm, (part) =>
+      part.startsWith("`") ? part : "\n\n",
+    )
     .trim();
 }
 
