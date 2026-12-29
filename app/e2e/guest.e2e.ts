@@ -960,3 +960,21 @@ test("Markdown prose and code keep their formatting on the card after reload", a
   await expect(note.locator("strong")).toHaveText("Total");
   await expect(note.locator("pre code")).toHaveText("const total = 40;");
 });
+
+test("JavaScript template literals keep their exact bytes after reload and board export", async ({
+  page,
+}) => {
+  const source = "const name = 'nook'\nconsole.log(`  hello  `)";
+  await page.goto("/");
+  await page.getByRole("button", { name: "Add note", exact: true }).waitFor();
+  await pasteMarkdown(page, source);
+  const card = page.locator("[data-note-id]");
+  await expect(card).toBeVisible();
+  await page.reload();
+  await expect(card.locator("pre")).toHaveJSProperty("textContent", source);
+  const [saved] = (await downloadPack(page)).notes;
+  expect(saved.fields.kind).toBe("data");
+  expect(saved.blob.dataUrl).toBe(
+    "data:text/plain;base64," + Buffer.from(source).toString("base64"),
+  );
+});

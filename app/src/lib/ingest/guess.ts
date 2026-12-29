@@ -21,6 +21,13 @@ export interface TextGuess {
 const CODE_START =
   /^(?:import |export |function |const |let |var |class |def |package |#include|using |<\?php|SELECT |#!\/)/m;
 
+const codeGuess = (): TextGuess => ({
+  kind: "code",
+  ext: "txt",
+  mime: "text/plain",
+  label: "Code",
+});
+
 // Only infer a bare diagram from a distinct header followed by source.
 // Other diagram types can always use a fenced mermaid block.
 export function isMermaidSource(text: string): boolean {
@@ -69,6 +76,14 @@ export function guessText(raw: string): TextGuess {
   if (isMermaidSource(text) || /^ {0,3}(?:```|~~~)/m.test(text)) {
     return { kind: "markdown", ext: "md", mime: "text/markdown", label: "Markdown" };
   }
+  // A template can contain HTML or Markdown. Preserve its delimiters and whitespace.
+  const startsAsCode = CODE_START.test(text);
+  if (
+    (startsAsCode && /(?:[=(,>]|\breturn)\s*`/.test(text)) ||
+    /^[\w$]+(?:\.[\w$]+)*\(\s*`/.test(text)
+  ) {
+    return codeGuess();
+  }
   if (
     /^<!doctype html/i.test(text) ||
     /^<html[\s>]/i.test(text) ||
@@ -104,8 +119,8 @@ export function guessText(raw: string): TextGuess {
   ) {
     return { kind: "markdown", ext: "md", mime: "text/markdown", label: "Markdown" };
   }
-  if (CODE_START.test(text) || /[{};]\s*$/m.test(text)) {
-    return { kind: "code", ext: "txt", mime: "text/plain", label: "Code" };
+  if (startsAsCode || /[{};]\s*$/m.test(text)) {
+    return codeGuess();
   }
   return { kind: "text", ext: "txt", mime: "text/plain", label: "Plain text" };
 }
