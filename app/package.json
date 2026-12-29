@@ -52,7 +52,7 @@
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
     "convex": "^1.51.1",
-    "markdown-it": "14.1.1",
+    "markdown-it": "14.3.3",
     "mermaid": "13.0.0",
     "motion": "^13.2.0",
     "pdfjs-dist": "6.5.438",
