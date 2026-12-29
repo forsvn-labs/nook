@@ -18,6 +18,7 @@ import type { NoteColor } from "@/lib/constants";
 import { noteFieldsEqual, notePreviewText } from "@/lib/utils";
 import { NoteColorPicker } from "./NoteColorPicker";
 import { noteJitterDegrees, noteVariant } from "@/lib/canvas-viewport";
+import { diagramImage } from "./mermaid";
 import { notePreviewHtml } from "./note-preview";
 import { CardToolbar } from "@/components/cards/CardToolbar";
 import { clickOpens, focusCameFromPointer } from "@/lib/canvas-pointer";
@@ -347,6 +348,20 @@ const NotePreview = React.memo(function NotePreview({
   // A new wrapper makes React replace every preview node even when a rename
   // leaves the HTML unchanged. Compare the result because titles can hide a line.
   const markup = useMemo(() => ({ __html: html }), [html]);
+  const rich = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const root = rich.current;
+    if (!root) return;
+    let cancelled = false;
+    for (const code of root.querySelectorAll("pre > code.language-mermaid")) {
+      void diagramImage(code.textContent ?? "").then((image) => {
+        if (image && !cancelled) code.parentElement?.replaceWith(image);
+      });
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [html]);
   if (item === "code") return <pre>{text}</pre>;
   if (item === "checklist") {
     const checks = Array.from((description ?? "").matchAll(/data-checked=["'](true|false)["']/gi));
@@ -373,6 +388,7 @@ const NotePreview = React.memo(function NotePreview({
     // `inert` keeps preview links out of the tab order. Open the note to use them.
     <div
       inert
+      ref={rich}
       className="note-rich pointer-events-none text-sm leading-6 text-foreground"
       dangerouslySetInnerHTML={markup}
     />

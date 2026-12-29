@@ -1,3 +1,6 @@
+import MarkdownIt from "markdown-it";
+import { isMermaidSource } from "./guess";
+
 const ALLOWED_TAGS = new Set([
   "a",
   "b",
@@ -58,6 +61,8 @@ export function sanitizeHtml(html: string): string {
     }
     for (const attr of Array.from(node.attributes)) {
       const name = attr.name.toLowerCase();
+      // Only Tiptap's fenced-code language may survive as a class.
+      if (tag === "code" && name === "class" && /^language-[\w.+#-]+$/.test(attr.value)) continue;
       if (name.startsWith("on") || !ALLOWED_ATTRS.has(name)) {
         node.removeAttribute(attr.name);
         continue;
@@ -82,7 +87,9 @@ export function csvFromHtmlTable(html: string): string | null {
   const rows = Array.from(table.querySelectorAll("tr"));
   if (rows.length === 0) return null;
   const lines = rows.map((row) => {
-    const cells = Array.from(row.querySelectorAll("th,td")).map((cell) => csvEscape(cell.textContent ?? ""));
+    const cells = Array.from(row.querySelectorAll("th,td")).map((cell) =>
+      csvEscape(cell.textContent ?? ""),
+    );
     return cells.join(",");
   });
   return lines.join("\n");
@@ -100,30 +107,45 @@ function csvEscape(value: string): string {
   return trimmed;
 }
 
-export function markdownToHtml(markdown: string): string {
-  const escaped = escapeText(markdown);
-  const withCode = escaped.replace(/```([\s\S]*?)```/g, (_all, body: string) => `<pre><code>${body}</code></pre>`);
-  const withInline = withCode
-    .replace(/`([^`]+)`/g, "<code>$1</code>")
-    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-    .replace(/\*([^*]+)\*/g, "<em>$1</em>")
-    .replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '<a href="$2">$1</a>');
-  const lines = withInline.split(/\r?\n/);
-  const html: string[] = [];
-  for (const line of lines) {
-    if (/^###\s+/.test(line)) html.push(`<h3>${line.replace(/^###\s+/, "")}</h3>`);
-    else if (/^##\s+/.test(line)) html.push(`<h2>${line.replace(/^##\s+/, "")}</h2>`);
-    else if (/^#\s+/.test(line)) html.push(`<h1>${line.replace(/^#\s+/, "")}</h1>`);
-    else if (/^[-*]\s+/.test(line)) html.push(`<ul><li>${line.replace(/^[-*]\s+/, "")}</li></ul>`);
-    else if (line.trim() === "") html.push("");
-    else html.push(`<p>${line}</p>`);
-  }
-  return html.join("\n").replace(/<\/ul>\s*<ul>/g, "");
-}
+// Raw HTML stays literal. Never fetch external images from a pasted note.
+const markdown = new MarkdownIt({ html: false, breaks: true });
+markdown.renderer.rules.image = (tokens, index) => markdown.utils.escapeHtml(tokens[index].content);
+markdown.renderer.rules.fence = (tokens, index) => {
+  const { info, content } = tokens[index];
+  const lang = info.trim().split(/\s+/, 1)[0];
+  const marker = /^[\w.+#-]+$/.test(lang) ? ` class="language-${lang.toLowerCase()}"` : "";
+  const source = markdown.utils.escapeHtml(content.replace(/\n$/, ""));
+  return `<pre><code${marker}>${source}</code></pre>`;
+};
 
-function escapeText(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+export function markdownToHtml(source: string): string {
+  if (isMermaidSource(source)) {
+    return `<pre><code class="language-mermaid">${markdown.utils.escapeHtml(source.trim())}</code></pre>`;
+  }
+  const tokens = markdown.parse(source, {});
+  // Markdown tables normally discard extra cells. Keep the source instead.
+  if (tokens.some((token) => token.type === "table_open")) {
+    const lines = source.split(/\r?\n/);
+    const columns = (line: string) =>
+      line
+        .trim()
+        .replace(/^\||(?<!\\)\|$/g, "")
+        .split(/(?<!\\)\|/).length;
+    for (const token of tokens) {
+      if (token.type !== "table_open" || !token.map) continue;
+      const [start, end] = token.map;
+      const width = columns(lines[start]);
+      if (lines.slice(start + 2, end).some((line) => columns(line) > width)) {
+        return `<p>${markdown.utils.escapeHtml(source).replace(/\r?\n/g, "<br>")}</p>`;
+      }
+    }
+  }
+  // Tiptap preserves whitespace. Formatting newlines between tags create empty paragraphs.
+  return sanitizeHtml(
+    markdown.renderer
+      .render(tokens, markdown.options, {})
+      .trim()
+      .replace(/>\n</g, "><")
+      .replace(/<br>\n/g, "<br>"),
+  );
 }

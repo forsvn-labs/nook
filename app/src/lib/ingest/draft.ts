@@ -1,4 +1,4 @@
-import { guessText } from "./guess";
+import { guessText, hasMarkdownTable, isMermaidSource } from "./guess";
 import type { CardKind } from "./kinds";
 import { isAudioMime, isImageMime, isVideoMime, labelForMime } from "./mime";
 import { blobCapForMime, sizeRefusalMessage } from "./sizes";
@@ -41,9 +41,7 @@ export interface CardDraft {
   aspectRatio?: number;
 }
 
-export type DraftResult =
-  | { ok: true; draft: CardDraft }
-  | { ok: false; reason: string };
+export type DraftResult = { ok: true; draft: CardDraft } | { ok: false; reason: string };
 
 export interface CardSize {
   width: number;
@@ -75,7 +73,7 @@ export function sizeForKind(kind: CardKind, aspectRatio?: number): CardSize {
       };
     }
     case "video":
-      return { width: DEFAULT_VIDEO_WIDTH, height: Math.round(DEFAULT_VIDEO_WIDTH * 9 / 16) };
+      return { width: DEFAULT_VIDEO_WIDTH, height: Math.round((DEFAULT_VIDEO_WIDTH * 9) / 16) };
     case "audio":
       return { width: DEFAULT_AUDIO_SIZE.width, height: DEFAULT_AUDIO_SIZE.height };
     case "link":
@@ -178,6 +176,15 @@ function titleForItem(item: PasteItem, kind: CardKind): string {
     const text = (item.text ?? "").trim();
     if (!text) return "New note";
     const first = text.split(/\r?\n/).find((line) => line.trim()) ?? text;
+    if (isMermaidSource(text) || /^(```|~~~)mermaid\s*$/i.test(first)) return "Mermaid diagram";
+    if (first.includes("|") && hasMarkdownTable(text.split(/\r?\n/, 2)[1] ?? "")) {
+      return first
+        .split("|")
+        .map((cell) => cell.trim())
+        .filter(Boolean)
+        .join(" · ")
+        .slice(0, 80);
+    }
     return first.replace(/^#+\s*/, "").slice(0, 80);
   }
   if (kind === "data") return item.name;
@@ -196,7 +203,9 @@ export function isTypingTarget(target: EventTarget | null): boolean {
   if (target.isContentEditable) return true;
   const tag = target.tagName;
   if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
-  return Boolean(target.closest("input, textarea, select, [contenteditable='true'], [data-paste-capture]"));
+  return Boolean(
+    target.closest("input, textarea, select, [contenteditable='true'], [data-paste-capture]"),
+  );
 }
 
 export { itemFromPlainAndHtml };

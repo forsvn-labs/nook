@@ -348,7 +348,7 @@ export function noteHtmlFromPaste(item: PasteItem): string | undefined {
   const text = item.text ?? "";
   if (!text) return undefined;
   const guess = guessText(text);
-  if (guess.kind === "markdown") return markdownToHtml(text);
+  if (guess.kind === "markdown" || item.mime === "text/markdown") return markdownToHtml(text);
   if (guess.kind === "html") return sanitizeHtml(text);
   if (guess.kind === "url") return undefined;
   const htmlVariant = item.variants.find((variant) => variant.key === "html");

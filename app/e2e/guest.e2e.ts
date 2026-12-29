@@ -842,3 +842,109 @@ test("missing original media prevents a misleading successful board download", a
   ).toBeVisible();
   expect(downloads).toEqual([]);
 });
+
+const campaignTable = [
+  "| Stage | Audience | Accounts |",
+  "| --- | --- | --- |",
+  "| **Trial** | Tried the editor | 40 |",
+  "| Active | Created a board | 28 |",
+].join("\n");
+const flow = 'flowchart LR\n  A["Website<br/>visitors"] --> B["Trial"]\n  B --> C["Active"]';
+const diagram = "```mermaid\n" + flow + "\n```";
+
+async function pasteMarkdown(page: Page, text: string) {
+  await page.evaluate((value) => {
+    // Firefox creates its own transfer for synthetic paste events.
+    const event = new ClipboardEvent("paste", {
+      clipboardData: new DataTransfer(),
+      bubbles: true,
+      cancelable: true,
+    });
+    event.clipboardData!.setData("text/plain", value);
+    document.activeElement!.dispatchEvent(event);
+  }, text);
+}
+
+test("Markdown pasted on the board survives cell edits, reload and export", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Add note", exact: true }).waitFor();
+  await pasteMarkdown(page, "## Signups\n\n" + campaignTable + "\n\n" + diagram);
+  const card = page.locator("[data-note-id]");
+  await expect(card.locator("td strong")).toHaveText("Trial");
+  await expect(card.locator('img[alt="Mermaid diagram"]')).toBeVisible();
+  await card.dblclick();
+  const editor = page.locator(".tiptap");
+  await expect(editor.locator('img[alt="Mermaid diagram"]')).toBeVisible();
+  await editor.locator("td").last().click();
+  await page.keyboard.press("End");
+  await page.keyboard.type("0");
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.reload();
+  await expect(card.locator("td").last()).toHaveText("280");
+  await card.dblclick();
+  await expect(editor.locator('img[alt="Mermaid diagram"]')).toBeVisible();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Save as a markdown file" }).click();
+  const markdown = await readFile(await (await download).path(), "utf8");
+  expect(markdown).toContain(campaignTable.replace("28", "280"));
+  expect(markdown).toContain(diagram);
+});
+
+test("editor paste renders Markdown and leaves a broken diagram editable", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Add note", exact: true }).click();
+  const editor = page.locator(".tiptap");
+  await editor.click();
+  await pasteMarkdown(page, campaignTable + "\n\n```mermaid\ninvalid diagram\n```");
+  await expect(editor.locator("th")).toHaveCount(3);
+  await expect(editor.locator("pre code")).toBeVisible();
+  await expect(editor.locator("pre code")).toHaveText("invalid diagram");
+  await expect(editor.locator("img")).toHaveCount(0);
+});
+
+test("old note with split Mermaid lines opens and redraws after a source edit", async ({
+  page,
+}) => {
+  const description =
+    "<p>| Stage | Accounts |<br>| --- | --- |<br>| Trial | 40 |</p>" +
+    "<pre><code>mermaid</code></pre><p></p><p><code>flowchart LR</code></p>" +
+    '<p><code>  A["First"] -- "People:&lt;br/&gt;signups" --&gt; B["Second"]</code></p>';
+  await page.goto("/");
+  await openPack(page, pack([{ ...card("old"), description }]));
+  const preview = page.locator("[data-note-id]");
+  await expect(preview.locator("td").last()).toHaveText("40");
+  await expect(preview.locator(".note-diagram")).toBeVisible();
+  await preview.dblclick();
+  const editor = page.locator(".tiptap");
+  await expect(editor.locator(".note-diagram")).toBeVisible();
+  await editor.getByRole("button", { name: "Show source" }).click();
+  const source = editor.locator("pre code");
+  await expect(source).toBeVisible();
+  await source.click();
+  await source.evaluate((code) => window.getSelection()!.collapse(code, code.childNodes.length));
+  await page.keyboard.type(" --> C[Finish]");
+  await expect(editor.locator(".note-diagram")).toHaveAttribute("src", /Finish/);
+  await editor.getByRole("button", { name: "Hide source" }).click();
+  await expect(source).toBeHidden();
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await expect(preview.locator(".note-diagram")).toHaveAttribute("src", /Finish/);
+});
+
+test("wide Mermaid labels stay readable on small screens", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Add note", exact: true }).click();
+  const editor = page.locator(".tiptap");
+  await editor.click();
+  await pasteMarkdown(
+    page,
+    flow.replace(
+      'C["Active"]',
+      'C["Active"] --> D["Weekly email summary"] --> E["Open saved boards"]',
+    ),
+  );
+  const image = editor.locator(".note-diagram");
+  await expect(image).toBeVisible();
+  expect(await image.evaluate((img) => img.clientWidth)).toBeGreaterThan(600);
+  expect(await editor.evaluate((area) => area.scrollWidth <= area.clientWidth)).toBe(true);
+});

@@ -20,6 +20,7 @@ import {
   resolveDismissal,
 } from "@/lib/note-editor-policy";
 import { FLAT_BUTTON_CHROME, MUTED_BUTTON_CHROME } from "./editor-surfaces";
+import { noteBody } from "./note-body";
 import { RichTextEditor } from "./RichTextEditor";
 import { editorHtml, editorText, liveEditor } from "./editor-content";
 import { NoteColorMenu } from "./NoteColorPicker";
@@ -93,7 +94,7 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
   const [modalTitle, setModalTitle] = useState(note.title);
   const modalDescriptionRef = useRef(note.description || "");
   const [modalDescriptionForEditor, setModalDescriptionForEditor] = useState(
-    note.description || "",
+    () => noteBody(note.description || "").innerHTML,
   );
   const [isExpanded, setIsExpanded] = useState(false);
   const [autoSaveStatus, setAutoSaveStatus] = useState<SaveStatus>("idle");
@@ -137,7 +138,7 @@ export function NoteEditorModal({ note, isOpen, onClose }: NoteEditorModalProps)
     prevOpenRef.current = isOpen;
     if (justOpened) {
       setModalTitle(note.title);
-      const clean = sanitizeHtml(note.description || "");
+      const clean = noteBody(note.description || "").innerHTML;
       modalDescriptionRef.current = clean;
       setModalDescriptionForEditor(clean);
       setIsExpanded(false);

@@ -71,7 +71,9 @@ Lock inventory: [app/bun.lock](../app/bun.lock). CI pins Bun 1.4.3. Use the rang
 | `npm:@radix-ui/react-tabs`          | 1                   | Switch panel tabs                                | [Manifest](../app/package.json) |
 | `npm:@radix-ui/react-tooltip`       | 1                   | Show control tooltips                            | [Manifest](../app/package.json) |
 | `npm:@tabler/icons-react`           | 3                   | Draw control icons                               | [Manifest](../app/package.json) |
+| `npm:@tiptap/extension-code-block`  | 3                   | Keep Mermaid source editable in code blocks      | [Manifest](../app/package.json) |
 | `npm:@tiptap/extension-placeholder` | 3                   | Show empty note hints                            | [Manifest](../app/package.json) |
+| `npm:@tiptap/extension-table`       | 3                   | Edit rows and cells in notes                     | [Manifest](../app/package.json) |
 | `npm:@tiptap/extension-task-item`   | 3                   | Edit task items in notes                         | [Manifest](../app/package.json) |
 | `npm:@tiptap/extension-task-list`   | 3                   | Edit task lists in notes                         | [Manifest](../app/package.json) |
 | `npm:@tiptap/extension-typography`  | 3                   | Apply smart punctuation                          | [Manifest](../app/package.json) |
@@ -84,6 +86,8 @@ Lock inventory: [app/bun.lock](../app/bun.lock). CI pins Bun 1.4.3. Use the rang
 | `npm:clsx`                          | 2                   | Join class names                                 | [Manifest](../app/package.json) |
 | `npm:cmdk`                          | 1                   | Run the command palette                          | [Manifest](../app/package.json) |
 | `npm:convex`                        | 1                   | Optional backend client and functions            | [Manifest](../app/package.json) |
+| `npm:markdown-it`                   | 14                  | Parse pasted Markdown and pipe tables            | [Manifest](../app/package.json) |
+| `npm:mermaid`                       | 13                  | Draw diagrams in the browser on demand           | [Manifest](../app/package.json) |
 | `npm:motion`                        | 13                  | Animate landing and lift                         | [Manifest](../app/package.json) |
 | `npm:pdfjs-dist`                    | 6.5.438             | Draw PDF thumbnails on demand                    | [Manifest](../app/package.json) |
 | `npm:react`                         | 19                  | Render UI components                             | [Manifest](../app/package.json) |
@@ -98,6 +102,7 @@ Lock inventory: [app/bun.lock](../app/bun.lock). CI pins Bun 1.4.3. Use the rang
 | `npm:@oxlint/plugins`               | 1.81.0              | Run project lint rules                           | [Manifest](../app/package.json) |
 | `npm:@playwright/test`              | 1.64.0              | Drive browser tests                              | [Manifest](../app/package.json) |
 | `npm:@types/bun`                    | 1                   | Check Bun calls                                  | [Manifest](../app/package.json) |
+| `npm:@types/markdown-it`            | 14                  | Check Markdown renderer types                    | [Manifest](../app/package.json) |
 | `npm:@types/react`                  | 19                  | Check components                                 | [Manifest](../app/package.json) |
 | `npm:@types/react-dom`              | 19                  | Check DOM rendering                              | [Manifest](../app/package.json) |
 | `npm:bun`                           | 1.4.3               | Pin the Bun version for tools                    | [Manifest](../app/package.json) |
@@ -112,6 +117,7 @@ Lock inventory: [app/bun.lock](../app/bun.lock). CI pins Bun 1.4.3. Use the rang
 ## Map
 
 - `app/src/components/`: canvas, typed cards, note editor, auth, and pages.
+- [Note bodies](../app/src/components/notes/note-body.ts) recover older pipe tables and split Mermaid blocks. [The renderer](../app/src/components/notes/mermaid.ts) makes local images for cards and the editor. Storage keeps the code.
 - `app/src/themes/`: [board themes](../docs/themes.md), registry, local preferences and derived preview types. PDF.js loads on demand for PDF thumbnails.
 - `app/src/lib/ingest/`: the clipboard and file contract (MIME maps, size caps, drafts).
 - `app/src/lib/guest-*.ts`: guest storage, cross-tab refresh, and media bytes.
