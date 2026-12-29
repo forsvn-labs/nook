@@ -964,7 +964,7 @@ test("Markdown prose and code keep their formatting on the card after reload", a
 test("JavaScript template literals keep their exact bytes after reload and board export", async ({
   page,
 }) => {
-  const source = "const name = 'nook'\nconsole.log(`  hello  `)";
+  const source = "// Run `npm i` first\nconst name = 'nook'\nconsole.log(`  hello  `)";
   await page.goto("/");
   await page.getByRole("button", { name: "Add note", exact: true }).waitFor();
   await pasteMarkdown(page, source);

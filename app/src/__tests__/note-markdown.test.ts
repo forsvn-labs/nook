@@ -135,6 +135,7 @@ test("inline code in prose and fenced JavaScript still render as Markdown", () =
     "using `return` to exit a function",
     "using `x=` and `y=` as prefixes",
     "class `Foo` is useful",
+    "class Foo uses `return` to exit",
     "```js\nconst msg = `  hello  `\n```",
   ]) {
     const result = draftFromPasteItem(itemFromPlainAndHtml(source, null)!);
@@ -147,6 +148,13 @@ for (const source of [
   "console.log(`  hello  `)",
   "function greet() { return `  hello  `; }",
   "// example\nconst name = `  hello  `",
+  "// Run `npm i` first\nconst a = `  hi  `",
+  'const s = "a`b"; const t = `  x  `;',
+  "// See `log`\nconsole.log(`  hello  `)",
+  "function greet() { /* `name` */ return `  hello  `; }",
+  "class Greeting { name = `  hello  `; }",
+  "export default function hello() { return `  hello  `; }",
+  'import log from "log"\nlog(1, `  hello  `)',
   'import log from "log"\nlog(`  hello  `)',
   "const html = `<p>  hello  </p>`",
   "const text = `line one\n- line two`",
