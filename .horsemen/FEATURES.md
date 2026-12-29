@@ -39,8 +39,9 @@ Open [nook.forsvn.com](https://nook.forsvn.com). No account is needed. Cards sta
 ### Paste Markdown and edit diagrams
 
 1. Paste the example below onto the board or into an open note.
-2. Double-click the card or tap it on a phone. Select a table cell to edit it.
-3. Select **Show source** to change the diagram. Select **Save** to download Markdown with the diagram source.
+2. If you pasted onto the board, double-click the new card or tap it on a phone.
+3. Select a table cell to edit it.
+4. Select **Show source** to change the diagram. Select **Save** to download Markdown with the diagram source.
 
 **Result:** The note shows an editable table and a flowchart from Visitor to Trial.
 

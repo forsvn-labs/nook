@@ -113,3 +113,55 @@ test("Markdown that expands past the note limit keeps the original file", async 
   expect(result.ok && result.draft.kind).toBe("document");
   expect(result.ok && result.draft.blob).toBe(item.blob);
 });
+
+propTest(
+  "JavaScript template literals preserve spaces and the original source on paste",
+  { seed: 1229, maxRuns: 16 },
+  property(gen.int(1, 16), (width) => {
+    const padding = " ".repeat(width);
+    const source = "const name = 'nook'\nconsole.log(`" + padding + "hello" + padding + "`)";
+    const item = itemFromPlainAndHtml(source, null)!;
+    const result = draftFromPasteItem(item);
+    expect(result.ok && result.draft.kind).toBe("data");
+    expect(result.ok && result.draft.description).toBe(source);
+    expect(result.ok && result.draft.blob).toBe(item.blob);
+  }).example([2]),
+);
+
+test("inline code in prose and fenced JavaScript still render as Markdown", () => {
+  for (const source of [
+    "Run `hello` now",
+    "using `hello` in a note",
+    "using `return` to exit a function",
+    "using `x=` and `y=` as prefixes",
+    "class `Foo` is useful",
+    "class Foo uses `return` to exit",
+    "```js\nconst msg = `  hello  `\n```",
+  ]) {
+    const result = draftFromPasteItem(itemFromPlainAndHtml(source, null)!);
+    expect(result.ok && result.draft.kind).toBe("note");
+    expect(result.ok && result.draft.description).toContain("<code");
+  }
+});
+
+for (const source of [
+  "console.log(`  hello  `)",
+  "function greet() { return `  hello  `; }",
+  "// example\nconst name = `  hello  `",
+  "// Run `npm i` first\nconst a = `  hi  `",
+  'const s = "a`b"; const t = `  x  `;',
+  "// See `log`\nconsole.log(`  hello  `)",
+  "function greet() { /* `name` */ return `  hello  `; }",
+  "class Greeting { name = `  hello  `; }",
+  "export default function hello() { return `  hello  `; }",
+  'import log from "log"\nlog(1, `  hello  `)',
+  'import log from "log"\nlog(`  hello  `)',
+  "const html = `<p>  hello  </p>`",
+  "const text = `line one\n- line two`",
+]) {
+  test(`JavaScript template stays source code: ${source}`, () => {
+    const result = draftFromPasteItem(itemFromPlainAndHtml(source, null)!);
+    expect(result.ok && result.draft.kind).toBe("data");
+    expect(result.ok && result.draft.description).toBe(source);
+  });
+}

@@ -10,6 +10,8 @@ The follow-up to [#75](https://github.com/forsvn-labs/nook/pull/75) keeps Markdo
 
 The dependency audit found five issues in `markdown-it` and one in `semver`. After the [lockfile update](../app/bun.lock) to `14.3.3` and `7.8.6`, `bun audit` found no issues in 330 packages. All 16 Markdown and Mermaid browser tests passed.
 
+The [paste regression test](../app/e2e/guest.e2e.ts) checks that JavaScript template literals keep their backticks and spaces through reload and board export. The [Markdown instructions](FEATURES.md#paste-markdown-and-edit-diagrams) now distinguish board paste from editor paste.
+
 **Next:** Drive sync is deferred. Storage still uses this browser and portable board files.
 
 **Blocked:** The sign-in and GitHub Actions items from 2026-12-14 are resolved. One test of the CI runner timed out on macOS. All 39 CI script tests passed on Linux with the same seed, `1094174607`.

@@ -21,6 +21,26 @@ export interface TextGuess {
 const CODE_START =
   /^(?:import |export |function |const |let |var |class |def |package |#include|using |<\?php|SELECT |#!\/)/m;
 
+const codeGuess = (): TextGuess => ({
+  kind: "code",
+  ext: "txt",
+  mime: "text/plain",
+  label: "Code",
+});
+
+// Comments and quoted strings can contain backticks before the template.
+// Use declarations and calls to distinguish source from Markdown prose.
+function hasJavaScriptTemplate(text: string): boolean {
+  if (!text.includes("`")) return false;
+  return (
+    /^[ \t]*(?:export\s+)?(?:const|let|var)\s+[\w$]+\s*=/m.test(text) ||
+    /^[ \t]*(?:export\s+(?:default\s+)?)?(?:async\s+)?function(?:\s+[\w$]+)?\s*\(/m.test(text) ||
+    /^[ \t]*(?:export\s+(?:default\s+)?)?class\s+[\w$]+\s*(?:extends\s+|\{)/m.test(text) ||
+    /^[ \t]*import\s+(?:\{|\*|[\w$]+(?:\s*,|\s+from\s+["']))/m.test(text) ||
+    /^[ \t]*[\w$]+(?:\.[\w$]+)*\(\s*`/m.test(text)
+  );
+}
+
 // Only infer a bare diagram from a distinct header followed by source.
 // Other diagram types can always use a fenced mermaid block.
 export function isMermaidSource(text: string): boolean {
@@ -69,6 +89,7 @@ export function guessText(raw: string): TextGuess {
   if (isMermaidSource(text) || /^ {0,3}(?:```|~~~)/m.test(text)) {
     return { kind: "markdown", ext: "md", mime: "text/markdown", label: "Markdown" };
   }
+  if (hasJavaScriptTemplate(text)) return codeGuess();
   if (
     /^<!doctype html/i.test(text) ||
     /^<html[\s>]/i.test(text) ||
@@ -105,7 +126,7 @@ export function guessText(raw: string): TextGuess {
     return { kind: "markdown", ext: "md", mime: "text/markdown", label: "Markdown" };
   }
   if (CODE_START.test(text) || /[{};]\s*$/m.test(text)) {
-    return { kind: "code", ext: "txt", mime: "text/plain", label: "Code" };
+    return codeGuess();
   }
   return { kind: "text", ext: "txt", mime: "text/plain", label: "Plain text" };
 }
