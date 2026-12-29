@@ -948,3 +948,15 @@ test("wide Mermaid labels stay readable on small screens", async ({ page }) => {
   expect(await image.evaluate((img) => img.clientWidth)).toBeGreaterThan(600);
   expect(await editor.evaluate((area) => area.scrollWidth <= area.clientWidth)).toBe(true);
 });
+
+test("Markdown prose and code keep their formatting on the card after reload", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Add note", exact: true }).waitFor();
+  await pasteMarkdown(page, "## Example\n\n**Total** for today\n\n```js\nconst total = 40;\n```");
+  const note = page.locator("[data-note-id]");
+  await expect(note).toBeVisible();
+  await expect(note.locator("strong")).toHaveText("Total");
+  await page.reload();
+  await expect(note.locator("strong")).toHaveText("Total");
+  await expect(note.locator("pre code")).toHaveText("const total = 40;");
+});

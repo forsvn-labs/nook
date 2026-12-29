@@ -44,6 +44,8 @@ Open [nook.forsvn.com](https://nook.forsvn.com). No account is needed. Cards sta
 
 **Result:** The note shows an editable table and a flowchart from Visitor to Trial.
 
+You can also drop a Markdown file onto the board. A file marked as Markdown stays editable even if it contains only a link or code. If the file or its formatted text exceeds the note limit, Nook keeps the original file as a document.
+
 **Example:** Copy this Markdown, including the lines with backticks.
 
 ````markdown

@@ -1,4 +1,4 @@
-import { markdownToHtml, sanitizeHtml } from "@/lib/ingest/html";
+import { markdownToHtml, sanitizedBody } from "@/lib/ingest/html";
 import { hasMarkdownTable } from "@/lib/ingest/guess";
 import { htmlToMarkdown } from "@/lib/utils";
 
@@ -63,7 +63,7 @@ function recoverDiagrams(body: HTMLElement) {
 }
 
 export function noteBody(description: string): HTMLElement {
-  const body = new DOMParser().parseFromString(sanitizeHtml(description), "text/html").body;
+  const body = sanitizedBody(description);
   if (description.includes("|")) recoverTables(body);
   if (description.includes("mermaid")) recoverDiagrams(body);
   return body;

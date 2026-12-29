@@ -40,6 +40,7 @@ export function itemType(note: NoteData, previewText?: string): Item {
       if (/^#(?:[a-f0-9]{3}|[a-f0-9]{6})$/i.test(text || note.title.trim())) return "color";
       if (/<table\b|<code[^>]*class="language-mermaid"|<pre><code>mermaid/i.test(body))
         return "rich";
+      if (/<pre\b/i.test(body) && /<(p|h[1-6]|ul|ol|blockquote|hr)\b/i.test(body)) return "rich";
       if (
         /<pre\b/i.test(body) ||
         note.title.startsWith("```") ||

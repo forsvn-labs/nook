@@ -6,6 +6,8 @@
 
 **For people:** Paste Markdown on the board or in a note. Edit table cells directly. Select **Show source** to change a diagram. The Markdown download keeps the source.
 
+The follow-up to [#75](https://github.com/forsvn-labs/nook/pull/75) keeps Markdown files editable and preserves formatting around code blocks. [Import tests](../app/src/__tests__/note-markdown.test.ts) · [Card reload test](../app/e2e/guest.e2e.ts)
+
 **Next:** Drive sync is deferred. Storage still uses this browser and portable board files.
 
 **Blocked:** The sign-in and GitHub Actions items from 2026-12-14 are resolved. One test of the CI runner timed out on macOS. All 39 CI script tests passed on Linux with the same seed, `1094174607`.
