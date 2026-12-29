@@ -76,13 +76,16 @@ export function guessText(raw: string): TextGuess {
   if (isMermaidSource(text) || /^ {0,3}(?:```|~~~)/m.test(text)) {
     return { kind: "markdown", ext: "md", mime: "text/markdown", label: "Markdown" };
   }
-  // A template can contain HTML or Markdown. Preserve its delimiters and whitespace.
-  const startsAsCode = CODE_START.test(text);
-  if (
-    (startsAsCode && /(?:[=(,>]|\breturn)\s*`/.test(text)) ||
-    /^[\w$]+(?:\.[\w$]+)*\(\s*`/.test(text)
-  ) {
-    return codeGuess();
+  // Inspect only the opening backtick. Inline Markdown can end in `return` or `=`.
+  const tick = text.indexOf("`");
+  if (tick >= 0) {
+    const prefix = text.slice(0, tick).trimEnd();
+    if (
+      (CODE_START.test(prefix) && /(?:[=(,>]|\breturn)$/.test(prefix)) ||
+      /^[\w$]+(?:\.[\w$]+)*\($/.test(prefix)
+    ) {
+      return codeGuess();
+    }
   }
   if (
     /^<!doctype html/i.test(text) ||
@@ -119,7 +122,7 @@ export function guessText(raw: string): TextGuess {
   ) {
     return { kind: "markdown", ext: "md", mime: "text/markdown", label: "Markdown" };
   }
-  if (startsAsCode || /[{};]\s*$/m.test(text)) {
+  if (CODE_START.test(text) || /[{};]\s*$/m.test(text)) {
     return codeGuess();
   }
   return { kind: "text", ext: "txt", mime: "text/plain", label: "Plain text" };

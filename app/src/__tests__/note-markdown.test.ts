@@ -132,6 +132,8 @@ test("inline code in prose and fenced JavaScript still render as Markdown", () =
   for (const source of [
     "Run `hello` now",
     "using `hello` in a note",
+    "using `return` to exit a function",
+    "using `x=` and `y=` as prefixes",
     "class `Foo` is useful",
     "```js\nconst msg = `  hello  `\n```",
   ]) {
@@ -143,6 +145,7 @@ test("inline code in prose and fenced JavaScript still render as Markdown", () =
 
 for (const source of [
   "console.log(`  hello  `)",
+  "function greet() { return `  hello  `; }",
   "// example\nconst name = `  hello  `",
   'import log from "log"\nlog(`  hello  `)',
   "const html = `<p>  hello  </p>`",
