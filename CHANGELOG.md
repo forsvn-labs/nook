@@ -7,6 +7,10 @@
 - Icons: the Squishy Toy Box tangerine replaces the arch on the site, in the tab and in the installed app. An open board shows its theme's icon.
 - Fixes: cards no longer jump or reorder on hover and drop, hidden card tools no longer take clicks, and toasts no longer cover the selection bar.
 
+## 2026-12-29 — Markdown and Mermaid
+
+[Paste Markdown](.horsemen/FEATURES.md#paste-markdown-and-edit-diagrams) into notes or onto the board. Edit table cells and Mermaid diagrams. Markdown downloads keep the diagram source. [PR #106](https://github.com/forsvn-labs/nook/pull/106).
+
 ## 2026-12-14 — Eight board themes
 
 Boards can use eight themes: Fridge Door, Sticker Bomb, Scrapbook Zine, Salon
