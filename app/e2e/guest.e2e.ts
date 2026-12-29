@@ -842,3 +842,60 @@ test("missing original media prevents a misleading successful board download", a
   ).toBeVisible();
   expect(downloads).toEqual([]);
 });
+
+const campaignTable = [
+  "| Stage | Audience | Accounts |",
+  "| --- | --- | --- |",
+  "| **Trial** | Tried the editor | 40 |",
+  "| Active | Created a board | 28 |",
+].join("\n");
+const flow = 'flowchart LR\n  A["Website<br/>visitors"] --> B["Trial"]\n  B --> C["Active"]';
+const diagram = "```mermaid\n" + flow + "\n```";
+
+async function pasteMarkdown(page: Page, text: string) {
+  await page.evaluate((value) => {
+    const data = new DataTransfer();
+    data.setData("text/plain", value);
+    document.activeElement!.dispatchEvent(
+      new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }),
+    );
+  }, text);
+}
+
+test("Markdown pasted on the board survives cell edits, reload and export", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Add note", exact: true }).waitFor();
+  await pasteMarkdown(page, "## Signups\n\n" + campaignTable + "\n\n" + diagram);
+  const card = page.locator("[data-note-id]");
+  await expect(card.locator("td strong")).toHaveText("Trial");
+  await expect(card.locator('img[alt="Mermaid diagram"]')).toBeVisible();
+  await card.dblclick();
+  const editor = page.locator(".tiptap");
+  await expect(editor.locator('img[alt="Mermaid diagram"]')).toBeVisible();
+  await editor.locator("td").last().click();
+  await page.keyboard.press("End");
+  await page.keyboard.type("0");
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.reload();
+  await expect(card.locator("td").last()).toHaveText("280");
+  await card.dblclick();
+  await expect(editor.locator('img[alt="Mermaid diagram"]')).toBeVisible();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Save as a markdown file" }).click();
+  const markdown = await readFile(await (await download).path(), "utf8");
+  expect(markdown).toContain(campaignTable.replace("28", "280"));
+  expect(markdown).toContain(diagram);
+});
+
+test("editor paste renders Markdown and leaves a broken diagram editable", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Add note", exact: true }).click();
+  const editor = page.locator(".tiptap");
+  await editor.click();
+  await pasteMarkdown(page, campaignTable + "\n\n```mermaid\ninvalid diagram\n```");
+  await expect(editor.locator("th")).toHaveCount(3);
+  await expect(editor.locator("pre code")).toBeVisible();
+  await expect(editor.locator("pre code")).toHaveText("invalid diagram");
+  await expect(editor.locator("img")).toHaveCount(0);
+});

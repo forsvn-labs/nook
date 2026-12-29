@@ -1,0 +1,47 @@
+import { expect, test } from "bun:test";
+import { gen, property } from "@anomaly/tear/pbt";
+import { propTest } from "@anomaly/tear/pbt/bun";
+import { draftFromPasteItem, itemFromPlainAndHtml, markdownToHtml, sanitizeHtml } from "../lib/ingest";
+import { htmlToMarkdown } from "../lib/utils";
+import { notePreviewHtml } from "../components/notes/note-preview";
+
+const table = "| Stage | Count |\n| --- | --- |\n| **Trial** | 40 |";
+
+test("a pipe table pasted on the board becomes a note with cells", () => {
+  const result = draftFromPasteItem(itemFromPlainAndHtml(table, null)!);
+  expect(result.ok && result.draft.kind).toBe("note");
+  expect(result.ok && result.draft.description).toContain("<td><strong>Trial</strong></td>");
+});
+
+test("old tables render without changing literal code samples", () => {
+  const old = `<p>${table.replaceAll("\n", "<br>")}</p><pre><code>${table}</code></pre>`;
+  const html = notePreviewHtml("Notes", old);
+  expect(html).toContain("<table>");
+  expect(html).toContain(`<pre><code>${table}</code></pre>`);
+});
+
+test("Markdown keeps HTML inert and blocks unsafe links and remote images", () => {
+  const html = markdownToHtml('**safe** <script>alert(1)</script> [link](javascript:alert) ![alt](https://example.org/a)');
+  expect(html).toContain("<strong>safe</strong>");
+  expect(html).not.toMatch(/<script|<img|href="javascript:/);
+});
+
+propTest(
+  "Markdown export preserves table cells and fenced Mermaid source",
+  { seed: 1229, maxRuns: 32 },
+  property(gen.int(1, 1000), (n) => {
+    const source = `${table.replace("40", String(n))}\n\n\`\`\`mermaid\nflowchart LR\n  A["Tea<br/>**${n}**"] --> B\n\`\`\``;
+    expect(htmlToMarkdown(sanitizeHtml(markdownToHtml(source))), "round trip").toBe(source);
+  }),
+);
+
+test("both saved forms of the old Mermaid fence recover the original lines", () => {
+  for (const legacy of [
+    '<pre><code>mermaid<p></p>\n<p>flowchart LR</p>\n<p>  A --&gt; B</p>\n</code></pre>',
+    '<pre><code>mermaid</code></pre><p></p><p><code>flowchart LR</code></p><p><code>  A --&gt; B</code></p>',
+  ]) {
+    const preview = notePreviewHtml("Sketch", legacy + "<p>After</p>");
+    expect(preview).toContain('<code class="language-mermaid">flowchart LR\n  A --&gt; B</code>');
+    expect(preview).toEndWith("<p>After</p>");
+  }
+});
