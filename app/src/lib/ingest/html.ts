@@ -50,8 +50,11 @@ function requireDom(): DOMParser {
 
 /** Strip scripts, handlers, and javascript: URLs. Equivalent to a tight DOMPurify profile. */
 export function sanitizeHtml(html: string): string {
-  if (!html) return "";
-  if (!canUseDom()) return "";
+  if (!html || !canUseDom()) return "";
+  return sanitizedBody(html).innerHTML;
+}
+
+export function sanitizedBody(html: string): HTMLElement {
   const doc = requireDom().parseFromString(html, "text/html");
   for (const node of Array.from(doc.body.querySelectorAll("*"))) {
     const tag = node.tagName.toLowerCase();
@@ -76,7 +79,7 @@ export function sanitizeHtml(html: string): string {
       }
     }
   }
-  return doc.body.innerHTML;
+  return doc.body;
 }
 
 export function csvFromHtmlTable(html: string): string | null {

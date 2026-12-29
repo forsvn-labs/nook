@@ -33,3 +33,18 @@ propTest(
     // PBT_REPLAY=tpbt1_VFBCVAEATft5rXX-3TEBAGQAAQAAAVZfo4o
   }).example([0]),
 );
+
+test("a rich preview parses once and drops unsafe markup", () => {
+  const parse = spyOn(DOMParser.prototype, "parseFromString");
+  try {
+    expect(
+      notePreviewHtml(
+        "Title",
+        '<p onclick="bad()"><strong>Keep</strong><script>bad()</script></p>',
+      ),
+    ).toBe("<p><strong>Keep</strong></p>");
+    expect(parse).toHaveBeenCalledTimes(1);
+  } finally {
+    parse.mockRestore();
+  }
+});

@@ -23,11 +23,14 @@ export function saveChoice(board: string, id: string | undefined) {
 }
 
 export function subscribeChoice(notify: () => void) {
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === null || event.key.startsWith("nook.theme.")) notify();
+  };
   listeners.add(notify);
-  window.addEventListener("storage", notify);
+  window.addEventListener("storage", onStorage);
   return () => {
     listeners.delete(notify);
-    window.removeEventListener("storage", notify);
+    window.removeEventListener("storage", onStorage);
   };
 }
 
