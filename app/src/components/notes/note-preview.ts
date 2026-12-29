@@ -1,4 +1,4 @@
-import { sanitizeHtml } from "@/lib/ingest";
+import { noteBody } from "./note-body";
 
 /**
  * Card body as safe HTML that keeps bold, lists, quotes and code. Headings
@@ -7,7 +7,7 @@ import { sanitizeHtml } from "@/lib/ingest";
  */
 export function notePreviewHtml(title: string, description: string | undefined): string {
   if (!description) return "";
-  const body = new DOMParser().parseFromString(sanitizeHtml(description), "text/html").body;
+  const body = noteBody(description);
   for (const heading of Array.from(body.querySelectorAll("h1,h2,h3,h4,h5,h6"))) {
     const line = body.ownerDocument.createElement("p");
     line.setAttribute("data-h", heading.tagName.slice(1));

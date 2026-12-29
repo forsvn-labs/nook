@@ -113,6 +113,16 @@ export function htmlToMarkdown(html: string): string {
     if (!(node instanceof HTMLElement)) return "";
     const el = node;
     const tag = el.tagName.toLowerCase();
+    if (tag === "table") {
+      const rows = Array.from(el.querySelectorAll("tr"), (row) =>
+        Array.from(row.children, (cell) =>
+          convert(cell).trim().replaceAll("|", "\\|").replace(/\n+/g, " "),
+        ),
+      );
+      if (!rows.length) return "";
+      rows.splice(1, 0, rows[0].map(() => "---"));
+      return rows.map((cells) => `| ${cells.join(" | ")} |`).join("\n") + "\n\n";
+    }
     let position = 0;
     const children = Array.from(el.childNodes, (child) => {
       // Match the position in ol.children, including non-li elements.
@@ -164,7 +174,9 @@ export function htmlToMarkdown(html: string): string {
       case "pre": {
         const code = el.querySelector("code");
         const text = code ? code.textContent || "" : children;
-        return `\`\`\`\n${text}\n\`\`\`\n\n`;
+        const language = code?.className.match(/^language-([\w.+#-]+)$/)?.[1] ?? "";
+        const fence = "`".repeat(Math.max(3, ...Array.from(text.matchAll(/`+/g), ([run]) => run.length + 1)));
+        return `${fence}${language}\n${text}\n${fence}\n\n`;
       }
       case "blockquote":
         return (
@@ -182,7 +194,7 @@ export function htmlToMarkdown(html: string): string {
   }
 
   return convert(doc.body)
-    .replace(/\n{3,}/g, "\n\n")
+    .replace(/^(`{3,})[^\n]*\n[\s\S]*?^\1$|\n{3,}/gm, (part) => part.startsWith("`") ? part : "\n\n")
     .trim();
 }
 
@@ -204,7 +216,7 @@ export function relativeTime(timestamp: number): string {
 export function stripHtml(html: string): string {
   const doc = getDomParser().parseFromString(html, "text/html");
   const blocks = doc.body.querySelectorAll(
-    "p, h1, h2, h3, h4, h5, h6, li, br, hr, blockquote, pre",
+    "p, h1, h2, h3, h4, h5, h6, li, br, hr, blockquote, pre, th, td, tr",
   );
   blocks.forEach((el) => {
     if (el.tagName === "BR") {

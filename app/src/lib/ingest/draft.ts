@@ -1,4 +1,4 @@
-import { guessText } from "./guess";
+import { guessText, hasMarkdownTable } from "./guess";
 import type { CardKind } from "./kinds";
 import { isAudioMime, isImageMime, isVideoMime, labelForMime } from "./mime";
 import { blobCapForMime, sizeRefusalMessage } from "./sizes";
@@ -178,6 +178,10 @@ function titleForItem(item: PasteItem, kind: CardKind): string {
     const text = (item.text ?? "").trim();
     if (!text) return "New note";
     const first = text.split(/\r?\n/).find((line) => line.trim()) ?? text;
+    if (/^(```|~~~)mermaid\s*$/i.test(first)) return "Mermaid diagram";
+    if (first.includes("|") && hasMarkdownTable(text.split(/\r?\n/, 2)[1] ?? "")) {
+      return first.split("|").map((cell) => cell.trim()).filter(Boolean).join(" · ").slice(0, 80);
+    }
     return first.replace(/^#+\s*/, "").slice(0, 80);
   }
   if (kind === "data") return item.name;

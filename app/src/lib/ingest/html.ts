@@ -1,3 +1,5 @@
+import MarkdownIt from "markdown-it";
+
 const ALLOWED_TAGS = new Set([
   "a",
   "b",
@@ -58,6 +60,8 @@ export function sanitizeHtml(html: string): string {
     }
     for (const attr of Array.from(node.attributes)) {
       const name = attr.name.toLowerCase();
+      // Only Tiptap's fenced-code language may survive as a class.
+      if (tag === "code" && name === "class" && /^language-[\w.+#-]+$/.test(attr.value)) continue;
       if (name.startsWith("on") || !ALLOWED_ATTRS.has(name)) {
         node.removeAttribute(attr.name);
         continue;
@@ -100,30 +104,18 @@ function csvEscape(value: string): string {
   return trimmed;
 }
 
-export function markdownToHtml(markdown: string): string {
-  const escaped = escapeText(markdown);
-  const withCode = escaped.replace(/```([\s\S]*?)```/g, (_all, body: string) => `<pre><code>${body}</code></pre>`);
-  const withInline = withCode
-    .replace(/`([^`]+)`/g, "<code>$1</code>")
-    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-    .replace(/\*([^*]+)\*/g, "<em>$1</em>")
-    .replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '<a href="$2">$1</a>');
-  const lines = withInline.split(/\r?\n/);
-  const html: string[] = [];
-  for (const line of lines) {
-    if (/^###\s+/.test(line)) html.push(`<h3>${line.replace(/^###\s+/, "")}</h3>`);
-    else if (/^##\s+/.test(line)) html.push(`<h2>${line.replace(/^##\s+/, "")}</h2>`);
-    else if (/^#\s+/.test(line)) html.push(`<h1>${line.replace(/^#\s+/, "")}</h1>`);
-    else if (/^[-*]\s+/.test(line)) html.push(`<ul><li>${line.replace(/^[-*]\s+/, "")}</li></ul>`);
-    else if (line.trim() === "") html.push("");
-    else html.push(`<p>${line}</p>`);
-  }
-  return html.join("\n").replace(/<\/ul>\s*<ul>/g, "");
-}
+// Raw HTML stays literal. Never fetch external images from a pasted note.
+const markdown = new MarkdownIt({ html: false, breaks: true });
+markdown.renderer.rules.image = (tokens, index) => markdown.utils.escapeHtml(tokens[index].content);
+markdown.renderer.rules.fence = (tokens, index) => {
+  const { info, content } = tokens[index];
+  const lang = info.trim().split(/\s+/, 1)[0];
+  const marker = /^[\w.+#-]+$/.test(lang) ? ` class="language-${lang.toLowerCase()}"` : "";
+  const source = markdown.utils.escapeHtml(content.replace(/\n$/, ""));
+  return `<pre><code${marker}>${source}</code></pre>`;
+};
 
-function escapeText(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+export function markdownToHtml(source: string): string {
+  // Tiptap preserves whitespace. Formatting newlines between tags create empty paragraphs.
+  return sanitizeHtml(markdown.render(source).trim().replace(/>\n</g, "><").replace(/<br>\n/g, "<br>"));
 }

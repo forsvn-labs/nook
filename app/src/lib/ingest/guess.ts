@@ -21,6 +21,10 @@ export interface TextGuess {
 const CODE_START =
   /^(?:import |export |function |const |let |var |class |def |package |#include|using |<\?php|SELECT |#!\/)/m;
 
+export function hasMarkdownTable(text: string): boolean {
+  return /^ *\|? *:?-+:? *(?:\| *:?-+:? *)+\|? *\r?$/m.test(text);
+}
+
 function looksLikeTable(text: string): boolean {
   const lines = text.split(/\r?\n/, 12);
   if (lines.length < 2) return false;
@@ -67,6 +71,9 @@ export function guessText(raw: string): TextGuess {
   if (/^https?:\/\/\S+$/i.test(text)) {
     return { kind: "url", ext: "txt", mime: "text/plain", label: "Link" };
   }
+  if (/^ {0,3}(?:```|~~~)/m.test(text) || hasMarkdownTable(text)) {
+    return { kind: "markdown", ext: "md", mime: "text/markdown", label: "Markdown" };
+  }
   if (looksLikeYaml(text)) {
     return { kind: "yaml", ext: "yml", mime: "text/yaml", label: "YAML" };
   }
@@ -78,7 +85,8 @@ export function guessText(raw: string): TextGuess {
   }
   if (
     /^#{1,6}\s/m.test(text) ||
-    /^```/m.test(text) ||
+    /^ {0,3}(?:>|\d+[.)])\s+\S/m.test(text) ||
+    /(\*\*|__|~~)\S[^\n]*?\1|`[^`\n]+`/.test(text) ||
     /^[-*]\s+\S/m.test(text) ||
     /\[[^\]]+\]\([^)]+\)/.test(text)
   ) {

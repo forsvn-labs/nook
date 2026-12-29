@@ -1,6 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import { editorHtml, liveEditor, noteParseOptions } from "./editor-content";
+import { TableKit } from "@tiptap/extension-table";
+import { NoteCodeBlock } from "./NoteCodeBlock";
+import { guessText } from "@/lib/ingest/guess";
+import { markdownToHtml } from "@/lib/ingest/html";
 import StarterKit from "@tiptap/starter-kit";
 import Placeholder from "@tiptap/extension-placeholder";
 import Typography from "@tiptap/extension-typography";
@@ -210,9 +214,10 @@ export function RichTextEditor({ content, placeholder, onUpdate, editorRef }: Ri
 
   onUpdateRef.current = onUpdate;
 
-  const editor = useEditor({
+  const editor: Editor | null = useEditor({
     extensions: [
       StarterKit.configure({
+        codeBlock: false,
         bulletList: { keepMarks: true },
         orderedList: { keepMarks: true },
         link: {
@@ -221,6 +226,8 @@ export function RichTextEditor({ content, placeholder, onUpdate, editorRef }: Ri
         },
       }),
       Placeholder.configure({ placeholder: placeholder || "Write something…" }),
+      NoteCodeBlock,
+      TableKit,
       Typography,
       TaskList,
       TaskItem.configure({ nested: true }),
@@ -230,6 +237,13 @@ export function RichTextEditor({ content, placeholder, onUpdate, editorRef }: Ri
     editorProps: {
       // Tiptap 3.3x gives the editable area role="textbox", which needs a name.
       attributes: { class: "prose-editor", "aria-label": "Note text", "aria-multiline": "true" },
+      handlePaste: (view, event) => {
+        const data = event.clipboardData;
+        const text = data?.getData("text/plain");
+        if (!text || view.state.selection.$from.parent.type.spec.code) return false;
+        if (guessText(text).kind !== "markdown" || data?.getData("text/html").includes("data-pm-slice")) return false;
+        return editor?.commands.insertContent(markdownToHtml(text)) ?? false;
+      },
       handleKeyDown: (_view, event) => {
         if ((event.metaKey || event.ctrlKey) && event.key === "k") {
           event.preventDefault();

@@ -323,3 +323,47 @@
     transition-delay: 0ms !important;
   }
 }
+
+/* Notes use the same ink and paper as the surrounding theme. */
+.prose-editor table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.93em;
+  line-height: 1.4;
+  margin-block: 0.75em 1.25em;
+}
+.prose-editor :is(th, td) {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.55em 0.75em;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  overflow-wrap: anywhere;
+}
+:is(.note-rich, .prose-editor) th {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  font-weight: 700;
+}
+.prose-editor .selectedCell {
+  background: color-mix(in srgb, var(--primary) 18%, transparent);
+}
+.diagram-block {
+  margin-block: 1em;
+  overflow-x: auto;
+}
+.note-diagram {
+  display: block;
+  width: 100%;
+  background: #fffdf7;
+  border-radius: 6px;
+  padding: 0.5em;
+}
+.diagram-block button {
+  font: 500 0.8rem var(--font-sans);
+  padding-block: 0.65rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.diagram-block [contenteditable="false"] {
+  font-size: 0.9em;
+}

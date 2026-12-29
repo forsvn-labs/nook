@@ -38,6 +38,7 @@ export function itemType(note: NoteData, previewText?: string): Item {
       const body = note.description ?? "";
       const text = previewText ?? notePreviewText(note.title, body);
       if (/^#(?:[a-f0-9]{3}|[a-f0-9]{6})$/i.test(text || note.title.trim())) return "color";
+      if (/<table\b|<code[^>]*class="language-mermaid"|<pre><code>mermaid/i.test(body)) return "rich";
       if (
         /<pre\b/i.test(body) ||
         note.title.startsWith("```") ||
