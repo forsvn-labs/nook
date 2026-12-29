@@ -1,5 +1,17 @@
 # Progress
 
+## 2026-12-29
+
+**Shipped:** Nothing today. Markdown tables and Mermaid diagrams are ready for review on `feat/note-markdown-mermaid`.
+
+**For people:** On the branch, paste Markdown on the board or in a note. Edit table cells directly. Select **Show source** to change a diagram. The Markdown download keeps the source.
+
+**Next:** Review the change before release. Storage still uses this browser and portable board files.
+
+**Blocked:** The sign-in and GitHub Actions items from 2026-12-14 are resolved. One test of the CI runner timed out on macOS. All 39 CI script tests passed on Linux with the same seed, `1094174607`.
+
+**Proof:** [Paste, edit and export](../app/e2e/guest.e2e.ts) · [Source preservation](../app/src/__tests__/note-markdown.test.ts)
+
 ## 2026-12-22
 
 **Shipped:**
