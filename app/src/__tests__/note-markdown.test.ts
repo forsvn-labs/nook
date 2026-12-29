@@ -3,6 +3,7 @@ import { gen, property } from "@anomaly/tear/pbt";
 import { propTest } from "@anomaly/tear/pbt/bun";
 import {
   draftFromPasteItem,
+  itemFromFile,
   itemFromPlainAndHtml,
   markdownToHtml,
   sanitizeHtml,
@@ -90,4 +91,25 @@ test("a fenced HTML example stays literal on board paste", () => {
   const source = "```html\n<div>Example</div>\n```";
   const result = draftFromPasteItem(itemFromPlainAndHtml(source, null)!);
   expect(result.ok && htmlToMarkdown(result.draft.description!)).toBe(source);
+});
+
+for (const [source, type] of [
+  ['{"active": true}', ""],
+  ["https://example.org", "text/markdown; charset=utf-8"],
+  ["const total = 40;", "text/markdown"],
+] as const) {
+  test(`Markdown files keep ${source} in an editable note`, async () => {
+    const item = await itemFromFile(new File([source], "sample.md", { type }));
+    const result = draftFromPasteItem(item);
+    expect(result.ok && result.draft.kind).toBe("note");
+    expect(result.ok && result.draft.description).toContain(source);
+  });
+}
+
+test("Markdown that expands past the note limit keeps the original file", async () => {
+  const source = "**word** ".repeat(6000);
+  const item = await itemFromFile(new File([source], "long.md", { type: "text/markdown" }));
+  const result = draftFromPasteItem(item);
+  expect(result.ok && result.draft.kind).toBe("document");
+  expect(result.ok && result.draft.blob).toBe(item.blob);
 });

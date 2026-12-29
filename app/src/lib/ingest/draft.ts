@@ -120,6 +120,9 @@ export function draftFromPasteItem(item: PasteItem, aspectRatio?: number): Draft
   if (kind === "note" && item.blob.size > 0 && (item.text === null || item.blob.size > 100_000)) {
     kind = "document";
   }
+  // Formatting can exceed the server's description limit even for a small file.
+  const html = kind === "note" ? noteHtmlFromPaste(item) : undefined;
+  if (html && html.length > 100_000) kind = "document";
   const size = sizeForKind(kind, aspectRatio);
   const htmlVariant = item.variants.find((variant) => variant.key === "html");
   const title = titleForItem(item, kind);
@@ -136,7 +139,6 @@ export function draftFromPasteItem(item: PasteItem, aspectRatio?: number): Draft
   if (item.href) draft.href = item.href;
   if (aspectRatio && aspectRatio > 0) draft.aspectRatio = aspectRatio;
   if (kind === "note") {
-    const html = noteHtmlFromPaste(item);
     if (html) draft.description = html;
     if (htmlVariant) draft.htmlAlt = sanitizeHtml(htmlVariant.text);
     const csvVariant = item.variants.find((variant) => variant.key === "csv");

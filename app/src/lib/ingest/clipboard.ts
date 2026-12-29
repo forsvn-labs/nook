@@ -288,8 +288,9 @@ export function kindFromMime(mime: string, guessKind?: CardKind): CardKind {
   if (isVideoMime(mime)) return "video";
   if (isAudioMime(mime)) return "audio";
   if (isDocumentMime(mime)) return "document";
-  if (isDataMime(mime) || guessKind === "data") return "data";
   const type = mime.split(";")[0]?.trim().toLowerCase() ?? "";
+  if (type === "text/markdown") return "note";
+  if (isDataMime(mime) || guessKind === "data") return "data";
   if (!type || type === "application/octet-stream") return "document";
   if (guessKind) return guessKind;
   if (type.startsWith("text/")) return "note";
@@ -347,8 +348,10 @@ export function vimeoId(url: string): string | null {
 export function noteHtmlFromPaste(item: PasteItem): string | undefined {
   const text = item.text ?? "";
   if (!text) return undefined;
+  if (item.mime.split(";")[0]?.trim().toLowerCase() === "text/markdown")
+    return markdownToHtml(text);
   const guess = guessText(text);
-  if (guess.kind === "markdown" || item.mime === "text/markdown") return markdownToHtml(text);
+  if (guess.kind === "markdown") return markdownToHtml(text);
   if (guess.kind === "html") return sanitizeHtml(text);
   if (guess.kind === "url") return undefined;
   const htmlVariant = item.variants.find((variant) => variant.key === "html");
