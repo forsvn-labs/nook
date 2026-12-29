@@ -36,6 +36,31 @@ Open [nook.forsvn.com](https://nook.forsvn.com). No account is needed. Cards sta
 
 **Limits:** Notes hold rich text only. Images go on their own cards.
 
+### Paste Markdown and edit diagrams
+
+1. Paste the example below onto the board or into an open note.
+2. Double-click the card or tap it on a phone. Select a table cell to edit it.
+3. Select **Show source** to change the diagram. Select **Save** to download Markdown with the diagram source.
+
+**Result:** The note shows an editable table and a flowchart from Visitor to Trial.
+
+**Example:** Copy this Markdown, including the lines with backticks.
+
+````markdown
+| Stage | Count |
+| ----- | ----- |
+| Trial | 40    |
+
+```mermaid
+flowchart LR
+  A[Visitor] --> B[Trial]
+```
+````
+
+**Tip:** Scroll sideways to read wide diagrams on a phone.
+
+**Limits:** If Nook cannot draw the diagram or the source exceeds 50,000 characters, the code stays visible.
+
 ### Arrange the canvas
 
 1. Click a card to select it. Double-click it or press `Enter` to open it. On a phone, tap to open and hold to select.
